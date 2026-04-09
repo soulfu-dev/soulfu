@@ -3,3 +3,4 @@ sfd/*
 sdp
 *.exe
 *.o
+.aider*
