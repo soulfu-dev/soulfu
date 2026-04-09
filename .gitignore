@@ -3,3 +3,4 @@ slc
 *.o
 *.LAN
 *.LAN.TXT
+.aider*
