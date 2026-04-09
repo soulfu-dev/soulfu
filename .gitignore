@@ -4,3 +4,4 @@ ssc
 *.RUN
 *.SRC
 sfd/
+.aider*

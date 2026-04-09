@@ -56,7 +56,7 @@ Compile all `.SRC` files in the default input directory ("sfd") and output to th
 
 Compile all `.SRC` files in a custom input directory and output to a different directory:
 ```bash
-./ssc -c -i my_scripts -i compiled_output
+./ssc -c -i my_scripts -o compiled_output
 ```
 
 Note: The compiler processes all `.SRC` files found in the input directory. It performs two passes:
