@@ -27,19 +27,41 @@ make clean
 
 ## Usage
 
-Basic usage:
+The SoulFu Script Compiler processes all `.SRC` files in a specified input directory and generates corresponding `.RUN` files in an output directory.
+
+### Basic Syntax
 
 ```bash
-./ssc [options] input_file
+./ssc [options]
 ```
-
-The compiler reads a script file, processes it, and outputs compiled bytecode.
 
 ### Command-line Options
 
-- `-h` or `--help`: Display help information
-- `-o <output>`: Specify output filename
-- (Add more options based on your main.c implementation)
+- `-h`           Display help information and exit
+- `-c`           Compile (required to perform compilation)
+- `-i <path>`    Specify input directory path (default: "sfd")
+- `-o <path>`    Specify output directory path (default: same as input path)
+
+### Examples
+
+Display help:
+```bash
+./ssc -h
+```
+
+Compile all `.SRC` files in the default input directory ("sfd") and output to the same directory:
+```bash
+./ssc -c
+```
+
+Compile all `.SRC` files in a custom input directory and output to a different directory:
+```bash
+./ssc -c -i my_scripts -i compiled_output
+```
+
+Note: The compiler processes all `.SRC` files found in the input directory. It performs two passes:
+1. Headerization (preprocessing)
+2. Compilerization (full compilation)
 
 ## License
 
