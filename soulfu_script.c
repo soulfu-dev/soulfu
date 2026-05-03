@@ -194,8 +194,14 @@
 #define SRC_REQUEST_ARGUMENTS   2   // Return pointer to a function's argument/returncode string
 #define SRC_REQUEST_FILESTART   3   // Return pointer to the start of the function's run file data
 
+#define TEMPBUFF_NUM			16
+
 static char *working_dir = NULL;
-struct Buffer tempbuff;
+
+// workaround for buffer overwrite in src_mega_find_function
+// if multiple files are traversed during a single line parsing
+struct Buffer tempbuff[TEMPBUFF_NUM];
+int tempbuff_idx = 0;
 
 static enum SSError error = SSE_NONE;
 
@@ -2873,10 +2879,11 @@ unsigned char* sdf_find_filetype(char *filename, char *filetype)
 	char path[256];
 	sprintf(path, "%s/%s.%s", working_dir, filename, filetype);
 
-	if (read_file_to_buffer(path, &tempbuff) < 0)
+	tempbuff_idx = (tempbuff_idx + 1) % TEMPBUFF_NUM;
+	if (read_file_to_buffer(path, tempbuff + tempbuff_idx) < 0)
 		return NULL;
 
-    return tempbuff.mem;
+    return tempbuff[tempbuff_idx].mem;
 }
 
 signed char src_define_setup(char *dirpath)
@@ -3013,10 +3020,11 @@ signed char sdf_open(char* filename)
     sdf_read_first_line = FALSE;
     sdf_read_file = NULL;
 
-    if (read_file_to_buffer(filename, &tempbuff) >= 0)
+	tempbuff_idx = (tempbuff_idx + 1) % TEMPBUFF_NUM;
+    if (read_file_to_buffer(filename, tempbuff + tempbuff_idx) >= 0)
     {
-        sdf_read_remaining = tempbuff.used;
-        sdf_read_file = tempbuff.mem;
+        sdf_read_remaining = tempbuff[tempbuff_idx].used;
+        sdf_read_file = tempbuff[tempbuff_idx].mem;
         return TRUE;
     }
     return FALSE;
@@ -3029,5 +3037,6 @@ void set_working_dir(char *path)
 
 void sfs_init(void)
 {
-	alloc_buffer(&tempbuff, 1024 * 1024);
+	for (int i = 0; i < TEMPBUFF_NUM; ++i)
+		alloc_buffer(tempbuff + i, 64 * 1024);
 }
