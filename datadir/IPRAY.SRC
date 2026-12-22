@@ -3,7 +3,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("PRAY", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_PRAY), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 int SpecialEffect(int self)

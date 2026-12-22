@@ -3,15 +3,15 @@ int GetName()
   int type
   type = SystemGet(SYS_ITEMINDEX, 0, 0)
   if(type == ITEM_BOOK_5)
-    STANDARD.ItemName("BOOK", "5", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_BOOK), "5", 255, 0, 0, 0, 0)
   if(type == ITEM_BOOK_4)
-    STANDARD.ItemName("BOOK", "4", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_BOOK), "4", 255, 0, 0, 0, 0)
   if(type == ITEM_BOOK_3)
-    STANDARD.ItemName("BOOK", "3", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_BOOK), "3", 255, 0, 0, 0, 0)
   if(type == ITEM_BOOK_2)
-    STANDARD.ItemName("BOOK", "2", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_BOOK), "2", 255, 0, 0, 0, 0)
   if(type == ITEM_BOOK_1)
-    STANDARD.ItemName("BOOK", "1", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_BOOK), "1", 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // What this item does when used...

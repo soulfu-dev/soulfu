@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("HEALING POTION", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_HEALING_POTION), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // What this item does when used...

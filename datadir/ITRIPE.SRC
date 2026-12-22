@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("TRIPE\8 BRAND PET SNACK", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_TRIPE_BRAND_PET_SNACK), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // Called when item is first used, to start proper animation

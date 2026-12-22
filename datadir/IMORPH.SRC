@@ -12,7 +12,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("SPELL ORB", "MORPH", 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_SPELL_ORB), StringLanguage(LANG_SPELL_MORPH), 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // Helper for doing polymorph on any target...

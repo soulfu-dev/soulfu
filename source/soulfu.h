@@ -704,6 +704,10 @@ unsigned char testhook_key_held(unsigned short scancode);
 void testhook_frame_drawn(void);
 
 void language_message_add(unsigned short message_index);
+unsigned char* language_phrase(unsigned short phrase, unsigned char* fallback);
+// Phrase numbers the engine uses: the position of the key in language/ENGLISH.txt
+// (the scripts get theirs as LANG_<KEY> from DEFINE.TXT; tools.data checks these)
+#define LANG_PAUSED 575
 void message_add(char* message_text, char* speaker_name, unsigned char sanitize);
 void setup_shadow(void);
 unsigned char* render_get_set_external_linkage(unsigned char* data, unsigned char* link_data);

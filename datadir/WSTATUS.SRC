@@ -392,7 +392,7 @@ NumberString(int amount, int high_amount, int index, int size, float x, float y)
   if(high_amount > -1)
     StringAppend(String(0), "/", size)
     if(high_amount == 65535)
-      StringAppend(String(0), "MAX", size)
+      StringAppend(String(0), StringLanguage(LANG_MAX), size)
     else
       StringAppendNumber(String(0), high_amount, size)
   WindowString(WHITE, x, y, String(0))

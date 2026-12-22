@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("LIGHT PLATEMAIL", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_LIGHT_PLATEMAIL), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // Called to get item's defense ratings

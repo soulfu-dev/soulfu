@@ -422,6 +422,19 @@ void message_add(char* message_text, char* speaker_name, unsigned char sanitize)
 }
 
 //-----------------------------------------------------------------------------------------------
+unsigned char* language_phrase(unsigned short phrase, unsigned char* fallback)
+{
+    // <ZZ> This function returns a phrase of the current language file (LANG_ numbers, as in
+    //      language/ENGLISH.txt), or fallback if the file doesn't have it.
+    unsigned char* entry;
+    unsigned int offset;
+
+    if(language_file[user_language] == NULL || phrase == 0 || phrase > user_language_phrases) return fallback;
+    entry = language_file[user_language] + (phrase<<2) + 1;
+    offset = entry[0];  offset = (offset<<8) | entry[1];  offset = (offset<<8) | entry[2];
+    return language_file[user_language] + offset;
+}
+
 void language_message_add(unsigned short message_index)
 {
     // <ZZ> This function is a toned down version of message_add for doing language file

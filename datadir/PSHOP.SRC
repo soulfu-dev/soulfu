@@ -154,11 +154,11 @@ SetupShopInventory(int wstatus_data, int shop_type)
         PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
         shop_pet = TRUE
         StringClear(shop_pet_one_name)
-        StringAppend(shop_pet_one_name, "Squire", 256)
+        StringAppend(shop_pet_one_name, StringLanguage(LANG_MONSTER_SQUIRE), 256)
         shop_pet_one_price = 20
         shop_pet_one_file = "FILE:CSQUIRE.RUN"
         StringClear(shop_pet_two_name)
-        StringAppend(shop_pet_two_name, "Apprentice", 256)
+        StringAppend(shop_pet_two_name, StringLanguage(LANG_MONSTER_APPRENTICE), 256)
         shop_pet_two_price = 20
         shop_pet_two_file = "FILE:CSQUIRE.RUN"
 
@@ -186,11 +186,11 @@ SetupShopInventory(int wstatus_data, int shop_type)
         PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
         shop_pet = TRUE
         StringClear(shop_pet_one_name)
-        StringAppend(shop_pet_one_name, "Squire", 256)
+        StringAppend(shop_pet_one_name, StringLanguage(LANG_MONSTER_SQUIRE), 256)
         shop_pet_one_price = 20
         shop_pet_one_file = "FILE:CSQUIRE.RUN"
         StringClear(shop_pet_two_name)
-        StringAppend(shop_pet_two_name, "Apprentice", 256)
+        StringAppend(shop_pet_two_name, StringLanguage(LANG_MONSTER_APPRENTICE), 256)
         shop_pet_two_price = 20
         shop_pet_two_file = "FILE:CSQUIRE.RUN"
 
@@ -199,11 +199,11 @@ SetupShopInventory(int wstatus_data, int shop_type)
         PlayCenterSound("FILE:SHOPMAG.RAW", 256, 255)
         shop_pet = TRUE
         StringClear(shop_pet_one_name)
-        StringAppend(shop_pet_one_name, "Kitten", 256)
+        StringAppend(shop_pet_one_name, StringLanguage(LANG_MONSTER_KITTEN), 256)
         shop_pet_one_price = 20
         shop_pet_one_file = "FILE:CKITTEN.RUN"
         StringClear(shop_pet_two_name)
-        StringAppend(shop_pet_two_name, "Puppy", 256)
+        StringAppend(shop_pet_two_name, StringLanguage(LANG_MONSTER_PUPPY), 256)
         shop_pet_two_price = 20
         shop_pet_two_file = "FILE:CKITTEN.RUN"
 

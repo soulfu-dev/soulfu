@@ -42,6 +42,14 @@ lowercase letters (à-ÿ), ¡, ¿ and ©. It has no accented capitals: `slc` wri
 without the accent (É as E), and the German Ä, Ö, Ü as Ae, Oe, Ue. ß becomes ss and
 typographic quotes and dashes become plain ones. Any other character is an error.
 
+Black window text (the speech bubble's quotes and tips, the fortune cookie) uses
+`datadir/=BOOKTXT.PCX`: the book font, with book-style copies of the window font's
+letters above 0x7F (the book font has picture tiles there). After adding letters to
+`=ASCII.PCX`, rebuild it with `language/make_booktxt.py`.
+
+Phrases drawn in a fixed space carry a limit in `ENGLISH.txt`, such as
+`QUIT[16]` for the main menu buttons; `slc` fails on a translation that is longer.
+
 ## Adding a language
 
 The game knows a language by its number: `LANGUAGE.SRC` registers each `.LAN` file

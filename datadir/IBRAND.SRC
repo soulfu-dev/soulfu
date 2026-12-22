@@ -21,11 +21,11 @@ int GetName()
 
   item_index = SystemGet(SYS_ITEMINDEX, 0, 0)
   if(item_index == ITEM_SPELL_ENCHANT)
-    STANDARD.ItemName("SPELL ORB", "ENCHANT", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_SPELL_ORB), StringLanguage(LANG_SPELL_ENCHANT), 255, 0, 0, 0, 0)
   if(item_index == ITEM_SPELL_FLAME_BRAND)
-    STANDARD.ItemName("SPELL ORB", "FLAME BRAND", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_SPELL_ORB), StringLanguage(LANG_SPELL_FLAME_BRAND), 255, 0, 0, 0, 0)
   if(item_index == ITEM_SPELL_ICE_BRAND)
-    STANDARD.ItemName("SPELL ORB", "ICE BRAND", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_SPELL_ORB), StringLanguage(LANG_SPELL_ICE_BRAND), 255, 0, 0, 0, 0)
 
 
 //-----------------------------------------------------------------------

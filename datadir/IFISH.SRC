@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("RED HERRING", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_RED_HERRING), NULL, 255, 0, 0, 0, 0)
   
 
 //-----------------------------------------------------------------------

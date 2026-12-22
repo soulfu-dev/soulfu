@@ -63,6 +63,12 @@ if cmp -s -n "$define_size" "$REPO_ROOT/datadir/DEFINE.TXT" "$DATA_STAGE/DEFINE.
 else
     fail "staged DEFINE.TXT should be datadir's with the LANG_ phrase numbers added"
 fi
+engine_phrases=$(grep -h '^#define LANG_' "$REPO_ROOT"/source/*.h)
+if [ -z "$engine_phrases" ] || grep -qvxF -f "$DATA_STAGE/DEFINE.TXT" <<< "$engine_phrases"; then
+    fail "the engine's LANG_ phrase numbers (source/*.h) don't match language/ENGLISH.txt"
+else
+    pass "the engine's LANG_ phrase numbers match language/ENGLISH.txt"
+fi
 compare_dirs "$DATA_STAGE" "$TEST_TMP/unpacked" "archive holds every staged file, unchanged"
 extra=$(comm -13 <(cd "$DATA_STAGE" && ls | LC_ALL=C sort) <(cd "$TEST_TMP/unpacked" && ls | LC_ALL=C sort))
 if [ -z "$extra" ]; then
