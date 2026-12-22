@@ -50,7 +50,7 @@ d'Aventure !
 ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
     Chaque nouveau venu
 apporte sa Dague ou son
-Epée Courte préférée,
+Épée Courte préférée,
 mais beaucoup négligent
 leur propre survie et
 emportent bien peu
@@ -237,7 +237,7 @@ d'Aventure !
 === page 17
  Croyant
 ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
-    Comptant sur son Epée
+    Comptant sur son Épée
 pour Parer et Dévier les
 coups, le Croyant ne
 porte qu'une simple Robe.

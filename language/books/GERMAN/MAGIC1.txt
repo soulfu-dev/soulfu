@@ -53,7 +53,7 @@
 ▏Lohe          ▕▏ 3 Mana▕
 └▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
 ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
-▏Lohe schiesst in einem ▕
+▏Lohe schießt in einem  ▕
 ▏schmalen Strahl aus den▕
 ▏Fingern des Zauberers  ▕
 ▏und verbrennt das Ziel ▕
@@ -93,7 +93,7 @@
 ▏auch einen Freund aus  ▕
 ▏einer tiefen Grube     ▕
 ▏ziehen oder ein Monster▕
-▏hineinstossen.         ▕
+▏hineinstoßen.          ▕
 ▏                       ▕
 └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
 === page 7
@@ -130,15 +130,15 @@
 └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
 === page 9
 ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
-▏Oeffnen       ▕▏ 2 Mana▕
+▏Öffnen        ▕▏ 2 Mana▕
 └▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
 ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
-▏Oeffnen, ein wirklich  ▕
+▏Öffnen, ein wirklich   ▕
 ▏nützlicher Zauber,     ▕
 ▏lässt den Zauberer fast▕
 ▏jede Tür oder Truhe    ▕
-▏aufschliessen, ohne    ▕
-▏grosse Mühe oder Gefahr▕
+▏aufschließen, ohne     ▕
+▏große Mühe oder Gefahr ▕
 ▏für ihn.               ▕
 ▏                       ▕
 ▏                       ▕

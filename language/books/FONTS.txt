@@ -3,13 +3,13 @@
 # The book font (=BOOKFNT.PCX) has ASCII, box pieces and picture tiles, but no
 # accented letters, and no book uses the 16 codes 10-1D, 1F and 8C.  Each language
 # gets a copy with its own letters in those codes, in the order given here (16 at
-# most).  Accented capitals fall back to plain letters, as in the window font.
+# most).  A capital that is not listed is written without its accent (É as E).
 #
 # After changing a line, rebuild the fonts with language/make_fonts.py.
 #
 # <LANGUAGE> <number, as LANGUAGE.SRC registers it>  <letters>
-FRENCH   1  à â ç è é ê ë î ï ô ù û ü ÿ
-SPANISH  2  á é í ñ ó ú ü ¡ ¿
-ITALIAN  3  à è é ì í ò ó ù
-GERMAN   4  ä ö ü
-POLISH   5  ą ć ę ł ń ó ś ź ż Ł Ż
+FRENCH   1  à â ç è é ê ë î ï ô ù û ü À É È
+SPANISH  2  á é í ñ ó ú ü ¡ ¿ Á É Í Ó Ú Ñ
+ITALIAN  3  à è é ì í ò ó ù À È É Ì Ò Ù
+GERMAN   4  ä ö ü ß Ä Ö Ü
+POLISH   5  ą ć ę ł ń ó ś ź ż Ł Ż Ć Ń Ó Ś Ź

@@ -136,9 +136,9 @@ if [ "$(lan_phrases "$TEST_TMP/case.LAN")" = "$(printf 'one\ndeux\n' | od -An -t
 else
     fail "the fallback phrase is not the master's"
 fi
-slc_case "accents and quotes map onto the font" ok $'A = "\xc3\x89t\xc3\xa9 \xc3\x84 \xc2\xbf\xc5\xbc \\x07 "'
-if [ "$(lan_phrases "$TEST_TMP/case.LAN")" = "$(printf 'Et\xe9 Ae \xbf\xd7 \x07 \n' | od -An -tx1 -v | tr -d ' \n')" ]; then
-    pass "accented capitals lose the accent, umlauts become Ae, Polish and Latin-1 letters keep their codes"
+slc_case "accents and quotes map onto the font" ok $'A = "\xc3\x89t\xc3\xa9 \xc3\x84\xc3\x9f \xc2\xbf\xc5\xbc\xc5\x9a \xc3\x86 \\x07 "'
+if [ "$(lan_phrases "$TEST_TMP/case.LAN")" = "$(printf '\xc9t\xe9 \xc4\xa4 \xbf\xd7\xa2 AE \x07 \n' | od -An -tx1 -v | tr -d ' \n')" ]; then
+    pass "accented capitals, ß, Polish and Latin-1 letters keep their font codes, Æ becomes AE"
 else
     fail "unexpected font codes: $(lan_phrases "$TEST_TMP/case.LAN")"
 fi

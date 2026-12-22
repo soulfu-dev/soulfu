@@ -38,9 +38,11 @@ back to the English phrase (`slc` reports how many), so a file only needs the
 phrases that are translated. A key that `ENGLISH.txt` doesn't have is an error.
 
 The game font (`datadir/=ASCII.PCX`) has ASCII, the Polish letters, the Latin-1
-lowercase letters (à-ÿ), ¡, ¿ and ©. It has no accented capitals: `slc` writes those
-without the accent (É as E), and the German Ä, Ö, Ü as Ae, Oe, Ue. ß becomes ss and
-typographic quotes and dashes become plain ones. Any other character is an error.
+letters (à-ÿ and the accented capitals), ß, ¡, ¿ and ©. Æ and Œ are written AE and
+OE, and typographic quotes and dashes become plain ones. Any other character is an
+error. The accented capitals and ß are made by `language/make_fonts.py` from the
+plain capitals and the lowercase accents; to add one, add it to its `CAPITALS` table
+and to `font_chars` in `slc/main.c`.
 
 Black window text (the speech bubble's quotes and tips, the fortune cookie) uses
 `datadir/=BOOKTXT.PCX`: the book font, with book-style copies of the window font's
@@ -82,7 +84,7 @@ every language's letters. `books/FONTS.txt` lists, for each language, its number
 the letters its books use; `language/make_fonts.py` builds `=BOOK<number>.PCX`, a copy
 of the book font with those letters in free codes, and the game draws that language's
 books with it. A letter that is not listed may still be written if it has a plain
-form (É as E, ß as ss, as in the language files); anything else is an error. After
+form (a capital without its accent, É as E); anything else is an error. After
 changing `FONTS.txt`, run `make_fonts.py` and commit the pictures it writes.
 
 ## Adding a language

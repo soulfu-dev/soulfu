@@ -69,12 +69,12 @@ Also, fangen wir an.
 ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
 ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
 Ein Busch oder Fels ist
-kein Monster, ausser er
+kein Monster, außer er
 spaltet sich in vier
 riesige Zangen an einem
 geflochtenen Tentakel...
 Dann ist es ein Squzzle:
-bleib ausser Reichweite.
+bleib außer Reichweite.
 === page 6
 ┌▔▔▔▔┐
 ▏⣴  ⣴▕      Moskito
@@ -85,7 +85,7 @@ bleib ausser Reichweite.
 ▏⢥  ⢕▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
 └▁▁▁▁┘ Für Abenteurer ist
 ein Moskito ein Insekt,
-so gross wie ein Welpe.
+so groß wie ein Welpe.
 Die Giftfliege sieht ihm
 ähnlich, spritzt aber
 eine grünliche
@@ -102,7 +102,7 @@ Tranchs sind
 "Spinnentiere", sagen die
 Zauberer; für mich
 Insekten... Giftige
-Spinnen, gross genug,
+Spinnen, groß genug,
 einen Goblin zu tragen
 oder zu verschlingen. Sie
 lauern in Bäumen oder an
@@ -119,7 +119,7 @@ zu erklären, woher
 Säureklumpen kommen.
 Trollrotz oder
 zerquetschte Pilze, sagen
-manche, doch keiner weiss
+manche, doch keiner weiß
 es, auch nicht, wie man
 sie loswird.
 === page 9
@@ -150,7 +150,7 @@ Welt leben schreckliche
 Bestien. Deshalb leben
 Goblins an der
 Oberfläche... Gefährlich
-sind sie nur in grosser
+sind sie nur in großer
 Zahl oder wenn sie auf
 anderen Monstern reiten.
 === page 11
@@ -166,7 +166,7 @@ Porcs, selten     ▏⣰⣱⣲⣳ ▕
 oben zu sehen,    └▁▁▁▁▁┘
 sind Schweinemenschen,
 die die D'warfs des
-Grossen Kerkers gut
+Großen Kerkers gut
 kennen. Nicht essen!
 === page 12
 
@@ -256,8 +256,8 @@ Skelettons macht man wie
 Mimiks, nur aus Knochen
 statt aus Holz, Stein
 oder Stahl. Die Toten so
-zu beugen ist ein grosses
-Uebel, den schlimmsten
+zu beugen ist ein großes
+Übel, den schlimmsten
 Zauberern vorbehalten...
 Den Nekromanten.
 === page 18
@@ -277,7 +277,7 @@ Höhlendrachen schlafen
 tief in der Erde. Sie
 reichen von kleiner als
 === page 19
-ein Pferd bis grösser als
+ein Pferd bis größer als
 ein Haus. Manche speien
 Feuer, andere Eis oder
 kochende Säure, andere

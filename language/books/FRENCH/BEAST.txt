@@ -169,7 +169,7 @@ les Porcs sont    └▁▁▁▁▁┘
 des hommes-cochons que
 les D'warfes du Grand
 Donjon connaissent trop
-bien. Evitez de les
+bien. Évitez de les
 manger.
 === page 12
 
@@ -242,7 +242,7 @@ coffres sont les favoris.
 ▏ ⢼⢽⢾⢿▕ Manchester:    80
 ▏     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
 └▁▁▁▁▁┘▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
-Etrange bête que le Lion
+Étrange bête que le Lion
 de Cheshire, tout à fait
 invisible, sauf le
 contour de sa gueule.
@@ -292,7 +292,7 @@ de leurs griffes.
   Mais quel que soit le
 Dragon, en vrai monstre,
 il aura toujours faim de
-braves imbéciles... A
+braves imbéciles... À
 manger.
 
 ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁

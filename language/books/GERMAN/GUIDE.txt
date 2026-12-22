@@ -26,7 +26,7 @@ Palästen, und jeden Tag
 kommen Hunderte neue
 Rekruten hinzu. Manche
 wagen sich sogar in den
-Grossen Kerker, auf der
+Großen Kerker, auf der
 Suche nach Reichtum und
 Ruhm, Action und...
 Abenteuer!
@@ -50,12 +50,11 @@ Welt... voller Abenteuer!
 seinen liebsten Dolch
 oder sein Kurzschwert
 mit, doch viele vergessen
-ihr eigenes Ueberleben
-und nehmen kaum etwas
-anderes mit. Vor allem
-Essen, das knapp ist.
-Wasser gibt es genug,
-doch der findige
+ihr eigenes Überleben und
+nehmen kaum etwas anderes
+mit. Vor allem Essen, das
+knapp ist. Wasser gibt es
+genug, doch der findige
 Abenteurer muss etwas für
 den Magen finden.
 === page 5
@@ -130,7 +129,7 @@ Gruppen von sechs oder
 mehr.
 === page 10
     Na ja, meistens.
-Grosse Monster, Bosse
+Große Monster, Bosse
 genannt, verstecken sich
 tief im Kerker und in den
 vielen Palästen des
@@ -178,7 +177,7 @@ Stärke in seiner
 Vielseitigkeit liegt.
 Seine Magie enthüllt
 verborgene Gefahren,
-Oeffnet verschlossene
+Öffnet verschlossene
 Türen und überwindet
 unpassierbares Gelände...
 In dieser Welt... voller
@@ -191,7 +190,7 @@ zwar nur wenige Waffen
 führen, doch sie belebt
 ihre Gefährten wieder und
 kann so eine Schlacht
-wenden. Mit etwas Uebung
+wenden. Mit etwas Übung
 braut sie Tränke so gut
 wie jeder Zauberer... In
 dieser Welt... voller
@@ -202,7 +201,7 @@ Abenteuer!
     Der G'nom (gesprochen
 Ge-nom) ist der
 Fallenexperte der Gruppe:
-er weiss sie zu seinem
+er weiß sie zu seinem
 Vorteil zu nutzen. Leider
 bastelt er auch gern
 Kanonen, Granoten und

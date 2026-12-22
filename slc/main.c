@@ -80,38 +80,51 @@ static unsigned int read_big_endian(const unsigned char src[4])
 // --- The game font ----------------------------------------------------------
 //
 // datadir/=ASCII.PCX has 16x16 glyphs: ASCII 32-126, (c) at 127, Polish letters at
-// 0xD0-0xD9, Latin-1 lowercase letters at 0xE0-0xFF and inverted ! and ? at their
-// Latin-1 places.  It has no room for accents over capitals, so those fall back to
-// the plain letter (German umlauts to Ae, Oe, Ue).
+// 0xD0-0xD9, Latin-1 lowercase letters at 0xE0-0xFF, inverted ! and ? at their
+// Latin-1 places, and accented capitals (made by language/make_fonts.py) at
+// 0xC0-0xCF, where Latin-1 has them, and in free codes from 0x90; ß is at 0xA4.  Characters the
+// font lacks fall back to plain letters (Æ as AE, Œ as OE).
 
 struct FontChar
 {
 	unsigned int code_point;
 	const char *font;	// font codes to write
+	const char *plain;	// in ASCII, for a font without the letter (the books)
 };
 
 static const struct FontChar font_chars[] = {
-	{ 0x00A9, "\x7F" },				// (c)
-	{ 0x00A1, "\xA1" }, { 0x00BF, "\xBF" },		// inverted ! ?
+	{ 0x00A9, "\x7F", "(c)" },				// (c)
+	{ 0x00A1, "\xA1", "!" }, { 0x00BF, "\xBF", "?" },	// inverted ! ?
 	// Polish
-	{ 0x0105, "\xD0" }, { 0x0107, "\xD1" }, { 0x0119, "\xD2" }, { 0x0142, "\xD3" },
-	{ 0x0144, "\xD4" }, { 0x015B, "\xD5" }, { 0x017A, "\xD6" }, { 0x017C, "\xD7" },
-	{ 0x0141, "\xD8" }, { 0x017B, "\xD9" },
-	{ 0x0104, "A" }, { 0x0106, "C" }, { 0x0118, "E" }, { 0x0143, "N" },
-	{ 0x015A, "S" }, { 0x0179, "Z" },
-	// Latin-1 capitals: no accented capitals in the font
-	{ 0x00C0, "A" }, { 0x00C1, "A" }, { 0x00C2, "A" }, { 0x00C3, "A" }, { 0x00C4, "Ae" },
-	{ 0x00C5, "A" }, { 0x00C6, "AE" }, { 0x00C7, "C" }, { 0x00C8, "E" }, { 0x00C9, "E" },
-	{ 0x00CA, "E" }, { 0x00CB, "E" }, { 0x00CC, "I" }, { 0x00CD, "I" }, { 0x00CE, "I" },
-	{ 0x00CF, "I" }, { 0x00D1, "N" }, { 0x00D2, "O" }, { 0x00D3, "O" }, { 0x00D4, "O" },
-	{ 0x00D5, "O" }, { 0x00D6, "Oe" }, { 0x00D8, "O" }, { 0x00D9, "U" }, { 0x00DA, "U" },
-	{ 0x00DB, "U" }, { 0x00DC, "Ue" }, { 0x00DD, "Y" }, { 0x00DF, "ss" },
-	{ 0x0152, "OE" }, { 0x0153, "oe" }, { 0x0178, "Y" },
+	{ 0x0105, "\xD0", "a" }, { 0x0107, "\xD1", "c" }, { 0x0119, "\xD2", "e" }, { 0x0142, "\xD3", "l" },
+	{ 0x0144, "\xD4", "n" }, { 0x015B, "\xD5", "s" }, { 0x017A, "\xD6", "z" }, { 0x017C, "\xD7", "z" },
+	{ 0x0141, "\xD8", "L" }, { 0x017B, "\xD9", "Z" },
+	{ 0x0104, "\x9C", "A" }, { 0x0106, "\x9D", "C" }, { 0x0118, "\x9E", "E" }, { 0x0143, "\x9F", "N" },
+	{ 0x015A, "\xA2", "S" }, { 0x0179, "\xA3", "Z" },
+	// Latin-1 capitals
+	{ 0x00C0, "\xC0", "A" }, { 0x00C1, "\xC1", "A" }, { 0x00C2, "\xC2", "A" }, { 0x00C3, "\xC3", "A" },
+	{ 0x00C4, "\xC4", "Ae" }, { 0x00C5, "\xC5", "A" }, { 0x00C6, "AE", "AE" }, { 0x00C7, "\xC7", "C" },
+	{ 0x00C8, "\xC8", "E" }, { 0x00C9, "\xC9", "E" }, { 0x00CA, "\xCA", "E" }, { 0x00CB, "\xCB", "E" },
+	{ 0x00CC, "\xCC", "I" }, { 0x00CD, "\xCD", "I" }, { 0x00CE, "\xCE", "I" }, { 0x00CF, "\xCF", "I" },
+	{ 0x00D1, "\x90", "N" }, { 0x00D2, "\x91", "O" }, { 0x00D3, "\x92", "O" }, { 0x00D4, "\x93", "O" },
+	{ 0x00D5, "\x94", "O" }, { 0x00D6, "\x95", "Oe" }, { 0x00D8, "O", "O" }, { 0x00D9, "\x96", "U" },
+	{ 0x00DA, "\x97", "U" }, { 0x00DB, "\x98", "U" }, { 0x00DC, "\x99", "Ue" }, { 0x00DD, "\x9A", "Y" },
+	{ 0x0178, "\x9B", "Y" }, { 0x00DF, "\xA4", "ss" }, { 0x0152, "OE", "OE" }, { 0x0153, "oe", "oe" },
 	// Punctuation
-	{ 0x00A0, " " }, { 0x2018, "'" }, { 0x2019, "'" }, { 0x201C, "\"" }, { 0x201D, "\"" },
-	{ 0x201E, "\"" }, { 0x00AB, "\"" }, { 0x00BB, "\"" }, { 0x2013, "-" }, { 0x2014, "-" },
-	{ 0x2026, "..." },
+	{ 0x00A0, " ", " " }, { 0x2018, "'", "'" }, { 0x2019, "'", "'" }, { 0x201C, "\"", "\"" },
+	{ 0x201D, "\"", "\"" }, { 0x201E, "\"", "\"" }, { 0x00AB, "\"", "\"" }, { 0x00BB, "\"", "\"" },
+	{ 0x2013, "-", "-" }, { 0x2014, "-", "-" }, { 0x2026, "...", "..." },
 };
+
+static const struct FontChar *find_font_char(unsigned int c)
+{
+	for (size_t i = 0; i < sizeof(font_chars) / sizeof(font_chars[0]); ++i)
+	{
+		if (font_chars[i].code_point == c)
+			return &font_chars[i];
+	}
+	return NULL;
+}
 
 // Latin-1 lowercase letters that the font has at their Latin-1 codes (0xF7, the
 // division sign, is not one of them).
@@ -131,17 +144,8 @@ static int put_font_char(unsigned int c, unsigned char *out, int *length)
 		single[0] = (char) c;
 		codes = single;
 	}
-	else
-	{
-		for (size_t i = 0; i < sizeof(font_chars) / sizeof(font_chars[0]); ++i)
-		{
-			if (font_chars[i].code_point == c)
-			{
-				codes = font_chars[i].font;
-				break;
-			}
-		}
-	}
+	else if (find_font_char(c))
+		codes = find_font_char(c)->font;
 	if (!codes)
 		return 0;
 	while (*codes && *length < MAX_TEXT - 1)
@@ -572,18 +576,14 @@ static int put_book_char(unsigned int c, unsigned char *out, int *length)
 			return 1;
 		}
 	}
-	// Plain-letter fallbacks of the window font (accented capitals, quotes, ...)
-	unsigned char codes[8];
-	int n = 0;
-	if (!put_font_char(c, codes, &n))
+	// A plain form, for letters this book font lacks: É as E, quotes, ...  Only
+	// for capitals and punctuation, so a lowercase letter missing from FONTS.txt
+	// is an error rather than losing its accent.
+	const struct FontChar *fc = find_font_char(c);
+	if (!fc || (fc->plain[0] >= 'a' && fc->plain[0] <= 'z' && strcmp(fc->plain, "oe")))
 		return 0;
-	for (int i = 0; i < n; ++i)
-	{
-		if (codes[i] >= 0x80)
-			return 0;
-	}
-	for (int i = 0; i < n && *length < MAX_TEXT - 1; ++i)
-		out[(*length)++] = codes[i];
+	for (const char *p = fc->plain; *p && *length < MAX_TEXT - 1; ++p)
+		out[(*length)++] = (unsigned char) *p;
 	return 1;
 }
 
