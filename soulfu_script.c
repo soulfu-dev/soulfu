@@ -1093,65 +1093,6 @@ static void sdf_write_unsigned_int(unsigned char* location, unsigned int value)
 	*(location)   = (unsigned char) (value & 255);
 }
 
-static void sdf_write_uintptr(unsigned char* location, uintptr_t value)
-{
-	// <ZZ> This function writes a uintptr_t value to the given memory location, assuming that
-	//      the memory is stored in big endian format.
-	//      On 32-bit systems, this writes 4 bytes.
-	//      On 64-bit systems, this writes 8 bytes.
-	
-#if UINTPTR_MAX > 0xffffffff
-	// On 64-bit systems, write 8 bytes
-	*(location+7) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+6) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+5) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+4) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+3) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+2) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+1) = (unsigned char) (value & 255);  value = value>>8;
-	*(location)   = (unsigned char) (value & 255);
-#else
-	// On 32-bit systems, write 4 bytes
-	*(location+3) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+2) = (unsigned char) (value & 255);  value = value>>8;
-	*(location+1) = (unsigned char) (value & 255);  value = value>>8;
-	*(location)   = (unsigned char) (value & 255);
-#endif
-}
-
-static void sdf_write_script_ptr(unsigned char* location, uintptr_t value, unsigned char* base_ptr)
-{
-	// <ZZ> This function writes a script pointer value to memory.
-	//      Script bytecode stores pointers as 32-bit offsets relative to base_ptr.
-	//      On both 32-bit and 64-bit systems, we write 4 bytes.
-	
-	// Calculate offset from base pointer
-	uintptr_t offset = value - (uintptr_t)base_ptr;
-	
-	// Always write 4 bytes (32-bit offset)
-	*(location+3) = (unsigned char) (offset & 255);  offset = offset>>8;
-	*(location+2) = (unsigned char) (offset & 255);  offset = offset>>8;
-	*(location+1) = (unsigned char) (offset & 255);  offset = offset>>8;
-	*(location)   = (unsigned char) (offset & 255);
-}
-
-static uintptr_t sdf_read_script_ptr(unsigned char* location, unsigned char* base_ptr)
-{
-	// <ZZ> This function reads a script pointer value from memory.
-	//      Script bytecode stores pointers as 32-bit offsets relative to base_ptr.
-	//      On both 32-bit and 64-bit systems, we read 4 bytes and convert to pointer.
-	uintptr_t offset = 0;
-	
-	// Always read 4 bytes (32-bit offset)
-	offset  = *location;     offset = offset<<8;
-	offset |= *(location+1); offset = offset<<8;
-	offset |= *(location+2); offset = offset<<8;
-	offset |= *(location+3);
-	
-	// Convert offset to pointer
-	return (uintptr_t)base_ptr + offset;
-}
-
 static unsigned short sdf_read_unsigned_short(unsigned char* location)
 {
 	// <ZZ> This function reads an unsigned short at the given memory location, assuming that
@@ -2602,15 +2543,12 @@ void src_generate_opcodes(int token_count)
 					log_message("INFO:            :  0x00");
 				#endif
 				
-				// Write zeros for all function call addresses
-				// The ssc compiler cannot properly resolve function addresses because:
-				// 1. It doesn't know where functions will be loaded in memory
-				// 2. It can't handle cross-file function calls properly
-				// 3. The game's src_functionize will fix these at runtime
-				sdf_write_script_ptr(src_buffer+src_buffer_used, 0, src_buffer);  src_buffer_used+=4;
-				sdf_write_script_ptr(src_buffer+src_buffer_used, 0, src_buffer);  src_buffer_used+=4;
-				sdf_write_script_ptr(src_buffer+src_buffer_used, 0, src_buffer);  src_buffer_used+=4;
-				sdf_write_script_ptr(src_buffer+src_buffer_used, 0, src_buffer);  src_buffer_used+=4;
+				// Write zeros for all function call addresses.  The game's src_functionize
+				// fills them in when it links the scripts at startup.
+				sdf_write_unsigned_int(src_buffer+src_buffer_used, 0);  src_buffer_used+=4;
+				sdf_write_unsigned_int(src_buffer+src_buffer_used, 0);  src_buffer_used+=4;
+				sdf_write_unsigned_int(src_buffer+src_buffer_used, 0);  src_buffer_used+=4;
+				sdf_write_unsigned_int(src_buffer+src_buffer_used, 0);  src_buffer_used+=4;
 				
 				sprintf(src_buffer+src_buffer_used, "%s", token_buffer[token]);
 				src_buffer_used+=strlen(token_buffer[token])+1;
