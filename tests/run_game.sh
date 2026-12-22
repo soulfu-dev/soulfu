@@ -9,6 +9,8 @@
 # Environment:
 #   SOULFU_BINARY        game binary to run (default: build/release/soulfu)
 #   SOULFU_DATAFILE      data file to use (default: build/release/datafile.sdf)
+#   SOULFU_EMULATOR      command that runs the binary, such as "wine" for a
+#                        Windows build (split on spaces)
 #   SOULFU_TEST_DISPLAY  "host" to use the current display instead of Xvfb
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
 #
@@ -39,10 +41,10 @@ patch_byte 279 01   # player 1 device: keyboard
 run() {
     (
         cd "$out" || exit 1
-        HOME="$out/home" XDG_CONFIG_HOME="" \
+        HOME="$out/home" XDG_CONFIG_HOME="" SOULFU_HOME="$out/home" \
         SOULFU_INPUT="$script" SOULFU_SEED="${SOULFU_SEED:-1}" SOULFU_QUIT_AFTER="${SOULFU_QUIT_AFTER:-20000}" \
         SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}" \
-        timeout "${SOULFU_TIMEOUT:-300}" "$@" "$binary" > stderr.txt 2>&1
+        timeout "${SOULFU_TIMEOUT:-300}" "$@" ${SOULFU_EMULATOR:-} "$binary" > stderr.txt 2>&1
     )
 }
 

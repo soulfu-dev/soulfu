@@ -1,16 +1,28 @@
 # Tests, run with ctest from the build directory (see tests/README.md).
 #   ctest -L tools    script compiler and data tool tests
 #   ctest -L smoke    headless game smoke tests (need xvfb-run)
+#
+# Cross builds get only the smoke tests, and only when CMAKE_CROSSCOMPILING_EMULATOR
+# names a program that can run the game (the Windows presets use wine).
 
+set(_emulator "")
 if(CMAKE_CROSSCOMPILING)
-    message(STATUS "Cross build: tests are not added")
-    return()
+    if(CMAKE_CROSSCOMPILING_EMULATOR)
+        list(GET CMAKE_CROSSCOMPILING_EMULATOR 0 _emulator_program)
+        find_program(SOULFU_EMULATOR_PATH "${_emulator_program}")
+    endif()
+    if(NOT SOULFU_EMULATOR_PATH)
+        message(STATUS "Cross build without a usable CMAKE_CROSSCOMPILING_EMULATOR: tests are not added")
+        return()
+    endif()
+    set(_emulator "${CMAKE_CROSSCOMPILING_EMULATOR}")
+    list(JOIN _emulator " " _emulator)
 endif()
 
 set(_env
-    "SOULFU_SSC=$<TARGET_FILE:ssc>"
-    "SOULFU_SDP=$<TARGET_FILE:sdp>"
-    "SOULFU_SLC=$<TARGET_FILE:slc>"
+    "SOULFU_SSC=${SOULFU_SSC}"
+    "SOULFU_SDP=${SOULFU_SDP}"
+    "SOULFU_SLC=${SOULFU_SLC}"
     "SOULFU_DATAFILE=${SOULFU_DATAFILE}"
     "SOULFU_DATA_STAGE=${SOULFU_DATA_STAGE}"
     "SOULFU_BINARY=$<TARGET_FILE:soulfu>"
@@ -21,6 +33,15 @@ if(SOULFU_SANITIZE)
         "ASAN_OPTIONS=detect_leaks=0:abort_on_error=1"
         "UBSAN_OPTIONS=print_stacktrace=1")
 endif()
+if(_emulator)
+    # A Wine prefix of the build's own, so test runs don't touch ~/.wine.
+    list(APPEND _env
+        "SOULFU_EMULATOR=${_emulator}"
+        "WINEPREFIX=${CMAKE_BINARY_DIR}/wineprefix"
+        "WINEDEBUG=-all")
+endif()
+
+if(NOT CMAKE_CROSSCOMPILING)
 
 add_test(NAME tools.scripts COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_scripts.sh")
 add_test(NAME tools.data COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_datatools.sh")
@@ -28,6 +49,7 @@ set_tests_properties(tools.scripts tools.data PROPERTIES
     LABELS tools
     ENVIRONMENT "${_env}"
     TIMEOUT 300)
+endif()
 
 find_program(XVFB_RUN xvfb-run)
 file(GLOB _smoke_scripts CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/smoke/*.txt")

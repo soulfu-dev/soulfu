@@ -658,8 +658,11 @@ char* get_path_from_home(const char *filename)
   static char path[1024];
   path[0] = '\0';
 
-  // Try HOME first, then XDG_CONFIG_HOME on Linux, then USERPROFILE on Windows
-  char *home = getenv("HOME");
+  // SOULFU_HOME overrides everything (tests, portable installs). Otherwise try
+  // HOME, then XDG_CONFIG_HOME on Linux, then USERPROFILE on Windows.
+  char *home = getenv("SOULFU_HOME");
+  if (home && !*home) home = NULL;
+  if (!home) home = getenv("HOME");
 #ifndef _WIN32
   if (!home) {
     home = getenv("XDG_CONFIG_HOME");

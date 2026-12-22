@@ -43,6 +43,7 @@ message(STATUS "SoulFu version: ${SOULFU_VERSION_EFFECTIVE}")
 option(SOULFU_DEVTOOL "Build the in-game development tools (DEVTOOL)" OFF)
 option(SOULFU_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(SOULFU_TESTS "Add the tests to CTest" ON)
+option(SOULFU_BUILD_GAME "Build the game; OFF builds only the data tools and datafile.sdf (used by the Android build)" ON)
 
 # --- Data tools and datafile.sdf ---------------------------------------------
 
@@ -69,6 +70,11 @@ add_custom_command(
     VERBATIM)
 add_custom_target(data ALL DEPENDS "${SOULFU_DATAFILE}")
 add_dependencies(data soulfu_host_tools)
+
+if(NOT SOULFU_BUILD_GAME)
+    message(STATUS "SOULFU_BUILD_GAME is OFF: building only the data tools and datafile.sdf")
+    return()
+endif()
 
 # --- The game -----------------------------------------------------------------
 
@@ -108,6 +114,13 @@ if(WIN32)
     if(MINGW)
         target_link_options(soulfu PRIVATE -static-libgcc)
     endif()
+    # Put the DLLs the game links against (SDL2.dll) next to it, so it also
+    # runs from the build directory.
+    add_custom_command(TARGET soulfu POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:soulfu> $<TARGET_FILE_DIR:soulfu>
+        COMMAND_EXPAND_LISTS
+        VERBATIM)
 endif()
 
 # Installed (non-portable) Unix builds also look for the data at its install path.

@@ -19,6 +19,8 @@ For the sanitizer build, use the `asan` preset: `cmake --preset asan && cmake --
 
 The smoke tests need `xvfb-run` (Debian/Ubuntu package `xvfb`) and a Mesa OpenGL driver. Without `xvfb-run` they show up as disabled. Set `SOULFU_TEST_DISPLAY=host` to watch them on your own display instead.
 
+The Windows presets run the same smoke tests under Wine (`ctest --preset windows-x64`, which needs `wine`, `xvfb-run` and a Mesa driver). They use a Wine prefix in the build directory, so `~/.wine` is left alone.
+
 To run a script by hand, point it at the build directory (default `build/release`): `SOULFU_BUILD_DIR=build/dev tests/test_smoke.sh new_game`.
 
 ## When the golden test fails
@@ -33,7 +35,7 @@ If you didn't touch any script, the compiler's output changed: check that this w
 
 ## Smoke test output
 
-Each run leaves `LOGFILE.TXT`, `stderr.txt` and screenshots in `<build dir>/test-output/<script>/`. CI uploads that directory as the `smoke-test-output` artifact. `languages` takes a screenshot of the main menu in every language, which helps when checking translated layouts.
+Each run leaves `LOGFILE.TXT`, `stderr.txt` and screenshots in `<build dir>/test-output/<script>/`. CI uploads that directory as the `smoke-test-output-<job>` artifact, kept for 14 days. `languages` takes a screenshot of the main menu in every language, which helps when checking translated layouts.
 
 ## Writing a smoke test script
 
@@ -42,6 +44,8 @@ Scripts are run by the test hooks in `source/testhook.c`, which only act when th
 - `SOULFU_INPUT=<file>`: the script to replay
 - `SOULFU_SEED=<n>`: fixed game seed (`tests/run_game.sh` uses 1)
 - `SOULFU_QUIT_AFTER=<n>`: quit after n ticks as a safety net
+
+`tests/run_game.sh` also sets `SOULFU_HOME`, which moves the game's `.soulfu` directory (config and saves) out of your home directory. Unlike `HOME`, it also works under Wine.
 
 Each line starts with a tick (16 ms game ticks since the main loop started), followed by a command. Coordinates are virtual screen coordinates, which are 533×300 at the 1280×720 test resolution.
 

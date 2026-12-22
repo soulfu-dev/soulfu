@@ -1,6 +1,10 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "base",
@@ -12,7 +16,9 @@
       "name": "release",
       "displayName": "Release build with system libraries",
       "inherits": "base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     },
     {
       "name": "dev",
@@ -39,55 +45,131 @@
       "displayName": "32-bit x86 Linux (multilib, i386 packages)",
       "inherits": "base",
       "toolchainFile": "${sourceDir}/cmake/toolchains/linux-i686.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     },
     {
       "name": "windows-x64",
       "displayName": "64-bit Windows (MinGW-w64 cross build, bundled libraries)",
       "inherits": "base",
       "toolchainFile": "${sourceDir}/cmake/toolchains/mingw-w64-x86_64.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "SOULFU_DEPS": "BUNDLED" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SOULFU_DEPS": "BUNDLED",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "wine"
+      }
     },
     {
       "name": "windows-x86",
       "displayName": "32-bit Windows (MinGW-w64 cross build, bundled libraries)",
       "inherits": "base",
       "toolchainFile": "${sourceDir}/cmake/toolchains/mingw-w64-i686.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "SOULFU_DEPS": "BUNDLED" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SOULFU_DEPS": "BUNDLED",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "wine"
+      }
     }
   ],
   "buildPresets": [
-    { "name": "release", "configurePreset": "release" },
-    { "name": "dev", "configurePreset": "dev" },
-    { "name": "asan", "configurePreset": "asan" },
-    { "name": "linux-i386", "configurePreset": "linux-i386" },
-    { "name": "windows-x64", "configurePreset": "windows-x64" },
-    { "name": "windows-x86", "configurePreset": "windows-x86" }
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "dev",
+      "configurePreset": "dev"
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan"
+    },
+    {
+      "name": "linux-i386",
+      "configurePreset": "linux-i386"
+    },
+    {
+      "name": "windows-x64",
+      "configurePreset": "windows-x64"
+    },
+    {
+      "name": "windows-x86",
+      "configurePreset": "windows-x86"
+    }
   ],
   "testPresets": [
     {
       "name": "base",
       "hidden": true,
-      "output": { "outputOnFailure": true }
+      "output": {
+        "outputOnFailure": true
+      }
     },
-    { "name": "release", "inherits": "base", "configurePreset": "release" },
-    { "name": "dev", "inherits": "base", "configurePreset": "dev" },
-    { "name": "asan", "inherits": "base", "configurePreset": "asan" }
+    {
+      "name": "release",
+      "inherits": "base",
+      "configurePreset": "release"
+    },
+    {
+      "name": "dev",
+      "inherits": "base",
+      "configurePreset": "dev"
+    },
+    {
+      "name": "asan",
+      "inherits": "base",
+      "configurePreset": "asan"
+    },
+    {
+      "name": "windows-x64",
+      "inherits": "base",
+      "configurePreset": "windows-x64"
+    },
+    {
+      "name": "windows-x86",
+      "inherits": "base",
+      "configurePreset": "windows-x86"
+    }
   ],
   "packagePresets": [
-    { "name": "release", "configurePreset": "release" },
-    { "name": "linux-i386", "configurePreset": "linux-i386" },
-    { "name": "windows-x64", "configurePreset": "windows-x64" },
-    { "name": "windows-x86", "configurePreset": "windows-x86" }
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "linux-i386",
+      "configurePreset": "linux-i386"
+    },
+    {
+      "name": "windows-x64",
+      "configurePreset": "windows-x64"
+    },
+    {
+      "name": "windows-x86",
+      "configurePreset": "windows-x86"
+    }
   ],
   "workflowPresets": [
     {
       "name": "release",
       "steps": [
-        { "type": "configure", "name": "release" },
-        { "type": "build", "name": "release" },
-        { "type": "test", "name": "release" },
-        { "type": "package", "name": "release" }
+        {
+          "type": "configure",
+          "name": "release"
+        },
+        {
+          "type": "build",
+          "name": "release"
+        },
+        {
+          "type": "test",
+          "name": "release"
+        },
+        {
+          "type": "package",
+          "name": "release"
+        }
       ]
     }
   ]

@@ -1,20 +1,36 @@
 name: CI
 
+# Every push and pull request builds and tests every platform and makes every
+# package. A push to master then replaces the rolling "latest" pre-release with
+# the new packages. There are no tagged releases.
+
 on:
   push:
-    # master is tested by the nightly workflow, which calls this one.
-    branches-ignore:
-      - master
   pull_request:
-  workflow_dispatch:
-  # Lets the nightly and release workflows run the tests before packaging.
-  workflow_call:
+
+# A newer push to the same branch or pull request cancels the older run, except
+# on master, so a publish is never cut off halfway.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+permissions:
+  contents: read
+
+env:
+  RETENTION_DAYS: 14
+
+# Every job skips pull requests from branches of this repository: the push of
+# the branch already ran the same checks. Pull requests from forks run normally.
 
 jobs:
-  test:
-    name: Build and test (Linux)
+  # ────────────────────────────────────────────────────────────────────────────
+  # Linux: release build, tool tests and headless smoke tests
+  # ────────────────────────────────────────────────────────────────────────────
+  linux:
+    name: Linux (release, tests)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
-
     steps:
       - uses: actions/checkout@v4
 
@@ -26,42 +42,287 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential \
-            cmake \
-            ninja-build \
-            pkg-config \
-            libsdl2-dev \
-            libogg-dev \
-            libvorbis-dev \
-            libjpeg-dev \
-            libgl-dev \
-            libgl1-mesa-dri \
-            xvfb \
-            xauth \
-            imagemagick
+            build-essential cmake ninja-build pkg-config \
+            libsdl2-dev libogg-dev libvorbis-dev libjpeg-dev libgl-dev \
+            libgl1-mesa-dri xvfb xauth imagemagick
 
-      - name: Build (release)
+      - name: Build
         run: |
           cmake --preset release
           cmake --build --preset release
 
-      - name: Test (release)
+      - name: Test
         run: ctest --preset release
 
-      - name: Build with sanitizers
+      - name: Upload smoke test logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-output-linux
+          path: build/release/test-output
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: ignore
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Linux: AddressSanitizer + UndefinedBehaviorSanitizer build and tests
+  # ────────────────────────────────────────────────────────────────────────────
+  asan:
+    name: Linux (sanitizers, tests)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out tool submodules
+        run: git submodule update --init --depth 1 ssc sdp slc
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsdl2-dev libogg-dev libvorbis-dev libjpeg-dev libgl-dev \
+            libgl1-mesa-dri xvfb xauth imagemagick
+
+      - name: Build
         run: |
           cmake --preset asan
           cmake --build --preset asan
 
-      - name: Test with sanitizers
+      - name: Test
         env:
           SOULFU_TIMEOUT: 600
         run: ctest --preset asan
 
-      - name: Upload logs and screenshots
+      - name: Upload smoke test logs and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-test-output
-          path: build/*/test-output
+          name: smoke-test-output-asan
+          path: build/asan/test-output
+          retention-days: ${{ env.RETENTION_DAYS }}
           if-no-files-found: ignore
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Windows: MinGW-w64 cross builds, installer and zip; 64-bit also runs the
+  # smoke tests under Wine
+  # ────────────────────────────────────────────────────────────────────────────
+  windows:
+    name: Windows (${{ matrix.arch }})
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            preset: windows-x64
+            toolchain: mingw-w64-x86_64
+            wine: true
+          - arch: x86
+            preset: windows-x86
+            toolchain: mingw-w64-i686
+            wine: false
+    steps:
+      # Full history, so the package version comes from git describe.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out tool submodules
+        run: git submodule update --init --depth 1 ssc sdp slc
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build mingw-w64 nsis
+
+      - name: Install Wine and test dependencies
+        if: matrix.wine
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            wine wine64 libgl1-mesa-dri xvfb xauth imagemagick
+
+      # SDL2, libogg, libvorbis and libjpeg-turbo are built on the first
+      # configure; reuse them while their recipe and the toolchain stay the same.
+      - name: Cache bundled libraries
+        uses: actions/cache@v4
+        with:
+          path: build/${{ matrix.preset }}/deps
+          key: ${{ matrix.preset }}-deps-${{ hashFiles('cmake/deps/CMakeLists.txt', format('cmake/toolchains/{0}.cmake', matrix.toolchain)) }}
+
+      - name: Build
+        run: |
+          cmake --preset ${{ matrix.preset }}
+          cmake --build --preset ${{ matrix.preset }}
+
+      - name: Test under Wine
+        if: matrix.wine
+        run: ctest --preset ${{ matrix.preset }}
+
+      - name: Package (installer and zip)
+        run: cpack --preset ${{ matrix.preset }}
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulfu-windows-${{ matrix.arch }}
+          path: |
+            build/${{ matrix.preset }}/packages/*.exe
+            build/${{ matrix.preset }}/packages/*.zip
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+      - name: Upload smoke test logs and screenshots
+        if: always() && matrix.wine
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-output-windows-${{ matrix.arch }}
+          path: build/${{ matrix.preset }}/test-output
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: ignore
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Linux packages, built on Debian bookworm so they run on older distributions
+  # ────────────────────────────────────────────────────────────────────────────
+  linux-packages:
+    name: Linux packages (${{ matrix.arch }})
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ matrix.runner }}
+    container: debian:bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            preset: release
+            libarch: ''
+            extra: ''
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            preset: release
+            libarch: ''
+            extra: ''
+          - arch: i386
+            runner: ubuntu-24.04
+            preset: linux-i386
+            libarch: ':i386'
+            extra: gcc-multilib
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out tool submodules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 ssc sdp slc
+
+      - name: Install build dependencies
+        run: |
+          if [ "${{ matrix.arch }}" = i386 ]; then dpkg --add-architecture i386; fi
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ${{ matrix.extra }} cmake ninja-build pkg-config dpkg-dev file \
+            libsdl2-dev${{ matrix.libarch }} libogg-dev${{ matrix.libarch }} \
+            libvorbis-dev${{ matrix.libarch }} libjpeg-dev${{ matrix.libarch }} \
+            libgl-dev${{ matrix.libarch }}
+
+      - name: Build
+        run: |
+          cmake --preset ${{ matrix.preset }} -DSOULFU_TESTS=OFF
+          cmake --build --preset ${{ matrix.preset }}
+
+      - name: Package (.deb and .tar.gz)
+        run: cpack --preset ${{ matrix.preset }}
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulfu-linux-${{ matrix.arch }}
+          path: |
+            build/${{ matrix.preset }}/packages/*.deb
+            build/${{ matrix.preset }}/packages/*.tar.gz
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Android: debug APK (arm64)
+  # ────────────────────────────────────────────────────────────────────────────
+  android:
+    name: Android (arm64)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out submodules
+        run: |
+          git submodule update --init --depth 1 ssc sdp slc \
+            android/app/src/main/cpp/SDL2 android/app/src/main/cpp/gl4es
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      # The runner image has the Android SDK and sets ANDROID_NDK_HOME to its
+      # preinstalled NDK, which build.gradle uses, so nothing big is downloaded.
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Name the APK
+        run: |
+          version=$(git describe --tags --match 'v[0-9]*' | sed -E 's/^v//; s/-([0-9]+)-(g[0-9a-f]+)$/+\1.\2/')
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/soulfu-${version}-android-arm64-debug.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulfu-android-arm64
+          path: dist/*.apk
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Replace the "latest" pre-release (pushes to master, after everything passed)
+  # ────────────────────────────────────────────────────────────────────────────
+  publish-latest:
+    name: Publish latest pre-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [linux, asan, windows, linux-packages, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: soulfu-*
+          merge-multiple: true
+          path: dist
+
+      # Deleting the release with its tag, then creating it again, moves the
+      # tag to this commit and drops the previous packages.
+      - name: Replace the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -l dist
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest dist/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Latest (master)" \
+            --notes "Automated build of ${GITHUB_SHA::7}, the latest commit on \`master\`. Replaced on every push. The Android APK is a debug build."

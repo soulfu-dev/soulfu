@@ -4,6 +4,12 @@ plugins {
 
 android {
     namespace 'com.game.soulfu'
+    // Use the NDK named by ANDROID_NDK_HOME when it is set (GitHub's runners set
+    // it to their preinstalled NDK); otherwise the Gradle plugin's default NDK.
+    def ndkHome = System.getenv('ANDROID_NDK_HOME')
+    if (ndkHome) {
+        ndkPath ndkHome
+    }
     compileSdk 34
 
     defaultConfig {
@@ -54,56 +60,22 @@ android {
 }
 
 task makeData(type: Exec) {
-    description = 'Compiles game scripts/languages and packages datafile.sdf into assets'
-
+    description = 'Builds datafile.sdf with the desktop CMake build (data tools and data only) and copies it into the assets'
     // Points to repository root: soulfu/
     workingDir "$projectDir/../.."
-
     commandLine 'bash', '-c', '''
         set -e
-        shopt -s nullglob
-
-        echo "==> Working Directory: $(pwd)"
-
-        # Verify required host build tools exist
-        for tool in make gcc g++; do
-            if ! command -v $tool &> /dev/null; then
+        for tool in cmake cc; do
+            if ! command -v $tool > /dev/null; then
                 echo "ERROR: '$tool' is not installed on your system."
                 exit 1
             fi
         done
-
-        # Build host binary tools
-        echo "==> Building host tools..."
-        make -C sdp CC=gcc CXX=g++
-        make -C slc CC=gcc CXX=g++
-        make -C ssc CC=gcc CXX=g++
-
-        chmod +x sdp/sdp slc/slc ssc/ssc
-
-        # Convert language files (*.txt -> datadir/*.LAN)
-        echo "==> Converting language files..."
-        for txt in language/*.txt; do
-            if [ -f "$txt" ]; then
-                filename=$(basename "$txt" .txt)
-                ./slc/slc --to-lan "$txt" -o "datadir/${filename}.LAN"
-            fi
-        done
-
-        # Compile scripts (*.SRC -> *.RUN)
-        echo "==> Compiling scripts..."
-        src_files=(datadir/*.SRC)
-        if [ ${#src_files[@]} -gt 0 ]; then
-            ./ssc/ssc -c -i datadir
-        fi
-
-        # Output datafile.sdf directly to android/app/src/main/assets
-        echo "==> Packaging assets into datafile.sdf..."
-        ASSETS_DIR="android/app/src/main/assets"
-        mkdir -p "$ASSETS_DIR"
-        ./sdp/sdp -p -n -i datadir -o "${ASSETS_DIR}/datafile.sdf"
-
-        echo "==> Assets built successfully!"
+        # Host build of ssc, sdp, slc and datafile.sdf; doesn't need SDL2 or the other game libraries.
+        cmake -S . -B build/android-data -DCMAKE_BUILD_TYPE=Release -DSOULFU_BUILD_GAME=OFF -DSOULFU_TESTS=OFF
+        cmake --build build/android-data --target data
+        mkdir -p android/app/src/main/assets
+        cp build/android-data/datafile.sdf android/app/src/main/assets/datafile.sdf
     '''
 }
 

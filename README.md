@@ -52,7 +52,9 @@ This builds the data tools (`ssc`, `sdp`, `slc`), compiles the scripts, packs `b
 | `linux-i386` | 32-bit x86 Linux on a 64-bit machine (needs the i386 libraries) |
 | `windows-x64`, `windows-x86` | Windows cross build with MinGW-w64; downloads and builds SDL2, libogg, libvorbis and libjpeg-turbo itself |
 
-`cmake --list-presets` lists them. Without presets, the usual `cmake -B build && cmake --build build` works too. The options are `SOULFU_DEVTOOL`, `SOULFU_SANITIZE`, `SOULFU_EXTRA_TOOLS`, `SOULFU_DEPS` (`SYSTEM` or `BUNDLED`) and `SOULFU_VERSION`.
+`cmake --list-presets` lists them. Without presets, the usual `cmake -B build && cmake --build build` works too. The options are `SOULFU_DEVTOOL`, `SOULFU_SANITIZE`, `SOULFU_EXTRA_TOOLS`, `SOULFU_DEPS` (`SYSTEM` or `BUNDLED`), `SOULFU_VERSION` and `SOULFU_BUILD_GAME` (`OFF` builds only the data tools and `datafile.sdf`; the Android build uses it).
+
+The game keeps its settings and saves in `~/.soulfu` (`%USERPROFILE%\.soulfu` on Windows). Set `SOULFU_HOME` to keep them somewhere else, for example next to a portable copy of the game.
 
 ### Packages
 ```sh
@@ -123,6 +125,17 @@ Clone the repository inside MSYS2, so script files keep Unix line endings. Copy 
 </details>
 
 <details>
+<summary>Android</summary>
+
+Check out the Android submodules (`git submodule update --init android/app/src/main/cpp/SDL2 android/app/src/main/cpp/gl4es`) and build with Gradle; it builds `datafile.sdf` with CMake first, so `cmake` and a host C compiler are needed too:
+```sh
+cd android
+./gradlew assembleDebug
+```
+Set `ANDROID_NDK_HOME` to build with a particular NDK; otherwise the Gradle plugin's default NDK is used.
+</details>
+
+<details>
 <summary>Nix / NixOS</summary>
 
 The flake provides a development shell with everything needed (`experimental-features = nix-command flakes` in `nix.conf`):
@@ -133,6 +146,12 @@ cmake --build --preset release
 ./build/release/soulfu
 ```
 </details>
+
+## Running the tests
+After building, run `ctest --preset release`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
+
+## Downloads and CI
+Every push and pull request is built and tested by [GitHub Actions](.github/workflows/ci.yml): Linux release and sanitizer builds with the tests, Windows 64- and 32-bit builds (the 64-bit one runs the smoke tests under Wine), Linux packages for amd64, arm64 and i386, and an Android debug APK. The packages of each run can be downloaded from its page for 14 days. Every push to `master` that passes replaces the [latest](../../releases/tag/latest) pre-release with its packages.
 
 ## What has been done till now?
 + Tools for handling **datafile.sdf** (the archive where all game data is stored) have been implemented. Maybe they are not of the highest quality, but they get work done. To be precise:
