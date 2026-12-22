@@ -1,474 +1,171 @@
-Menu Principal
-Cadres
-Joueur 
-Progrès
-Message
-Carte
-Statistiques
-Techniques
-Inventaire
-Matériel
-Livre
-Coffre
-Serrure
-Piège
-Jeu Local
-Jeu du Réseau
-Contrôles
-BUY ME
-Quittez
-Acceptez
-Continuez
-Revenez
-Achat
-Vendez
-24 Close !!!BAD!!!
-Réseau Cassé
-Dimensn:
-Couleur:
-Gamma  :
-Mode   :
-Fenêtre,Plein
-Son    :
-Musique:
-Texte  :
-Petit,Moyen,Grand,Enorme
-Note:  Vous devez recommencer après que
-       vous fassiez des changements...
-Vitesse:
-Entrée :
-Aucun,Clavier,Manette1,Manette2,Manette3,Manette4
-Gauche :
-Bouton 1,Bouton 2,Bouton 3,Bouton 4,Bouton 5,Bouton 6,Bouton 7,Bouton 8,Aucun
-Droite :
-Camera :
-Parlez :
-Invent.:
-Matéri.:
-Lent   :
-Rapide :
-Dégât:
-Magie:
-NVO:  
-Exp:
-MAX
-For:
-Vit:
-Int:
-Ver:
-Arg:
-Def:
-Lier...
-Tous droits réservés
-Ceinture
-Tête
-Cou
-Corps
-Dos
-Pieds
-Mains
-Gauche
-Droit
-Compassion:
-Persistance:
-Honneur:
-Foi:
-Courage:
-Camaraderie:
-Insigne de Compassion
-Insigne de Persistance
-Insigne d'Honneur
-Insigne de Foi
-Insigne de Courage  
-Insigne de Camaraderie
-Soldat
-Sorcier
-Guérisseuse
-G'nome
-Elfe
-Croyant
-D'warfe
-Hubbin
-92 Reserved
-93 Reserved
-94 Reserved
-95 Reserved
-96 Reserved
-97 Reserved
-98 Reserved
-99 Reserved
-100 Reserved
-101 Reserved
-102 Reserved
-103 Reserved
-104 Reserved
-105 Reserved
-106 Reserved
-107 Reserved
-Clavier
-109 GANDALFALFA a défait JIMBOBO!
-110 GANDALFALFA a été défait...
-111 GANDALFALFA a gagné un niveau!
-112 GANDALFALFA a gagné un Insigne de Vertu!
-113 GANDALFALFA baisse la tête...
-114 GANDALFALFA sourit...
-115 GANDALFALFA s'est endormi...
-116 GANDALFALFA est confondu!
-117 GANDALFALFA se sent malade!
-118 GANDALFALFA est aveugle!
-119 C'est GANDALFALFA, l'amnésique!
-120 GANDALFALFA se sent mieux!
-121 GANDALFALFA se sent puissant!
-122 GANDALFALFA se sent fatigué!
-123 Cela était dégoûtant...
-124 GANDALFALFA a toujours faim...
-125 GANDALFALFA n'a plus faim...
-126 GANDALFALFA s’est évanoui!
-127 GANDALFALFA ne peut pas lire l'écriture étrange...
-128 GANDALFALFA a achevé son jeûne.
-129 !!!BAD!!! FRENCH!!!  That item couldn't be equipped...
-130 !!!BAD!!! FRENCH!!!  TOO EXPENSIVE
-131 !!!BAD!!! FRENCH!!!  CANT BE SOLD
-132 GANDALFALFA ne peut pas manger la viande.
-133 Le panneau dit...
-134 Scellé Pour une Bonne Raison
-135 Halle des Contrefaçons
-136 Halle des Epées
-137 Halle des Statues
-138 Salle de Trône
-139 Salle d'Enigme
-140 Salle de Trésor
-141 Tour de Balise
-142 Le Haut Tribunal
-143 Bienvenu au Palais de Cendre
-144 Bienvenu au Palais de Glace
-145 Bienvenu au Palais d'Ombre
-146 La Tanière de Patron
-147 Se Garder du Dragon
-148 Attention: Champ de Mines
-149 Ne Regardez pas le Plafond
-150 Courez!
-151 Une Voie Seulement
-152 Il y a un Besoin de Chapeaux Durs dans ce Secteur
-153 Console de la Vanne
-154 Mécanisme de la Clé est Sous ce Panneau
-155 Mécanisme du Piège est Sous ce Panneau
-156 Capsule de Temps
-157 Prenez du Poids!
-158 Regardez Derrière le Statue
-159 Trésor Enterré
-160 Le Trésor est sur le Pilier
-161 Pris au Piège
-162 Non Pris au Piège
-163 Cet article est maudit!
-164 GANDALFALFA a désarmé un piège!
-165 GANDALFALFA a ouvert la serrure!
-166 GANDALFALFA a trouvé un secret!
-167 La porte est fermée à clé.
-168 Le coffre est fermé à clé.
-169 Réservé
-170 Réservé
-171 Réservé
-172 Réservé
-173 Réservé
-174 Réservé
-175 Réservé
-176 Réservé
-177 Réservé
-178 Réservé
-179 Réservé
-Charger le jeu
-Outils
-Remerciements
-Vous en voulez encore ?
-Soyez sympas !
-C'est gratuit !
-Meilleurs scores
-Défense de l'arête
-Défense contre les coups
-Défense contre le feu
-Défense de glace
-Défense Acide
-Défense Électrique
-JEU TERMINÉ
-RESPAWN PRÊT
-Acheter  (10$)
-Boutique
-Articles
-Tricher
-Armes
-Spécial
-Tête
-Corps
-Jambes
-Équipement
-Vertu
-Haut-parleurs inversés
-Rapide et laid
-Jolies ombres
-Jolie eau
-Lignes de terrain
-Lignes des personnages
-Mip Map
-Z Bit :
-Test
-Comment se passe la vidéo ?
-Temps restant : 
-Ça a l'air bien
-Sauvegarder le jeu
-Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
-!BE NICE !
-MERCI !
-Ce jeu est NICEWARE !  Pour débloquer
-la version complète, vous DEVEZ faire
-quelque chose de gentil pour quelqu'un d'autre.
-C'est la solution !  Tapez simplement la phrase
-ci-dessous et c'est parti...
-Mais voilà le piège !  Vous devez faire
-une bonne action à chaque fois que vous jouez
-jeu...
-Et parler de SoulFu à d'autres personnes
-pendant que vous y êtes !
- Joueurs en réseau
-Quitter le jeu
-Démarrer le jeu
-Tableau des meilleurs scores
-Nom
-Score
-Classe
-Faire pouf
-L'espoir a failli être perdu...  Presque...
-Ne peut pas sauver
-Vous avez vraiment arrêté ?
-Boutique de la souris
-Articles :
-ActionR :
-ActionL :
-Caméra
-Déplacer 
-249 Réservé
-250 Réservé
-251 Réservé
-252 Réservé
-253 Réservé
-254 Réservé
-255 Réservé
-256 Réservé
-257 Réservé
-258 Réservé
-259 Réservé
-"Tous les animaux sont égaux, mais certains sont plus égaux que d'autres." -George_Orwell
-"Les ruses et la trahison sont la pratique des imbéciles, qui n'ont pas le sens de l'honnêteté." -Benjamin_Franklin
-"Ceux qui votent ne décident de rien.  Ceux qui comptent les votes décident de tout."- Joseph Staline
-"En ces temps de tromperie universelle, dire la vérité devient un acte révolutionnaire." -George_Orwell
-"J'étais mentalement apte à porter des armes nucléaires, mais je ne suis pas mentalement apte à voir un OVNI."
-"Je l'ai écrit, jusqu'à ce qu'enfin il devienne, en longueur et en largeur, la grandeur que vous voyez."- John_Bunyan
-"NNous sommes des coupes, que l'on remplit constamment et silencieusement.  L'astuce consiste à savoir comment nous faire basculer et laisser sortir les belles choses."- Ray_Bradbury
-"La vie est comme un rouleau de papier toilette, plus il se rapproche de la fin, plus il va vite."- Andy_Rooney
-"Le meilleur remède contre l'insomnie est de dormir beaucoup."- W._C._Fields
-"Lorsque les gens laids font des visages bizarres, les gens bizarres gagnent les courses."- Lerry
-"Pour être durable, un gouvernement doit être juste."Ed_Leedskalnin
-"Les hommes deviennent souvent ce qu'ils croient être." - Mahatma_Gandhi
-"Etre le dernier homme sur la Lune est un honneur très douteux."- Gene_Cernan
-"Le corps dit ce que les mots ne peuvent pas dire." -Martha_Graham
-"Trust thyself ; every heart vibrates to that iron string."- Ralph_Waldo_Emerson
-"Faites toujours ce que vous avez peur de faire." -Ralph_Waldo_Emerson
-"Il n'est pas souhaitable de cultiver un respect pour la loi, mais plutôt pour le droit."- Henry_David_Thoreau
-"Si vous m'aviez dit il y a cinquante ans que je construirais mes activités avec le produit des cloches à vent, je vous aurais dit que vous étiez fou." -Paolo_Soleri
-"NNous n'héritons pas de la terre de nos parents, nous l'empruntons à nos enfants" -Proverbe kenyan
-"Mark my word : Une combinaison d'avion et de voiture arrive. Vous pouvez sourire. Mais il viendra..." - Henry_Ford
-"Vous ne pouvez pas compter sur vos yeux lorsque votre imagination n'est pas au point."- Mark_Twain
-"Si nous ne tentons pas l'absurde, nous ne pourrons pas réaliser l'impossible."- Albert_Einstein
-"Chaque génération se moque des anciennes modes, mais suit religieusement les nouvelles."- Henry_David_Thoreau
-"Les vêtements font l'homme. Les personnes nues ont peu ou pas d'influence sur la société."- Mark_Twain
-"L'auto-éducation est, je le crois fermement, le seul type d'éducation qui existe."- Isaac_Asimov
-"La vraie discipline consiste à dire non aux mauvaises opportunités." -Peter_Drucker
-"Les vrais tireurs d'élite ont toujours essayé d'éviter de sortir leurs armes."- Michael_Crichton
-"Vivez comme vous souhaiteriez avoir vécu lorsque vous mourrez."- Christian_Gellert
-288 Réservé
-289 Réservé
-290 Réservé
-291 Réservé
-292 Réservé
-293 Réservé
-294 Réservé
-295 Réservé
-296 Réservé
-297 Réservé
-298 Réservé
-299 Réservé
-300 Réservé
-301 Réservé
-302 Réservé
-303 Réservé
-304 Réservé
-305 Réservé
-306 Réservé
-307 Réservé
-308 Réservé
-309 Réservé
-Toutes vos bases nous appartiennent !
-Commencez à faire de l'exercice !
-Racecar s'écrit à l'envers, c'est Racecar !
-Essayez de jouer à la manière d'un ironman !
-L'alcool est mauvais pour la santé !
-Les bibliothèques, c'est amusant !
-La télévision est une perte de temps !
-Les prêts coûtent deux fois plus cher !
-N'utilise pas les cartes de crédit !
-Sois plus gentil avec papa et maman !
-Vas-y !  Invite-la à sortir !
-Changez toujours pour le mieux !
-Les jeux vidéo pourrissent le cerveau !
-Tu ne peux pas te lécher le coude !
-Mets ta ceinture et conduis LENTEMENT !
-Les chats sont meilleurs que les chiens !
-Les chiens sont meilleurs que les chats !
-Apprends à faire des RÊVES LUCIDES !
-Mange plus de fruits !
-Souris davantage !  Souriez MAINTENANT !
+# SoulFu phrases in French.  KEY = text, with the keys of ENGLISH.txt;
+# a missing key falls back to the English phrase.  See language/README.md.
 
-vide
-Audience
-Barrel
-Trapped Barrel
-Giant Bat
-Cave Bat
-Dungeon Bat
-Vampire Bat
-Button
-Eagle Eye
-Carrion Mage
-Feather Knight
-Tengu
-Chair
-Chest
-Chest Mimic
-Trapped Chest
-Metal Box
-G'nomish Copter
-Crate
-Trapped Crate
-Door
-Red Dragon
-Green Dragon
-Blue Dragon
-Black Dragon
-White Dragon
-Eye Bat
-Petriff Eye
-Sentinel
-Magic Eye
-FLYING WEAPON
-Stone Golem
-Iron Golem
-Crystal Golem
-G'nomish Juggernaut
-Gremlin
-Gremf
-Papa Gremf
-Mini Divil
-Grub Bug
-Puddle Bug
-Crimson Bug
-Dusk Bug
-Grub Mum
-Puddle Mum
-Crimson Mum
-Dusk Mum
-G'nomish Kart
-G'nomish Hedgehog
-Kitten
-Puppy
-Big 
-Lizzerman
-Stalker
-Naga
-Dragonman
-Lumpkin
-Goblin
-Impkin
-Divilkin
-Stone Lurker
-Mr. Stalagums
-Frostcicle
-Iron Spike
-Kidusa
-Gorgon
-Medusa
-Jivedusa
-G'nomish MiniGonne
-Mushi
-Ogre
-Ogre Shaman
-Frost Giant
-Fire Giant
-Player
-Porc
-O'ink-Hai
-Dark Warrior
-Dark Champion
-Great Rat
-Lab Rat
-Plague Rat
-Snow King Rat
-Roachie
-Slippergoo
-Snatcher
-Grippler
-ROW BOAT
-Skulton
-Reaper
-Bone Mage
-Lich King
-Slime
-Ooze
-Blob
-Cement
-Slimette
-Oozette
-Blobette
-Cemette
-Emerald Snake
-Dust Rattler
-Twister
-Spit Viper
-Squire
-Apprentice
-Gonner
-Statue
-Tangle Vines
-Impish 
-G'nomish 
-Tanke
-Recon
-Tranch
-Blue Recluse
-Blood Widow
-Spider Queen
-Tree
-Vine Mage
-Enchanter
-Summoner
-Warlock
-Noggindorf
-Watcher
-Observer
-Red Dragon Whelp
-Green Dragon Whelp
-Blue Dragon Whelp
-Black Dragon Whelp
-White Dragon Whelp
-WISP
-Ghost
-Haunt
-Wraithe
-Spork Wraithe
-Wuff
-Dire Wuff
-Winter Wuff
-Hot Dog
-Zombi
-Ghoul
-Mummy
-Ex Pharoh
+MAIN_MENU = Menu Principal
+SETTINGS = Cadres
+PLAYER = "Joueur "
+MAP = Carte
+LOCAL_GAME = Jeu Local
+NETWORK_GAME = Jeu du RÃ©seau
+CONTROLS = ContrÃ´les
+QUIT = Quittez
+SAVE_CHANGES = Acceptez
+CONTINUE = Continuez
+GO_BACK = Revenez
+CLOSE = 24 Close !!!BAD!!!
+SCREEN = Dimensn:
+COLORS = Couleur:
+WINDOW_MODES = FenÃªtre,Plein
+SOUND = Son    :
+MUSIC = Musique:
+SCALING = Texte  :
+SCALE_SIZES = Petit,Moyen,Grand,Enorme
+RESTART_NOTE_1 = Note:  Vous devez recommencer aprÃ¨s que
+RESTART_NOTE_2 = "       vous fassiez des changements..."
+DEVICE = EntrÃ©e :
+DEVICE_LIST = Aucun,Clavier,Manette1,Manette2,Manette3,Manette4
+LEFT = Gauche :
+RIGHT = Droite :
+HITS = DÃ©gÃ¢t:
+MANA = Magie:
+LEVEL = "NVO:  "
+STR = For:
+DEX = Vit:
+POINTS = Ver:
+STRENGTH = Arg:
+DEXTERITY = Def:
+INTELLIGENCE = Lier...
+ALL_RIGHTS_RESERVED = Tous droits rÃ©servÃ©s
+VIRTUE_DILLIGENCE = Persistance:
+VIRTUE_HONOR = Honneur:
+VIRTUE_FAITH = Foi:
+BADGE_COMPASSION = Insigne de Compassion
+BADGE_DILLIGENCE = Insigne de Persistance
+BADGE_HONOR = Insigne d'Honneur
+BADGE_FAITH = Insigne de Foi
+BADGE_COURAGE = "Insigne de Courage  "
+CLASS_SOLDIER = Soldat
+CLASS_WIZARD = Sorcier
+CLASS_HEALER = GuÃ©risseuse
+CLASS_ELF = Elfe
+CLASS_MYSTIC = Croyant
+CLASS_DWARF = D'warfe
+CLASS_JIVE = 107 Reserved
+KEYBOARD = Clavier
+LOAD_GAME = Charger le jeu
+TOOLS = Outils
+THANKS = Remerciements
+WANT_MORE = Vous en voulez encore ?
+BE_NICE = Soyez sympas !
+ITS_FREE = C'est gratuit !
+HIGH_SCORES = Meilleurs scores
+EDGE_DEFENSE = DÃ©fense de l'arÃªte
+BASH_DEFENSE = DÃ©fense contre les coups
+FIRE_DEFENSE = DÃ©fense contre le feu
+ICE_DEFENSE = DÃ©fense de glace
+ACID_DEFENSE = DÃ©fense Acide
+ELECTRIC_DEFENSE = DÃ©fense Ã‰lectrique
+GAME_OVER = JEU TERMINÃ‰
+RESPAWN_READY = RESPAWN PRÃŠT
+BUY_10 = Acheter \x07 (10$)
+SHOP = Boutique
+ITEMS = Articles
+CHEAT = Tricher
+WEAPONS = Armes
+SPECIAL = SpÃ©cial
+HEAD = TÃªte
+BODY = Corps
+LEGS = Jambes
+EQUIPMENT = Ã‰quipement
+VIRTUE = Vertu
+REVERSE_SPEAKERS = Haut-parleurs inversÃ©s
+FAST_AND_UGLY = Rapide et laid
+PRETTY_SHADOWS = Jolies ombres
+PRETTY_WATER = Jolie eau
+TERRAIN_LINES = Lignes de terrain
+CHARACTER_LINES = Lignes des personnages
+Z_BIT = Z Bit :
+TESTING = Test
+HOWS_THE_VIDEO = Comment se passe la vidÃ©o ?
+TIME_LEFT = "Temps restant : "
+LOOKS_GOOD = Ã‡a a l'air bien
+SAVE_GAME = Sauvegarder le jeu
+NICEWARE_TITLE = !BE NICE !
+NICEWARE_THANKS = MERCI !
+NICEWARE_1 = Ce jeu est NICEWARE !  Pour dÃ©bloquer
+NICEWARE_2 = la version complÃ¨te, vous DEVEZ faire
+NICEWARE_3 = quelque chose de gentil pour quelqu'un d'autre.
+NICEWARE_4 = C'est la solution !  Tapez simplement la phrase
+NICEWARE_5 = ci-dessous et c'est parti...
+NICEWARE_6 = Mais voilÃ  le piÃ¨ge !  Vous devez faire
+NICEWARE_7 = une bonne action Ã  chaque fois que vous jouez
+NICEWARE_8 = jeu...
+NICEWARE_9 = Et parler de SoulFu Ã  d'autres personnes
+NICEWARE_10 = pendant que vous y Ãªtes !
+NETWORK_PLAYERS = " Joueurs en rÃ©seau"
+EXIT_GAME = Quitter le jeu
+START_GAME = DÃ©marrer le jeu
+HIGH_SCORE_TABLE = Tableau des meilleurs scores
+NAME = Nom
+CLASS = Classe
+GO_POOF = Faire pouf
+HOPE_NEARLY_LOST = L'espoir a failli Ãªtre perdu...  Presque...
+CANT_SAVE = Ne peut pas sauver
+REALLY_QUIT = Vous avez vraiment arrÃªtÃ© ?
+MOUSE_SHOP = Boutique de la souris
+BIND_ITEMS = Articles :
+BIND_ACTION_RIGHT = ActionR :
+BIND_ACTION_LEFT = ActionL :
+BIND_CAMERA = CamÃ©ra
+BIND_MOVE = "DÃ©placer "
+HELPERS = 249 RÃ©servÃ©
+SKIP_INTRO = 259 RÃ©servÃ©
+QUOTE_1 = "Tous les animaux sont Ã©gaux, mais certains sont plus Ã©gaux que d'autres." -George_Orwell
+QUOTE_2 = "Les ruses et la trahison sont la pratique des imbÃ©ciles, qui n'ont pas le sens de l'honnÃªtetÃ©." -Benjamin_Franklin
+QUOTE_3 = "Ceux qui votent ne dÃ©cident de rien.  Ceux qui comptent les votes dÃ©cident de tout."- Joseph Staline
+QUOTE_4 = "En ces temps de tromperie universelle, dire la vÃ©ritÃ© devient un acte rÃ©volutionnaire." -George_Orwell
+QUOTE_5 = ""J'Ã©tais mentalement apte Ã  porter des armes nuclÃ©aires, mais je ne suis pas mentalement apte Ã  voir un OVNI.""
+QUOTE_6 = "Je l'ai Ã©crit, jusqu'Ã  ce qu'enfin il devienne, en longueur et en largeur, la grandeur que vous voyez."- John_Bunyan
+QUOTE_7 = "NNous sommes des coupes, que l'on remplit constamment et silencieusement.  L'astuce consiste Ã  savoir comment nous faire basculer et laisser sortir les belles choses."- Ray_Bradbury
+QUOTE_8 = "La vie est comme un rouleau de papier toilette, plus il se rapproche de la fin, plus il va vite."- Andy_Rooney
+QUOTE_9 = "Le meilleur remÃ¨de contre l'insomnie est de dormir beaucoup."- W._C._Fields
+QUOTE_10 = "Lorsque les gens laids font des visages bizarres, les gens bizarres gagnent les courses."- Lerry
+QUOTE_11 = "Pour Ãªtre durable, un gouvernement doit Ãªtre juste."Ed_Leedskalnin
+QUOTE_12 = "Les hommes deviennent souvent ce qu'ils croient Ãªtre." - Mahatma_Gandhi
+QUOTE_13 = "Etre le dernier homme sur la Lune est un honneur trÃ¨s douteux."- Gene_Cernan
+QUOTE_14 = "Le corps dit ce que les mots ne peuvent pas dire." -Martha_Graham
+QUOTE_15 = "Trust thyself ; every heart vibrates to that iron string."- Ralph_Waldo_Emerson
+QUOTE_16 = "Faites toujours ce que vous avez peur de faire." -Ralph_Waldo_Emerson
+QUOTE_17 = "Il n'est pas souhaitable de cultiver un respect pour la loi, mais plutÃ´t pour le droit."- Henry_David_Thoreau
+QUOTE_18 = "Si vous m'aviez dit il y a cinquante ans que je construirais mes activitÃ©s avec le produit des cloches Ã  vent, je vous aurais dit que vous Ã©tiez fou." -Paolo_Soleri
+QUOTE_19 = "NNous n'hÃ©ritons pas de la terre de nos parents, nous l'empruntons Ã  nos enfants" -Proverbe kenyan
+QUOTE_20 = "Mark my word : Une combinaison d'avion et de voiture arrive. Vous pouvez sourire. Mais il viendra..." - Henry_Ford
+QUOTE_21 = "Vous ne pouvez pas compter sur vos yeux lorsque votre imagination n'est pas au point."- Mark_Twain
+QUOTE_22 = "Si nous ne tentons pas l'absurde, nous ne pourrons pas rÃ©aliser l'impossible."- Albert_Einstein
+QUOTE_23 = "Chaque gÃ©nÃ©ration se moque des anciennes modes, mais suit religieusement les nouvelles."- Henry_David_Thoreau
+QUOTE_24 = "Les vÃªtements font l'homme. Les personnes nues ont peu ou pas d'influence sur la sociÃ©tÃ©."- Mark_Twain
+QUOTE_25 = "L'auto-Ã©ducation est, je le crois fermement, le seul type d'Ã©ducation qui existe."- Isaac_Asimov
+QUOTE_26 = "La vraie discipline consiste Ã  dire non aux mauvaises opportunitÃ©s." -Peter_Drucker
+QUOTE_27 = "Les vrais tireurs d'Ã©lite ont toujours essayÃ© d'Ã©viter de sortir leurs armes."- Michael_Crichton
+QUOTE_28 = "Vivez comme vous souhaiteriez avoir vÃ©cu lorsque vous mourrez."- Christian_Gellert
+TIP_1 = Toutes vos bases nous appartiennent !
+TIP_2 = Commencez Ã  faire de l'exercice !
+TIP_3 = Racecar s'Ã©crit Ã  l'envers, c'est Racecar !
+TIP_4 = Essayez de jouer Ã  la maniÃ¨re d'un ironman !
+TIP_5 = L'alcool est mauvais pour la santÃ© !
+TIP_6 = Les bibliothÃ¨ques, c'est amusant !
+TIP_7 = La tÃ©lÃ©vision est une perte de temps !
+TIP_8 = Les prÃªts coÃ»tent deux fois plus cher !
+TIP_9 = N'utilise pas les cartes de crÃ©dit !
+TIP_10 = Sois plus gentil avec papa et maman !
+TIP_11 = Vas-y !  Invite-la Ã  sortir !
+TIP_12 = Changez toujours pour le mieux !
+TIP_13 = Les jeux vidÃ©o pourrissent le cerveau !
+TIP_14 = Tu ne peux pas te lÃ©cher le coude !
+TIP_15 = Mets ta ceinture et conduis LENTEMENT !
+TIP_16 = Les chats sont meilleurs que les chiens !
+TIP_17 = Les chiens sont meilleurs que les chats !
+TIP_18 = Apprends Ã  faire des RÃŠVES LUCIDES !
+TIP_19 = Mange plus de fruits !
+TIP_20 = Souris davantage !  Souriez MAINTENANT !
+EMPTY = vide

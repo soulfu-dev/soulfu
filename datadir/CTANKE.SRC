@@ -185,13 +185,13 @@ int GetName()
 
   StringClear(NAME_STRING)
   if(impish)
-    StringAppend(NAME_STRING, StringLanguage(441), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_IMPISH), 256)
   else
-    StringAppend(NAME_STRING, StringLanguage(442), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_GNOMISH), 256)
   if(subtype == 0)
-    StringAppend(NAME_STRING, StringLanguage(443), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_TANKE), 256)
   else
-    StringAppend(NAME_STRING, StringLanguage(444), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_RECON), 256)
   STANDARD.NameAppendHits()
 
 //-----------------------------------------------------------------------

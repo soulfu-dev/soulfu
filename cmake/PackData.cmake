@@ -31,11 +31,21 @@ file(COPY "${DATADIR}/" DESTINATION "${STAGE}"
     PATTERN "*.LAN" EXCLUDE)
 
 
+# Languages (see language/README.md): ENGLISH.txt is the master list of keys, the
+# others are translations of it.  The keys become LANG_<KEY> defines in DEFINE.TXT.
 file(GLOB languages "${LANGDIR}/*.txt")
 foreach(txt IN LISTS languages)
     get_filename_component(name "${txt}" NAME_WE)
-    run_tool("Converting ${name}.txt" "${SLC}" --to-lan "${txt}" -o "${STAGE}/${name}.LAN")
+    if(name STREQUAL "ENGLISH")
+        run_tool("Converting ${name}.txt" "${SLC}" --to-lan "${txt}" -o "${STAGE}/${name}.LAN")
+    else()
+        run_tool("Converting ${name}.txt" "${SLC}" --to-lan "${txt}" --base "${LANGDIR}/ENGLISH.txt" -o "${STAGE}/${name}.LAN")
+    endif()
 endforeach()
+run_tool("Writing phrase numbers" "${SLC}" --defines "${LANGDIR}/ENGLISH.txt" -o "${STAGE}/LANGDEFS.tmp")
+file(READ "${STAGE}/LANGDEFS.tmp" langdefs)
+file(APPEND "${STAGE}/DEFINE.TXT" "${langdefs}")
+file(REMOVE "${STAGE}/LANGDEFS.tmp")
 
 # After the languages: ssc's link check looks for the files the scripts name, such as
 # ENGLISH.LAN.

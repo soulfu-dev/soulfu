@@ -66,28 +66,28 @@ Refresh()
 
 
   // Title bar (can't drag)
-  w = StringLength(StringLanguage(214))
+  w = StringLength(StringLanguage(LANG_TESTING))
   WindowBorder(FALSE, -w / 2.0, -2.85, w,  1, BORDER_TITLE)
-  WindowString(WHITE, 0.0, -0.1, StringLanguage(214))
+  WindowString(WHITE, 0.0, -0.1, StringLanguage(LANG_TESTING))
 
 
 
   // Main window
-  w = StringLength(StringLanguage(215))
+  w = StringLength(StringLanguage(LANG_HOWS_THE_VIDEO))
   WindowBorder(FALSE, -w / 2.0, -1.15, w, 4, BORDER_FULL)
-  WindowString(WHITE, 0.0, 0.0, StringLanguage(215))
+  WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_HOWS_THE_VIDEO))
   StringClear(String(0))
-  StringAppend(String(0), StringLanguage(216), 256)
+  StringAppend(String(0), StringLanguage(LANG_TIME_LEFT), 256)
   StringAppendNumber(String(0), (timer/60), 256)
   WindowString(RED, 0.0, 1.0, String(0))
 
 
   // Button images
   if(button_one < 250)
-    w = StringLength(StringLanguage(215))
+    w = StringLength(StringLanguage(LANG_HOWS_THE_VIDEO))
     button_one = WindowImage(0.0, 2.0, w, 2.0, "FILE:BUTTON.RGB", NULL, 0)
-    w = (w - StringLength(StringLanguage(217))) / 2.0
-    WindowString(WHITE, w, 2.5, StringLanguage(217))
+    w = (w - StringLength(StringLanguage(LANG_LOOKS_GOOD))) / 2.0
+    WindowString(WHITE, w, 2.5, StringLanguage(LANG_LOOKS_GOOD))
     count = SystemGet(SYS_MAINFRAMESKIP, 0, 0)
     i = 0
     while(i < count)
@@ -95,7 +95,7 @@ Refresh()
       i++
   else
     WindowImage(16.0, 4.0, -16.0, -2.0, "FILE:BUTTON.RGB", NULL, 0)
-    WindowString(WHITE, 3.2, 2.7, StringLanguage(217))
+    WindowString(WHITE, 3.2, 2.7, StringLanguage(LANG_LOOKS_GOOD))
     button_one--
 
 

@@ -28,7 +28,7 @@ Refresh()
   ypos = -45.0 + 6.0 * (SystemGet(SYS_WINDOWSCALE, 0, 0) / 600.0)
   WindowBorder(FALSE, -4.0, ypos, 9, 1, BORDER_FULL)
   old_slot = slot_load
-  slot = WindowMiniList(0.5, 0.0, 8, 12, slot, StringLanguage(219))
+  slot = WindowMiniList(0.5, 0.0, 8, 12, slot, StringLanguage(LANG_SAVE_SLOTS))
   slot_load = slot>>8
   
   if(slot_load != old_slot)
@@ -116,8 +116,8 @@ Refresh()
   WindowBorder(FALSE, -18.0, -1.0, 36, 2, BORDER_FULL)
 
   // Button images
-  button_one = ButtonImage(button_one, 0.0, 0.0, 18.0, 2.0, StringLanguage(1))  // Main Menu
-  button_two = ButtonImage(button_two, 18.0, 0.0, 18.0, 2.0, StringLanguage(180))  // Load Game
+  button_one = ButtonImage(button_one, 0.0, 0.0, 18.0, 2.0, StringLanguage(LANG_MAIN_MENU))  // Main Menu
+  button_two = ButtonImage(button_two, 18.0, 0.0, 18.0, 2.0, StringLanguage(LANG_LOAD_GAME))  // Load Game
   
 
 

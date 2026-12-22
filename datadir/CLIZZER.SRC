@@ -173,8 +173,8 @@ int GetName()
   big = self.eqcol01&1
   StringClear(NAME_STRING)
   if(big)
-    StringAppend(NAME_STRING, StringLanguage(383), 256)
-  StringAppend(NAME_STRING, StringLanguage(384 + subtype), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_BIG), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_LIZZERMAN + subtype), 256)
   STANDARD.NameAppendHits()
 
 //-----------------------------------------------------------------------

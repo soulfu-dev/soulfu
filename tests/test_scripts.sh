@@ -22,14 +22,23 @@ make_temp_dir
 STAGE="$TEST_TMP/stage"
 mkdir -p "$STAGE"
 find "$REPO_ROOT/datadir" -maxdepth 1 -type f ! -name '*.RUN' ! -name '*.LAN' -exec cp {} "$STAGE" \;
+ENGLISH="$REPO_ROOT/language/ENGLISH.txt"
 for txt in "$REPO_ROOT"/language/*.txt; do
     name=$(basename "$txt" .txt)
-    if ! "$SLC" --to-lan "$txt" -o "$STAGE/$name.LAN" > "$TEST_TMP/slc.log" 2>&1; then
+    base=()
+    [ "$name" = ENGLISH ] || base=(--base "$ENGLISH")
+    if ! "$SLC" --to-lan "$txt" "${base[@]}" -o "$STAGE/$name.LAN" > "$TEST_TMP/slc.log" 2>&1; then
         fail "slc could not convert $name.txt"
         cat "$TEST_TMP/slc.log"
         finish
     fi
 done
+if ! "$SLC" --defines "$ENGLISH" -o "$TEST_TMP/langdefs.txt" > "$TEST_TMP/slc.log" 2>&1; then
+    fail "slc could not write the phrase numbers"
+    cat "$TEST_TMP/slc.log"
+    finish
+fi
+cat "$TEST_TMP/langdefs.txt" >> "$STAGE/DEFINE.TXT"
 
 compile() {
     mkdir -p "$1"

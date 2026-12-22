@@ -5,7 +5,9 @@
 #   - The build's staging directory holds every datadir file unchanged, and
 #     unpacking datafile.sdf with sdp gives back exactly the staging directory
 #     (datadir plus the compiled .RUN and converted .LAN files).
-#   - Converting each language file to .LAN and back with slc gives the same text.
+#     DEFINE.TXT is staged with the LANG_<KEY> phrase numbers added at the end.
+#   - slc converts every language file, falls back to English for missing keys,
+#     maps text onto the game font and rejects bad files.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -37,7 +39,7 @@ compare_dirs() {
     local missing=0 changed=0 name extra
     for f in "$1"/*; do
         name=$(basename "$f")
-        case "$name" in *.RUN|*.LAN) [ "$1" = "$REPO_ROOT/datadir" ] && continue ;; esac
+        case "$name" in *.RUN|*.LAN|DEFINE.TXT) [ "$1" = "$REPO_ROOT/datadir" ] && continue ;; esac
         if [ ! -f "$2/$name" ]; then
             [ $missing -lt 5 ] && note "missing: $name"
             missing=$((missing + 1))
@@ -54,6 +56,13 @@ compare_dirs() {
 }
 
 compare_dirs "$REPO_ROOT/datadir" "$DATA_STAGE" "staging directory holds every datadir file, unchanged"
+define_size=$(wc -c < "$REPO_ROOT/datadir/DEFINE.TXT")
+if cmp -s -n "$define_size" "$REPO_ROOT/datadir/DEFINE.TXT" "$DATA_STAGE/DEFINE.TXT" \
+    && grep -q '^#define LANG_MAIN_MENU 1$' "$DATA_STAGE/DEFINE.TXT"; then
+    pass "staged DEFINE.TXT is datadir's with the LANG_ phrase numbers added"
+else
+    fail "staged DEFINE.TXT should be datadir's with the LANG_ phrase numbers added"
+fi
 compare_dirs "$DATA_STAGE" "$TEST_TMP/unpacked" "archive holds every staged file, unchanged"
 extra=$(comm -13 <(cd "$DATA_STAGE" && ls | LC_ALL=C sort) <(cd "$TEST_TMP/unpacked" && ls | LC_ALL=C sort))
 if [ -z "$extra" ]; then
@@ -70,26 +79,60 @@ else
 fi
 
 echo "slc (language converter)"
+ENGLISH="$REPO_ROOT/language/ENGLISH.txt"
 for txt in "$REPO_ROOT"/language/*.txt; do
     name=$(basename "$txt" .txt)
-    if "$SLC" --to-lan "$txt" -o "$TEST_TMP/$name.LAN" > /dev/null 2>&1 \
-        && "$SLC" --to-txt "$TEST_TMP/$name.LAN" -o "$TEST_TMP/$name.txt" > /dev/null 2>&1 \
-        && cmp -s "$txt" "$TEST_TMP/$name.txt"; then
-        pass "$name round-trips"
+    base=()
+    [ "$name" = ENGLISH ] || base=(--base "$ENGLISH")
+    if "$SLC" --to-lan "$txt" "${base[@]}" -o "$TEST_TMP/$name.LAN" > "$TEST_TMP/slc.log" 2>&1 \
+        && cmp -s "$TEST_TMP/$name.LAN" "$DATA_STAGE/$name.LAN"; then
+        pass "$name.txt converts, as staged ($(grep -o '[0-9]* untranslated' "$TEST_TMP/slc.log" || echo master))"
     else
-        fail "$name does not round-trip through .LAN"
+        fail "$name.txt does not convert to the staged $name.LAN"
+        grep ERROR "$TEST_TMP/slc.log" | head -5 | sed 's/^/        /'
     fi
 done
 
-echo "Language files"
-english_lines=$(wc -l < "$REPO_ROOT/language/ENGLISH.txt")
-for txt in "$REPO_ROOT"/language/*.txt; do
-    lines=$(wc -l < "$txt")
-    if [ "$lines" -eq "$english_lines" ]; then
-        pass "$(basename "$txt") has $lines lines, like ENGLISH.txt"
+# slc_case <description> <expected: ok|error> <master text> [<translation text>]
+slc_case() {
+    local description=$1 expected=$2
+    printf '%s\n' "$3" > "$TEST_TMP/case-master.txt"
+    if [ $# -ge 4 ]; then
+        printf '%s\n' "$4" > "$TEST_TMP/case-tr.txt"
+        "$SLC" --to-lan "$TEST_TMP/case-tr.txt" --base "$TEST_TMP/case-master.txt" -o "$TEST_TMP/case.LAN" > "$TEST_TMP/case.log" 2>&1
     else
-        fail "$(basename "$txt") has $lines lines but ENGLISH.txt has $english_lines (lines are matched by number)"
+        "$SLC" --to-lan "$TEST_TMP/case-master.txt" -o "$TEST_TMP/case.LAN" > "$TEST_TMP/case.log" 2>&1
     fi
-done
+    local status=$?
+    if { [ "$expected" = ok ] && [ $status -eq 0 ]; } || { [ "$expected" = error ] && [ $status -ne 0 ]; }; then
+        pass "$description"
+    else
+        fail "$description (exit code $status)"
+        sed 's/^/        /' "$TEST_TMP/case.log" | head -5
+    fi
+}
+# lan_phrases <file.LAN>: the phrases, one per line, as hex
+lan_phrases() {
+    "$SLC" --to-txt "$1" -o "$TEST_TMP/case-dump.txt" > /dev/null 2>&1
+    od -An -tx1 -v "$TEST_TMP/case-dump.txt" | tr -d ' \n'
+}
+
+slc_case "a key missing from the master is an error" error $'A = a' $'B = b'
+slc_case "a duplicate key is an error" error $'A = a\nA = b'
+slc_case "a character the font doesn't have is an error" error $'A = \xe2\x86\x92'
+slc_case "a phrase over its length limit is an error" error $'A[3] = abc' $'A = abcd'
+slc_case "a phrase within its length limit converts" ok $'A[3] = abc' $'A = abd'
+slc_case "a missing key falls back to the master" ok $'A = one\nB = two' $'B = deux'
+if [ "$(lan_phrases "$TEST_TMP/case.LAN")" = "$(printf 'one\ndeux\n' | od -An -tx1 -v | tr -d ' \n')" ]; then
+    pass "the fallback phrase is the master's"
+else
+    fail "the fallback phrase is not the master's"
+fi
+slc_case "accents and quotes map onto the font" ok $'A = "\xc3\x89t\xc3\xa9 \xc3\x84 \xc2\xbf\xc5\xbc \\x07 "'
+if [ "$(lan_phrases "$TEST_TMP/case.LAN")" = "$(printf 'Et\xe9 Ae \xbf\xd7 \x07 \n' | od -An -tx1 -v | tr -d ' \n')" ]; then
+    pass "accented capitals lose the accent, umlauts become Ae, Polish and Latin-1 letters keep their codes"
+else
+    fail "unexpected font codes: $(lan_phrases "$TEST_TMP/case.LAN")"
+fi
 
 finish

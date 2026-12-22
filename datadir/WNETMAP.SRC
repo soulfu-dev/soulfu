@@ -209,7 +209,7 @@ Refresh()
     if(timer > 1)
       StringAppendNumber(String(0), timer/60, 256)
     else
-      StringAppend(String(0), StringLanguage(25), 256)
+      StringAppend(String(0), StringLanguage(LANG_CLOSE), 256)
     button_eight = ButtonImage(button_eight, 0.0, 2.0, 20, 2, String(0))
     return 0
 
@@ -320,7 +320,7 @@ Refresh()
 
 
   // Title bar
-  TitleBar(FALSE, 0.0, -10.5, StringLanguage(16))
+  TitleBar(FALSE, 0.0, -10.5, StringLanguage(LANG_NETWORK_GAME))
 
 
   // Final selection window

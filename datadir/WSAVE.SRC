@@ -59,16 +59,16 @@ Refresh()
       GoPoof(POOF_SELF)
   
   //Window Setup
-  TitleBar(TRUE, 1.0, -8.0, StringLanguage(218))        
+  TitleBar(TRUE, 1.0, -8.0, StringLanguage(LANG_SAVE_GAME))        
   WindowBorder(FALSE, -5.0, -8.0, 12, 19, BORDER_FULL)
-  button_one = ButtonImage(button_one,1.0, 15.0, 10.0, 2.0, StringLanguage(218))
+  button_one = ButtonImage(button_one,1.0, 15.0, 10.0, 2.0, StringLanguage(LANG_SAVE_GAME))
   if(CHEAT)
-    button_two = ButtonImage(button_two,1.0, 17.0, 10.0, 2.0, StringLanguage(180))
+    button_two = ButtonImage(button_two,1.0, 17.0, 10.0, 2.0, StringLanguage(LANG_LOAD_GAME))
   else
-    button_two = ButtonImage(button_two,1.0, 17.0, 10.0, 2.0, StringLanguage(21))
+    button_two = ButtonImage(button_two,1.0, 17.0, 10.0, 2.0, StringLanguage(LANG_CONTINUE))
   
   //Setup Slot
-  slot = WindowMiniList(2.0, 0.5, 8, 12, slot, StringLanguage(219))
+  slot = WindowMiniList(2.0, 0.5, 8, 12, slot, StringLanguage(LANG_SAVE_SLOTS))
 
 
 //-----------------------------------------------------------------------

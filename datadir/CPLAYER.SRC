@@ -960,7 +960,7 @@ int FrameEvent()
 //-----------------------------------------------------------------------
 int GetName()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, StringLanguage(406), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_PLAYER), 256)
   STANDARD.NameAppendHits()
 
 //-----------------------------------------------------------------------

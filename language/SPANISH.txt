@@ -1,474 +1,169 @@
-Men˙ principal
-Ajustes
-Reproductor 
-ActualizaciÛn de
-Mensaje
-Mapa
-EstadÌsticas
-TÈcnicas
-Inventario
-Equipo
-Libro
-Pecho
-Bocallave
-Trampa
-Juego local
-Juego en red
-Controles
-CÛmprame
-Salir de
-Guardar cambios
-Continuar
-Volver atr·s
-Comprar
-Vender
-Cerrar
-Red rota
-Pantalla :
-Colores :
-Gamma :
-Modo :
-Ventana,Pantalla completa
-Sonido :
-M˙sica :
-Escala:
-PequeÒo,Mediano,Grande,Enorme
-Nota: Tendr· que reiniciar para que
-       algunos cambios funcionen...
-Velocidad :
-Dispositivo :
-Ninguno,Teclado,Joystk 1,Joystk 2,Joystk 3,Joystk 4
-Izquierda :
-BotÛn 1,BotÛn 2,BotÛn 3,BotÛn 4,BotÛn 5,BotÛn 6,BotÛn 7,BotÛn 8,Ninguno
-Derecha :
-C·mara :
-Hablar :
-Invent:
-Equip:
-Lento :
-R·pido :
-Impactos
-Mana:
-Nivel:
-Exp:
-Montura:
-Str:
-Dex:
-Int:
-Puntos:
-Fuerza:
-Destreza:
-Inteligencia:
-Todos los derechos reservados
-RiÒonera
-Cabeza
-Cuello
-Cuerpo
-Espalda
-Pies
-Manos
-Izquierda
-Derecha
-CompasiÛn:
-Dilligencia:
-Honor:
-Fe:
-ValentÌa:
-CompaÒerismo:
-Insignia de la CompasiÛn
-Insignia de la Dilligencia
-Insignia de Honor
-Insignia de la Fe
-Insignia del Valor
-Insignia del compaÒerismo
-Soldado
-Mago
-Sanador
-G'nome
-Elfo
-MÌstico
-D'warf
-Hubbin
-92 Reservado
-93 Reservado
-94 Reservado
-95 Reservado
-96 Reservado
-97 Reservado
-98 Reservado
-99 Reservado
-100 Reservado
-101 Reservado
-102 Reservado
-103 Reservado
-104 Reservado
-105 Reservado
-106 Reservado
-107 Reservado
-Teclado
-109 GANDALF derrotÛ a JIMBOBO
-110 GANDALF fue derrotado
-111 Gandalf subiÛ de nivel
-112 Gandalf ganÛ una insignia de virtud
-113 Gandalf se siente mal por hacer eso...
-114 Gandalf disfrutÛ demasiado con eso...
-115 Gandalf se quedÛ dormido...
-116 Gandalf est· confuso
-117 Gandalf se siente mal
-118 Gandalf est· ciego
-119 Gandalf no recuerda nada
-120 Gandalf se siente mejor
-121 Gandalf se siente poderoso
-122 Gandalf se siente cansado
-123 Eso no sabÌa demasiado bien...
-124 Gandalf a˙n tiene hambre...
-125 Gandalf ya no tiene hambre...
-126 °Gandalf se ha desmayado!
-127 Gandalf no puede leer la extraÒa escritura...
-128 Gandalf ha completado su ayuno...
-129 Ese objeto no puede ser equipado...
-130 Ese objeto es demasiado caro...
-131 Ese objeto no se puede vender...
-132 Gandalf no puede comer carne...
-133 El cartel dice...
-134 Sellado por una buena razÛn
-135 Sala de los MÌmicos
-136 Sala de las Espadas
-137 Sala de las Estatuas
-138 Sala del Trono 
-139 Sala de los Puzzles
-140 Sala del Tesoro
-141 Torre del Faro
-142 El Tribunal Supremo
-143 Bienvenido al Palacio de Ceniza
-144 Bienvenido al Palacio de Hielo
-145 Bienvenido al Palacio de las Sombras
-146 C·mara del Jefe
-147 Cuidado con el DragÛn
-148 Peligro  Campo de minas
-149 No mires hacia arriba
-150 °Corre!
-151 Un solo sentido
-152 Cascos requeridos en esta ·rea
-153 Controles de la compuerta de inundaciÛn
-154 Mecanismo de llave bajo esta seÒal
-155 Mecanismo de trampa situado bajo este panel
-156 Lugar de descanso de la c·psula del tiempo
-157 Este panel necesita m·s peso
-158 Mira detr·s de la estatua
-159 Tesoro enterrado
-160 El tesoro est· encima del pilar
-161 Atrapado
-162 No atrapado
-163 Ese objeto est· maldito
-164 Gandalf activÛ una trampa
-165 Gandalf forzÛ la cerradura
-166 Gandalf ha encontrado un secreto
-167 La puerta est· cerrada
-168 El cofre est· cerrado
-169 Reservado
-170 Reservado
-171 Reservado
-172 Reservado
-173 Reservado
-174 Reservado
-175 Reservado
-176 Reservado
-177 Reservado
-178 Reservado
-179 Reservado
-Cargar Juego
-Herramientas
-Gracias
-øQuieres m·s?
-°SÈ amable!
-°Es gratis!
-Puntuaciones altas
-Defensa de bordes
-Defensa Bash
-Defensa Fuego
-Defensa de Hielo
-Defensa ¡cido
-Defensa ElÈctrica
-FIN DEL JUEGO
-RESPAWN LISTO
-Comprar  ($10)
-Comprar
-ArtÌculos
-Trampa
-Armas
-Especial
-Cabeza
-Cuerpo
-Piernas
-Equipamiento
-Virtud
-Altavoces invertidos
-R·pido y Feo
-Sombras bonitas
-Agua bonita
-LÌneas del terreno
-LÌneas de personajes
-Mapa Mip
-Z Bit :
-Probando
-øCÛmo va el vÌdeo?
-Tiempo restante: 
-Se ve bien
-Guardar Juego
-Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
-°SE AMABLE!
-°GRACIAS!
-°Este juego es NICEWARE!  Para desbloquear
-la versiÛn completa, DEBES hacer
-algo bueno por otra persona.
-AsÌ de f·cil.  SÛlo tienes que escribir la frase
-de abajo y ya est·...
-°AquÌ est· el truco!  Tienes que hacer
-una buena acciÛn cada vez que juegues al
-juego...
-Y hablar a otros sobre SoulFu
-de paso.
- Jugadores en red
-Salir del juego
-Empezar partida
-Tabla de puntuaciones
-Nombre
-PuntuaciÛn
-Clase
-Go Poof
-Y casi se pierde la esperanza...  Casi...
-Cant Save
-øDe verdad renunciar?
-Tienda Mouse
-ArtÌculos:
-ActionR:
-AcciÛnL:
-C·mara
-Mover 
-249 Reservado
-250 Reservado
-251 Reservado
-252 Reservado
-253 Reservado
-254 Reservado
-255 Reservado
-256 Reservado
-257 Reservado
-258 Reservado
-259 Reservado
-"Todos los animales son iguales, pero algunos son m·s iguales que otros."
-"Los trucos y la traiciÛn son la pr·ctica de los tontos, que no tienen el sentido com˙n de ser honestos." -Benjamin_Franklin
-"Los que emiten los votos no deciden nada.  Los que cuentan los votos lo deciden todo." -Josef_Stalin
-"En tiempos de engaÒo universal, decir la verdad se convierte en un acto revolucionario."
-"Yo era mentalmente apto para llevar armas nucleares, pero no lo soy si veo un OVNI."
-"Lo escribÌ, hasta que al final llegÛ a ser, a lo largo y a lo ancho, lo grande que ves."
-"Somos copas, que se llenan constante y silenciosamente.  El truco est· en saber cÛmo volcarnos y dejar salir las cosas bellas." -Ray_Bradbury
-"La vida es como un rollo de papel higiÈnico, cuanto m·s se acerca al final, m·s r·pido se va." -Andy_Rooney
-"La mejor cura para el insomnio es dormir mucho."
-"Cuando la gente fea pone caras raras, la gente rara gana carreras." -Lerry
-"Para ser duradero, el gobierno tiene que ser justo."
-"Los hombres a menudo se convierten en lo que creen que son."
-"Ser el ˙ltimo hombre en la Luna es un honor muy dudoso." -Gene_Cernan
-"El cuerpo dice lo que las palabras no pueden." -Martha_Graham
-"ConfÌa en ti mismo; cada corazÛn vibra con esa cuerda de hierro."
-"Siempre haz lo que temes hacer." -Ralph_Waldo_Emerson
-"No es deseable cultivar el respeto por la ley, tanto como por el derecho."
-"Si me hubieras dicho hace cincuenta aÒos que construirÌa mis actividades con las ganancias de las campanas de viento, te habrÌa dicho que estabas loco."
-"No heredamos la tierra de nuestros padres, la tomamos prestada de nuestros hijos" -Kenyan_Proverb
-"Observa mi palabra: Una combinaciÛn de aviÛn y automÛvil est· llegando. Puede que sonrÌas. Pero llegar·..." -Henry_Ford
-"No puedes depender de tus ojos cuando tu imaginaciÛn est· desenfocada." -Mark_Twain
-"A menos que intentemos lo absurdo, no podremos conseguir lo imposible."
-"Cada generaciÛn se rÌe de las viejas modas, pero sigue religiosamente las nuevas." -Henry_David_Thoreau
-"La ropa hace al hombre. La gente desnuda tiene poca o ninguna influencia en la sociedad." -Mark_Twain
-"Creo firmemente que la autoeducaciÛn es el ˙nico tipo de educaciÛn que existe."
-"La verdadera disciplina consiste en decir no a las oportunidades equivocadas." -Peter_Drucker
-"Los verdaderos pistoleros siempre intentaban evitar sacar sus pistolas." -Michael_Crichton
-"Vive como desearÌas haber vivido cuando estÈs muriendo." -Christian_Gellert
-288 Reservado
-289 Reservado
-290 Reservado
-291 Reservado
-292 Reservado
-293 Reservado
-294 Reservado
-295 Reservado
-296 Reservado
-297 Reservado
-298 Reservado
-299 Reservado
-300 Reservado
-301 Reservado
-302 Reservado
-303 Reservado
-304 Reservado
-305 Reservado
-306 Reservado
-307 Reservado
-308 Reservado
-309 Reservado
-°Toda tu base nos pertenece!
-°Comiencen a ejercitarse!
-°Racecar deletreado al revÈs es Racecar!
-Intenta jugar al estilo Ironman.
-°El alcohol es malo para ti!
-°Las bibliotecas son divertidas!
-La televisiÛn es una pÈrdida de tiempo.
-°Los prÈstamos cuestan el doble!
-°AlÈjate de las tarjetas de crÈdito!
-°SÈ m·s amable con mam· y pap·!
-°Adelante!  °InvÌtala a salir!
-°Cambia siempre a mejor!
-°Los videojuegos te pudren el cerebro!
-°No puedes chuparte el codo!
-°Ponte el cinturÛn de seguridad y conduce DESPACIO!
-°Los gatos son mejores que los perros!
-°Los perros son mejores que los gatos!
-°Aprende a SO—AR LUCIDO!
-°Come m·s fruta!
-°SonrÌe m·s!  °SonrÌe AHORA!
+# SoulFu phrases in Spanish.  KEY = text, with the keys of ENGLISH.txt;
+# a missing key falls back to the English phrase.  See language/README.md.
 
-vacÌo
-Audience
-Barrel
-Trapped Barrel
-Giant Bat
-Cave Bat
-Dungeon Bat
-Vampire Bat
-Button
-Eagle Eye
-Carrion Mage
-Feather Knight
-Tengu
-Chair
-Chest
-Chest Mimic
-Trapped Chest
-Metal Box
-G'nomish Copter
-Crate
-Trapped Crate
-Door
-Red Dragon
-Green Dragon
-Blue Dragon
-Black Dragon
-White Dragon
-Eye Bat
-Petriff Eye
-Sentinel
-Magic Eye
-FLYING WEAPON
-Stone Golem
-Iron Golem
-Crystal Golem
-G'nomish Juggernaut
-Gremlin
-Gremf
-Papa Gremf
-Mini Divil
-Grub Bug
-Puddle Bug
-Crimson Bug
-Dusk Bug
-Grub Mum
-Puddle Mum
-Crimson Mum
-Dusk Mum
-G'nomish Kart
-G'nomish Hedgehog
-Kitten
-Puppy
-Big 
-Lizzerman
-Stalker
-Naga
-Dragonman
-Lumpkin
-Goblin
-Impkin
-Divilkin
-Stone Lurker
-Mr. Stalagums
-Frostcicle
-Iron Spike
-Kidusa
-Gorgon
-Medusa
-Jivedusa
-G'nomish MiniGonne
-Mushi
-Ogre
-Ogre Shaman
-Frost Giant
-Fire Giant
-Player
-Porc
-O'ink-Hai
-Dark Warrior
-Dark Champion
-Great Rat
-Lab Rat
-Plague Rat
-Snow King Rat
-Roachie
-Slippergoo
-Snatcher
-Grippler
-ROW BOAT
-Skulton
-Reaper
-Bone Mage
-Lich King
-Slime
-Ooze
-Blob
-Cement
-Slimette
-Oozette
-Blobette
-Cemette
-Emerald Snake
-Dust Rattler
-Twister
-Spit Viper
-Squire
-Apprentice
-Gonner
-Statue
-Tangle Vines
-Impish 
-G'nomish 
-Tanke
-Recon
-Tranch
-Blue Recluse
-Blood Widow
-Spider Queen
-Tree
-Vine Mage
-Enchanter
-Summoner
-Warlock
-Noggindorf
-Watcher
-Observer
-Red Dragon Whelp
-Green Dragon Whelp
-Blue Dragon Whelp
-Black Dragon Whelp
-White Dragon Whelp
-WISP
-Ghost
-Haunt
-Wraithe
-Spork Wraithe
-Wuff
-Dire Wuff
-Winter Wuff
-Hot Dog
-Zombi
-Ghoul
-Mummy
-Ex Pharoh
+MAIN_MENU = Men√∫ principal
+SETTINGS = Ajustes
+PLAYER = "Reproductor "
+MESSAGE = Mensaje
+MAP = Mapa
+LOCAL_GAME = Juego local
+NETWORK_GAME = Juego en red
+CONTROLS = Controles
+QUIT = Salir de
+SAVE_CHANGES = Guardar cambios
+CONTINUE = Continuar
+GO_BACK = Volver atr√°s
+CLOSE = Cerrar
+SCREEN = Pantalla :
+COLORS = Colores :
+MODE = Modo :
+WINDOW_MODES = Ventana,Pantalla completa
+SOUND = Sonido :
+MUSIC = M√∫sica :
+SCALING = Escala:
+SCALE_SIZES = Peque√±o,Mediano,Grande,Enorme
+RESTART_NOTE_1 = Nota: Tendr√° que reiniciar para que
+RESTART_NOTE_2 = "       algunos cambios funcionen..."
+DEVICE = Dispositivo :
+DEVICE_LIST = Ninguno,Teclado,Joystk 1,Joystk 2,Joystk 3,Joystk 4
+LEFT = Izquierda :
+RIGHT = Derecha :
+HITS = Impactos
+LEVEL = Nivel:
+POINTS = Puntos:
+STRENGTH = Fuerza:
+DEXTERITY = Destreza:
+INTELLIGENCE = Inteligencia:
+ALL_RIGHTS_RESERVED = Todos los derechos reservados
+VIRTUE_COMPASSION = Compasi√≥n:
+VIRTUE_DILLIGENCE = Dilligencia:
+VIRTUE_FAITH = Fe:
+VIRTUE_COURAGE = Valent√≠a:
+BADGE_COMPASSION = Insignia de la Compasi√≥n
+BADGE_DILLIGENCE = Insignia de la Dilligencia
+BADGE_HONOR = Insignia de Honor
+BADGE_FAITH = Insignia de la Fe
+BADGE_COURAGE = Insignia del Valor
+CLASS_SOLDIER = Soldado
+CLASS_WIZARD = Mago
+CLASS_HEALER = Sanador
+CLASS_ELF = Elfo
+CLASS_MYSTIC = M√≠stico
+CLASS_JIVE = 107 Reservado
+KEYBOARD = Teclado
+LOAD_GAME = Cargar Juego
+TOOLS = Herramientas
+THANKS = Gracias
+WANT_MORE = ¬øQuieres m√°s?
+BE_NICE = ¬°S√© amable!
+ITS_FREE = ¬°Es gratis!
+HIGH_SCORES = Puntuaciones altas
+EDGE_DEFENSE = Defensa de bordes
+BASH_DEFENSE = Defensa Bash
+FIRE_DEFENSE = Defensa Fuego
+ICE_DEFENSE = Defensa de Hielo
+ACID_DEFENSE = Defensa √Åcido
+ELECTRIC_DEFENSE = Defensa El√©ctrica
+GAME_OVER = FIN DEL JUEGO
+RESPAWN_READY = RESPAWN LISTO
+BUY_10 = Comprar \x07 ($10)
+SHOP = Comprar
+ITEMS = Art√≠culos
+CHEAT = Trampa
+WEAPONS = Armas
+SPECIAL = Especial
+HEAD = Cabeza
+BODY = Cuerpo
+LEGS = Piernas
+EQUIPMENT = Equipamiento
+VIRTUE = Virtud
+REVERSE_SPEAKERS = Altavoces invertidos
+FAST_AND_UGLY = R√°pido y Feo
+PRETTY_SHADOWS = Sombras bonitas
+PRETTY_WATER = Agua bonita
+TERRAIN_LINES = L√≠neas del terreno
+CHARACTER_LINES = L√≠neas de personajes
+MIP_MAP = Mapa Mip
+Z_BIT = Z Bit :
+TESTING = Probando
+HOWS_THE_VIDEO = ¬øC√≥mo va el v√≠deo?
+TIME_LEFT = "Tiempo restante: "
+LOOKS_GOOD = Se ve bien
+SAVE_GAME = Guardar Juego
+NICEWARE_TITLE = ¬°SE AMABLE!
+NICEWARE_THANKS = ¬°GRACIAS!
+NICEWARE_1 = ¬°Este juego es NICEWARE!  Para desbloquear
+NICEWARE_2 = la versi√≥n completa, DEBES hacer
+NICEWARE_3 = algo bueno por otra persona.
+NICEWARE_4 = As√≠ de f√°cil.  S√≥lo tienes que escribir la frase
+NICEWARE_5 = de abajo y ya est√°...
+NICEWARE_6 = ¬°Aqu√≠ est√° el truco!  Tienes que hacer
+NICEWARE_7 = una buena acci√≥n cada vez que juegues al
+NICEWARE_8 = juego...
+NICEWARE_9 = Y hablar a otros sobre SoulFu
+NICEWARE_10 = de paso.
+NETWORK_PLAYERS = " Jugadores en red"
+EXIT_GAME = Salir del juego
+START_GAME = Empezar partida
+HIGH_SCORE_TABLE = Tabla de puntuaciones
+NAME = Nombre
+SCORE = Puntuaci√≥n
+CLASS = Clase
+HOPE_NEARLY_LOST = Y casi se pierde la esperanza...  Casi...
+REALLY_QUIT = ¬øDe verdad renunciar?
+MOUSE_SHOP = Tienda Mouse
+BIND_ITEMS = Art√≠culos:
+BIND_ACTION_LEFT = Acci√≥nL:
+BIND_CAMERA = C√°mara
+BIND_MOVE = "Mover "
+HELPERS = 249 Reservado
+SKIP_INTRO = 259 Reservado
+QUOTE_1 = ""Todos los animales son iguales, pero algunos son m√°s iguales que otros.""
+QUOTE_2 = "Los trucos y la traici√≥n son la pr√°ctica de los tontos, que no tienen el sentido com√∫n de ser honestos." -Benjamin_Franklin
+QUOTE_3 = "Los que emiten los votos no deciden nada.  Los que cuentan los votos lo deciden todo." -Josef_Stalin
+QUOTE_4 = ""En tiempos de enga√±o universal, decir la verdad se convierte en un acto revolucionario.""
+QUOTE_5 = ""Yo era mentalmente apto para llevar armas nucleares, pero no lo soy si veo un OVNI.""
+QUOTE_6 = ""Lo escrib√≠, hasta que al final lleg√≥ a ser, a lo largo y a lo ancho, lo grande que ves.""
+QUOTE_7 = "Somos copas, que se llenan constante y silenciosamente.  El truco est√° en saber c√≥mo volcarnos y dejar salir las cosas bellas." -Ray_Bradbury
+QUOTE_8 = "La vida es como un rollo de papel higi√©nico, cuanto m√°s se acerca al final, m√°s r√°pido se va." -Andy_Rooney
+QUOTE_9 = ""La mejor cura para el insomnio es dormir mucho.""
+QUOTE_10 = "Cuando la gente fea pone caras raras, la gente rara gana carreras." -Lerry
+QUOTE_11 = ""Para ser duradero, el gobierno tiene que ser justo.""
+QUOTE_12 = ""Los hombres a menudo se convierten en lo que creen que son.""
+QUOTE_13 = "Ser el √∫ltimo hombre en la Luna es un honor muy dudoso." -Gene_Cernan
+QUOTE_14 = "El cuerpo dice lo que las palabras no pueden." -Martha_Graham
+QUOTE_15 = ""Conf√≠a en ti mismo; cada coraz√≥n vibra con esa cuerda de hierro.""
+QUOTE_16 = "Siempre haz lo que temes hacer." -Ralph_Waldo_Emerson
+QUOTE_17 = ""No es deseable cultivar el respeto por la ley, tanto como por el derecho.""
+QUOTE_18 = ""Si me hubieras dicho hace cincuenta a√±os que construir√≠a mis actividades con las ganancias de las campanas de viento, te habr√≠a dicho que estabas loco.""
+QUOTE_19 = "No heredamos la tierra de nuestros padres, la tomamos prestada de nuestros hijos" -Kenyan_Proverb
+QUOTE_20 = "Observa mi palabra: Una combinaci√≥n de avi√≥n y autom√≥vil est√° llegando. Puede que sonr√≠as. Pero llegar√°..." -Henry_Ford
+QUOTE_21 = "No puedes depender de tus ojos cuando tu imaginaci√≥n est√° desenfocada." -Mark_Twain
+QUOTE_22 = ""A menos que intentemos lo absurdo, no podremos conseguir lo imposible.""
+QUOTE_23 = "Cada generaci√≥n se r√≠e de las viejas modas, pero sigue religiosamente las nuevas." -Henry_David_Thoreau
+QUOTE_24 = "La ropa hace al hombre. La gente desnuda tiene poca o ninguna influencia en la sociedad." -Mark_Twain
+QUOTE_25 = ""Creo firmemente que la autoeducaci√≥n es el √∫nico tipo de educaci√≥n que existe.""
+QUOTE_26 = "La verdadera disciplina consiste en decir no a las oportunidades equivocadas." -Peter_Drucker
+QUOTE_27 = "Los verdaderos pistoleros siempre intentaban evitar sacar sus pistolas." -Michael_Crichton
+QUOTE_28 = "Vive como desear√≠as haber vivido cuando est√©s muriendo." -Christian_Gellert
+TIP_1 = ¬°Toda tu base nos pertenece!
+TIP_2 = ¬°Comiencen a ejercitarse!
+TIP_3 = ¬°Racecar deletreado al rev√©s es Racecar!
+TIP_4 = Intenta jugar al estilo Ironman.
+TIP_5 = ¬°El alcohol es malo para ti!
+TIP_6 = ¬°Las bibliotecas son divertidas!
+TIP_7 = La televisi√≥n es una p√©rdida de tiempo.
+TIP_8 = ¬°Los pr√©stamos cuestan el doble!
+TIP_9 = ¬°Al√©jate de las tarjetas de cr√©dito!
+TIP_10 = ¬°S√© m√°s amable con mam√° y pap√°!
+TIP_11 = ¬°Adelante!  ¬°Inv√≠tala a salir!
+TIP_12 = ¬°Cambia siempre a mejor!
+TIP_13 = ¬°Los videojuegos te pudren el cerebro!
+TIP_14 = ¬°No puedes chuparte el codo!
+TIP_15 = ¬°Ponte el cintur√≥n de seguridad y conduce DESPACIO!
+TIP_16 = ¬°Los gatos son mejores que los perros!
+TIP_17 = ¬°Los perros son mejores que los gatos!
+TIP_18 = ¬°Aprende a SO√ëAR LUCIDO!
+TIP_19 = ¬°Come m√°s fruta!
+TIP_20 = ¬°Sonr√≠e m√°s!  ¬°Sonr√≠e AHORA!
+EMPTY = vac√≠o

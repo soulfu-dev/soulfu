@@ -48,7 +48,7 @@ Refresh()
 
   // Figure out how big to make the bubble...
   StringClear(String(0))
-  StringAppend(String(0), StringLanguage(309 + message), 256)
+  StringAppend(String(0), StringLanguage(LANG_TIP_0 + message), 256)
 
   size = StringLength(String(0))
 

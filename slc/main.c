@@ -1,14 +1,33 @@
-#include <stdio.h>
-#include <string.h>
+// SoulFu LANguage converter.
+//
+// Language source files (language/*.txt) are UTF-8 text with one phrase per line:
+//
+//     # comment
+//     KEY = text
+//     KEY = "text with spaces at either end "
+//
+// ENGLISH.txt is the master list: a key's phrase number is its position in that file
+// (from 1).  A translation has the same keys in any order; a key it leaves out falls
+// back to the English phrase.  The game's .LAN files hold the phrases by number, in the
+// game font's 8-bit codes (see the character table below).  See language/README.md
+// and lan-format.txt.
 
-#define PATH_LEN	(256)
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#define PATH_LEN	(1024)
+#define MAX_KEY_LEN	(64)
+#define MAX_TEXT	(1024)
 
 enum ErrCode
 {
 	EC_NONE,
 	EC_NOACTION,
 	EC_NOFILE,
-	EC_BADARGS
+	EC_BADARGS,
+	EC_BADINPUT
 };
 
 enum Action
@@ -16,20 +35,32 @@ enum Action
 	A_NONE,
 	A_HELP,
 	A_TO_TXT,
-	A_TO_LAN
+	A_TO_LAN,
+	A_DEFINES
 };
 
-char output_path[PATH_LEN] = "";
-char input_path[PATH_LEN] = "";
-enum Action action = A_NONE;
-
-char *my_basename(char *path)
+struct Phrase
 {
-    char *base = strrchr(path, '/');
-    return base ? base+1 : path;
-}
+	char key[MAX_KEY_LEN];
+	unsigned char text[MAX_TEXT];	// in font codes
+	int max_length;			// 0 = no limit (only from the master file)
+	int line;
+	int set;
+};
 
-void write_big_endian(unsigned char dst[4], unsigned int n)
+struct PhraseList
+{
+	struct Phrase *phrases;
+	int count;
+};
+
+static char output_path[PATH_LEN] = "";
+static char input_path[PATH_LEN] = "";
+static char base_path[PATH_LEN] = "";
+static enum Action action = A_NONE;
+static int error_count = 0;
+
+static void write_big_endian(unsigned char dst[4], unsigned int n)
 {
 	dst[0] = (n >> 24) & 0xff;
 	dst[1] = (n >> 16) & 0xff;
@@ -37,19 +68,418 @@ void write_big_endian(unsigned char dst[4], unsigned int n)
 	dst[3] = (n >> 0) & 0xff;
 }
 
-unsigned int read_big_endian(unsigned char src[4])
+static unsigned int read_big_endian(const unsigned char src[4])
 {
-	unsigned int n = 0;
-	n |= (unsigned int)src[0] << 24;
-	n |= (unsigned int)src[1] << 16;
-	n |= (unsigned int)src[2] << 8;
-	n |= (unsigned int)src[3] << 0;
-	return n;
+	return ((unsigned int)src[0] << 24) | ((unsigned int)src[1] << 16) |
+		((unsigned int)src[2] << 8) | (unsigned int)src[3];
 }
 
-void help(void);
-int to_txt(void);
-int to_lan(void);
+// --- The game font ----------------------------------------------------------
+//
+// datadir/=ASCII.PCX has 16x16 glyphs: ASCII 32-126, (c) at 127, Polish letters at
+// 0xD0-0xD9, Latin-1 lowercase letters at 0xE0-0xFF and inverted ! and ? at their
+// Latin-1 places.  It has no room for accents over capitals, so those fall back to
+// the plain letter (German umlauts to Ae, Oe, Ue).
+
+struct FontChar
+{
+	unsigned int code_point;
+	const char *font;	// font codes to write
+};
+
+static const struct FontChar font_chars[] = {
+	{ 0x00A9, "\x7F" },				// (c)
+	{ 0x00A1, "\xA1" }, { 0x00BF, "\xBF" },		// inverted ! ?
+	// Polish
+	{ 0x0105, "\xD0" }, { 0x0107, "\xD1" }, { 0x0119, "\xD2" }, { 0x0142, "\xD3" },
+	{ 0x0144, "\xD4" }, { 0x015B, "\xD5" }, { 0x017A, "\xD6" }, { 0x017C, "\xD7" },
+	{ 0x0141, "\xD8" }, { 0x017B, "\xD9" },
+	{ 0x0104, "A" }, { 0x0106, "C" }, { 0x0118, "E" }, { 0x0143, "N" },
+	{ 0x015A, "S" }, { 0x0179, "Z" },
+	// Latin-1 capitals: no accented capitals in the font
+	{ 0x00C0, "A" }, { 0x00C1, "A" }, { 0x00C2, "A" }, { 0x00C3, "A" }, { 0x00C4, "Ae" },
+	{ 0x00C5, "A" }, { 0x00C6, "AE" }, { 0x00C7, "C" }, { 0x00C8, "E" }, { 0x00C9, "E" },
+	{ 0x00CA, "E" }, { 0x00CB, "E" }, { 0x00CC, "I" }, { 0x00CD, "I" }, { 0x00CE, "I" },
+	{ 0x00CF, "I" }, { 0x00D1, "N" }, { 0x00D2, "O" }, { 0x00D3, "O" }, { 0x00D4, "O" },
+	{ 0x00D5, "O" }, { 0x00D6, "Oe" }, { 0x00D8, "O" }, { 0x00D9, "U" }, { 0x00DA, "U" },
+	{ 0x00DB, "U" }, { 0x00DC, "Ue" }, { 0x00DD, "Y" }, { 0x00DF, "ss" },
+	{ 0x0152, "OE" }, { 0x0153, "oe" }, { 0x0178, "Y" },
+	// Punctuation
+	{ 0x00A0, " " }, { 0x2018, "'" }, { 0x2019, "'" }, { 0x201C, "\"" }, { 0x201D, "\"" },
+	{ 0x201E, "\"" }, { 0x00AB, "\"" }, { 0x00BB, "\"" }, { 0x2013, "-" }, { 0x2014, "-" },
+	{ 0x2026, "..." },
+};
+
+// Latin-1 lowercase letters that the font has at their Latin-1 codes (0xF7, the
+// division sign, is not one of them).
+static int font_has_latin1(unsigned int c)
+{
+	return c >= 0xE0 && c <= 0xFF && c != 0xF7;
+}
+
+// Appends the font codes for one character; returns 0 if the font can't show it.
+static int put_font_char(unsigned int c, unsigned char *out, int *length)
+{
+	const char *codes = NULL;
+	char single[2] = { 0, 0 };
+
+	if ((c >= 32 && c < 127) || font_has_latin1(c))
+	{
+		single[0] = (char) c;
+		codes = single;
+	}
+	else
+	{
+		for (size_t i = 0; i < sizeof(font_chars) / sizeof(font_chars[0]); ++i)
+		{
+			if (font_chars[i].code_point == c)
+			{
+				codes = font_chars[i].font;
+				break;
+			}
+		}
+	}
+	if (!codes)
+		return 0;
+	while (*codes && *length < MAX_TEXT - 1)
+		out[(*length)++] = (unsigned char) *codes++;
+	return 1;
+}
+
+// Decodes one UTF-8 character; returns its length or 0 if it's malformed.
+static int utf8_decode(const unsigned char *s, unsigned int *c)
+{
+	if (s[0] < 0x80) { *c = s[0]; return 1; }
+	if ((s[0] & 0xE0) == 0xC0 && (s[1] & 0xC0) == 0x80)
+	{
+		*c = ((s[0] & 0x1F) << 6) | (s[1] & 0x3F);
+		return 2;
+	}
+	if ((s[0] & 0xF0) == 0xE0 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80)
+	{
+		*c = ((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+		return 3;
+	}
+	return 0;
+}
+
+// Number of characters the game draws for a phrase in font codes.
+static int font_length(const unsigned char *text)
+{
+	return (int) strlen((const char *) text);
+}
+
+// --- Reading language files ---------------------------------------------------
+
+static void file_error(const char *path, int line, const char *message, const char *detail)
+{
+	printf("ERROR:  %s:%d: %s%s%s\n", path, line, message, detail ? " " : "", detail ? detail : "");
+	++error_count;
+}
+
+static struct Phrase *find_phrase(struct PhraseList *list, const char *key)
+{
+	for (int i = 0; i < list->count; ++i)
+	{
+		if (!strcmp(list->phrases[i].key, key))
+			return &list->phrases[i];
+	}
+	return NULL;
+}
+
+// Reads a language file.  is_master allows KEY[n] length limits.
+static int read_language(const char *path, struct PhraseList *list, int is_master)
+{
+	FILE *input = fopen(path, "rb");
+	if (!input)
+	{
+		printf("ERROR:  Cannot open %s\n", path);
+		++error_count;
+		return -1;
+	}
+
+	char raw[MAX_TEXT * 4];
+	int line_number = 0;
+	list->phrases = NULL;
+	list->count = 0;
+	while (fgets(raw, sizeof(raw), input))
+	{
+		++line_number;
+		size_t length = strlen(raw);
+		while (length > 0 && (raw[length - 1] == '\n' || raw[length - 1] == '\r'))
+			raw[--length] = '\0';
+		if (line_number == 1 && !strncmp(raw, "\xEF\xBB\xBF", 3))
+			memmove(raw, raw + 3, strlen(raw + 3) + 1);
+
+		char *p = raw;
+		while (*p == ' ' || *p == '\t')
+			++p;
+		if (*p == '\0' || *p == '#')
+			continue;
+
+		// KEY or KEY[max]
+		char key[MAX_KEY_LEN];
+		int k = 0;
+		while ((isupper((unsigned char) *p) || isdigit((unsigned char) *p) || *p == '_') && k < MAX_KEY_LEN - 1)
+			key[k++] = *p++;
+		key[k] = '\0';
+		if (k == 0 || !isupper((unsigned char) key[0]))
+		{
+			file_error(path, line_number, "expected KEY = text", NULL);
+			continue;
+		}
+		int max_length = 0;
+		if (*p == '[')
+		{
+			char *end;
+			max_length = (int) strtol(p + 1, &end, 10);
+			if (!is_master || *end != ']' || max_length <= 0)
+			{
+				file_error(path, line_number, "bad length limit for", key);
+				continue;
+			}
+			p = end + 1;
+		}
+		while (*p == ' ' || *p == '\t')
+			++p;
+		if (*p != '=')
+		{
+			file_error(path, line_number, "expected = after", key);
+			continue;
+		}
+		++p;
+		if (*p == ' ')
+			++p;
+
+		// Optional quotes keep spaces at either end.
+		size_t value_length = strlen(p);
+		while (value_length > 0 && (p[value_length - 1] == ' ' || p[value_length - 1] == '\t'))
+			p[--value_length] = '\0';
+		if (value_length >= 2 && p[0] == '"' && p[value_length - 1] == '"')
+		{
+			p[value_length - 1] = '\0';
+			++p;
+		}
+
+		if (find_phrase(list, key))
+		{
+			file_error(path, line_number, "duplicate key", key);
+			continue;
+		}
+		list->phrases = realloc(list->phrases, (list->count + 1) * sizeof(struct Phrase));
+		struct Phrase *phrase = &list->phrases[list->count++];
+		memset(phrase, 0, sizeof(*phrase));
+		strcpy(phrase->key, key);
+		phrase->max_length = max_length;
+		phrase->line = line_number;
+		phrase->set = 1;
+
+		int out_length = 0;
+		const unsigned char *s = (const unsigned char *) p;
+		while (*s)
+		{
+			unsigned int c;
+			int n;
+
+			// \xNN is a raw font code (like the coin at 07), \\ a backslash.
+			if (s[0] == '\\' && s[1] == '\\')
+			{
+				if (out_length < MAX_TEXT - 1)
+					phrase->text[out_length++] = '\\';
+				s += 2;
+				continue;
+			}
+			if (s[0] == '\\' && s[1] == 'x' && isxdigit(s[2]) && isxdigit(s[3]))
+			{
+				char hex[3] = { (char) s[2], (char) s[3], 0 };
+				unsigned int code = (unsigned int) strtol(hex, NULL, 16);
+				if (code == 0)
+					file_error(path, line_number, "\\x00 can't be in a phrase:", key);
+				else if (out_length < MAX_TEXT - 1)
+					phrase->text[out_length++] = (unsigned char) code;
+				s += 4;
+				continue;
+			}
+			n = utf8_decode(s, &c);
+			if (n == 0)
+			{
+				file_error(path, line_number, "bad UTF-8 in", key);
+				break;
+			}
+			if (!put_font_char(c, phrase->text, &out_length))
+			{
+				char detail[MAX_KEY_LEN + 32];
+				snprintf(detail, sizeof(detail), "U+%04X in %s", c, key);
+				file_error(path, line_number, "the game font has no character", detail);
+			}
+			s += n;
+		}
+		phrase->text[out_length] = '\0';
+	}
+	fclose(input);
+	return 0;
+}
+
+// --- Actions ------------------------------------------------------------------
+
+static int to_lan(void)
+{
+	struct PhraseList master, translation;
+	int is_translation = base_path[0] != '\0';
+
+	if (read_language(is_translation ? base_path : input_path, &master, 1) < 0)
+		return EC_NOFILE;
+	if (is_translation && read_language(input_path, &translation, 0) < 0)
+		return EC_NOFILE;
+	if (error_count)
+		return EC_BADINPUT;
+
+	int missing = 0;
+	if (is_translation)
+	{
+		for (int i = 0; i < translation.count; ++i)
+		{
+			struct Phrase *phrase = &translation.phrases[i];
+			if (!find_phrase(&master, phrase->key))
+				file_error(input_path, phrase->line, "key not in the master file:", phrase->key);
+		}
+	}
+
+	FILE *output = fopen(output_path, "wb");
+	if (!output)
+	{
+		printf("ERROR:  Cannot write %s\n", output_path);
+		return EC_NOFILE;
+	}
+	unsigned char buff[4];
+	write_big_endian(buff, master.count);
+	fwrite(buff, 1, 4, output);
+	unsigned int offset = 4 + master.count * 4;
+	for (int i = 0; i < master.count; ++i)
+	{
+		struct Phrase *phrase = &master.phrases[i];
+		struct Phrase *text = phrase;
+		if (is_translation)
+		{
+			struct Phrase *translated = find_phrase(&translation, phrase->key);
+			if (translated)
+				text = translated;
+			else if (phrase->text[0] && strncmp(phrase->key, "UNUSED_", 7))
+				++missing;
+		}
+		if (phrase->max_length && font_length(text->text) > phrase->max_length)
+		{
+			char detail[MAX_TEXT + MAX_KEY_LEN + 64];
+			snprintf(detail, sizeof(detail), "%s is %d characters, at most %d fit: \"%s\"",
+				phrase->key, font_length(text->text), phrase->max_length, (const char *) text->text);
+			file_error(text == phrase ? (is_translation ? base_path : input_path) : input_path,
+				text->line, "too long:", detail);
+		}
+		write_big_endian(buff, offset);
+		fwrite(buff, 1, 4, output);
+		offset += font_length(text->text) + 1;
+	}
+	for (int i = 0; i < master.count; ++i)
+	{
+		struct Phrase *text = &master.phrases[i];
+		if (is_translation)
+		{
+			struct Phrase *translated = find_phrase(&translation, text->key);
+			if (translated)
+				text = translated;
+		}
+		fwrite(text->text, 1, font_length(text->text) + 1, output);
+	}
+	fclose(output);
+
+	printf("%s: %d phrases", output_path, master.count);
+	if (is_translation)
+		printf(", %d untranslated (English used)", missing);
+	printf("\n");
+	if (error_count)
+	{
+		remove(output_path);
+		return EC_BADINPUT;
+	}
+	return EC_NONE;
+}
+
+static int defines(void)
+{
+	struct PhraseList master;
+
+	if (read_language(input_path, &master, 1) < 0)
+		return EC_NOFILE;
+	if (error_count)
+		return EC_BADINPUT;
+
+	FILE *output = fopen(output_path, "wb");
+	if (!output)
+	{
+		printf("ERROR:  Cannot write %s\n", output_path);
+		return EC_NOFILE;
+	}
+	fprintf(output, "\n// Phrase numbers for Language() and StringLanguage(), generated by slc from\n"
+		"// language/ENGLISH.txt.\n");
+	for (int i = 0; i < master.count; ++i)
+	{
+		if (strncmp(master.phrases[i].key, "UNUSED_", 7))
+			fprintf(output, "#define LANG_%s %d\n", master.phrases[i].key, i + 1);
+	}
+	fclose(output);
+	printf("%s: %d phrase numbers\n", output_path, master.count);
+	return EC_NONE;
+}
+
+// Dumps a .LAN file, one phrase per line, in font codes (for inspection).
+static int to_txt(void)
+{
+	FILE *input = fopen(input_path, "rb");
+	if (!input)
+	{
+		printf("ERROR:  Cannot open %s\n", input_path);
+		return EC_NOFILE;
+	}
+	unsigned char buff[4];
+	if (fread(buff, 1, 4, input) != 4)
+	{
+		fclose(input);
+		return EC_BADINPUT;
+	}
+	unsigned int lines_num = read_big_endian(buff);
+	fseek(input, lines_num * 4 + 4, SEEK_SET);
+	printf("Number of lines: %u\n", lines_num);
+
+	FILE *output = fopen(output_path, "wb");
+	if (!output)
+	{
+		fclose(input);
+		return EC_NOFILE;
+	}
+	int data;
+	while (data = fgetc(input), data != EOF)
+		fputc(data ? data : '\n', output);
+	fclose(output);
+	fclose(input);
+	return EC_NONE;
+}
+
+static void help(void)
+{
+	printf("Quick help:\n"
+		"  -h                    help\n"
+		"  --to-lan <txt_file>   converts a language file to LAN\n"
+		"  --base <txt_file>     the master (English) file, when converting a translation\n"
+		"  --defines <txt_file>  writes LANG_<KEY> phrase numbers for DEFINE.TXT\n"
+		"  --to-txt <lan_file>   dumps a LAN file, one phrase per line (font codes)\n"
+		"  -o <file>             specifies the output file\n");
+}
+
+static const char *basename_of(const char *path)
+{
+	const char *base = strrchr(path, '/');
+	return base ? base + 1 : path;
+}
 
 int main(int argc, char *argv[])
 {
@@ -57,56 +487,60 @@ int main(int argc, char *argv[])
 
 	for (int i = 1; i < argc; ++i)
 	{
+		enum Action new_action = A_NONE;
+		char *target = NULL;
+
 		if (!strcmp(argv[i], "-h"))
-		{
-			action = A_HELP;
-		}
+			new_action = A_HELP;
 		else if (!strcmp(argv[i], "--to-txt"))
-		{
-			if (A_NONE == action)
-			{
-				action = A_TO_TXT;
-				if ((i + 1) >= argc)
-				{
-					printf("Error: bad arguments.\n");
-					return EC_BADARGS;
-				}
-				strcpy(input_path, argv[++i]);
-			}
-			else
-			{
-				printf("Error: bad arguments.\n");
-				return EC_BADARGS;
-			}
-		}
+			new_action = A_TO_TXT, target = input_path;
 		else if (!strcmp(argv[i], "--to-lan"))
-		{
-			if (A_NONE == action)
-			{
-				action = A_TO_LAN;
-				if ((i + 1) >= argc)
-				{
-					printf("Error: bad arguments.\n");
-					return EC_BADARGS;
-				}
-				strcpy(input_path, argv[++i]);
-			}
-			else
-			{
-				printf("Error: bad arguments.\n");
-				return EC_BADARGS;
-			}
-		}
+			new_action = A_TO_LAN, target = input_path;
+		else if (!strcmp(argv[i], "--defines"))
+			new_action = A_DEFINES, target = input_path;
+		else if (!strcmp(argv[i], "--base"))
+			target = base_path;
 		else if (!strcmp(argv[i], "-o"))
+			target = output_path;
+		else
 		{
-			if ((i + 1) >= argc)
+			printf("Error: unknown argument %s\n", argv[i]);
+			return EC_BADARGS;
+		}
+
+		if (new_action != A_NONE)
+		{
+			if (action != A_NONE)
+			{
+				printf("Error: more than one action.\n");
+				return EC_BADARGS;
+			}
+			action = new_action;
+		}
+		if (target)
+		{
+			if (i + 1 >= argc || strlen(argv[i + 1]) >= PATH_LEN)
 			{
 				printf("Error: bad arguments.\n");
 				return EC_BADARGS;
 			}
-			strcpy(output_path, argv[++i]);
+			strcpy(target, argv[++i]);
 		}
 	}
+
+	if (output_path[0] == '\0' && (action == A_TO_TXT || action == A_TO_LAN))
+	{
+		const char *base = basename_of(input_path);
+		if (strlen(base) + 5 > sizeof(output_path))
+		{
+			printf("Error: bad arguments.\n");
+			return EC_BADARGS;
+		}
+		strcpy(output_path, base);
+		strcat(output_path, action == A_TO_TXT ? ".TXT" : ".LAN");
+	}
+	if (output_path[0] == '\0' && action == A_DEFINES)
+		strcpy(output_path, "LANGDEFS.TXT");
 
 	switch (action)
 	{
@@ -114,124 +548,15 @@ int main(int argc, char *argv[])
 			help();
 			return EC_NONE;
 		case A_TO_TXT:
-			if ('\0' == output_path[0])
-			{
-				strcpy(output_path, my_basename(input_path));
-				strcat(output_path, ".TXT");
-			}
 			return to_txt();
 		case A_TO_LAN:
-			if ('\0' == output_path[0])
-			{
-				strcpy(output_path, my_basename(input_path));
-				strcat(output_path, ".LAN");
-			}
 			return to_lan();
+		case A_DEFINES:
+			return defines();
 		case A_NONE:
 		default:
 			printf("Error: no action provided.\n");
 			printf("Type %s -h to get a quick help.\n", argv[0]);
 			return EC_NOACTION;
 	}
-
-	// never executed
-	return EC_NONE;
-}
-
-void help(void)
-{
-	static const char contents[] = "Quick help:\n"
-		"  -h                   help\n"
-		"  --to-txt <lan_file>  converts LAN to TXT\n"
-		"  --to-lan <txt_file>  converts TXT to LAN\n"
-		"  -o <file>            specifies output file\n";
-	printf(contents);
-}
-
-int to_txt(void)
-{
-	printf("Input path: %s\nOutput path: %s\n", input_path, output_path);
-
-	FILE *input = fopen(input_path, "rb");
-	if (!input)
-	{
-		printf("Error: cannot open input file.\n");
-		return EC_NOFILE;
-	}
-
-	unsigned char buff[4];
-	fread(buff, 1, 4, input);
-	unsigned int lines_num = read_big_endian(buff);
-	fseek(input, lines_num * 4 + 4, SEEK_SET);
-	printf("Number of lines: %u\n", lines_num);
-
-	FILE *output = fopen(output_path, "wb");
-	int data;
-	while (data = fgetc(input), data != EOF)
-	{
-		if (data)
-			fputc(data, output);
-		else
-			fputc('\n', output);
-	}
-	fclose(output);
-
-	fclose(input);
-}
-
-int to_lan(void)
-{
-	printf("Input path: %s\nOutput path: %s\n", input_path, output_path);
-
-	// count lines
-	unsigned int lines_num = 1;
-	FILE *input = fopen(input_path, "rb");
-	if (!input)
-	{
-		printf("Error: cannot open input file.\n");
-		return EC_NOFILE;
-	}
-
-	int data;
-	while (data = fgetc(input), data != EOF)
-	{
-		if ('\n' == data)
-			++lines_num;
-	}
-	fclose(input);
-	printf("Number of lines: %u\n", lines_num);
-
-	// do the rest
-	unsigned char buff[4];
-
-	write_big_endian(buff, lines_num);
-	FILE *output = fopen(output_path, "wb");
-	fwrite(buff, 1, 4, output);
-	input = fopen(input_path, "rb");
-
-	unsigned int offset = 4 + lines_num * 4;
-	for (int i = 0; i < lines_num; ++i)
-	{
-		// fill index
-		fseek(output, 4 + i * 4, SEEK_SET);
-		write_big_endian(buff, offset);
-		fwrite(buff, 1, 4, output);
-
-		// dump a line
-		fseek(output, offset, SEEK_SET);
-		int data;
-		while (data = fgetc(input), '\n' != data && EOF != data)
-		{
-			fputc(data, output);
-			++offset;
-		}
-		if ('\n' == data)
-		{
-			fputc('\0', output);
-			++offset;
-		}
-	}
-
-	fclose(input);
-	fclose(output);
 }

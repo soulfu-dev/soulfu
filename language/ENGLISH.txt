@@ -1,474 +1,485 @@
-Main Menu
-Settings
-Player 
+# SoulFu phrases in English: the master list of keys.
+#
+# Each line is KEY = text.  Text with spaces at either end goes in double quotes.
+# The scripts use the keys as LANG_<KEY> (cmake/PackData.cmake adds them to
+# DEFINE.TXT), and a key's phrase number is its position in this file, counting
+# every key from 1.  Some scripts still use the numbers, and some use a key as
+# the start of a table (LANG_MONSTER_GREAT_RAT + subtype), so:
+#   - add new keys only at the end of the file,
+#   - never remove, reorder or insert keys; reuse an UNUSED_<n> slot or leave it.
+# See language/README.md.
 
-Message
-Map
-
-
-
-
-
-
-
-
-Local Game
-Network Game
-Controls
-
-Quit
-Save Changes
-Continue
-Go Back
-
-
-Close
-
-Screen :
-Colors :
-
-Mode   :
-Window,Fullscreen
-Sound  :
-Music  :
-Scaling:
-Small,Medium,Large,Huge
-Note:  You'll need to restart for
-       some changes to work...
-
-Device :
-None,Keyboard,Joystk 1,Joystk 2,Joystk 3,Joystk 4
-Left   :
-
-Right  :
-
-
-
-
-
-
-Hits:
-Mana:
-Level:
-Exp:
-
-Str:
-Dex:
-Int:
-Points:
-Strength:
-Dexterity:
-Intelligence:
-All rights reserved
-
-
-
-
-
-
-
-
-
-Compassion:
-Dilligence:
-Honor:
-Faith:
-Courage:
-
-Badge of Compassion
-Badge of Dilligence
-Badge of Honor
-Badge of Faith
-Badge of Courage
-
-Soldier
-Wizard
-Healer
-G'nome
-Elf
-Mystic
-D'warf
-Hubbin
-92 Reserved
-93 Reserved
-94 Reserved
-95 Reserved
-96 Reserved
-97 Reserved
-98 Reserved
-99 Reserved
-100 Reserved
-101 Reserved
-102 Reserved
-103 Reserved
-104 Reserved
-105 Reserved
-106 Reserved
-Jive 
-Keyboard
-109 GANDALF defeated JIMBOBO
-110 GANDALF was defeated
-111 Gandalf gained a level
-112 Gandalf earned a virtue badge
-113 Gandalf feels bad about doing that...
-114 Gandalf enjoyed that too much...
-115 Gandalf fell asleep...
-116 Gandalf is confused
-117 Gandalf feels sick
-118 Gandalf is blind
-119 Gandalf can't remember anything
-120 Gandalf feels better
-121 Gandalf feels powerful
-122 Gandalf feels tired
-123 That didn't taste too good...
-124 Gandalf is still hungry...
-125 Gandalf is no longer hungry...
-126 Gandalf fainted!
-127 Gandalf can't read the strange writing...
-128 Gandalf completed his fast...
-129 That item couldn't be equipped...
-130 That item is too expensive...
-131 That item can't be sold...
-132 Gandalf can't eat meat...
-133 The sign says...
-134 Sealed for a good reason
-135 Hall of Mimics
-136 Hall of Swords
-137 Hall of Statues
-138 Throne Room 
-139 Puzzle Room
-140 Treasure Room
-141 Beacon Tower
-142 The High Court
-143 Welcome to the Ash Palace
-144 Welcome to the Ice Palace
-145 Welcome to the Shadow Palace
-146 Boss chamber
-147 Beware of Dragon
-148 Danger:  Mine field
-149 Don't look up
-150 Run!
-151 One way only
-152 Hard hats required in this area
-153 Flood gate controls
-154 Key mechanism beneath this sign
-155 Trap mechanism located under this panel
-156 Time capsule resting place
-157 This panel needs more weight
-158 Look behind statue
-159 Buried Treasure
-160 Treasure is on top of pillar
-161 Trapped
-162 Not Trapped
-163 That item is cursed
-164 Gandalf set off a trap
-165 Gandalf picked the lock
-166 Gandalf found a secret
-167 The door is locked
-168 The chest is locked
-169 Reserved
-170 Reserved
-171 Reserved
-172 Reserved
-173 Reserved
-174 Reserved
-175 Reserved
-176 Reserved
-177 Reserved
-178 Reserved
-179 Reserved
-Load Game
-Tools
-Thanks
-Want More?!
-Be Nice!
-It's Free!
-High Scores
-Edge Defense
-Bash Defense
-Fire Defense
-Ice Defense
-Acid Defense
-Electric Defense
-GAME OVER
-RESPAWN READY
-Buy  ($10)
-Shop
-Items
-Cheat
-Weapons
-Special
-Head
-Body
-Legs
-Equipment
-Virtue
-Reverse Speakers
-Fast & Ugly
-Pretty Shadows
-Pretty Water
-Terrain Lines
-Character Lines
-Mip Map
-Z Bit  :
-Testing
-How's the video?
-Time Left: 
-Looks Good
-Save Game
-Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
-!BE NICE!
-THANKS!
-This game is NICEWARE!  To unlock
-the full version, you MUST do
-something nice for somebody else.
-That's it!  Just type the phrase
-below and you're good to go...
-Here's the catch!  You have to do
-a good deed every time you play the
-game...
-And tell other folks about SoulFu
-while you're at it!
- network players
-Exit Game
-Start Game
-High Score Table
-Name
-Score
-Class
-Go Poof
-And hope was nearly lost...  Nearly...
-Cant Save
-Really quit?
-Mouse Shop
-Items:
-ActionR:
-ActionL:
-Camera
-Move 
- helpers
-250 Reserved
-251 Reserved
-252 Reserved
-253 Reserved
-254 Reserved
-255 Reserved
-256 Reserved
-257 Reserved
-258 Reserved
-Skip intro
-"All animals are equal, but some animals are more equal than others." -George_Orwell
-"Tricks and treachery are the practice of fools, who don't have the sense to be honest." -Benjamin_Franklin
-"Those who cast the votes decide nothing.  Those who count the votes decide everything." -Josef_Stalin
-"During times of universal deceit, telling the truth becomes a revolutionary act." -George_Orwell
-"I was mentally fit to carry nuclear weapons, but I'm not mentally fit if I see a UFO." -Maj._George_A._Filer,_III
-"I penned it down, until at last it came to be, for length and breadth, the bigness which you see." -John_Bunyan
-"We are cups, constantly and quietly being filled.  The trick is, knowing how to tip ourselves over and let the beautiful stuff out." -Ray_Bradbury
-"Life is like a roll of toilet paper, the closer it gets to the end, the faster it goes." -Andy_Rooney
-"The best cure for insomnia is to get a lot of sleep." -W._C._Fields
-"When ugly people make weird faces, strange people win races." -Lerry
-"Government to be lasting will have to be just." -Ed_Leedskalnin
-"Men often become what they believe themselves to be." -Mahatma_Gandhi
-"Being the last man on the Moon is a very dubious honor." -Gene_Cernan
-"The body says what words cannot." -Martha_Graham
-"Trust thyself; every heart vibrates to that iron string." -Ralph_Waldo_Emerson
-"Always do what you're afraid to do." -Ralph_Waldo_Emerson
-"It is not desirable to cultivate a respect for the law, so much as for the right." -Henry_David_Thoreau
-"If you had told me fifty years ago that I would build my activities from the proceeds of windbells, I would have said you were crazy." -Paolo_Soleri
-"We do not inherit the earth from our parents, we borrow it from our children" -Kenyan_Proverb
-"Mark my word: A combination airplane and motorcar is coming. You may smile. But it will come..." -Henry_Ford
-"You cannot depend on your eyes when your imagination is out of focus." -Mark_Twain
-"Unless we attempt the absurd we cannot achieve the impossible." -Albert_Einstein
-"Every generation laughs at the old fashions, but religiously follows the new." -Henry_David_Thoreau
-"Clothes make the man. Naked people have little or no influence on society." -Mark_Twain
-"Self-education is, I firmly believe, the only kind of education there is." -Isaac_Asimov
-"The real discipline comes in saying no to the wrong opportunities." -Peter_Drucker
-"The real gunslingers always tried to avoid pulling their guns." -Michael_Crichton
-"Live as you will have wished to have lived when you are dying." -Christian_Gellert
-288 Reserved
-289 Reserved
-290 Reserved
-291 Reserved
-292 Reserved
-293 Reserved
-294 Reserved
-295 Reserved
-296 Reserved
-297 Reserved
-298 Reserved
-299 Reserved
-300 Reserved
-301 Reserved
-302 Reserved
-303 Reserved
-304 Reserved
-305 Reserved
-306 Reserved
-307 Reserved
-308 Reserved
-309 Reserved
-All your base are belong to us!
-Start to exercise!
-Racecar spelled backwards is Racecar!
-Try playing ironman style!
-Alcohol is bad for you!
-Libraries are fun!
-Television is a waste of time!
-Loans cost twice as much!
-Stay away from credit cards!
-Be nicer to Mom and Dad!
-Go ahead!  Ask her out!
-Always change for the better!
-Videogames rot your brain!
-You can't lick your elbow!
-Wear your seatbelt and drive SLOW!
-Cats are better than dogs!
-Dogs are better than cats!
-Learn to LUCID DREAM!
-Eat more fruit!
-Smile more!  Smile NOW!
-
-empty
-Audience
-Barrel
-Trapped Barrel
-Giant Bat
-Cave Bat
-Dungeon Bat
-Vampire Bat
-Button
-Eagle Eye
-Carrion Mage
-Feather Knight
-Tengu
-Chair
-Chest
-Chest Mimic
-Trapped Chest
-Metal Box
-G'nomish Copter
-Crate
-Trapped Crate
-Door
-Red Dragon
-Green Dragon
-Blue Dragon
-Black Dragon
-White Dragon
-Eye Bat
-Petriff Eye
-Sentinel
-Magic Eye
-FLYING WEAPON
-Stone Golem
-Iron Golem
-Crystal Golem
-G'nomish Juggernaut
-Gremlin
-Gremf
-Papa Gremf
-Mini Divil
-Grub Bug
-Puddle Bug
-Crimson Bug
-Dusk Bug
-Grub Mum
-Puddle Mum
-Crimson Mum
-Dusk Mum
-G'nomish Kart
-G'nomish Hedgehog
-Kitten
-Puppy
-Big 
-Lizzerman
-Stalker
-Naga
-Dragonman
-Lumpkin
-Goblin
-Impkin
-Divilkin
-Stone Lurker
-Mr. Stalagums
-Frostcicle
-Iron Spike
-Kidusa
-Gorgon
-Medusa
-Jivedusa
-G'nomish MiniGonne
-Mushi
-Ogre
-Ogre Shaman
-Frost Giant
-Fire Giant
-Player
-Porc
-O'ink-Hai
-Dark Warrior
-Dark Champion
-Great Rat
-Lab Rat
-Plague Rat
-Snow King Rat
-Roachie
-Slippergoo
-Snatcher
-Grippler
-ROW BOAT
-Skulton
-Reaper
-Bone Mage
-Lich King
-Slime
-Ooze
-Blob
-Cement
-Slimette
-Oozette
-Blobette
-Cemette
-Emerald Snake
-Dust Rattler
-Twister
-Spit Viper
-Squire
-Apprentice
-Gonner
-Statue
-Tangle Vines
-Impish 
-G'nomish 
-Tanke
-Recon
-Tranch
-Blue Recluse
-Blood Widow
-Spider Queen
-Tree
-Vine Mage
-Enchanter
-Summoner
-Warlock
-Noggindorf
-Watcher
-Observer
-Red Dragon Whelp
-Green Dragon Whelp
-Blue Dragon Whelp
-Black Dragon Whelp
-White Dragon Whelp
-WISP
-Ghost
-Haunt
-Wraithe
-Spork Wraithe
-Wuff
-Dire Wuff
-Winter Wuff
-Hot Dog
-Zombi
-Ghoul
-Mummy
-Ex Pharoh
+MAIN_MENU = Main Menu
+SETTINGS = Settings
+PLAYER = "Player "
+UNUSED_4 =
+MESSAGE = Message
+MAP = Map
+UNUSED_7 =
+UNUSED_8 =
+UNUSED_9 =
+UNUSED_10 =
+UNUSED_11 =
+UNUSED_12 =
+UNUSED_13 =
+UNUSED_14 =
+LOCAL_GAME = Local Game
+NETWORK_GAME = Network Game
+CONTROLS = Controls
+UNUSED_18 =
+QUIT = Quit
+SAVE_CHANGES = Save Changes
+CONTINUE = Continue
+GO_BACK = Go Back
+UNUSED_23 =
+UNUSED_24 =
+CLOSE = Close
+UNUSED_26 =
+SCREEN = Screen :
+COLORS = Colors :
+UNUSED_29 =
+MODE = Mode   :
+WINDOW_MODES = Window,Fullscreen
+SOUND = Sound  :
+MUSIC = Music  :
+SCALING = Scaling:
+SCALE_SIZES = Small,Medium,Large,Huge
+RESTART_NOTE_1 = Note:  You'll need to restart for
+RESTART_NOTE_2 = "       some changes to work..."
+UNUSED_38 =
+DEVICE = Device :
+DEVICE_LIST = None,Keyboard,Joystk 1,Joystk 2,Joystk 3,Joystk 4
+LEFT = Left   :
+UNUSED_42 =
+RIGHT = Right  :
+UNUSED_44 =
+UNUSED_45 =
+UNUSED_46 =
+UNUSED_47 =
+UNUSED_48 =
+UNUSED_49 =
+HITS = Hits:
+MANA = Mana:
+LEVEL = Level:
+EXP = Exp:
+UNUSED_54 =
+STR = Str:
+DEX = Dex:
+INT = Int:
+POINTS = Points:
+STRENGTH = Strength:
+DEXTERITY = Dexterity:
+INTELLIGENCE = Intelligence:
+ALL_RIGHTS_RESERVED = All rights reserved
+UNUSED_63 =
+UNUSED_64 =
+UNUSED_65 =
+UNUSED_66 =
+UNUSED_67 =
+UNUSED_68 =
+UNUSED_69 =
+UNUSED_70 =
+UNUSED_71 =
+VIRTUE_COMPASSION = Compassion:
+VIRTUE_DILLIGENCE = Dilligence:
+VIRTUE_HONOR = Honor:
+VIRTUE_FAITH = Faith:
+VIRTUE_COURAGE = Courage:
+UNUSED_77 =
+BADGE_COMPASSION = Badge of Compassion
+BADGE_DILLIGENCE = Badge of Dilligence
+BADGE_HONOR = Badge of Honor
+BADGE_FAITH = Badge of Faith
+BADGE_COURAGE = Badge of Courage
+UNUSED_83 =
+CLASS_SOLDIER = Soldier
+CLASS_WIZARD = Wizard
+CLASS_HEALER = Healer
+CLASS_GNOME = G'nome
+CLASS_ELF = Elf
+CLASS_MYSTIC = Mystic
+CLASS_DWARF = D'warf
+CLASS_HUBBIN = Hubbin
+UNUSED_92 =
+UNUSED_93 =
+UNUSED_94 =
+UNUSED_95 =
+UNUSED_96 =
+UNUSED_97 =
+UNUSED_98 =
+UNUSED_99 =
+UNUSED_100 =
+UNUSED_101 =
+UNUSED_102 =
+UNUSED_103 =
+UNUSED_104 =
+UNUSED_105 =
+UNUSED_106 =
+CLASS_JIVE = "Jive "
+KEYBOARD = Keyboard
+UNUSED_109 =
+UNUSED_110 =
+UNUSED_111 =
+UNUSED_112 =
+UNUSED_113 =
+UNUSED_114 =
+UNUSED_115 =
+UNUSED_116 =
+UNUSED_117 =
+UNUSED_118 =
+UNUSED_119 =
+UNUSED_120 =
+UNUSED_121 =
+UNUSED_122 =
+UNUSED_123 =
+UNUSED_124 =
+UNUSED_125 =
+UNUSED_126 =
+UNUSED_127 =
+UNUSED_128 =
+UNUSED_129 =
+UNUSED_130 =
+UNUSED_131 =
+UNUSED_132 =
+UNUSED_133 =
+UNUSED_134 =
+UNUSED_135 =
+UNUSED_136 =
+UNUSED_137 =
+UNUSED_138 =
+UNUSED_139 =
+UNUSED_140 =
+UNUSED_141 =
+UNUSED_142 =
+UNUSED_143 =
+UNUSED_144 =
+UNUSED_145 =
+UNUSED_146 =
+UNUSED_147 =
+UNUSED_148 =
+UNUSED_149 =
+UNUSED_150 =
+UNUSED_151 =
+UNUSED_152 =
+UNUSED_153 =
+UNUSED_154 =
+UNUSED_155 =
+UNUSED_156 =
+UNUSED_157 =
+UNUSED_158 =
+UNUSED_159 =
+UNUSED_160 =
+UNUSED_161 =
+UNUSED_162 =
+UNUSED_163 =
+UNUSED_164 =
+UNUSED_165 =
+UNUSED_166 =
+UNUSED_167 =
+UNUSED_168 =
+UNUSED_169 =
+UNUSED_170 =
+UNUSED_171 =
+UNUSED_172 =
+UNUSED_173 =
+UNUSED_174 =
+UNUSED_175 =
+UNUSED_176 =
+UNUSED_177 =
+UNUSED_178 =
+UNUSED_179 =
+LOAD_GAME = Load Game
+TOOLS = Tools
+THANKS = Thanks
+WANT_MORE = Want More?!
+BE_NICE = Be Nice!
+ITS_FREE = It's Free!
+HIGH_SCORES = High Scores
+EDGE_DEFENSE = Edge Defense
+BASH_DEFENSE = Bash Defense
+FIRE_DEFENSE = Fire Defense
+ICE_DEFENSE = Ice Defense
+ACID_DEFENSE = Acid Defense
+ELECTRIC_DEFENSE = Electric Defense
+GAME_OVER = GAME OVER
+RESPAWN_READY = RESPAWN READY
+BUY_10 = Buy \x07 ($10)
+SHOP = Shop
+ITEMS = Items
+CHEAT = Cheat
+WEAPONS = Weapons
+SPECIAL = Special
+HEAD = Head
+BODY = Body
+LEGS = Legs
+EQUIPMENT = Equipment
+VIRTUE = Virtue
+REVERSE_SPEAKERS = Reverse Speakers
+FAST_AND_UGLY = Fast & Ugly
+PRETTY_SHADOWS = Pretty Shadows
+PRETTY_WATER = Pretty Water
+TERRAIN_LINES = Terrain Lines
+CHARACTER_LINES = Character Lines
+MIP_MAP = Mip Map
+Z_BIT = Z Bit  :
+TESTING = Testing
+HOWS_THE_VIDEO = How's the video?
+TIME_LEFT = "Time Left: "
+LOOKS_GOOD = Looks Good
+SAVE_GAME = Save Game
+SAVE_SLOTS = Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
+NICEWARE_TITLE = !BE NICE!
+NICEWARE_THANKS = THANKS!
+NICEWARE_1 = This game is NICEWARE!  To unlock
+NICEWARE_2 = the full version, you MUST do
+NICEWARE_3 = something nice for somebody else.
+NICEWARE_4 = That's it!  Just type the phrase
+NICEWARE_5 = below and you're good to go...
+NICEWARE_6 = Here's the catch!  You have to do
+NICEWARE_7 = a good deed every time you play the
+NICEWARE_8 = game...
+NICEWARE_9 = And tell other folks about SoulFu
+NICEWARE_10 = while you're at it!
+NETWORK_PLAYERS = " network players"
+EXIT_GAME = Exit Game
+START_GAME = Start Game
+HIGH_SCORE_TABLE = High Score Table
+NAME = Name
+SCORE = Score
+CLASS = Class
+GO_POOF = Go Poof
+HOPE_NEARLY_LOST = And hope was nearly lost...  Nearly...
+CANT_SAVE = Cant Save
+REALLY_QUIT = Really quit?
+MOUSE_SHOP = Mouse Shop
+BIND_ITEMS = Items:
+BIND_ACTION_RIGHT = ActionR:
+BIND_ACTION_LEFT = ActionL:
+BIND_CAMERA = Camera
+BIND_MOVE = "Move "
+HELPERS = " helpers"
+UNUSED_250 =
+UNUSED_251 =
+UNUSED_252 =
+UNUSED_253 =
+UNUSED_254 =
+UNUSED_255 =
+UNUSED_256 =
+UNUSED_257 =
+UNUSED_258 =
+SKIP_INTRO = Skip intro
+QUOTE_1 = "All animals are equal, but some animals are more equal than others." -George_Orwell
+QUOTE_2 = "Tricks and treachery are the practice of fools, who don't have the sense to be honest." -Benjamin_Franklin
+QUOTE_3 = "Those who cast the votes decide nothing.  Those who count the votes decide everything." -Josef_Stalin
+QUOTE_4 = "During times of universal deceit, telling the truth becomes a revolutionary act." -George_Orwell
+QUOTE_5 = "I was mentally fit to carry nuclear weapons, but I'm not mentally fit if I see a UFO." -Maj._George_A._Filer,_III
+QUOTE_6 = "I penned it down, until at last it came to be, for length and breadth, the bigness which you see." -John_Bunyan
+QUOTE_7 = "We are cups, constantly and quietly being filled.  The trick is, knowing how to tip ourselves over and let the beautiful stuff out." -Ray_Bradbury
+QUOTE_8 = "Life is like a roll of toilet paper, the closer it gets to the end, the faster it goes." -Andy_Rooney
+QUOTE_9 = "The best cure for insomnia is to get a lot of sleep." -W._C._Fields
+QUOTE_10 = "When ugly people make weird faces, strange people win races." -Lerry
+QUOTE_11 = "Government to be lasting will have to be just." -Ed_Leedskalnin
+QUOTE_12 = "Men often become what they believe themselves to be." -Mahatma_Gandhi
+QUOTE_13 = "Being the last man on the Moon is a very dubious honor." -Gene_Cernan
+QUOTE_14 = "The body says what words cannot." -Martha_Graham
+QUOTE_15 = "Trust thyself; every heart vibrates to that iron string." -Ralph_Waldo_Emerson
+QUOTE_16 = "Always do what you're afraid to do." -Ralph_Waldo_Emerson
+QUOTE_17 = "It is not desirable to cultivate a respect for the law, so much as for the right." -Henry_David_Thoreau
+QUOTE_18 = "If you had told me fifty years ago that I would build my activities from the proceeds of windbells, I would have said you were crazy." -Paolo_Soleri
+QUOTE_19 = "We do not inherit the earth from our parents, we borrow it from our children" -Kenyan_Proverb
+QUOTE_20 = "Mark my word: A combination airplane and motorcar is coming. You may smile. But it will come..." -Henry_Ford
+QUOTE_21 = "You cannot depend on your eyes when your imagination is out of focus." -Mark_Twain
+QUOTE_22 = "Unless we attempt the absurd we cannot achieve the impossible." -Albert_Einstein
+QUOTE_23 = "Every generation laughs at the old fashions, but religiously follows the new." -Henry_David_Thoreau
+QUOTE_24 = "Clothes make the man. Naked people have little or no influence on society." -Mark_Twain
+QUOTE_25 = "Self-education is, I firmly believe, the only kind of education there is." -Isaac_Asimov
+QUOTE_26 = "The real discipline comes in saying no to the wrong opportunities." -Peter_Drucker
+QUOTE_27 = "The real gunslingers always tried to avoid pulling their guns." -Michael_Crichton
+QUOTE_28 = "Live as you will have wished to have lived when you are dying." -Christian_Gellert
+UNUSED_288 =
+UNUSED_289 =
+UNUSED_290 =
+UNUSED_291 =
+UNUSED_292 =
+UNUSED_293 =
+UNUSED_294 =
+UNUSED_295 =
+UNUSED_296 =
+UNUSED_297 =
+UNUSED_298 =
+UNUSED_299 =
+UNUSED_300 =
+UNUSED_301 =
+UNUSED_302 =
+UNUSED_303 =
+UNUSED_304 =
+UNUSED_305 =
+UNUSED_306 =
+UNUSED_307 =
+UNUSED_308 =
+TIP_0 =
+TIP_1 = All your base are belong to us!
+TIP_2 = Start to exercise!
+TIP_3 = Racecar spelled backwards is Racecar!
+TIP_4 = Try playing ironman style!
+TIP_5 = Alcohol is bad for you!
+TIP_6 = Libraries are fun!
+TIP_7 = Television is a waste of time!
+TIP_8 = Loans cost twice as much!
+TIP_9 = Stay away from credit cards!
+TIP_10 = Be nicer to Mom and Dad!
+TIP_11 = Go ahead!  Ask her out!
+TIP_12 = Always change for the better!
+TIP_13 = Videogames rot your brain!
+TIP_14 = You can't lick your elbow!
+TIP_15 = Wear your seatbelt and drive SLOW!
+TIP_16 = Cats are better than dogs!
+TIP_17 = Dogs are better than cats!
+TIP_18 = Learn to LUCID DREAM!
+TIP_19 = Eat more fruit!
+TIP_20 = Smile more!  Smile NOW!
+UNUSED_330 =
+EMPTY = empty
+MONSTER_AUDIENCE = Audience
+MONSTER_BARREL = Barrel
+MONSTER_TRAPPED_BARREL = Trapped Barrel
+MONSTER_GIANT_BAT = Giant Bat
+MONSTER_CAVE_BAT = Cave Bat
+MONSTER_DUNGEON_BAT = Dungeon Bat
+MONSTER_VAMPIRE_BAT = Vampire Bat
+MONSTER_BUTTON = Button
+MONSTER_EAGLE_EYE = Eagle Eye
+MONSTER_CARRION_MAGE = Carrion Mage
+MONSTER_FEATHER_KNIGHT = Feather Knight
+MONSTER_TENGU = Tengu
+MONSTER_CHAIR = Chair
+MONSTER_CHEST = Chest
+MONSTER_CHEST_MIMIC = Chest Mimic
+MONSTER_TRAPPED_CHEST = Trapped Chest
+MONSTER_METAL_BOX = Metal Box
+MONSTER_GNOMISH_COPTER = G'nomish Copter
+MONSTER_CRATE = Crate
+MONSTER_TRAPPED_CRATE = Trapped Crate
+MONSTER_DOOR = Door
+MONSTER_RED_DRAGON = Red Dragon
+MONSTER_GREEN_DRAGON = Green Dragon
+MONSTER_BLUE_DRAGON = Blue Dragon
+MONSTER_BLACK_DRAGON = Black Dragon
+MONSTER_WHITE_DRAGON = White Dragon
+MONSTER_EYE_BAT = Eye Bat
+MONSTER_PETRIFF_EYE = Petriff Eye
+MONSTER_SENTINEL = Sentinel
+MONSTER_MAGIC_EYE = Magic Eye
+MONSTER_FLYING_WEAPON = FLYING WEAPON
+MONSTER_STONE_GOLEM = Stone Golem
+MONSTER_IRON_GOLEM = Iron Golem
+MONSTER_CRYSTAL_GOLEM = Crystal Golem
+MONSTER_GNOMISH_JUGGERNAUT = G'nomish Juggernaut
+MONSTER_GREMLIN = Gremlin
+MONSTER_GREMF = Gremf
+MONSTER_PAPA_GREMF = Papa Gremf
+MONSTER_MINI_DIVIL = Mini Divil
+MONSTER_GRUB_BUG = Grub Bug
+MONSTER_PUDDLE_BUG = Puddle Bug
+MONSTER_CRIMSON_BUG = Crimson Bug
+MONSTER_DUSK_BUG = Dusk Bug
+MONSTER_GRUB_MUM = Grub Mum
+MONSTER_PUDDLE_MUM = Puddle Mum
+MONSTER_CRIMSON_MUM = Crimson Mum
+MONSTER_DUSK_MUM = Dusk Mum
+MONSTER_GNOMISH_KART = G'nomish Kart
+MONSTER_GNOMISH_HEDGEHOG = G'nomish Hedgehog
+MONSTER_KITTEN = Kitten
+MONSTER_PUPPY = Puppy
+MONSTER_BIG = "Big "
+MONSTER_LIZZERMAN = Lizzerman
+MONSTER_STALKER = Stalker
+MONSTER_NAGA = Naga
+MONSTER_DRAGONMAN = Dragonman
+MONSTER_LUMPKIN = Lumpkin
+MONSTER_GOBLIN = Goblin
+MONSTER_IMPKIN = Impkin
+MONSTER_DIVILKIN = Divilkin
+MONSTER_STONE_LURKER = Stone Lurker
+MONSTER_MR_STALAGUMS = Mr. Stalagums
+MONSTER_FROSTCICLE = Frostcicle
+MONSTER_IRON_SPIKE = Iron Spike
+MONSTER_KIDUSA = Kidusa
+MONSTER_GORGON = Gorgon
+MONSTER_MEDUSA = Medusa
+MONSTER_JIVEDUSA = Jivedusa
+MONSTER_GNOMISH_MINIGONNE = G'nomish MiniGonne
+MONSTER_MUSHI = Mushi
+MONSTER_OGRE = Ogre
+MONSTER_OGRE_SHAMAN = Ogre Shaman
+MONSTER_FROST_GIANT = Frost Giant
+MONSTER_FIRE_GIANT = Fire Giant
+MONSTER_PLAYER = Player
+MONSTER_PORC = Porc
+MONSTER_OINK_HAI = O'ink-Hai
+MONSTER_DARK_WARRIOR = Dark Warrior
+MONSTER_DARK_CHAMPION = Dark Champion
+MONSTER_GREAT_RAT = Great Rat
+MONSTER_LAB_RAT = Lab Rat
+MONSTER_PLAGUE_RAT = Plague Rat
+MONSTER_SNOW_KING_RAT = Snow King Rat
+MONSTER_ROACHIE = Roachie
+MONSTER_SLIPPERGOO = Slippergoo
+MONSTER_SNATCHER = Snatcher
+MONSTER_GRIPPLER = Grippler
+MONSTER_ROW_BOAT = ROW BOAT
+MONSTER_SKULTON = Skulton
+MONSTER_REAPER = Reaper
+MONSTER_BONE_MAGE = Bone Mage
+MONSTER_LICH_KING = Lich King
+MONSTER_SLIME = Slime
+MONSTER_OOZE = Ooze
+MONSTER_BLOB = Blob
+MONSTER_CEMENT = Cement
+MONSTER_SLIMETTE = Slimette
+MONSTER_OOZETTE = Oozette
+MONSTER_BLOBETTE = Blobette
+MONSTER_CEMETTE = Cemette
+MONSTER_EMERALD_SNAKE = Emerald Snake
+MONSTER_DUST_RATTLER = Dust Rattler
+MONSTER_TWISTER = Twister
+MONSTER_SPIT_VIPER = Spit Viper
+MONSTER_SQUIRE = Squire
+MONSTER_APPRENTICE = Apprentice
+MONSTER_GONNER = Gonner
+MONSTER_STATUE = Statue
+MONSTER_TANGLE_VINES = Tangle Vines
+MONSTER_IMPISH = "Impish "
+MONSTER_GNOMISH = "G'nomish "
+MONSTER_TANKE = Tanke
+MONSTER_RECON = Recon
+MONSTER_TRANCH = Tranch
+MONSTER_BLUE_RECLUSE = Blue Recluse
+MONSTER_BLOOD_WIDOW = Blood Widow
+MONSTER_SPIDER_QUEEN = Spider Queen
+MONSTER_TREE = Tree
+MONSTER_VINE_MAGE = Vine Mage
+MONSTER_ENCHANTER = Enchanter
+MONSTER_SUMMONER = Summoner
+MONSTER_WARLOCK = Warlock
+MONSTER_NOGGINDORF = Noggindorf
+MONSTER_WATCHER = Watcher
+MONSTER_OBSERVER = Observer
+MONSTER_RED_DRAGON_WHELP = Red Dragon Whelp
+MONSTER_GREEN_DRAGON_WHELP = Green Dragon Whelp
+MONSTER_BLUE_DRAGON_WHELP = Blue Dragon Whelp
+MONSTER_BLACK_DRAGON_WHELP = Black Dragon Whelp
+MONSTER_WHITE_DRAGON_WHELP = White Dragon Whelp
+MONSTER_WISP = WISP
+MONSTER_GHOST = Ghost
+MONSTER_HAUNT = Haunt
+MONSTER_WRAITHE = Wraithe
+MONSTER_SPORK_WRAITHE = Spork Wraithe
+MONSTER_WUFF = Wuff
+MONSTER_DIRE_WUFF = Dire Wuff
+MONSTER_WINTER_WUFF = Winter Wuff
+MONSTER_HOT_DOG = Hot Dog
+MONSTER_ZOMBI = Zombi
+MONSTER_GHOUL = Ghoul
+MONSTER_MUMMY = Mummy
+MONSTER_EX_PHAROH = Ex Pharoh

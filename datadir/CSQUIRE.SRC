@@ -382,7 +382,7 @@ int GetName()
 
 
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, StringLanguage(436 + subtype), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_SQUIRE + subtype), 256)
   STANDARD.NameAppendHits()
 
 //-----------------------------------------------------------------------

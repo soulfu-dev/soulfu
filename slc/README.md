@@ -1,64 +1,42 @@
 # SLC - SoulFu LANguage Converter
 
-A command-line utility for converting between SoulFu language file formats (`.LAN` and `.TXT`).
+Turns the language files in [`../language`](../language/README.md) into the `.LAN`
+files the game reads, and writes their phrase numbers for the scripts.
 
-## Overview
-
-SoulFu is a role-playing game, and this tool helps convert its language files between the binary `.LAN` format and plain text `.TXT` format. The converter reads and writes files according to the SoulFu language file specification.
+The language files are UTF-8, one `KEY = text` phrase per line. `ENGLISH.txt` is the
+master list of keys: a key's phrase number is its position in that file. A
+translation uses the same keys; any key it leaves out gets the English phrase. slc
+maps the text onto the game font's character codes (accented capitals lose their
+accent, since the font has none) and fails on a character the font can't show, on
+keys that are duplicated or not in the master file, and on phrases longer than a
+`KEY[n]` limit of the master file.
 
 ## Building
 
-To compile the program, simply run:
+The CMake build of the repository builds `slc` (`build/<preset>/tools/slc`) and runs
+it from `cmake/PackData.cmake`. On its own:
 
 ```bash
 make
 ```
 
-This will generate an executable named `slc`.
-
-To clean up the build:
-
-```bash
-make clean
-```
-
 ## Usage
 
 ```
-slc [options]
+slc --to-lan ENGLISH.txt -o ENGLISH.LAN
+slc --to-lan FRENCH.txt --base ENGLISH.txt -o FRENCH.LAN
+slc --defines ENGLISH.txt -o LANGDEFS.TXT
+slc --to-txt FRENCH.LAN -o FRENCH.dump
 ```
 
-### Options
+- `--to-lan <file>` converts a language file; `--base <file>` names the master file
+  when converting a translation.
+- `--defines <file>` writes `#define LANG_<KEY> <number>` for every key of the master
+  file (not `UNUSED_<n>` ones); the build appends them to `DEFINE.TXT`.
+- `--to-txt <file>` dumps a `.LAN` file, one phrase per line, in font codes.
+- `-o <file>` names the output file.
 
-- `-h`                   Show help message
-- `--to-txt <lan_file>`  Convert a `.LAN` file to `.TXT` format
-- `--to-lan <txt_file>`  Convert a `.TXT` file to `.LAN` format
-- `-o <file>`            Specify output file name (optional)
-
-### Examples
-
-1. Convert `english.lan` to text format:
-   ```bash
-   ./slc --to-txt english.lan
-   ```
-   This creates `english.lan.TXT` by default.
-
-2. Convert `french.txt` to binary format with a custom output name:
-   ```bash
-   ./slc --to-lan french.txt -o french.lan
-   ```
-
-3. Show help:
-   ```bash
-   ./slc -h
-   ```
-
-## File Formats
-
-- **.LAN files**: Binary format containing a header with line offsets followed by null-terminated strings
-- **.TXT files**: Plain text format with each phrase on a new line
-
-The converter handles the translation between these formats while preserving all text content.
+The `.LAN` format is described in [lan-format.txt](lan-format.txt).
 
 ## License
 

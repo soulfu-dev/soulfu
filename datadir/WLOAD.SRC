@@ -351,15 +351,15 @@ Refresh()
     i = 0
     while(i < num_class)
       if(i == 4 && class == CLASS_ELF && (self.eqcol01&128))
-        StringAppend(class_string, StringLanguage(107), 256)
-      StringAppend(class_string, StringLanguage(84+i), 256)
+        StringAppend(class_string, StringLanguage(LANG_CLASS_JIVE), 256)
+      StringAppend(class_string, StringLanguage(LANG_CLASS_SOLDIER+i), 256)
       StringAppend(class_string, ",", 256)
       i++
 
 
   // Title bar
   StringClear(String(0))
-  StringAppend(String(0), StringLanguage(3), 256)
+  StringAppend(String(0), StringLanguage(LANG_PLAYER), 256)
   StringAppendNumber(String(0), player+1, 256)
   TitleBar(TRUE, 0.0, -5.5, String(0))
 
@@ -481,11 +481,11 @@ Refresh()
     strength = child.str
     dexterity = child.dex
     intelligence = child.int
-    PreviewString(hits, 50, 0.0, 6.0)
-    PreviewString(mana, 51, 0.0, 7.0)
-    PreviewString(strength, 55, 0.0, 8.0)
-    PreviewString(dexterity, 56, 0.0, 9.0)
-    PreviewString(intelligence, 57, 0.0, 10.0)
+    PreviewString(hits, LANG_HITS, 0.0, 6.0)
+    PreviewString(mana, LANG_MANA, 0.0, 7.0)
+    PreviewString(strength, LANG_STR, 0.0, 8.0)
+    PreviewString(dexterity, LANG_DEX, 0.0, 9.0)
+    PreviewString(intelligence, LANG_INT, 0.0, 10.0)
   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT && SHOW_STAT_SUM)
     StringClear(String(0))
     StringAppendNumber(String(0), hits+mana+strength+dexterity+intelligence, 256)

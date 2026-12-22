@@ -95,7 +95,7 @@ Refresh()
 
   // Title bar
   StringClear(String(0))
-  StringAppend(String(0), StringLanguage(3), 256)
+  StringAppend(String(0), StringLanguage(LANG_PLAYER), 256)
   StringAppendNumber(String(0), player+1, 256)
   TitleBar(FALSE, 0.0, -5.5, String(0))
 
@@ -107,22 +107,22 @@ Refresh()
   // Pick mode by device number...
   if((device>>8)!=0)
     // Mouse-Shop option...
-    WindowString(WHITE, 0.0, 10.0, StringLanguage(243))
+    WindowString(WHITE, 0.0, 10.0, StringLanguage(LANG_MOUSE_SHOP))
     mouse_shop = WindowYesBox(mouse_shop, 17.0, 10.0)
 
     // Joystick or Keyboard...  Write binding names...
-    WindowString(WHITE, 0.0, 5.0, StringLanguage(244))
-    WindowString(WHITE, 0.0, 4.0, StringLanguage(245))
-    WindowString(WHITE, 0.0, 3.0, StringLanguage(246))
-    WindowString(WHITE, 0.0, 2.0, StringLanguage(43))
-    WindowString(WHITE, 0.0, 1.0, StringLanguage(41))
+    WindowString(WHITE, 0.0, 5.0, StringLanguage(LANG_BIND_ITEMS))
+    WindowString(WHITE, 0.0, 4.0, StringLanguage(LANG_BIND_ACTION_RIGHT))
+    WindowString(WHITE, 0.0, 3.0, StringLanguage(LANG_BIND_ACTION_LEFT))
+    WindowString(WHITE, 0.0, 2.0, StringLanguage(LANG_RIGHT))
+    WindowString(WHITE, 0.0, 1.0, StringLanguage(LANG_LEFT))
 
   if((device>>8) > 1)
     // Joystick device...
     i = 0
     while(i < 4)
       StringClear(String(0))
-      StringAppend(String(0), StringLanguage(247), 256)
+      StringAppend(String(0), StringLanguage(LANG_BIND_CAMERA), 256)
       StringSetValue(String(1), 0, 220+i)
       StringSetValue(String(1), 1, 0)
       StringAppend(String(0), String(1), 256)
@@ -173,7 +173,7 @@ Refresh()
           StringAppend(String(0), "RJoyD", 16)
         if(current < 0 || current > 29)
           StringAppend(String(0), "<", 16)
-          StringAppend(String(0), StringLanguage(331), 16)
+          StringAppend(String(0), StringLanguage(LANG_EMPTY), 16)
           StringAppend(String(0), ">", 16)
       if(current == 0)
         StringAppend(String(0), "???", 16)
@@ -193,7 +193,7 @@ Refresh()
     i = 0
     while(i < 4)
       StringClear(String(0))
-      StringAppend(String(0), StringLanguage(248), 256)
+      StringAppend(String(0), StringLanguage(LANG_BIND_MOVE), 256)
       StringSetValue(String(1), 0, 220+i)
       StringSetValue(String(1), 1, 0)
       StringAppend(String(0), String(1), 256)
@@ -262,9 +262,9 @@ Refresh()
   if((device >> 8) > joystick_count + 1)
     device = 0
     SystemSet(SYS_PLAYERDEVICE, player, PLAYER_DEVICE_TYPE, 0)
-  WindowString(WHITE, 0.0, 0.0, StringLanguage(39))
+  WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_DEVICE))
   old_device = device
-  device = WindowMiniList(9.0, 0.0, 9, joystick_count+2, device, StringLanguage(40))
+  device = WindowMiniList(9.0, 0.0, 9, joystick_count+2, device, StringLanguage(LANG_DEVICE_LIST))
   i = device>>8  // The actual selection...
   if(i != (old_device >> 8))
     if(SystemSet(SYS_PLAYERDEVICE, player, PLAYER_DEVICE_TYPE, i)==FALSE)
