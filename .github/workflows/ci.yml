@@ -34,10 +34,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Only the data tools are needed; the Android SDL2 and gl4es forks are large.
-      - name: Check out tool submodules
-        run: git submodule update --init --depth 1 ssc sdp slc
-
       - name: Install build and test dependencies
         run: |
           sudo apt-get update
@@ -72,9 +68,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-
-      - name: Check out tool submodules
-        run: git submodule update --init --depth 1 ssc sdp slc
 
       - name: Install build and test dependencies
         run: |
@@ -128,9 +121,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Check out tool submodules
-        run: git submodule update --init --depth 1 ssc sdp slc
 
       - name: Install build dependencies
         run: |
@@ -218,10 +208,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check out tool submodules
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git submodule update --init --depth 1 ssc sdp slc
+      # The container runs as another user than the one owning the checkout;
+      # git describe (the package version) refuses such a repository otherwise.
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install build dependencies
         run: |
@@ -263,9 +253,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check out submodules
+      - name: Check out SDL2 and gl4es
         run: |
-          git submodule update --init --depth 1 ssc sdp slc \
+          git submodule update --init --depth 1 \
             android/app/src/main/cpp/SDL2 android/app/src/main/cpp/gl4es
 
       - uses: actions/setup-java@v4

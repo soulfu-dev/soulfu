@@ -30,11 +30,11 @@ Having said that, I need to say that any help is really appreciated. Programmers
 > **Non-compliance** to the rule above may lead to **REJECTION of the pull request**!
 
 ## Building the game
-Clone the repository with the data tool submodules:
+Clone the repository; the data tools (`ssc`, `sdp`, `slc`) are part of it, so no submodules are needed for the desktop build:
 ```sh
-git clone --recurse-submodules <repolink> soulfu
+git clone <repolink> soulfu
 ```
-(In an existing clone, `git submodule update --init ssc sdp slc` is enough.)
+In a clone from before the tools were merged in, where `ssc`, `sdp` and `slc` were submodules, run `git submodule deinit -f ssc sdp slc` before pulling.
 
 You need a C compiler, CMake 3.25 or newer, Ninja, pkg-config, and the development files of SDL2, libogg, libvorbis, libjpeg and OpenGL. Then:
 ```sh

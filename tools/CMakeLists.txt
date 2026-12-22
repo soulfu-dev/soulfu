@@ -1,6 +1,7 @@
-# Data tools that run on the build machine: the script compiler (ssc), the
-# data packer (sdp) and the language converter (slc), plus the optional model
-# converter (s3mc) and bytecode analyser (sbca).
+# Data tools that run on the build machine: the script compiler (ssc/), the
+# data packer (sdp/) and the language converter (slc/), all in this repository,
+# plus the optional model converter (s3mc) and bytecode analyser (sbca), which
+# are submodules.
 #
 # The main project adds this directory directly for native builds. For cross
 # builds it configures it as a separate project with the build machine's
@@ -10,14 +11,6 @@ cmake_minimum_required(VERSION 3.21)
 project(SoulFuTools LANGUAGES C)
 
 set(SOULFU_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
-
-foreach(tool ssc sdp slc)
-    if(NOT EXISTS "${SOULFU_ROOT}/${tool}/main.c")
-        message(FATAL_ERROR
-            "The ${tool} submodule is missing. Run:\n"
-            "  git submodule update --init ssc sdp slc")
-    endif()
-endforeach()
 
 add_executable(ssc
     "${SOULFU_ROOT}/ssc/main.c"
