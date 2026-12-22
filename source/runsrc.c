@@ -6019,8 +6019,9 @@ float_stack_head-=num_float_args;
                 display_color(color_temp);
                 if(i == 0)
                 {
-                    // Black text should use the book texture...
-                    display_pick_texture(texture_bookfnt);
+                    // Black text should use the book texture (the copy with letters
+                    // where =BOOKFNT has picture tiles)...
+                    display_pick_texture(texture_booktxt);
                 }
                 else
                 {
