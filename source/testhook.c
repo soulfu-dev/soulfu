@@ -1,0 +1,342 @@
+//    SoulFu - 3D Rogue-like dungeon crawler
+//
+//    This program is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+
+// <ZZ> Hooks for automated testing.  Everything here is driven by environment variables
+//      and does nothing when they are unset, so normal play is unaffected.
+//
+//      SOULFU_SEED=<n>         Use a fixed game seed instead of the current time.
+//      SOULFU_QUIT_AFTER=<n>   Quit after n game ticks (16 ms each) as a safety net.
+//      SOULFU_INPUT=<file>     Replay a test script.  One command per line, '#' starts
+//                              a comment.  Each line starts with the tick at which it runs
+//                              (ticks are counted from the start of the main loop):
+//
+//          <tick> key <name> [n]   Press a key (SDL scancode name, e.g. Return) and release
+//                                  it n ticks later (default: on the next drawn frame)
+//          <tick> click <x> <y>    Left click at virtual screen coordinates
+//          <tick> move <x> <y>     Move the mouse to virtual screen coordinates
+//          <tick> shot <file>      Save a screenshot of the next drawn frame (binary PPM)
+//          <tick> quit             Quit the game
+//
+//      Commands must be listed in tick order.  Several commands may share a tick.
+
+#define TESTHOOK_MAX_COMMAND 512
+#define TESTHOOK_MAX_ARG     256
+#define TESTHOOK_MAX_HELD    16
+
+#define TESTHOOK_KEY   0
+#define TESTHOOK_CLICK 1
+#define TESTHOOK_MOVE  2
+#define TESTHOOK_SHOT  3
+#define TESTHOOK_QUIT  4
+
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit" };
+
+typedef struct
+{
+    unsigned int tick;
+    unsigned char type;
+    int x, y;               // Click position, or x is the key hold time
+    char arg[TESTHOOK_MAX_ARG];
+} TESTHOOK_COMMAND;
+
+static TESTHOOK_COMMAND testhook_command[TESTHOOK_MAX_COMMAND];
+static int testhook_num_command = 0;
+static int testhook_next_command = 0;
+static unsigned int testhook_quit_after = 0;
+static char testhook_shot_file[TESTHOOK_MAX_ARG];
+static SDL_Scancode testhook_held_key[TESTHOOK_MAX_HELD];
+static unsigned int testhook_held_until[TESTHOOK_MAX_HELD];
+static int testhook_num_held = 0;
+static unsigned char testhook_click_stage = 0;  // 1 = cursor moved, 2 = button down
+static int testhook_click_x, testhook_click_y;
+
+//-----------------------------------------------------------------------------------------------
+unsigned char testhook_seed(unsigned int* seed)
+{
+    // <ZZ> Writes the seed from SOULFU_SEED and returns TRUE if it is set...
+    char* value = getenv("SOULFU_SEED");
+    if(value == NULL || *value == 0) return FALSE;
+    *seed = (unsigned int) strtoul(value, NULL, 0);
+    return TRUE;
+}
+
+//-----------------------------------------------------------------------------------------------
+static unsigned char testhook_parse_line(char* line, int line_number)
+{
+    // <ZZ> Parses one script line into the next command slot.  Returns FALSE on errors...
+    TESTHOOK_COMMAND* command;
+    char name[32];
+    char* comment;
+    unsigned int tick;
+    int used;
+
+    comment = strchr(line, '#');
+    if(comment) *comment = 0;
+    if(sscanf(line, " %u %31s %n", &tick, name, &used) < 2) return TRUE;  // Blank line
+
+    if(testhook_num_command >= TESTHOOK_MAX_COMMAND)
+    {
+        log_message("ERROR:  Test script has too many commands");
+        return FALSE;
+    }
+    command = &testhook_command[testhook_num_command];
+    command->tick = tick;
+    command->arg[0] = 0;
+    if(testhook_num_command > 0 && tick < testhook_command[testhook_num_command-1].tick)
+    {
+        log_message("ERROR:  Test script line %d is out of tick order", line_number);
+        return FALSE;
+    }
+
+    if(strcmp(name, "key") == 0)
+    {
+        command->type = TESTHOOK_KEY;
+        command->x = 0;
+        if(sscanf(line+used, "%255s %d", command->arg, &command->x) < 1 || SDL_GetScancodeFromName(command->arg) == SDL_SCANCODE_UNKNOWN)
+        {
+            log_message("ERROR:  Test script line %d has an unknown key", line_number);
+            return FALSE;
+        }
+    }
+    else if(strcmp(name, "click") == 0 || strcmp(name, "move") == 0)
+    {
+        command->type = (name[0] == 'c') ? TESTHOOK_CLICK : TESTHOOK_MOVE;
+        if(sscanf(line+used, "%d %d", &command->x, &command->y) != 2)
+        {
+            log_message("ERROR:  Test script line %d needs x and y", line_number);
+            return FALSE;
+        }
+    }
+    else if(strcmp(name, "shot") == 0)
+    {
+        command->type = TESTHOOK_SHOT;
+        if(sscanf(line+used, "%255s", command->arg) != 1)
+        {
+            log_message("ERROR:  Test script line %d needs a file name", line_number);
+            return FALSE;
+        }
+    }
+    else if(strcmp(name, "quit") == 0)
+    {
+        command->type = TESTHOOK_QUIT;
+    }
+    else
+    {
+        log_message("ERROR:  Test script line %d has unknown command %s", line_number, name);
+        return FALSE;
+    }
+    testhook_num_command++;
+    return TRUE;
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char testhook_setup(void)
+{
+    // <ZZ> Reads the test environment variables.  Returns FALSE if the test script is bad...
+    char* value;
+    FILE* file;
+    char line[512];
+    int line_number = 0;
+
+    value = getenv("SOULFU_QUIT_AFTER");
+    if(value && *value)
+    {
+        testhook_quit_after = (unsigned int) strtoul(value, NULL, 0);
+        log_message("INFO:   Test hook will quit after %u ticks", testhook_quit_after);
+    }
+
+    value = getenv("SOULFU_INPUT");
+    if(value == NULL || *value == 0) return TRUE;
+    file = fopen(value, "r");
+    if(file == NULL)
+    {
+        log_message("ERROR:  Could not open test script %s", value);
+        return FALSE;
+    }
+    while(fgets(line, sizeof(line), file))
+    {
+        line_number++;
+        if(!testhook_parse_line(line, line_number))
+        {
+            fclose(file);
+            return FALSE;
+        }
+    }
+    fclose(file);
+    log_message("INFO:   Loaded test script %s with %d commands", value, testhook_num_command);
+    return TRUE;
+}
+
+//-----------------------------------------------------------------------------------------------
+static void testhook_push_mouse(Uint32 type, int x, int y)
+{
+    // <ZZ> Pushes a mouse event at virtual coordinates x, y...
+    SDL_Event event;
+    SDL_memset(&event, 0, sizeof(event));
+    event.type = type;
+    if(type == SDL_MOUSEMOTION)
+    {
+        event.motion.x = x * screen_x / virtual_x;
+        event.motion.y = y * screen_y / virtual_y;
+    }
+    else
+    {
+        event.button.button = SDL_BUTTON_LEFT;
+        event.button.state = (type == SDL_MOUSEBUTTONDOWN) ? SDL_PRESSED : SDL_RELEASED;
+        event.button.x = x * screen_x / virtual_x;
+        event.button.y = y * screen_y / virtual_y;
+    }
+    SDL_PushEvent(&event);
+    if(display_full_screen)
+    {
+        // Fullscreen mode tracks relative motion only, so place the cursor directly...
+        mouse_x = (float) x;
+        mouse_y = (float) y;
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void testhook_push_key(Uint32 type, SDL_Scancode scancode)
+{
+    // <ZZ> Pushes a keyboard event...
+    SDL_Event event;
+    SDL_memset(&event, 0, sizeof(event));
+    event.type = type;
+    event.key.state = (type == SDL_KEYDOWN) ? SDL_PRESSED : SDL_RELEASED;
+    event.key.keysym.scancode = scancode;
+    event.key.keysym.sym = SDL_GetKeyFromScancode(scancode);
+    SDL_PushEvent(&event);
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char testhook_key_held(unsigned short scancode)
+{
+    // <ZZ> Returns TRUE if a test script is holding the given key down...
+    int i;
+    repeat(i, testhook_num_held)
+    {
+        if(testhook_held_key[i] == scancode) return TRUE;
+    }
+    return FALSE;
+}
+
+//-----------------------------------------------------------------------------------------------
+void testhook_update(unsigned int tick)
+{
+    // <ZZ> Called once per drawn frame, before input is read.  Runs every command whose
+    //      tick has come, and releases keys and buttons pressed on an earlier frame...
+    TESTHOOK_COMMAND* command;
+    int i;
+
+    i = 0;
+    while(i < testhook_num_held)
+    {
+        if(testhook_held_until[i] <= tick)
+        {
+            testhook_push_key(SDL_KEYUP, testhook_held_key[i]);
+            testhook_num_held--;
+            testhook_held_key[i] = testhook_held_key[testhook_num_held];
+            testhook_held_until[i] = testhook_held_until[testhook_num_held];
+        }
+        else
+        {
+            i++;
+        }
+    }
+    // A click takes three frames: the window scripts only accept a press on a button
+    //      the cursor was already hovering over on the frame before...
+    if(testhook_click_stage == 1)
+    {
+        testhook_push_mouse(SDL_MOUSEBUTTONDOWN, testhook_click_x, testhook_click_y);
+        testhook_click_stage = 2;
+        return;
+    }
+    if(testhook_click_stage == 2)
+    {
+        testhook_push_mouse(SDL_MOUSEBUTTONUP, testhook_click_x, testhook_click_y);
+        testhook_click_stage = 0;
+        return;
+    }
+
+    while(testhook_next_command < testhook_num_command && testhook_command[testhook_next_command].tick <= tick)
+    {
+        command = &testhook_command[testhook_next_command];
+        testhook_next_command++;
+        log_message("INFO:   Test hook tick %u: %s %s", tick, testhook_command_name[command->type], command->arg);
+        switch(command->type)
+        {
+            case TESTHOOK_KEY:
+                if(testhook_num_held >= TESTHOOK_MAX_HELD)
+                {
+                    log_message("ERROR:  Test script holds too many keys");
+                    break;
+                }
+                testhook_held_key[testhook_num_held] = SDL_GetScancodeFromName(command->arg);
+                // A release on the next frame at the earliest, so the press is seen...
+                testhook_held_until[testhook_num_held] = tick + ((command->x > 0) ? command->x : 1);
+                testhook_push_key(SDL_KEYDOWN, testhook_held_key[testhook_num_held]);
+                testhook_num_held++;
+                break;
+            case TESTHOOK_CLICK:
+                testhook_click_x = command->x;
+                testhook_click_y = command->y;
+                testhook_push_mouse(SDL_MOUSEMOTION, command->x, command->y);
+                testhook_click_stage = 1;
+                return;
+            case TESTHOOK_MOVE:
+                testhook_push_mouse(SDL_MOUSEMOTION, command->x, command->y);
+                break;
+            case TESTHOOK_SHOT:
+                strcpy(testhook_shot_file, command->arg);
+                break;
+            case TESTHOOK_QUIT:
+                log_message("INFO:   Test script asked to quit");
+                quitgame = TRUE;
+                break;
+        }
+    }
+
+    if(testhook_quit_after > 0 && tick >= testhook_quit_after && !quitgame)
+    {
+        log_message("INFO:   Test hook quit after %u ticks", tick);
+        quitgame = TRUE;
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+void testhook_frame_drawn(void)
+{
+    // <ZZ> Called after a frame is drawn, before it is swapped.  Saves a pending screenshot...
+    unsigned char* pixels;
+    FILE* file;
+    int row;
+
+    if(testhook_shot_file[0] == 0) return;
+    pixels = malloc(screen_x * screen_y * 3);
+    file = fopen(testhook_shot_file, "wb");
+    if(pixels && file)
+    {
+        glPixelStorei(GL_PACK_ALIGNMENT, 1);
+        glReadPixels(0, 0, screen_x, screen_y, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+        fprintf(file, "P6\n%d %d\n255\n", screen_x, screen_y);
+        // OpenGL rows start at the bottom...
+        for(row = screen_y - 1; row >= 0; row--)
+        {
+            fwrite(pixels + row * screen_x * 3, 3, screen_x, file);
+        }
+        log_message("INFO:   Saved screenshot %s", testhook_shot_file);
+    }
+    else
+    {
+        log_message("ERROR:  Could not save screenshot %s", testhook_shot_file);
+    }
+    if(file) fclose(file);
+    free(pixels);
+    testhook_shot_file[0] = 0;
+}
+
+//-----------------------------------------------------------------------------------------------

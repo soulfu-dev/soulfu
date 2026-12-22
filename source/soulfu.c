@@ -76,6 +76,7 @@ unsigned short onscreen_draw_count;
 #include "display.c"
 #include "sound.c"
 #include "input.c"
+#include "testhook.c"
 #include "tool.c"
 #include "dcodesrc.c"
 #include "page.c"
@@ -595,11 +596,13 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
     render_mobile_touch_overlay();
 #endif
     // Display everything once it's drawn...
+    testhook_frame_drawn();
     display_swap();
 
 
     // Reset our input...  Do once per display
     input_reset_window_key_pressed();
+    testhook_update(main_video_frame_skipped);
     input_read();
     fill_music();
     fill_sound_buffer();
@@ -752,6 +755,7 @@ int main(int argc, char *argv[])
     data = sdf_index_get_data(data);
   }
   log_message("INFO:   SoulFu version %s", EXECUTABLE_VERSION);
+  if(!testhook_setup()) { log_message("ERROR:  testhook_setup() failed");  exit(1); }
   generate_game_seed();
   log_message("INFO:   ------------------------------------------");
 

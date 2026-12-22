@@ -707,6 +707,14 @@ signed char decode_pcx(unsigned char* index, unsigned char* filename);
 signed char decode_ogg(unsigned char* index, unsigned char* filename);
 signed char decode_ddd(unsigned char* index, unsigned char* filename);
 signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, intptr_t* int_arg_stack, unsigned char num_float_args, float* float_arg_stack);
+
+// Automated test hooks (testhook.c)
+unsigned char testhook_seed(unsigned int* seed);
+unsigned char testhook_setup(void);
+void testhook_update(unsigned int tick);
+unsigned char testhook_key_held(unsigned short scancode);
+void testhook_frame_drawn(void);
+
 void language_message_add(unsigned short message_index);
 void message_add(char* message_text, char* speaker_name, unsigned char sanitize);
 void setup_shadow(void);

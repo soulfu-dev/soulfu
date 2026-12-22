@@ -1027,7 +1027,8 @@ void input_read(void)
         }
         repeat(key, num_keys)
         {
-            if(key_state[key] != key_down[key])
+            // Keys held by a test script aren't down on the real keyboard...
+            if(key_state[key] != key_down[key] && !testhook_key_held(key))
             {
                 if(key_state[key])
                 {
