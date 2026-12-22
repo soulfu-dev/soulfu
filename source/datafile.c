@@ -1741,7 +1741,7 @@ signed char sdf_read_line(void)
         else
         {
             // Skip over the line until we hit a 0
-            while((*sdf_read_file) != 0 && sdf_read_remaining > 0)
+            while(sdf_read_remaining > 0 && (*sdf_read_file) != 0)
             {
                 sdf_read_remaining--;
                 sdf_read_file++;
@@ -1750,7 +1750,7 @@ signed char sdf_read_line(void)
 
 
         // Skip any 0's, so sdf_read_file starts on some good characters...
-        while((*sdf_read_file) == 0 && sdf_read_remaining > 0)
+        while(sdf_read_remaining > 0 && (*sdf_read_file) == 0)
         {
             sdf_read_remaining--;
             sdf_read_file++;
