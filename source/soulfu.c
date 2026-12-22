@@ -728,10 +728,12 @@ int main(int argc, char *argv[])
   char config_loaded = FALSE;
 
 #ifdef __ANDROID__
-  // Change current working directory to Android internal storage directory
+  // Run in the app's internal storage, where SoulFuActivity puts datafile.sdf, and keep
+  // the config and saves there too (in .soulfu/; Android doesn't set HOME reliably)...
   const char* internal_path = SDL_AndroidGetInternalStoragePath();
   if (internal_path && *internal_path) {
       chdir(internal_path);
+      setenv("SOULFU_HOME", internal_path, 0);
   }
 #endif
   open_logfile();

@@ -2,6 +2,20 @@ plugins {
     id 'com.android.application'
 }
 
+// Version from git: the commit count as versionCode (always increases on master),
+// `git describe` as versionName (the same name CI gives the APK).
+def gitOutput(String... args) {
+    try {
+        def process = (['git', '-C', rootProject.projectDir.parent] + args.toList()).execute()
+        process.waitFor()
+        return process.exitValue() == 0 ? process.text.trim() : null
+    } catch (Exception e) {
+        return null
+    }
+}
+def gitCommitCount = gitOutput('rev-list', '--count', 'HEAD')
+def gitDescribe = gitOutput('describe', '--tags', '--always', '--dirty')
+
 android {
     namespace 'com.game.soulfu'
     // Use the NDK named by ANDROID_NDK_HOME when it is set (GitHub's runners set
@@ -16,10 +30,8 @@ android {
         applicationId "com.game.soulfu"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        versionCode gitCommitCount ? gitCommitCount.toInteger() : 1
+        versionName gitDescribe ?: "unknown"
 
         // 1. Configure CMake arguments & specify ABI architectures
         externalNativeBuild {
@@ -81,11 +93,4 @@ task makeData(type: Exec) {
 
 preBuild.dependsOn makeData
 
-dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.8.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-}
+// No dependencies: SDLActivity is a plain Activity and the game draws its own UI.
