@@ -1,0 +1,178 @@
+# The Polish translation of BKMAGIC1.DAT (language/books/ENGLISH/MAGIC1.txt).
+# See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏     Katalog Magii     ▕
+▏         Tom I         ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏  Spisał Grizzlefritz  ▕
+▏                       ▕
+▏        Potężny        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Przypiekanie  ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Przypiekanie to        ▕
+▏zaklęcie bojowe        ▕
+▏krótkiego zasięgu,     ▕
+▏które tworzy słup ognia▕
+▏tuż przed rzucającym i ▕
+▏zadaje od 4 do 8       ▕
+▏punktów obrażeń od     ▕
+▏Ognia.                 ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Płomień       ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Płomień, ulubiony przez▕
+▏Czarodziejów, to proste▕
+▏zaklęcie dystansowe,   ▕
+▏które posyła smugę     ▕
+▏ognia w stronę celu.   ▕
+▏Jeśli trafi, zadaje od ▕
+▏4 do 8 punktów obrażeń ▕
+▏od Ognia.              ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Pożoga        ▕▏ 3 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Pożoga tryska z palców ▕
+▏Czarodzieja wąskim     ▕
+▏promieniem i pali cel, ▕
+▏zadając od 8 do 12     ▕
+▏punktów obrażeń od     ▕
+▏Ognia.                 ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Kula ognia    ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Dorosła wersja         ▕
+▏Płomienia, Kula ognia, ▕
+▏ciska małą kulę        ▕
+▏czystego ognia. Wybuch ▕
+▏zadaje od 8 do 12      ▕
+▏punktów obrażeń od     ▕
+▏Ognia i od 2 do 4 Ran  ▕
+▏każdej pobliskiej      ▕
+▏istocie.               ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Lewitacja     ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Lewitacja ucieszy      ▕
+▏Czarodzieja zmęczonego ▕
+▏chodzeniem: bez trudu  ▕
+▏unosi się z miejsca na ▕
+▏miejsce. Przyda się też▕
+▏do wyciągnięcia        ▕
+▏przyjaciela z głębokiej▕
+▏dziury albo zrzucenia  ▕
+▏do niej potwora.       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Niewidzialność▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Niewidzialność tworzy  ▕
+▏zasłonę, która podąża  ▕
+▏za celem wybranym przez▕
+▏Czarodzieja. Iluzja nie▕
+▏jest doskonała, bo     ▕
+▏wiele potworów ma      ▕
+▏świetny węch i słuch.  ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Odsłonięcie   ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Odsłonięcie to proste  ▕
+▏przeciwzaklęcie, które ▕
+▏zdejmuje Niewidzialność▕
+▏z pobliskich istot,    ▕
+▏przedmiotów i pułapek. ▕
+▏Nie oprze mu się nawet ▕
+▏przyspieszona          ▕
+▏Niewidzialność.        ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Otwarcie      ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Otwarcie, naprawdę     ▕
+▏przydatne zaklęcie,    ▕
+▏pozwala Czarodziejowi  ▕
+▏otworzyć niemal każde  ▕
+▏Drzwi czy Skrzynię, bez▕
+▏większego wysiłku i    ▕
+▏ryzyka.                ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Rozpoznanie   ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Rozpoznanie daje       ▕
+▏wiecznie ciekawskiemu  ▕
+▏Czarodziejowi wgląd w  ▕
+▏mocne i słabe strony   ▕
+▏potwora, a także mówi  ▕
+▏coś o broniach i       ▕
+▏przedmiotach.          ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Leczenie      ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Zaklęcie Leczenie      ▕
+▏zszywa drobne rany tak ▕
+▏dobrze, że nie widać   ▕
+▏cięcia, zadrapania ani ▕
+▏oparzenia. Ale gdy się ▕
+▏je zdejmie, rana wraca,▕
+▏często bolesna.        ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

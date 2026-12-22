@@ -1,0 +1,178 @@
+# The French translation of BKMAGIC1.DAT (language/books/ENGLISH/MAGIC1.txt).
+# See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏  Catalogue de Magie   ▕
+▏        Tome I         ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏   Par Grizzlefritz    ▕
+▏          le           ▕
+▏       Puissant        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Brûlure       ▕▏1 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Brûlure est un sort    ▕
+▏offensif à courte      ▕
+▏portée qui crée une    ▕
+▏gerbe de flammes juste ▕
+▏devant le lanceur,     ▕
+▏infligeant de 4 à 8    ▕
+▏points de dégâts de    ▕
+▏Feu.                   ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Flamme        ▕▏2 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Très utilisé par les   ▕
+▏Sorciers, Flamme est un▕
+▏simple sort à distance ▕
+▏qui envoie une traînée ▕
+▏de feu vers sa cible.  ▕
+▏S'il touche, il inflige▕
+▏de 4 à 8 points de     ▕
+▏dégâts de Feu.         ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Brasier       ▕▏3 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Brasier jaillit des    ▕
+▏doigts du Sorcier en un▕
+▏rayon étroit, brûlant  ▕
+▏la cible pour 8 à 12   ▕
+▏points de dégâts de    ▕
+▏Feu.                   ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Boule de feu  ▕▏5 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Version adulte de      ▕
+▏Flamme, Boule de feu   ▕
+▏lance une petite sphère▕
+▏de feu pur. L'explosion▕
+▏inflige 8 à 12 points  ▕
+▏de dégâts de Feu et 2 à▕
+▏4 Blessures à toute    ▕
+▏créature proche.       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Lévitation    ▕▏2 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Lévitation ravira le   ▕
+▏Sorcier las de         ▕
+▏marcher : il flotte    ▕
+▏sans peine d'un endroit▕
+▏à l'autre. Elle sert   ▕
+▏aussi à tirer un ami   ▕
+▏d'un trou profond, ou à▕
+▏y faire tomber un      ▕
+▏monstre.               ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Invisible     ▕▏5 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Invisible crée un voile▕
+▏d'invisibilité qui suit▕
+▏la cible choisie par le▕
+▏Sorcier. L'illusion    ▕
+▏n'est pas parfaite, car▕
+▏bien des monstres ont  ▕
+▏l'odorat et l'ouïe très▕
+▏fins.                  ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Révélation    ▕▏1 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Révélation est un      ▕
+▏simple contre-sort qui ▕
+▏retire l'Enchantement  ▕
+▏Invisible des          ▕
+▏créatures, objets et   ▕
+▏pièges proches. Même un▕
+▏Invisible Accéléré ne  ▕
+▏lui résiste pas.       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Ouverture     ▕▏2 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Sort vraiment utile,   ▕
+▏Ouverture permet au    ▕
+▏Sorcier de             ▕
+▏déverrouiller presque  ▕
+▏toute Porte ou tout    ▕
+▏Coffre, sans grand     ▕
+▏effort ni grand danger ▕
+▏pour lui.              ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Identifier    ▕▏2 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Identifier offre au    ▕
+▏Sorcier toujours       ▕
+▏curieux un aperçu des  ▕
+▏forces et faiblesses   ▕
+▏d'un monstre, et       ▕
+▏renseigne aussi sur les▕
+▏armes et les objets.   ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Guérison      ▕▏2 Magie▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏L'enchantement Guérison▕
+▏recoud les petites     ▕
+▏blessures si bien qu'on▕
+▏ne voit plus coupure,  ▕
+▏éraflure ni brûlure.   ▕
+▏Mais si on le retire,  ▕
+▏la blessure réapparaît,▕
+▏souvent douloureuse.   ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

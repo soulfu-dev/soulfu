@@ -1,0 +1,289 @@
+# The Polish translation of BKBEAST.DAT (language/books/ENGLISH/BEAST.txt).
+# See language/README.md for the format.
+=== page 1
+┌┐└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘┌┐
+└┘                     └┘
+┐                       ┌
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕  Bastian's Beastiary  ▏
+▕  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+┘                       └
+┌┐                     ┌┐
+└┘┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐└┘
+=== page 2
+  Słowo "Potwór" pochodzi
+od dawnego gnomiego
+"Mun", czyli "jeść".
+Potwór to więc coś, co je
+(ludzi). Oczywiście z
+czasem słowo bardzo się
+zmieniło i dziś obejmuje
+wszystkie bestie, także
+te, które nie zjadają
+człowieka na surowo...
+Ale go biją, miażdżą i
+okaleczają.
+=== page 3
+  Ten Bestiariusz opisuje
+potwory w tym nowym
+znaczeniu, w trzech
+częściach: Potwory
+Proste, Potwory
+Humanoidalne i Potwory
+Magiczne. Skala ocen
+pomaga też przeciętnemu
+poszukiwaczowi przygód
+ocenić zagrożenie, jakie
+niesie każdy potwór. A
+zatem zaczynajmy.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏    Potwory Proste     ▕
+▏    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔     ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+
+         Squzzle
+         ▔▔▔▔▔▔▔
+ Krzak-Squzzle:        20
+ Kamień-Squzzle:       40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Krzak czy głaz to nie
+potwór, chyba że rozchyli
+się w cztery wielkie
+szczypce na końcu
+plecionej macki... Wtedy
+to Squzzle: trzymaj się
+poza jego zasięgiem.
+=== page 6
+┌▔▔▔▔┐
+▏⣴  ⣴▕      Komar
+▏  ⣴ ▕      ▔▔▔▔▔
+▏⢆⢥ ⢄▕ Komar:           1
+▏⢅⢄⢥⣴▕ Jadowita mucha:  1
+▏⢕⣴⢆⢅▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▏⢥  ⢕▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+└▁▁▁▁┘ Dla Poszukiwacza
+Przygód Komar to owad
+wielkości Szczeniaka.
+Jadowita Mucha jest do
+niego podobna, ale
+zamiast ssać krew,
+wstrzykuje zielonkawy
+płyn.
+=== page 7
+
+      Pająk Okopowy
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+ Pająk Okopowy:        10
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Pająki Okopowe to
+"Pajęczaki", mówią
+Czarodzieje; dla mnie
+owady... Jadowite pająki,
+dość duże, by unieść
+Goblina albo go połknąć.
+Czają się na drzewach lub
+pod sufitem.
+=== page 8
+
+      Kwasowy Kleks
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+ Kwasowy Kleks:  Nieznane
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Wiele teorii próbuje
+wyjaśnić, skąd biorą się
+Kwasowe Kleksy. Smarki
+Trolla albo zgniecione
+grzyby, mówią niektórzy,
+ale nikt nie wie na pewno
+ani jak się ich pozbyć.
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏ Potwory Humanoidalne  ▕
+▏ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+
+         Goblin
+         ▔▔▔▔▔▔
+ Goblin:                5
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Pod powierzchnią świata
+żyje wiele strasznych
+bestii. Dlatego Gobliny
+żyją na powierzchni...
+Groźne są tylko w dużej
+liczbie albo gdy
+dosiadają innych
+potworów.
+=== page 11
+                  ┌▔▔▔▔▔┐
+      Wieprz      ▏⢀⢁⢂⢃ ▕
+      ▔▔▔▔▔▔      ▏⢐⢑⢒⢓⢔▕
+ Wieprz:       10 ▏⢠⢡⢢⢣⢤▕
+ Kapitan:      20 ▏⢰⢱⢲⢳⢴▕
+ Kwik-Hai:     30 ▏⣀⣁⣂⣃⣄▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣐⣑⣒⣓⣔▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣠⣡⣢⣣⣤▕
+Rzadko widywane   ▏⣰⣱⣲⣳ ▕
+na powierzchni    └▁▁▁▁▁┘
+Wieprze to lud
+ludzi-świń, który
+Krasnoludy z Wielkiego
+Lochu znają aż za dobrze.
+Lepiej ich nie jeść.
+=== page 12
+
+       Wilkochomik
+       ▔▔▔▔▔▔▔▔▔▔▔
+ Wilkochomik:          20
+ Mysz Grozy:           40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Każdy uczeń zna legendy o
+Myszach Grozy i
+Wilkochomikach. Na tyle
+są prawdziwe, że
+najśmielsi noszą przy
+sobie gałązkę Trutki na
+myszy, tak na wszelki
+wypadek.
+=== page 13
+               ┌▔▔▔▔▔▔▔▔┐
+     Troll     ▏  ⢇⢈⢉⢊  ▕
+     ▔▔▔▔▔     ▏ ⢖⢗⢘⢙⢚  ▕
+ T. bagienny:60▏ ⢦⢧⢨⢩⢪⢫ ▕
+ T. jaskin.:90 ▏⢵⢶⢷⢸⢹⢺⢻ ▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣅⣆⣇⣈⣉⣊⣋⣌▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣕⣖⣗⣘⣙⣚⣛⣜▕
+Ogień i słońce ▏⣥⣦⣧⣨⣩⣪⣫⣬▕
+to najlepsza   ▏⣵⣶⣷⣸⣹⣺⣻⣼▕
+broń na        └▁▁▁▁▁▁▁▁┘
+Trolla. Ogień wypala jego
+moc leczenia, a słońce na
+całe godziny zmienia jego
+skórę w kamień.
+=== page 14
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏   Potwory Magiczne    ▕
+▏   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 15
+
+          Mimik
+          ▔▔▔▔▔
+ Mimik:           Zmienne
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Dziś Mimik to stałe
+zagrożenie, z powodu
+coraz liczniejszych
+mrocznych Czarodziejów.
+Można go zrobić z każdego
+przedmiotu, ale ulubione
+są posągi i skrzynie.
+=== page 16
+┌▔▔▔▔▔┐   Lew z Cheshire
+▏  ⢍⢎⢏▕   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+▏⢛⢜⢝⢞⢟▕ Cheshire:      30
+▏ ⢬⢭⢮⢯▕ Baskerville:   50
+▏ ⢼⢽⢾⢿▕ Manchester:    80
+▏     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+└▁▁▁▁▁┘▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Dziwna to bestia, Lew z
+Cheshire, całkiem
+niewidzialny poza zarysem
+paszczy. Samotni łowcy,
+zaskakują nawet
+najczujniejszego Elfa.
+=== page 17
+
+         Czacha
+         ▔▔▔▔▔▔
+ Czacha:          Połowa?
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Czachy robi się jak
+Mimiki, ale z kości
+zamiast drewna, kamienia
+czy stali. Naginanie tak
+Umarłych to wielkie zło,
+domena najgorszych
+Czarodziejów...
+Nekromantów.
+=== page 18
+
+          Smok
+          ▔▔▔▔
+ Smok:                Ha!
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Smoki, jedne z
+najstraszniejszych
+potworów, są tak
+różnorodne jak rasa
+Ludzi. Skrzydlate Smoki
+władają niebem, a Smoki
+jaskiniowe śpią głęboko
+pod ziemią. Bywają
+mniejsze od Konia i
+=== page 19
+większe od Domu. Jedne
+zieją ogniem, inne lodem
+lub wrzącym kwasem, a
+jeszcze inne tkają magię
+szponami.
+  Ale jakikolwiek by był
+Smok, jako prawdziwy
+potwór, zawsze będzie
+głodny dzielnych
+głupców... Na obiad.
+
+
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔

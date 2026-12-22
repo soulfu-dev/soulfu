@@ -1,0 +1,277 @@
+# The French translation of BKGUIDE.DAT (language/books/ENGLISH/GUIDE.txt).
+# See language/README.md for the format.
+=== page 1
+
+
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Le Guide Officiel
+        de Survie
+     de l'Aventurier
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+
+
+  Un service gratuit de
+  la Guilde des Aventu-
+  riers et du Bureau du
+    Tourisme d'Egopie
+=== page 2
+ Un Monde d'Aventure !
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Le métier
+d'Aventurier prospère :
+des centaines
+d'Aventuriers bravent les
+Terres et les Palais, et
+de nouvelles recrues
+arrivent chaque jour.
+Certains osent même
+descendre dans le Grand
+Donjon, en quête de
+richesse et de gloire,
+d'action et...
+d'Aventure !
+=== page 3
+    Mais attention...
+L'Aventure est une
+affaire sérieuse : les
+monstres se multiplient
+et les réserves de
+nourriture fondent encore
+depuis le Long Hiver. Ce
+livre vous apprendra les
+ficelles du métier et
+vous préparera aux
+dangers qui guettent,
+rôdent et chassent...
+Dans ce Monde...
+d'Aventure !
+=== page 4
+ L'équipement de base
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Chaque nouveau venu
+apporte sa Dague ou son
+Epée Courte préférée,
+mais beaucoup négligent
+leur propre survie et
+emportent bien peu
+d'autre chose. Surtout de
+la nourriture, qui est
+rare. Ainsi, si l'eau
+coule en abondance,
+l'Aventurier entreprenant
+doit trouver de quoi se
+remplir le ventre.
+=== page 5
+    Le moyen le plus
+évident est de faire
+provision de Rations au
+Magasin du village.
+Hélas, les pénuries
+récentes ont fait grimper
+les prix. Tout Aventurier
+avisé devrait tout de
+même acheter au moins une
+Ration, pour ne pas
+mourir de faim si rien
+d'autre ne se mange...
+Dans ce Monde...
+d'Aventure !
+=== page 6
+    Ce qui nous mène au
+deuxième moyen, le plus
+répandu : la Chasse. Bien
+des monstres qui ravagent
+nos terres fournissent
+une viande nourrissante à
+l'Aventurier fatigué.
+Bien sûr, la pratique
+barbare de manger
+d'autres humanoïdes est à
+proscrire, tout comme la
+viande des monstres
+venimeux tels que le
+Tranch.
+=== page 7
+    La viande se gâte,
+mais le peuple Hubbin a
+inventé une méthode
+astucieuse de
+Conservation. En plus de
+garder la viande plus
+longtemps, elle la
+rendrait plus
+nourrissante, disent les
+Hubbins. Les Sorciers
+ricanent : "Impossible !"
+Mais les vétérans vous le
+diront, tout est
+possible... Dans ce
+Monde... d'Aventure !
+=== page 8
+    Après la nourriture,
+les objets les plus
+importants sont les
+Torches, qui éclairent
+les couloirs les plus
+sombres, et les Clés
+Magiques, qui ouvrent
+Portes et Coffres avant
+de fondre dans le néant.
+Qu'au moins un membre du
+groupe ait tout prévu
+avant de partir... Dans
+ce Monde... d'Aventure !
+=== page 9
+ L'union fait la force
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    On peut certes suivre
+seul le chemin de
+l'Aventurier, mais ce
+chemin finit vite et mal.
+Nous encourageons donc
+les Aventuriers à former
+de petits groupes, pour
+se protéger en route.
+Mais comme il faut
+partager la nourriture,
+mieux vaut éviter les
+groupes de six ou plus.
+=== page 10
+    Enfin, la plupart du
+temps. De grands
+monstres, que l'on
+appelle des Boss, se
+cachent au fond du Donjon
+et dans les nombreux
+Palais du pays. Vaincre
+un Boss demande les
+forces de plusieurs
+groupes, et cette entente
+est essentielle pour qui
+veut se faire un nom...
+Dans ce Monde...
+d'Aventure !
+=== page 11
+    Un groupe doit aussi
+être varié, car chacun
+compte sur les talents
+des autres. Un Sorcier
+peut par exemple Lier un
+Troll par magie, pendant
+que les Soldats
+l'achèvent. Les pages
+suivantes décrivent les
+classes d'Aventuriers et
+leurs talents.
+=== page 12
+ Soldat
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Aha ! Pilier de bien
+des groupes, le Soldat
+sait manier toutes sortes
+d'armes et porter les
+armures les plus lourdes.
+Sa réputation
+grandissant, il pourra
+Engager et Commander ceux
+qui voudront le suivre...
+Dans ce Monde...
+d'Aventure !
+=== page 13
+ Sorcier
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Autre ingrédient de
+tout bon groupe, le vieux
+Sorcier, dont la force
+tient à sa polyvalence.
+Sa magie révèle les
+périls cachés, Ouvre les
+Portes fermées et permet
+de franchir les terrains
+infranchissables... Dans
+ce Monde... d'Aventure !
+=== page 14
+ Guérisseuse
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Bien qu'elle ne sache
+pas manier beaucoup
+d'armes, la Guérisseuse
+sait ranimer ses
+compagnons et peut
+renverser une bataille.
+Et avec un peu de
+pratique, elle prépare
+les Potions aussi bien
+que n'importe quel
+Sorcier... Dans ce
+Monde... d'Aventure !
+=== page 15
+ G'nome
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Le G'nome (qui se
+prononce Gueu-nome) est
+l'expert en Pièges du
+groupe : il sait les
+retourner à son avantage.
+Hélas, il adore aussi
+bricoler des Canons, des
+Gronades et toute
+invention dangereuse qui
+lui passe par la tête...
+Dans ce Monde...
+d'Aventure !
+=== page 16
+ Elfe
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    L'Elfe des Bois vise
+juste avec son Arc.
+Certains savent même
+transformer des Flèches
+en Flèches Elfiques, plus
+puissantes. Mais surtout,
+l'Elfe sait Soumettre et
+Dresser presque tous les
+monstres qu'il croise...
+Dans ce Monde...
+d'Aventure !
+=== page 17
+ Croyant
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Comptant sur son Epée
+pour Parer et Dévier les
+coups, le Croyant ne
+porte qu'une simple Robe.
+Heureusement, quelques
+sorts magiques renforcent
+encore ses talents, ce
+qui fait de lui l'un des
+Bretteurs les plus
+respectés... Dans ce
+Monde... d'Aventure !
+=== page 18
+ Centaure
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Grâce à son corps de
+cheval, la Centaure peut
+porter ses compagnons au
+combat. Mais ne
+plaisantez pas sur son
+poids, ou elle vous
+enverra une Ruade qui
+vous fera sortir de ce
+Monde... d'Aventure !
+=== page 19
+ Hubbin
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Le Hubbin, un peu
+plus petit qu'un G'nome,
+sait se Cacher partout,
+ce qui tombe bien vu son
+habitude d'"emprunter"
+l'or des autres
+Aventuriers. Il a
+pourtant ses qualités :
+il sait Conserver la
+nourriture et Crocheter
+toute Serrure... Dans ce
+Monde... d'Aventure !

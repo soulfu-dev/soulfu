@@ -1,0 +1,179 @@
+# The German translation of BKARMS.DAT (language/books/ENGLISH/ARMS.txt).
+# See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+  Konventionelle Waffen
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+ Eine Ergänzung der ESR,
+   Egopian Society of
+       Roleplayers
+=== page 3
+Dieses Buch
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Die Regeln von S&S
+haben sich in den ersten
+acht Auflagen stark
+verändert, und nun, mit
+der brandneuen 9.
+Auflage, eignen sie sich
+für jede denkbare Welt...
+Sogar unsere! Dieses Buch
+liefert den Spielern
+dafür moderne Waffen und
+Rüstungen.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 1       ▕
+▏     Waffenpreise      ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Fackel...............10▕
+▏Hammer...............10▕
+▏Leichter Kolben......10▕
+▏Kolben...............10▕
+▏Sense................10▕
+▏Beil.................10▕
+▏Langaxt..............10▕
+▏Streitaxt............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 2       ▕
+▏     Waffenschaden     ▕
+├───────────────────────┤
+▏Schaden   Typ     Wunde▕
+├───────────────────────┤
+▏...1D2....Feuer.......0▕
+▏...1D2....Wucht...1D2-1▕
+▏...1D2....Wucht.......1▕
+▏...1D4....Wucht.....1D2▕
+▏.1D4+1....Hieb....1D2-1▕
+▏.....3....Hieb......1D2▕
+▏.1D2+2....Hieb....1D2+1▕
+▏.3D2+1....Hieb......1D4▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 3       ▕
+▏     Waffenpreise      ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Dolch................10▕
+▏Kurzschwert..........10▕
+▏Hackmesser...........10▕
+▏Krummsäbel...........10▕
+▏Schwert..............10▕
+▏Speer................10▕
+▏Peitsche*............10▕
+▏Pfeil und Bogen*.....10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 4       ▕
+▏     Waffenschaden     ▕
+├───────────────────────┤
+▏Schaden   Typ     Wunde▕
+├───────────────────────┤
+▏.1D2+1....Hieb....1D2-1▕
+▏...1D4....Hieb......1D2▕
+▏.1D4+2....Hieb....1D2-1▕
+▏...2D4....Hieb........1▕
+▏.1D4+2....Hieb......1D2▕
+▏...2D2....Hieb......1D2▕
+▏.....1....Hieb......1D2▕
+▏.1D2+1....Hieb....1D2-1▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 5       ▕
+▏    Rüstungspreise     ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Kapuze...............10▕
+▏Kettenhaube..........10▕
+▏Helm.................10▕
+▏Lederhandschuhe......10▕
+▏Panzerhandschuhe.....10▕
+▏Lederstiefel.........10▕
+▏Eisenschuhe..........10▕
+▏Faustschild..........10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 6       ▕
+▏    Rüstungsschutz     ▕
+├───────────────────────┤
+▏Name         Hieb Wucht▕
+├───────────────────────┤
+▏Kapuze..........1.....0▕
+▏Kettenhaube.....2.....0▕
+▏Helm............2.....1▕
+▏Lederhandsch....1.....0▕
+▏Panzerhandsch...1.....1▕
+▏Lederstiefel....1.....0▕
+▏Eisenschuhe.....1.....1▕
+▏Faustschild**...1.....0▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 7       ▕
+▏    Rüstungspreise     ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Grossschild..........10▕
+▏Setzschild...........10▕
+▏Leder................10▕
+▏Nietenleder..........10▕
+▏Kettenhemd...........10▕
+▏Kettenrüstung........10▕
+▏Brustpanzer..........10▕
+▏Plattenrüstung.......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabelle 8       ▕
+▏    Rüstungsschutz     ▕
+├───────────────────────┤
+▏Name         Hieb Wucht▕
+├───────────────────────┤
+▏Grossschild**...1.....1▕
+▏Setzschild**....2.....1▕
+▏Leder...........1.....0▕
+▏Nietenleder.....2.....0▕
+▏Kettenhemd......3.....0▕
+▏Kettenrüst......4.....0▕
+▏Brustpanzer.....5.....1▕
+▏Plattenrüst.....6.....3▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Hinweise
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+*    Peitsche und Bogen
+     erhalten keinen
+     STR-Bonus auf den
+     Schaden.
+**   Ein Schild kann
+     einen Angriff ganz
+     abblocken.

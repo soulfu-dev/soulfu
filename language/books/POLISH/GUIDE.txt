@@ -1,0 +1,261 @@
+# The Polish translation of BKGUIDE.DAT (language/books/ENGLISH/GUIDE.txt).
+# See language/README.md for the format.
+=== page 1
+
+
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+   Oficjalny Poradnik
+       Przetrwania
+  Poszukiwacza Przygód
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+
+
+    Bezpłatna usługa
+   Gildii Poszukiwaczy
+     Przygód i Biura
+    Turystyki Egopii
+=== page 2
+ Kraina Przygód!
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Mało który fach
+kwitnie dziś tak jak fach
+Poszukiwacza Przygód:
+setki dyplomowanych
+Poszukiwaczy przemierzają
+Krainy i Pałace, a co
+dzień zjawiają się setki
+nowych rekrutów.
+Niektórzy schodzą nawet
+do Wielkiego Lochu,
+szukając bogactwa i
+sławy, akcji i...
+Przygody!
+=== page 3
+    Ale uwaga...
+Przygoda to poważna
+sprawa: potworów
+przybywa, a jedzenia
+wciąż brak od czasu
+Długiej Zimy. Ta księga
+nauczy cię fachu i
+przygotuje na
+niebezpieczeństwa, które
+czyhają, skradają się i
+polują... W tej
+krainie... pełnej
+Przygód!
+=== page 4
+ Podstawowy ekwipunek
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Każdy nowicjusz
+przynosi swój ulubiony
+Sztylet lub Krótki Miecz,
+ale wielu zapomina o
+własnym przetrwaniu i
+bierze niewiele więcej.
+Zwłaszcza jedzenia,
+którego brakuje. Wody
+jest pod dostatkiem, ale
+przedsiębiorczy
+Poszukiwacz musi znaleźć
+coś na ząb.
+=== page 5
+    Najprościej kupić
+Racje w Sklepie w wiosce.
+Niestety, niedobory
+podbiły ceny. Mimo to
+każdy rozsądny
+Poszukiwacz powinien
+kupić choć jedną Rację,
+żeby nie umrzeć z głodu,
+gdy nie znajdzie nic
+innego do jedzenia... W
+tej krainie... pełnej
+Przygód!
+=== page 6
+    Co prowadzi nas do
+drugiego,
+najpopularniejszego
+sposobu: Polowania. Wiele
+potworów, które pustoszą
+nasze ziemie, daje
+zmęczonemu Poszukiwaczowi
+pożywne mięso. Rzecz
+jasna barbarzyński
+zwyczaj jedzenia innych
+humanoidów jest zakazany,
+tak jak mięso jadowitych
+potworów, choćby Pająka
+Okopowego.
+=== page 7
+    Mięso się psuje, ale
+lud Łotrzyków wymyślił
+sprytny sposób
+Konserwowania. Mięso nie
+tylko dłużej wytrzymuje,
+ale ponoć staje się
+pożywniejsze, mówią
+Łotrzyki. Czarodzieje
+drwią: "Niemożliwe!" Ale
+weterani wiedzą, że
+wszystko jest możliwe...
+W tej krainie... pełnej
+Przygód!
+=== page 8
+    Po jedzeniu
+najważniejsze są
+Pochodnie, które
+oświetlają najciemniejsze
+korytarze, i Magiczne
+Klucze, które otwierają
+Drzwi i Skrzynie, po czym
+rozpływają się w
+powietrzu. Niech choć
+jeden członek drużyny
+wszystko przygotuje przed
+wyprawą... W tej
+krainie... pełnej
+Przygód!
+=== page 9
+ W kupie siła
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Można oczywiście
+samotnie podążać ścieżką
+Poszukiwacza Przygód, ale
+ta ścieżka kończy się
+szybko i źle. Dlatego
+zachęcamy Poszukiwaczy do
+tworzenia małych drużyn,
+które chronią się w
+drodze. Ale że jedzeniem
+trzeba się dzielić,
+lepiej unikać drużyn
+sześcio- i więcej
+osobowych.
+=== page 10
+    No, zwykle. Wielkie
+potwory, zwane Bossami,
+kryją się w głębi Lochu i
+w licznych Pałacach
+kraju. Pokonanie Bossa
+wymaga sił kilku drużyn,
+a ta współpraca jest
+kluczowa dla każdego, kto
+chce zdobyć sławę... W
+tej krainie... pełnej
+Przygód!
+=== page 11
+    Drużyna powinna być
+też różnorodna, bo każdy
+polega na talentach
+innych. Czarodziej może
+na przykład Spętać Trolla
+magią, a Żołnierze go
+dobiją. Kolejne strony
+opisują klasy
+Poszukiwaczy Przygód i
+ich talenty.
+=== page 12
+ Żołnierz
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Aha! Filar wielu
+drużyn, Żołnierz włada
+każdą bronią i nosi
+najcięższe zbroje. Gdy
+jego sława rośnie, może
+Wynajmować i Dowodzić
+tymi, którzy zechcą za
+nim pójść... W tej
+krainie... pełnej
+Przygód!
+=== page 13
+ Czarodziej
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Kolejnym składnikiem
+każdej dobrej drużyny
+jest stary Czarodziej,
+którego siłą jest
+wszechstronność. Jego
+magia odsłania ukryte
+zagrożenia, Otwiera
+zamknięte Drzwi i pozwala
+przejść przez nieprzebyty
+teren... W tej krainie...
+pełnej Przygód!
+=== page 14
+ Uzdrowicielka
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Choć nie włada
+wieloma broniami,
+Uzdrowicielka potrafi
+wskrzeszać towarzyszy i
+odwrócić losy bitwy. A po
+odrobinie praktyki warzy
+Mikstury nie gorzej niż
+Czarodziej... W tej
+krainie... pełnej
+Przygód!
+=== page 15
+ Gnom
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Gnom to ekspert
+drużyny od Pułapek: umie
+obrócić je na swoją
+korzyść. Niestety,
+uwielbia też majstrować
+Działa, Granaty i każdy
+niebezpieczny wynalazek,
+jaki przyjdzie mu do
+głowy... W tej krainie...
+pełnej Przygód!
+=== page 16
+ Elf
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Leśny Elf celnie
+strzela z Łuku. Niektórzy
+potrafią nawet zmieniać
+Strzały w mocniejsze
+Elfie Strzały. Ale przede
+wszystkim Elf umie
+Podporządkować i Oswoić
+niemal każdego
+napotkanego potwora... W
+tej krainie... pełnej
+Przygód!
+=== page 17
+ Mistyk
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Polegając na Mieczu,
+by Parować i Odbijać
+ciosy, Mistyk nosi tylko
+prostą Szatę. Na
+szczęście kilka zaklęć
+dodatkowo wzmacnia jego
+talenty, co czyni go
+jednym z najbardziej
+szanowanych Szermierzy...
+W tej krainie... pełnej
+Przygód!
+=== page 18
+ Centaur
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Dzięki końskiemu
+ciału Centaurzyca może
+nieść towarzyszy do
+bitwy. Ale nie żartuj z
+jej wagi, bo kopnie cię
+tak, że wylecisz z tej
+krainy... pełnej Przygód!
+=== page 19
+ Łotrzyk
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Łotrzyk, nieco niższy
+od Gnoma, umie się Ukryć
+wszędzie, co się
+przydaje, bo lubi
+"pożyczać" złoto innych
+Poszukiwaczy. Ma jednak
+zalety: umie Konserwować
+jedzenie i Otworzyć każdy
+Zamek... W tej krainie...
+pełnej Przygód!

@@ -1,0 +1,178 @@
+# The German translation of BKMAGIC1.DAT (language/books/ENGLISH/MAGIC1.txt).
+# See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏   Katalog der Magie   ▕
+▏        Band I         ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏   Von Grizzlefritz    ▕
+▏          dem          ▕
+▏       Mächtigen       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Sengen        ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Sengen ist ein         ▕
+▏Angriffszauber mit     ▕
+▏kurzer Reichweite, der ▕
+▏direkt vor dem         ▕
+▏Zaubernden eine        ▕
+▏Stichflamme erzeugt und▕
+▏4 bis 8 Punkte         ▕
+▏Feuerschaden           ▕
+▏verursacht.            ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Flamme        ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Flamme, bei Zauberern  ▕
+▏sehr beliebt, ist ein  ▕
+▏einfacher Fernzauber,  ▕
+▏der eine Feuerspur zum ▕
+▏Ziel schickt. Trifft   ▕
+▏sie, verursacht sie 4  ▕
+▏bis 8 Punkte           ▕
+▏Feuerschaden.          ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Lohe          ▕▏ 3 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Lohe schiesst in einem ▕
+▏schmalen Strahl aus den▕
+▏Fingern des Zauberers  ▕
+▏und verbrennt das Ziel ▕
+▏mit 8 bis 12 Punkten   ▕
+▏Feuerschaden.          ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Feuerball     ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Der Feuerball, die     ▕
+▏erwachsene Form der    ▕
+▏Flamme, schleudert eine▕
+▏kleine Kugel aus reinem▕
+▏Feuer. Die Explosion   ▕
+▏verursacht 8 bis 12    ▕
+▏Punkte Feuerschaden und▕
+▏2 bis 4 Wunden bei     ▕
+▏allen Wesen in der     ▕
+▏Nähe.                  ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Schweben      ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Schweben erfreut jeden ▕
+▏Zauberer, der das      ▕
+▏Laufen satt hat: er    ▕
+▏gleitet mühelos von Ort▕
+▏zu Ort. Man kann damit ▕
+▏auch einen Freund aus  ▕
+▏einer tiefen Grube     ▕
+▏ziehen oder ein Monster▕
+▏hineinstossen.         ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Unsichtbar    ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Unsichtbar erschafft   ▕
+▏einen Schleier der     ▕
+▏Unsichtbarkeit, der dem▕
+▏gewählten Ziel folgt.  ▕
+▏Die Täuschung ist nicht▕
+▏perfekt, denn viele    ▕
+▏Monster riechen und    ▕
+▏hören sehr gut.        ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Enthüllen     ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Enthüllen ist ein      ▕
+▏einfacher Gegenzauber, ▕
+▏der den Zauber         ▕
+▏Unsichtbar von Wesen,  ▕
+▏Dingen und Fallen in   ▕
+▏der Nähe entfernt.     ▕
+▏Selbst ein             ▕
+▏beschleunigtes         ▕
+▏Unsichtbar hält ihm    ▕
+▏nicht stand.           ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Oeffnen       ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Oeffnen, ein wirklich  ▕
+▏nützlicher Zauber,     ▕
+▏lässt den Zauberer fast▕
+▏jede Tür oder Truhe    ▕
+▏aufschliessen, ohne    ▕
+▏grosse Mühe oder Gefahr▕
+▏für ihn.               ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Erkennen      ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Erkennen gibt dem stets▕
+▏neugierigen Zauberer   ▕
+▏einen Einblick in      ▕
+▏Stärken und Schwächen  ▕
+▏eines Monsters und     ▕
+▏verrät auch etwas über ▕
+▏Waffen und Gegenstände.▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Heilung       ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Der Zauber Heilung näht▕
+▏kleine Wunden so gut,  ▕
+▏dass kein Schnitt,     ▕
+▏Kratzer oder Brandmal  ▕
+▏zu sehen ist. Wird er  ▕
+▏aber entfernt, kehrt   ▕
+▏die Wunde zurück, oft  ▕
+▏schmerzhaft.           ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

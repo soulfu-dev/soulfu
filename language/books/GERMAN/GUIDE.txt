@@ -1,0 +1,267 @@
+# The German translation of BKGUIDE.DAT (language/books/ENGLISH/GUIDE.txt).
+# See language/README.md for the format.
+=== page 1
+
+
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+     Das offizielle
+      Handbuch für
+       Abenteurer
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+
+
+ Ein kostenloser Dienst
+   der Abenteurergilde
+   und des Fremdenver-
+  kehrsamts von Egopia
+=== page 2
+ Welt voller Abenteuer!
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Kaum ein Beruf blüht
+heute so wie der des
+Abenteurers: Hunderte
+geprüfte Abenteurer
+trotzen Ländern und
+Palästen, und jeden Tag
+kommen Hunderte neue
+Rekruten hinzu. Manche
+wagen sich sogar in den
+Grossen Kerker, auf der
+Suche nach Reichtum und
+Ruhm, Action und...
+Abenteuer!
+=== page 3
+    Doch Vorsicht...
+Abenteuer sind eine
+ernste Sache: die Monster
+vermehren sich, und seit
+dem Langen Winter ist das
+Essen knapp. Dieses Buch
+lehrt dich das Handwerk
+und bereitet dich auf die
+Gefahren vor, die lauern,
+umherschleichen und
+jagen... In dieser
+Welt... voller Abenteuer!
+=== page 4
+ Die Grundausrüstung
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Jeder Neuling bringt
+seinen liebsten Dolch
+oder sein Kurzschwert
+mit, doch viele vergessen
+ihr eigenes Ueberleben
+und nehmen kaum etwas
+anderes mit. Vor allem
+Essen, das knapp ist.
+Wasser gibt es genug,
+doch der findige
+Abenteurer muss etwas für
+den Magen finden.
+=== page 5
+    Am einfachsten kauft
+man Rationen im Laden des
+Dorfes. Leider hat die
+Knappheit die Preise
+steigen lassen. Trotzdem
+sollte jeder kluge
+Abenteurer wenigstens
+eine Ration kaufen, um
+nicht zu verhungern, wenn
+sich nichts anderes
+findet... In dieser
+Welt... voller Abenteuer!
+=== page 6
+    Das führt uns zum
+zweiten, häufigsten Weg:
+der Jagd. Viele der
+Monster, die unser Land
+plagen, liefern dem müden
+Abenteurer nahrhaftes
+Fleisch. Natürlich ist
+die barbarische Sitte,
+andere Humanoide zu
+essen, verpönt, ebenso
+das Fleisch giftiger
+Monster wie des Tranch.
+=== page 7
+    Fleisch verdirbt,
+doch das Volk der Hubbins
+erfand eine schlaue Art
+der Haltbarmachung. Das
+Fleisch hält länger und
+soll sogar nahrhafter
+werden, sagen die
+Hubbins. Die Zauberer
+lachen: "Unmöglich!" Doch
+die Veteranen wissen,
+alles ist möglich... In
+dieser Welt... voller
+Abenteuer!
+=== page 8
+    Nach dem Essen sind
+die wichtigsten Dinge
+Fackeln, die die
+dunkelsten Gänge
+erhellen, und
+Zauberschlüssel, die
+Türen und Truhen öffnen,
+bevor sie sich in Luft
+auflösen. Wenigstens
+einer in der Gruppe
+sollte vor dem Aufbruch
+an alles denken... In
+dieser Welt... voller
+Abenteuer!
+=== page 9
+ Gemeinsam stark
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Natürlich kann man
+den Weg des Abenteurers
+allein gehen, doch dieser
+Weg endet schnell und
+schlimm. Darum raten wir
+Abenteurern, kleine
+Gruppen zu bilden, die
+sich unterwegs schützen.
+Weil man das Essen teilen
+muss, meidet man aber
+Gruppen von sechs oder
+mehr.
+=== page 10
+    Na ja, meistens.
+Grosse Monster, Bosse
+genannt, verstecken sich
+tief im Kerker und in den
+vielen Palästen des
+Landes. Einen Boss zu
+besiegen erfordert die
+Kräfte mehrerer Gruppen,
+und dieser Zusammenhalt
+ist wichtig für jeden,
+der sich einen Namen
+machen will... In dieser
+Welt... voller Abenteuer!
+=== page 11
+    Eine Gruppe sollte
+auch gemischt sein, denn
+jeder baut auf die
+Talente der anderen. Ein
+Zauberer kann etwa einen
+Troll magisch Binden,
+während die Soldaten ihn
+erledigen. Die folgenden
+Seiten beschreiben die
+Klassen der Abenteurer
+und ihre Talente.
+=== page 12
+ Soldat
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Aha! Als Stütze
+vieler Gruppen kann der
+Soldat mit allen Waffen
+umgehen und die
+schwersten Rüstungen
+tragen. Wächst sein Ruf,
+kann er alle Anheuern und
+Befehligen, die ihm
+folgen wollen... In
+dieser Welt... voller
+Abenteuer!
+=== page 13
+ Zauberer
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Ebenso gehört der
+alte Zauberer in jede
+gute Gruppe, dessen
+Stärke in seiner
+Vielseitigkeit liegt.
+Seine Magie enthüllt
+verborgene Gefahren,
+Oeffnet verschlossene
+Türen und überwindet
+unpassierbares Gelände...
+In dieser Welt... voller
+Abenteuer!
+=== page 14
+ Heiler
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Die Heilerin kann
+zwar nur wenige Waffen
+führen, doch sie belebt
+ihre Gefährten wieder und
+kann so eine Schlacht
+wenden. Mit etwas Uebung
+braut sie Tränke so gut
+wie jeder Zauberer... In
+dieser Welt... voller
+Abenteuer!
+=== page 15
+ G'nom
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Der G'nom (gesprochen
+Ge-nom) ist der
+Fallenexperte der Gruppe:
+er weiss sie zu seinem
+Vorteil zu nutzen. Leider
+bastelt er auch gern
+Kanonen, Granoten und
+jede gefährliche
+Erfindung, die ihm in den
+Sinn kommt... In dieser
+Welt... voller Abenteuer!
+=== page 16
+ Elf
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Der Waldelf trifft
+mit seinem Bogen genau.
+Manche können sogar
+Pfeile in stärkere
+Elfenpfeile verwandeln.
+Vor allem aber kann der
+Elf fast jedes Monster,
+das ihm begegnet,
+Unterwerfen und Zähmen...
+In dieser Welt... voller
+Abenteuer!
+=== page 17
+ Mystiker
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Der Mystiker verlässt
+sich auf sein Schwert, um
+Hiebe zu Parieren und
+Abzulenken, und trägt nur
+eine schlichte Robe. Zum
+Glück stärken einige
+Zauber seine Talente
+noch, was ihn zu einem
+der angesehensten Fechter
+macht... In dieser
+Welt... voller Abenteuer!
+=== page 18
+ Zentaur
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Dank ihres
+Pferdekörpers kann die
+Zentaurin ihre Gefährten
+in die Schlacht tragen.
+Doch scherze nie über ihr
+Gewicht, sonst tritt sie
+dich mit einem Huftritt
+aus dieser Welt... voller
+Abenteuer!
+=== page 19
+ Hubbin
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Der Hubbin, etwas
+kleiner als ein G'nom,
+kann sich überall
+Verstecken, was gut
+passt, da er gern das
+Gold anderer Abenteurer
+"ausleiht". Doch er hat
+seine guten Seiten: er
+kann Essen Haltbar machen
+und jedes Schloss
+Knacken... In dieser
+Welt... voller Abenteuer!
