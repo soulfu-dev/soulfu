@@ -2,18 +2,17 @@
 # Data tool round-trip tests.
 #
 #   - Every datadir file name fits the 8.3 names the SDF archive stores.
-#   - Unpacking datafile.sdf with sdp gives back every file in datadir unchanged
-#     (compiled .RUN and converted .LAN files are compared against their builds).
+#   - The build's staging directory holds every datadir file unchanged, and
+#     unpacking datafile.sdf with sdp gives back exactly the staging directory
+#     (datadir plus the compiled .RUN and converted .LAN files).
 #   - Converting each language file to .LAN and back with slc gives the same text.
 
 . "$(dirname "$0")/lib.sh"
 
-SDP="$REPO_ROOT/sdp/sdp"
-SLC="$REPO_ROOT/slc/slc"
-DATAFILE="$REPO_ROOT/datafile.sdf"
 require_file "$SDP"
 require_file "$SLC"
 require_file "$DATAFILE"
+require_file "$DATA_STAGE"
 make_temp_dir
 
 echo "Data file names"
@@ -33,25 +32,34 @@ else
     tail -5 "$TEST_TMP/sdp.log"
 fi
 
-missing=0
-changed=0
-for f in "$REPO_ROOT"/datadir/*; do
-    name=$(basename "$f")
-    if [ ! -f "$TEST_TMP/unpacked/$name" ]; then
-        [ $missing -lt 5 ] && note "missing from archive: $name"
-        missing=$((missing + 1))
-    elif ! cmp -s "$f" "$TEST_TMP/unpacked/$name"; then
-        [ $changed -lt 5 ] && note "changed in archive: $name"
-        changed=$((changed + 1))
+# compare_dirs <expected> <actual> <description>
+compare_dirs() {
+    local missing=0 changed=0 name extra
+    for f in "$1"/*; do
+        name=$(basename "$f")
+        case "$name" in *.RUN|*.LAN) [ "$1" = "$REPO_ROOT/datadir" ] && continue ;; esac
+        if [ ! -f "$2/$name" ]; then
+            [ $missing -lt 5 ] && note "missing: $name"
+            missing=$((missing + 1))
+        elif ! cmp -s "$f" "$2/$name"; then
+            [ $changed -lt 5 ] && note "changed: $name"
+            changed=$((changed + 1))
+        fi
+    done
+    if [ $missing -eq 0 ] && [ $changed -eq 0 ]; then
+        pass "$3"
+    else
+        fail "$3 ($missing missing, $changed changed)"
     fi
-done
-extra=$(comm -13 <(cd "$REPO_ROOT/datadir" && ls | LC_ALL=C sort) <(cd "$TEST_TMP/unpacked" && ls | LC_ALL=C sort))
-if [ $missing -eq 0 ] && [ $changed -eq 0 ] && [ -z "$extra" ]; then
-    pass "archive holds exactly the files in datadir, unchanged"
+}
+
+compare_dirs "$REPO_ROOT/datadir" "$DATA_STAGE" "staging directory holds every datadir file, unchanged"
+compare_dirs "$DATA_STAGE" "$TEST_TMP/unpacked" "archive holds every staged file, unchanged"
+extra=$(comm -13 <(cd "$DATA_STAGE" && ls | LC_ALL=C sort) <(cd "$TEST_TMP/unpacked" && ls | LC_ALL=C sort))
+if [ -z "$extra" ]; then
+    pass "archive holds nothing else"
 else
-    fail "archive does not match datadir ($missing missing, $changed changed)"
-    [ -n "$extra" ] && note "only in archive: $(echo $extra | head -c 200)"
-    note "datafile.sdf may be stale: run 'make'."
+    fail "archive has files that aren't staged: $(echo $extra | head -c 200)"
 fi
 
 echo "slc (language converter)"

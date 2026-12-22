@@ -7,7 +7,8 @@
 # when ImageMagick or Python PIL is available) and the game's stderr.
 #
 # Environment:
-#   SOULFU_BINARY        game binary to run (default: ./soulfu)
+#   SOULFU_BINARY        game binary to run (default: build/release/soulfu)
+#   SOULFU_DATAFILE      data file to use (default: build/release/datafile.sdf)
 #   SOULFU_TEST_DISPLAY  "host" to use the current display instead of Xvfb
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
 #
@@ -18,11 +19,12 @@ set -u
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 script="$(realpath "$1")"
 out="$2"
-binary="$(realpath "${SOULFU_BINARY:-$REPO_ROOT/soulfu}")"
+binary="$(realpath "${SOULFU_BINARY:-$REPO_ROOT/build/release/soulfu}")"
+datafile="$(realpath "${SOULFU_DATAFILE:-$REPO_ROOT/build/release/datafile.sdf}")"
 
 rm -rf "$out"
 mkdir -p "$out/home/.soulfu"
-ln -s "$REPO_ROOT/datafile.sdf" "$out/datafile.sdf"
+ln -s "$datafile" "$out/datafile.sdf"
 
 # Test configuration: the default CONFIG.DAT with a fixed 1280x720 window
 # (screen size 6, not fullscreen) and player 1 on the keyboard, because there

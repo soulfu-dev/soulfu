@@ -12,7 +12,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Debian + Linux AMD64
+  # Linux packages (amd64)
   # ──────────────────────────────────────────────────────────────────────────
   debian-amd64:
     name: Linux packages (amd64)
@@ -32,43 +32,36 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git submodule update --init --depth 1 ssc sdp slc
 
-      - name: Mark workspace as safe for git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
       - name: Install build dependencies
         run: |
           apt-get update
-          apt-get install -y \
-            build-essential \
-            libsdl2-dev \
-            libsdl2-net-dev \
-            libogg-dev \
-            libvorbis-dev \
-            libjpeg62-turbo-dev \
-            libgl-dev \
-            dpkg-dev \
-            fakeroot
+          apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config dpkg-dev file \
+            libsdl2-dev libogg-dev libvorbis-dev libjpeg62-turbo-dev libgl-dev
 
-      - name: Build Debian package
-        run: VERSION="0~git.$(git rev-parse --short HEAD)" bash packaging/build_deb-amd64.sh
+      - name: Determine version
+        id: ver
+        shell: bash
+        run: echo "version=0~git.$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Build Linux tar.gz
-        run: VERSION="0~git.$(git rev-parse --short HEAD)" bash packaging/build_linux-amd64.sh
+      - name: Build
+        run: |
+          cmake --preset release -DSOULFU_VERSION=${{ steps.ver.outputs.version }} -DSOULFU_TESTS=OFF
+          cmake --build --preset release
 
-      - name: Upload deb artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: soulfu-debian-amd64
-          path: packaging/bin/*.deb
+      - name: Package (.deb and .tar.gz)
+        run: cpack --preset release
 
-      - name: Upload tar.gz artifact
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: soulfu-linux-amd64
-          path: packaging/bin/*.tar.gz
+          path: |
+            build/release/packages/*.deb
+            build/release/packages/*.tar.gz
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Debian ARM64
+  # Linux packages (arm64)
   # ──────────────────────────────────────────────────────────────────────────
   debian-arm64:
     name: Linux packages (arm64)
@@ -88,46 +81,39 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git submodule update --init --depth 1 ssc sdp slc
 
-      - name: Mark workspace as safe for git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
       - name: Install build dependencies
         run: |
           apt-get update
-          apt-get install -y \
-            build-essential \
-            libsdl2-dev \
-            libsdl2-net-dev \
-            libogg-dev \
-            libvorbis-dev \
-            libjpeg62-turbo-dev \
-            libgl-dev \
-            dpkg-dev \
-            fakeroot
+          apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config dpkg-dev file \
+            libsdl2-dev libogg-dev libvorbis-dev libjpeg62-turbo-dev libgl-dev
 
-      - name: Build Debian package
-        run: VERSION="0~git.$(git rev-parse --short HEAD)" bash packaging/build_deb-arm64.sh
+      - name: Determine version
+        id: ver
+        shell: bash
+        run: echo "version=0~git.$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Build Linux tar.gz
-        run: VERSION="0~git.$(git rev-parse --short HEAD)" bash packaging/build_linux-arm64.sh
+      - name: Build
+        run: |
+          cmake --preset release -DSOULFU_VERSION=${{ steps.ver.outputs.version }} -DSOULFU_TESTS=OFF
+          cmake --build --preset release
 
-      - name: Upload deb artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: soulfu-debian-arm64
-          path: packaging/bin/*.deb
+      - name: Package (.deb and .tar.gz)
+        run: cpack --preset release
 
-      - name: Upload tar.gz artifact
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: soulfu-linux-arm64
-          path: packaging/bin/*.tar.gz
+          path: |
+            build/release/packages/*.deb
+            build/release/packages/*.tar.gz
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Linux i386 (tar.gz)
+  # Linux packages (i386)
   # ──────────────────────────────────────────────────────────────────────────
   linux-i386:
-    name: Linux tar.gz (i386)
+    name: Linux packages (i386)
     runs-on: ubuntu-latest
     container: debian:bookworm
     needs: test
@@ -144,34 +130,37 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git submodule update --init --depth 1 ssc sdp slc
 
-      - name: Mark workspace as safe for git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
-      - name: Enable i386 architecture and install build dependencies
+      - name: Install build dependencies
         run: |
           dpkg --add-architecture i386
           apt-get update
-          apt-get install -y \
-            build-essential \
-            gcc-multilib \
-            libsdl2-dev:i386 \
-            libsdl2-net-dev:i386 \
-            libogg-dev:i386 \
-            libvorbis-dev:i386 \
-            libjpeg62-turbo-dev:i386 \
-            libgl-dev:i386
+          apt-get install -y --no-install-recommends \
+            build-essential gcc-multilib cmake ninja-build pkg-config dpkg-dev file \
+            libsdl2-dev:i386 libogg-dev:i386 libvorbis-dev:i386 libjpeg62-turbo-dev:i386 libgl-dev:i386
 
-      - name: Build Linux tar.gz
-        run: VERSION="0~git.$(git rev-parse --short HEAD)" bash packaging/build_linux-i386.sh
+      - name: Determine version
+        id: ver
+        shell: bash
+        run: echo "version=0~git.$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Upload artifact
+      - name: Build
+        run: |
+          cmake --preset linux-i386 -DSOULFU_VERSION=${{ steps.ver.outputs.version }} -DSOULFU_TESTS=OFF
+          cmake --build --preset linux-i386
+
+      - name: Package (.deb and .tar.gz)
+        run: cpack --preset linux-i386
+
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
           name: soulfu-linux-i386
-          path: packaging/bin/*.tar.gz
+          path: |
+            build/linux-i386/packages/*.deb
+            build/linux-i386/packages/*.tar.gz
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Windows 64-bit
+  # Windows 64-bit (cross-compiled with MinGW-w64)
   # ──────────────────────────────────────────────────────────────────────────
   windows-win64:
     name: Windows package (win64)
@@ -190,81 +179,44 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            mingw-w64 \
-            cmake \
-            wget \
-            zip \
-            nsis \
-            autoconf \
-            libtool \
-            make
+          sudo apt-get install -y --no-install-recommends \
+            build-essential mingw-w64 cmake ninja-build nsis
 
-      - name: Cache MinGW sysroot
-        id: cache-sysroot
+      - name: Determine version
+        id: ver
+        shell: bash
+        run: echo "version=0~git.$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The bundled SDL2, libogg, libvorbis and libjpeg-turbo are built on the
+      # first configure; reuse them while their recipe stays the same.
+      - name: Cache bundled libraries
         uses: actions/cache@v4
         with:
-          path: |
-            /tmp/mingw64-sysroot
-            packaging/win64
-          key: mingw64-sysroot-${{ hashFiles('packaging/setup_win64_sysroot.sh') }}
+          path: build/windows-x64/deps
+          key: mingw64-deps-${{ hashFiles('cmake/deps/CMakeLists.txt', 'cmake/toolchains/mingw-w64-x86_64.cmake') }}
 
-      - name: Set up MinGW sysroot
-        if: steps.cache-sysroot.outputs.cache-hit != 'true'
-        run: bash packaging/setup_win64_sysroot.sh
-
-      - name: Build libogg shared DLL
+      - name: Build
         run: |
-          HOST="x86_64-w64-mingw32"
-          SYSROOT="/tmp/mingw64-sysroot"
-          LIBOGG_VERSION="1.3.6"
-          BUILDDIR=$(mktemp -d)
-          trap "rm -rf $BUILDDIR" EXIT
-          wget -q -O "$BUILDDIR/libogg.tar.xz" \
-            "https://downloads.xiph.org/releases/ogg/libogg-${LIBOGG_VERSION}.tar.xz"
-          tar -xf "$BUILDDIR/libogg.tar.xz" -C "$BUILDDIR"
-          cd "$BUILDDIR/libogg-${LIBOGG_VERSION}"
-          ./configure --host="$HOST" --prefix="$SYSROOT" --enable-shared --enable-static --quiet
-          make -j"$(nproc)" --quiet
-          make install --quiet
-          mkdir -p "$GITHUB_WORKSPACE/packaging/win64"
-          cp src/.libs/libogg-0.dll "$GITHUB_WORKSPACE/packaging/win64/"
+          cmake --preset windows-x64 -DSOULFU_VERSION=${{ steps.ver.outputs.version }}
+          cmake --build --preset windows-x64
 
-      - name: Build libvorbis shared DLL
-        run: |
-          HOST="x86_64-w64-mingw32"
-          SYSROOT="/tmp/mingw64-sysroot"
-          LIBVORBIS_VERSION="1.3.7"
-          BUILDDIR=$(mktemp -d)
-          trap "rm -rf $BUILDDIR" EXIT
-          wget -q -O "$BUILDDIR/libvorbis.tar.xz" \
-            "https://downloads.xiph.org/releases/vorbis/libvorbis-${LIBVORBIS_VERSION}.tar.xz"
-          tar -xf "$BUILDDIR/libvorbis.tar.xz" -C "$BUILDDIR"
-          cd "$BUILDDIR/libvorbis-${LIBVORBIS_VERSION}"
-          CFLAGS="-I$SYSROOT/include" LDFLAGS="-L$SYSROOT/lib" \
-          ./configure --host="$HOST" --disable-static --enable-shared \
-            --with-ogg="$SYSROOT" --quiet
-          make -j"$(nproc)" --quiet
-          cp lib/.libs/libvorbis-0.dll "$GITHUB_WORKSPACE/packaging/win64/"
+      - name: Package (installer and portable zip)
+        run: cpack --preset windows-x64
 
-      - name: Build Windows packages
-        run: VERSION="0~git.$(git rev-parse --short HEAD)" bash packaging/build_win64.sh
-
-      - name: Upload installer artifact
+      - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: soulfu-windows-win64-installer
-          path: packaging/bin/*.exe
-          if-no-files-found: ignore
+          path: build/windows-x64/packages/*.exe
 
-      - name: Upload portable ZIP artifact
+      - name: Upload portable zip
         uses: actions/upload-artifact@v4
         with:
           name: soulfu-windows-win64-portable
-          path: packaging/bin/*.zip
+          path: build/windows-x64/packages/*.zip
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Update the "latest" pre-release
+  # Update the "latest" pre-release (only when every package was built)
   # ──────────────────────────────────────────────────────────────────────────
   publish-latest:
     name: Publish latest pre-release

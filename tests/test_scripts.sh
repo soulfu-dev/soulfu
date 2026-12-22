@@ -12,7 +12,6 @@
 
 . "$(dirname "$0")/lib.sh"
 
-SSC="$REPO_ROOT/ssc/ssc"
 GOLDEN="$TESTS_DIR/golden/scripts.sha256"
 require_file "$SSC"
 make_temp_dir

@@ -28,8 +28,8 @@
     #include <GLES/glext.h>
     #include <stdbool.h>
 #else
-    #include <SDL2/SDL.h>
-    #include <SDL2/SDL_opengl.h>
+    #include <SDL.h>
+    #include <SDL_opengl.h>
 #endif
 // SDL2_net not available on all systems; stub it out for now
 // #include <SDL2/SDL_net.h>

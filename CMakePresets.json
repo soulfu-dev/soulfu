@@ -1,0 +1,94 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "release",
+      "displayName": "Release build with system libraries",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "dev",
+      "displayName": "Debug build with the in-game development tools",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SOULFU_DEVTOOL": "ON",
+        "SOULFU_EXTRA_TOOLS": "ON"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "Debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SOULFU_DEVTOOL": "ON",
+        "SOULFU_SANITIZE": "ON"
+      }
+    },
+    {
+      "name": "linux-i386",
+      "displayName": "32-bit x86 Linux (multilib, i386 packages)",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/linux-i686.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "windows-x64",
+      "displayName": "64-bit Windows (MinGW-w64 cross build, bundled libraries)",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/mingw-w64-x86_64.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "SOULFU_DEPS": "BUNDLED" }
+    },
+    {
+      "name": "windows-x86",
+      "displayName": "32-bit Windows (MinGW-w64 cross build, bundled libraries)",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/mingw-w64-i686.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "SOULFU_DEPS": "BUNDLED" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "linux-i386", "configurePreset": "linux-i386" },
+    { "name": "windows-x64", "configurePreset": "windows-x64" },
+    { "name": "windows-x86", "configurePreset": "windows-x86" }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": { "outputOnFailure": true }
+    },
+    { "name": "release", "inherits": "base", "configurePreset": "release" },
+    { "name": "dev", "inherits": "base", "configurePreset": "dev" },
+    { "name": "asan", "inherits": "base", "configurePreset": "asan" }
+  ],
+  "packagePresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "linux-i386", "configurePreset": "linux-i386" },
+    { "name": "windows-x64", "configurePreset": "windows-x64" },
+    { "name": "windows-x86", "configurePreset": "windows-x86" }
+  ],
+  "workflowPresets": [
+    {
+      "name": "release",
+      "steps": [
+        { "type": "configure", "name": "release" },
+        { "type": "build", "name": "release" },
+        { "type": "test", "name": "release" },
+        { "type": "package", "name": "release" }
+      ]
+    }
+  ]
+}

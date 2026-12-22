@@ -1,9 +1,23 @@
 # Shared helpers for the test scripts.  Source this file, don't run it.
+#
+# The scripts are normally run by ctest, which passes the paths below. To run
+# one by hand, point SOULFU_BUILD_DIR at the build directory (default: build/release,
+# the directory of the "release" CMake preset).
 
 set -u
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TESTS_DIR="$REPO_ROOT/tests"
+
+BUILD_DIR="${SOULFU_BUILD_DIR:-$REPO_ROOT/build/release}"
+SSC="${SOULFU_SSC:-$BUILD_DIR/tools/ssc}"
+SDP="${SOULFU_SDP:-$BUILD_DIR/tools/sdp}"
+SLC="${SOULFU_SLC:-$BUILD_DIR/tools/slc}"
+DATAFILE="${SOULFU_DATAFILE:-$BUILD_DIR/datafile.sdf}"
+DATA_STAGE="${SOULFU_DATA_STAGE:-$BUILD_DIR/data}"
+GAME="${SOULFU_BINARY:-$BUILD_DIR/soulfu}"
+TEST_OUTPUT="${SOULFU_TEST_OUTPUT:-$BUILD_DIR/test-output}"
+export SOULFU_DATAFILE="$DATAFILE" SOULFU_BINARY="$GAME"
 
 FAILURES=0
 
@@ -24,7 +38,7 @@ make_temp_dir() {
 
 require_file() {
     if [ ! -e "$1" ]; then
-        echo "Missing $1 - run 'make' first." >&2
+        echo "Missing $1 - build first (cmake --build $BUILD_DIR)." >&2
         exit 2
     fi
 }

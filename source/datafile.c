@@ -349,6 +349,48 @@ signed char sdf_create(unsigned int num_files)
 
 
 //-----------------------------------------------------------------------------------------------
+static FILE* sdf_try_open(const char* path)
+{
+  // <ZZ> Opens path for reading, logging the attempt...
+  FILE* file = fopen(path, "rb");
+  log_message("INFO:   Trying to open %s... %s", path, file ? "found" : "not found");
+  return file;
+}
+
+FILE* sdf_open_datafile(const char* installed_path)
+{
+  // <ZZ> Looks for datafile.sdf in the current directory, next to the executable, in
+  //      ../share/soulfu relative to the executable (a relocatable install, such as the
+  //      Linux tarball), and finally at the path it was installed to.  Returns the open
+  //      file, or NULL if none was found.
+  FILE* file;
+  char* base;
+  char path[1024];
+
+  file = sdf_try_open("datafile.sdf");
+  if(file) return file;
+
+  base = SDL_GetBasePath();
+  if(base)
+  {
+    snprintf(path, sizeof(path), "%sdatafile.sdf", base);
+    file = sdf_try_open(path);
+    if(!file)
+    {
+      snprintf(path, sizeof(path), "%s../share/soulfu/datafile.sdf", base);
+      file = sdf_try_open(path);
+    }
+    SDL_free(base);
+    if(file) return file;
+  }
+
+  if(installed_path && strcmp(installed_path, "datafile.sdf") != 0)
+  {
+    file = sdf_try_open(installed_path);
+  }
+  return file;
+}
+
 signed char sdf_load(const char *datafile)
 {
   // <ZZ> This function tries to load datafile.sdf by checking its size, checking the header,
@@ -379,13 +421,7 @@ signed char sdf_load(const char *datafile)
 
 
   // Open the data file in binary mode
-  log_message("INFO:   Trying to open %s", datafile);
-  openfile = fopen(datafile, "rb");
-  if(!openfile && strcmp(datafile, "datafile.sdf") != 0)
-  {
-    log_message("INFO:   Not found, trying local datafile.sdf");
-    openfile = fopen("datafile.sdf", "rb");
-  }
+  openfile = sdf_open_datafile(datafile);
   if(openfile)
   {
     // Check how big our data file is...

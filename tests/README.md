@@ -1,17 +1,25 @@
 # Tests
 
+The tests run with CTest from a build directory:
+
 ```sh
-make            # build the game and datafile.sdf first
-make test       # everything below
+cmake --preset release && cmake --build --preset release
+ctest --preset release            # everything
+ctest --preset release -L tools   # only the tool tests
+ctest --preset release -L smoke   # only the smoke tests
 ```
 
-| Command | What it checks |
+| Test | What it checks |
 | --- | --- |
-| `make test-tools` | `tests/test_scripts.sh`: every `datadir/*.SRC` compiles, compiling twice gives identical output, and the `.RUN` files match `tests/golden/scripts.sha256`.<br>`tests/test_datatools.sh`: data file names fit 8.3, `datafile.sdf` holds exactly the files in `datadir`, language files survive a round trip through `.LAN`, and every language file has as many lines as `ENGLISH.txt`. |
-| `make test-smoke` | Runs the game under Xvfb with each script in `tests/smoke/`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |
-| `make asan` | Builds `soulfu-asan` with AddressSanitizer and UndefinedBehaviorSanitizer. Run the smoke tests with it: `SOULFU_BINARY=./soulfu-asan ASAN_OPTIONS=detect_leaks=0 make test-smoke` |
+| `tools.scripts` | `tests/test_scripts.sh`: every `datadir/*.SRC` compiles, compiling twice gives identical output, and the `.RUN` files match `tests/golden/scripts.sha256`. |
+| `tools.data` | `tests/test_datatools.sh`: data file names fit 8.3, the build's staging directory holds every `datadir` file unchanged, `datafile.sdf` holds exactly the staged files, language files survive a round trip through `.LAN`, and every language file has as many lines as `ENGLISH.txt`. |
+| `smoke.<script>` | `tests/test_smoke.sh`: runs the game under Xvfb with `tests/smoke/<script>.txt`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |
 
-The smoke tests need `xvfb-run` (Debian/Ubuntu package `xvfb`) and a Mesa OpenGL driver. Set `SOULFU_TEST_DISPLAY=host` to watch them on your own display instead.
+For the sanitizer build, use the `asan` preset: `cmake --preset asan && cmake --build --preset asan && ctest --preset asan`.
+
+The smoke tests need `xvfb-run` (Debian/Ubuntu package `xvfb`) and a Mesa OpenGL driver. Without `xvfb-run` they show up as disabled. Set `SOULFU_TEST_DISPLAY=host` to watch them on your own display instead.
+
+To run a script by hand, point it at the build directory (default `build/release`): `SOULFU_BUILD_DIR=build/dev tests/test_smoke.sh new_game`.
 
 ## When the golden test fails
 
@@ -25,7 +33,7 @@ If you didn't touch any script, the compiler's output changed: check that this w
 
 ## Smoke test output
 
-Each run leaves `LOGFILE.TXT`, `stderr.txt` and screenshots in `tests/output/<script>/`. CI uploads that directory as the `smoke-test-output` artifact. `languages` takes a screenshot of the main menu in every language, which helps when checking translated layouts.
+Each run leaves `LOGFILE.TXT`, `stderr.txt` and screenshots in `<build dir>/test-output/<script>/`. CI uploads that directory as the `smoke-test-output` artifact. `languages` takes a screenshot of the main menu in every language, which helps when checking translated layouts.
 
 ## Writing a smoke test script
 

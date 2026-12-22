@@ -30,179 +30,109 @@ Having said that, I need to say that any help is really appreciated. Programmers
 > **Non-compliance** to the rule above may lead to **REJECTION of the pull request**!
 
 ## Building the game
-Clone the repository:
-```
+Clone the repository with the data tool submodules:
+```sh
 git clone --recurse-submodules <repolink> soulfu
 ```
+(In an existing clone, `git submodule update --init ssc sdp slc` is enough.)
 
-Install the following tools and libraries:
+You need a C compiler, CMake 3.25 or newer, Ninja, pkg-config, and the development files of SDL2, libogg, libvorbis, libjpeg and OpenGL. Then:
+```sh
+cmake --preset release
+cmake --build --preset release
+./build/release/soulfu
+```
+This builds the data tools (`ssc`, `sdp`, `slc`), compiles the scripts, packs `build/release/datafile.sdf` and builds the game. The game looks for `datafile.sdf` in the current directory, next to the executable, in `../share/soulfu` relative to it, and at its install path.
 
-+ gcc,
-+ make,
-+ SDL 2.0,
-+ SDL2_net,
-+ libogg,
-+ libjpeg,
-+ vorbis,
-+ OpenGL development files.
+| Preset | What it builds |
+| --- | --- |
+| `release` | optimised build with the system libraries |
+| `dev` | debug build with the in-game development tools (hold C in game) and the extra tools `s3mc` and `sbca` |
+| `asan` | debug build with AddressSanitizer and UndefinedBehaviorSanitizer |
+| `linux-i386` | 32-bit x86 Linux on a 64-bit machine (needs the i386 libraries) |
+| `windows-x64`, `windows-x86` | Windows cross build with MinGW-w64; downloads and builds SDL2, libogg, libvorbis and libjpeg-turbo itself |
+
+`cmake --list-presets` lists them. Without presets, the usual `cmake -B build && cmake --build build` works too. The options are `SOULFU_DEVTOOL`, `SOULFU_SANITIZE`, `SOULFU_EXTRA_TOOLS`, `SOULFU_DEPS` (`SYSTEM` or `BUNDLED`) and `SOULFU_VERSION`.
+
+### Packages
+```sh
+cd build/release && cpack                  # Linux: .deb and .tar.gz in packages/
+cd build/windows-x64 && cpack              # Windows: NSIS installer (needs makensis) and .zip
+```
+For a Debian package that installs the game in `/usr/games`, configure with `-DCMAKE_INSTALL_BINDIR=games`. `cmake --install build/release --prefix /usr` installs the game directly.
 
 ### Examples
 
 <details>
-<summary>Arch Linux</summary>
-
-For Arch Linux there exists a package in AUR: [link](https://aur.archlinux.org/packages/soulfu-git).
-
-</details>
-
-<details>
 <summary>Debian / Ubuntu</summary>
 
-1. Update package lists and install the required libraries:
 ```sh
-sudo apt update
-sudo apt install \
-    build-essential \
-    libsdl2-dev \
-    libsdl2-net-dev \
-    libogg-dev \
-    libvorbis-dev \
-    libjpeg-dev \
-    libgl-dev
-```
-2. Navigate to the project directory and build **soulfu**.
-```sh
-cd soulfu
-make
-```
-
-`make` compiles the game binary and builds `datafile.sdf` (the game data archive) in one step. The data tools (`sdp`, `slc`, `ssc`) are compiled automatically as needed.
-
-To build with in-game development tools enabled:
-```sh
-make debug
+sudo apt install build-essential cmake ninja-build pkg-config \
+    libsdl2-dev libogg-dev libvorbis-dev libjpeg-dev libgl-dev
+cmake --preset release
+cmake --build --preset release
 ```
 </details>
 
 <details>
-<summary>Fedora (outdated, for SDL 1.2 version)</summary>
+<summary>Arch Linux</summary>
 
-Run the following:
+There is a package in AUR: [soulfu-git](https://aur.archlinux.org/packages/soulfu-git). To build by hand:
 ```sh
-sudo dnf install gcc make glibc-devel.i686 sdl12-compat-devel.i686 SDL_net-devel.i686 libogg-devel.i686 libjpeg-turbo-devel.i686 libvorbis-devel.i686 mesa-libGL-devel.i686
-```
-
-Navigate to the project directory and build soulfu
-```sh
-cd soulfu
-make
-```
-
-**Note:** If pkg-config doesn't find the libraries, you can tell it to look in a different folder like this: 
-```sh
-PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
-```
-
-</details>
-
-<details>
-<summary>Windows with MSYS2 (outdated, for 32 bit)</summary>
-
-1. Install MSYS2 from the [official homepage](https://www.msys2.org/) or use a package manager like [scoop](https://scoop.sh/) `scoop install msys2`.
-
-2. Open MSYS2 and install git and make.
-
-```
-pacman -S git make
-```
-
-3. It is recommended to clone the repo within MSYS2, because SRC files need EOLs in Unix style.
-```
-git clone --recurse-submodules https://github.com/szymor/soulfu soulfu
-cd soulfu
-```
-
-4. Update package lists and install the required libraries:
-```
-pacman -Su
-pacman -F mingw-w64-i686-binutils
-pacman -S mingw-w64-i686-gcc mingw-w64-i686-pkgconf mingw-w64-i686-SDL2 mingw-w64-i686-SDL2_net mingw-w64-i686-libjpeg-turbo mingw-w64-i686-libvorbis mingw-w64-i686-libogg
-```
-
-5. Export $PATH with binaries. In this case the directory is in `C:\Users\user\scoop\apps\msys2\current\mingw32\bin\`
-```
-export PATH=/c/Users/user/scoop/apps/msys2/current/mingw32/bin:$PATH
-```
-
-6. Check Makefile.mingw if the variable WINDRES is set correctly and build:
-```
-make -f Makefile.mingw
-```
-
-7. To play the game you might need DLLs. You can find them in their official repositories: [SDL2.dll](https://github.com/libsdl-org/SDL "Repo of SDL"), [SDL_net.dll](https://github.com/libsdl-org/SDL_net "Repo of SDL_net") 
-
-</details>
-
-<details>
-<summary>Cross-compiling for Windows (MinGW-w64)</summary>
-
-Cross-compilation is done on Linux using MinGW-w64. You will need:
-
-- `mingw-w64`
-- `cmake`
-- `wget`
-
-Set up the sysroot by running `packaging/setup_win64_sysroot.sh` from the repository root. This downloads SDL2 and SDL2_net from their official releases and cross-compiles libogg, libvorbis, and libjpeg-turbo from source into `/tmp/mingw64-sysroot`.
-
-Once the sysroot is in place, build with:
-
-```sh
-make -f Makefile.mingw64
+sudo pacman -S base-devel cmake ninja sdl2-compat libogg libvorbis libjpeg-turbo libglvnd
+cmake --preset release
+cmake --build --preset release
 ```
 </details>
 
 <details>
-<summary>Haiku (outdated, for 32 bit)</summary>
+<summary>Fedora</summary>
 
+```sh
+sudo dnf install gcc cmake ninja-build pkgconf-pkg-config \
+    SDL2-devel libogg-devel libvorbis-devel libjpeg-turbo-devel mesa-libGL-devel
+cmake --preset release
+cmake --build --preset release
 ```
-setarch x86
-pkgman install libsdl2_devel sdl2_net_devel libogg_devel libvorbis_devel libsdl2_x86 sdl2_net_x86
-cd soulfu
-make
-```
+</details>
 
+<details>
+<summary>Windows (cross-compiling from Linux)</summary>
+
+Install MinGW-w64 (Debian/Ubuntu: `mingw-w64`) and, for the installer, NSIS (`nsis`). The first configure downloads pinned, checksum-verified releases of SDL2, libogg, libvorbis and libjpeg-turbo and builds them, which takes a few minutes.
+```sh
+cmake --preset windows-x64
+cmake --build --preset windows-x64
+cd build/windows-x64 && cpack
+```
+The game needs only `SDL2.dll` next to `soulfu.exe`; the other libraries are linked in.
+</details>
+
+<details>
+<summary>Windows with MSYS2</summary>
+
+In a MinGW 64-bit shell:
+```sh
+pacman -S git mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja \
+    mingw-w64-x86_64-pkgconf mingw-w64-x86_64-SDL2 mingw-w64-x86_64-libogg \
+    mingw-w64-x86_64-libvorbis mingw-w64-x86_64-libjpeg-turbo
+cmake --preset release
+cmake --build --preset release
+```
+Clone the repository inside MSYS2, so script files keep Unix line endings. Copy `SDL2.dll` from `/mingw64/bin` next to the game to run it outside MSYS2.
 </details>
 
 <details>
 <summary>Nix / NixOS</summary>
 
-To build and run SoulFu under Nix, run
-
+The flake provides a development shell with everything needed (`experimental-features = nix-command flakes` in `nix.conf`):
 ```sh
-cd soulfu
-nix-shell -p pkg-config gcc gnumake SDL2 SDL2_net libogg libjpeg libvorbis libGL libGLU
-make
-./soulfu
-```
-
-This repository also provides a Nix flake with a development shell. If you have
-flakes enabled in your Nix configuration
-(`experimental-features = nix-command flakes` in `nix.conf`),
-you can instead use that to build and run SoulFu in a reproductible and isolated
-environment:
-
-```sh
-cd soulfu
 nix develop
-make
-./soulfu
+cmake --preset release
+cmake --build --preset release
+./build/release/soulfu
 ```
-
 </details>
-
-
-## Running the tests
-After building, run `make test`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
 
 ## What has been done till now?
 + Tools for handling **datafile.sdf** (the archive where all game data is stored) have been implemented. Maybe they are not of the highest quality, but they get work done. To be precise:
@@ -247,7 +177,7 @@ But it's easier said than done.
 Take a look at **notes/Master To Do List.txt** for even more ideas by Aaron himself.
 
 ## Trivia
-+ Build with DEVTOOL flag to enable development tools inside the game. Hold down the C key to make a relevant button appear.
++ Build with the `dev` preset (or `-DSOULFU_DEVTOOL=ON`) to enable development tools inside the game. Hold down the C key to make a relevant button appear.
 + Luck gives you bonus to money and damage. You can find better stuff in chests, too.
 + Fortune cookies bring you luck.
 + Soldier can have one extra companion.

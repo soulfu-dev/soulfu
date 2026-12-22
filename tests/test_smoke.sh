@@ -6,12 +6,12 @@
 #
 # A run passes when the game exits normally after the script's "quit", the log
 # has no ERROR lines and contains every "#expect <text>" line of the script.
-# Logs and screenshots go to tests/output/<script name>/.
+# Logs and screenshots go to <build dir>/test-output/<script name>/.
 
 . "$(dirname "$0")/lib.sh"
 
-require_file "${SOULFU_BINARY:-$REPO_ROOT/soulfu}"
-require_file "$REPO_ROOT/datafile.sdf"
+require_file "$GAME"
+require_file "$DATAFILE"
 if [ "${SOULFU_TEST_DISPLAY:-}" != "host" ] && ! command -v xvfb-run > /dev/null; then
     echo "xvfb-run is needed (package xvfb), or set SOULFU_TEST_DISPLAY=host." >&2
     exit 2
@@ -26,7 +26,7 @@ fi
 
 for script in "${scripts[@]}"; do
     name=$(basename "$script" .txt)
-    out="$TESTS_DIR/output/$name"
+    out="$TEST_OUTPUT/$name"
     echo "Smoke test: $name"
     "$TESTS_DIR/run_game.sh" "$script" "$out"
     status=$?
