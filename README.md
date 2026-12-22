@@ -147,6 +147,10 @@ cmake --build --preset release
 ```
 </details>
 
+## Touch controls
+
+On a touch screen (Android, or a touch screen laptop or tablet) the screen also works as a game pad: it is listed as one more joystick in the Controls window, so pick it there like any game pad (with no game pad connected it is Joystk 1, which player 1 uses by default). In the game, a stick on the lower left moves and five buttons on the lower right act as joystick buttons 1-5 (by default left hand, right hand, special 1, special 2 and items). A tap on a window clicks it, a drag over the world turns the camera and a pinch zooms. `SOULFU_TOUCH=1` turns the touch joystick on from the start where SDL doesn't report a touch screen.
+
 ## Running the tests
 After building, run `ctest --preset release`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
 

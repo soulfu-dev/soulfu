@@ -20,6 +20,9 @@
 //          <tick> move <x> <y>     Move the mouse to virtual screen coordinates
 //          <tick> shot <file>      Save a screenshot of the next drawn frame (binary PPM)
 //          <tick> quit             Quit the game
+//          <tick> touch <finger> <down|move|up> <x> <y>
+//                                  Touch screen event for finger number 0-9 at virtual screen
+//                                  coordinates (see touch.c)
 //          <tick> recompile        Recompile all scripts in the game and check that nothing
 //                                  changed (DEVTOOL builds only)
 //
@@ -35,14 +38,17 @@
 #define TESTHOOK_SHOT  3
 #define TESTHOOK_QUIT  4
 #define TESTHOOK_RECOMPILE 5
+#define TESTHOOK_TOUCH 6
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch" };
 
 typedef struct
 {
     unsigned int tick;
     unsigned char type;
     int x, y;               // Click position, or x is the key hold time
+    int finger;             // Touch: finger number
+    Uint32 touch_type;      // Touch: SDL_FINGERDOWN, SDL_FINGERMOTION or SDL_FINGERUP
     char arg[TESTHOOK_MAX_ARG];
 } TESTHOOK_COMMAND;
 
@@ -131,6 +137,24 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     {
         command->type = TESTHOOK_RECOMPILE;
     }
+    else if(strcmp(name, "touch") == 0)
+    {
+        command->type = TESTHOOK_TOUCH;
+        if(sscanf(line+used, "%d %255s %d %d", &command->finger, command->arg, &command->x, &command->y) != 4 ||
+           command->finger < 0 || command->finger > 9)
+        {
+            log_message("ERROR:  Test script line %d needs a finger, down/move/up, x and y", line_number);
+            return FALSE;
+        }
+        if(strcmp(command->arg, "down") == 0) command->touch_type = SDL_FINGERDOWN;
+        else if(strcmp(command->arg, "move") == 0) command->touch_type = SDL_FINGERMOTION;
+        else if(strcmp(command->arg, "up") == 0) command->touch_type = SDL_FINGERUP;
+        else
+        {
+            log_message("ERROR:  Test script line %d: touch needs down, move or up", line_number);
+            return FALSE;
+        }
+    }
     else
     {
         log_message("ERROR:  Test script line %d has unknown command %s", line_number, name);
@@ -204,6 +228,21 @@ static void testhook_push_mouse(Uint32 type, int x, int y)
         mouse_x = (float) x;
         mouse_y = (float) y;
     }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void testhook_push_touch(Uint32 type, int finger, int x, int y)
+{
+    // <ZZ> Pushes a touch screen event at virtual coordinates x, y...
+    SDL_Event event;
+    SDL_memset(&event, 0, sizeof(event));
+    event.type = type;
+    event.tfinger.touchId = 1;
+    event.tfinger.fingerId = finger;
+    event.tfinger.x = (float) x / virtual_x;
+    event.tfinger.y = (float) y / virtual_y;
+    event.tfinger.pressure = (type == SDL_FINGERUP) ? 0.0f : 1.0f;
+    SDL_PushEvent(&event);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -303,6 +342,9 @@ void testhook_update(unsigned int tick)
             case TESTHOOK_QUIT:
                 log_message("INFO:   Test script asked to quit");
                 quitgame = TRUE;
+                break;
+            case TESTHOOK_TOUCH:
+                testhook_push_touch(command->touch_type, command->finger, command->x, command->y);
                 break;
             case TESTHOOK_RECOMPILE:
                 #ifdef DEVTOOL

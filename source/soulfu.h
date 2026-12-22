@@ -783,6 +783,14 @@ void sdf_unload(void);
 
 signed char src_compile_archive(unsigned char stage);
 signed char src_load_defines(void);
+
+// Touch screen controls (touch.c)
+void touch_setup(void);
+void touch_frame(void);
+void touch_event(SDL_Event* event);
+unsigned char touch_pointer_active(void);
+unsigned char touch_owns_joystick(SDL_JoystickID instance_id);
+void touch_draw(void);
 #ifdef DEVTOOL
 signed char src_recompile_check(void);
 #endif

@@ -76,6 +76,7 @@ unsigned short onscreen_draw_count;
 #include "display.c"
 #include "sound.c"
 #include "input.c"
+#include "touch.c"
 #include "testhook.c"
 #include "tool.c"
 #include "dcodesrc.c"
@@ -592,9 +593,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
     display_zbuffer_on();
 
 
-#ifdef __ANDROID__
-    render_mobile_touch_overlay();
-#endif
+    touch_draw();
     // Display everything once it's drawn...
     testhook_frame_drawn();
     display_swap();
@@ -830,9 +829,10 @@ int main(int argc, char *argv[])
     fast_and_ugly_active = (*(config+101));
     log_message("INFO:   Config file read okay...");
 
+    // Touches are handled by touch.c, not as mouse clicks SDL makes up from them...
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #ifdef __ANDROID__
     SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");
-    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
 #endif
 

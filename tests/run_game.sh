@@ -14,6 +14,10 @@
 #   SOULFU_TEST_DISPLAY  "host" to use the current display instead of Xvfb
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
 #
+# The script may also set up the run with header lines:
+#   #env NAME=VALUE      environment variable for the game
+#   #config OFFSET HEX   patch a byte of the test CONFIG.DAT (after the defaults below)
+#
 # Exit code is the game's exit code (124 on timeout).
 
 set -u
@@ -37,6 +41,13 @@ patch_byte() { printf "\\x$2" | dd of="$config" bs=1 seek="$1" conv=notrunc stat
 patch_byte 68 06    # screen size
 patch_byte 72 00    # fullscreen off
 patch_byte 279 01   # player 1 device: keyboard
+while read -r offset value; do
+    patch_byte "$offset" "$value"
+done < <(sed -n 's/^#config  *\([0-9][0-9]*\)  *\([0-9a-fA-F][0-9a-fA-F]\).*/\1 \2/p' "$script")
+script_env=()
+while IFS= read -r assignment; do
+    script_env+=("$assignment")
+done < <(sed -n 's/^#env  *\([A-Za-z_][A-Za-z0-9_]*=.*\)/\1/p' "$script")
 
 run() {
     (
@@ -44,7 +55,7 @@ run() {
         HOME="$out/home" XDG_CONFIG_HOME="" SOULFU_HOME="$out/home" \
         SOULFU_INPUT="$script" SOULFU_SEED="${SOULFU_SEED:-1}" SOULFU_QUIT_AFTER="${SOULFU_QUIT_AFTER:-20000}" \
         SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}" \
-        timeout "${SOULFU_TIMEOUT:-300}" "$@" ${SOULFU_EMULATOR:-} "$binary" > stderr.txt 2>&1
+        env ${script_env[@]+"${script_env[@]}"} timeout "${SOULFU_TIMEOUT:-300}" "$@" ${SOULFU_EMULATOR:-} "$binary" > stderr.txt 2>&1
     )
 }
 
