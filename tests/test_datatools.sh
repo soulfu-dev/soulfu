@@ -62,6 +62,13 @@ else
     fail "archive has files that aren't staged: $(echo $extra | head -c 200)"
 fi
 
+"$SDP" -p -n -i "$DATA_STAGE" -o "$TEST_TMP/repacked.sdf" > /dev/null 2>&1
+if cmp -s "$DATAFILE" "$TEST_TMP/repacked.sdf"; then
+    pass "repacking the staged files gives an identical archive"
+else
+    fail "repacking the staged files gives a different archive (packing isn't reproducible)"
+fi
+
 echo "slc (language converter)"
 for txt in "$REPO_ROOT"/language/*.txt; do
     name=$(basename "$txt" .txt)

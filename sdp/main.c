@@ -200,6 +200,11 @@ unsigned char get_type_from_ext(char *ext)
 	return EXT_BAD;
 }
 
+static int compare_names(const void *a, const void *b)
+{
+	return strcmp(*(char * const *)a, *(char * const *)b);
+}
+
 int pack(void)
 {
 	printf("Input path: %s\nOutput path: %s\n", input_path, output_path);
@@ -211,30 +216,46 @@ int pack(void)
 		return EC_NODIR;
 	}
 
+	// Collect the file names and sort them, so the archive doesn't depend on
+	// the order the file system lists the directory in.
+	char **names = NULL;
+	int namenum = 0, namecap = 0;
+	struct dirent *entry = NULL;
+	while ((entry = readdir(dirp)))
+	{
+		if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, ".."))
+			continue;
+		if (namenum == namecap)
+		{
+			namecap = namecap ? namecap * 2 : 256;
+			names = (char **)realloc(names, namecap * sizeof(char *));
+		}
+		names[namenum++] = strdup(entry->d_name);
+	}
+	closedir(dirp);
+	qsort(names, namenum, sizeof(char *), compare_names);
+
 	// count files
 	int filenum = 0;
 	struct IndexEntry *index = NULL;
 	struct IndexEntry **ientry = &index;
-	struct dirent *entry = NULL;
-	while (entry = readdir(dirp))
+	for (int n = 0; n < namenum; ++n)
 	{
-		if (strcmp(entry->d_name, ".") && strcmp(entry->d_name, ".."))
-		{
-			*ientry = (struct IndexEntry *)malloc(sizeof(struct IndexEntry));
-			struct IndexEntry *curr = *ientry;
-			curr->next = NULL;
-			ientry = &curr->next;
-			sprintf(curr->path, "%s/%s", input_path, entry->d_name);
-			sscanf(entry->d_name, "%[^.\r\n].%s", curr->name, curr->ext);
-			curr->type = get_type_from_ext(curr->ext);
-			if (0 == curr->type)
-				continue;
+		*ientry = (struct IndexEntry *)malloc(sizeof(struct IndexEntry));
+		struct IndexEntry *curr = *ientry;
+		curr->next = NULL;
+		ientry = &curr->next;
+		sprintf(curr->path, "%s/%s", input_path, names[n]);
+		sscanf(names[n], "%[^.\r\n].%s", curr->name, curr->ext);
+		free(names[n]);
+		curr->type = get_type_from_ext(curr->ext);
+		if (0 == curr->type)
+			continue;
 
-			++filenum;
-		}
+		++filenum;
 	}
+	free(names);
 	printf("%d files found.\n", filenum);
-	closedir(dirp);
 
 	FILE *output = NULL;
 	output = fopen(output_path, "wb");

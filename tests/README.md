@@ -12,7 +12,7 @@ ctest --preset release -L smoke   # only the smoke tests
 | Test | What it checks |
 | --- | --- |
 | `tools.scripts` | `tests/test_scripts.sh`: every `datadir/*.SRC` compiles, compiling twice gives identical output, and the `.RUN` files match `tests/golden/scripts.sha256`. |
-| `tools.data` | `tests/test_datatools.sh`: data file names fit 8.3, the build's staging directory holds every `datadir` file unchanged, `datafile.sdf` holds exactly the staged files, language files survive a round trip through `.LAN`, and every language file has as many lines as `ENGLISH.txt`. |
+| `tools.data` | `tests/test_datatools.sh`: data file names fit 8.3, the build's staging directory holds every `datadir` file unchanged, `datafile.sdf` holds exactly the staged files and repacking them gives an identical archive, language files survive a round trip through `.LAN`, and every language file has as many lines as `ENGLISH.txt`. |
 | `smoke.<script>` | `tests/test_smoke.sh`: runs the game under Xvfb with `tests/smoke/<script>.txt`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |
 
 For the sanitizer build, use the `asan` preset: `cmake --preset asan && cmake --build --preset asan && ctest --preset asan`.
