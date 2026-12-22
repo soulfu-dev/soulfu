@@ -1,0 +1,7 @@
+ssc
+*.exe
+*.o
+*.RUN
+*.SRC
+sfd/
+.aider*
