@@ -1,18 +1,23 @@
+// ssc - the SoulFu script compiler.
+//
+// Compiles every .SRC file of a directory into a .RUN file with the shared
+// script compiler in script/, the same code the game uses for its development
+// tools. All scripts are kept in memory while compiling, because compiling one
+// script reads the headers of the scripts it calls.
+
+#include <ctype.h>
+#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include <dirent.h>
 
-#include "buffer.h"
-#include "soulfu_script.h"
+#include "src_compiler.h"
 
 #define DEFAULT_SDF_DIR		"sfd"
-#define SRC_BUFFER_SIZE		(1 * 1024 * 1024)
-#define RUN_BUFFER_SIZE		(64 * 1024)
-#define PATH_LEN			(256)
+#define PATH_LEN			(1024)
+#define NAME_LEN			(16)
 
 enum ErrCode
 {
@@ -30,15 +35,28 @@ enum Action
 	A_COMPILE,
 };
 
-char input_path[PATH_LEN] = DEFAULT_SDF_DIR;
-char output_path[PATH_LEN] = "";
-enum Action action = A_NONE;
+struct Script
+{
+	char name[NAME_LEN];		// file name without extension, like "WSTATUS"
+	unsigned char *src;
+	unsigned int src_size;
+	unsigned char *run;			// header after headerizing, compiled file after compilerizing
+	unsigned int run_size;
+};
 
-void help(void);
-int compile(void);
+static char input_path[PATH_LEN] = DEFAULT_SDF_DIR;
+static char output_path[PATH_LEN] = "";
+static struct Script *scripts = NULL;
+static int script_count = 0;
+static int error_count = 0;
+
+static void help(void);
+static int compile(void);
 
 int main(int argc, char *argv[])
 {
+	enum Action action = A_NONE;
+
 	printf("SoulFu script compiler\n\n");
 
 	for (int i = 1; i < argc; ++i)
@@ -51,23 +69,15 @@ int main(int argc, char *argv[])
 		{
 			action = A_COMPILE;
 		}
-		else if (!strcmp(argv[i], "-i"))
+		else if (!strcmp(argv[i], "-i") || !strcmp(argv[i], "-o"))
 		{
-			if ((i + 1) >= argc)
+			if ((i + 1) >= argc || strlen(argv[i + 1]) >= PATH_LEN)
 			{
 				printf("Error: bad arguments.\n");
 				return EC_BADARGS;
 			}
-			strcpy(input_path, argv[++i]);
-		}
-		else if (!strcmp(argv[i], "-o"))
-		{
-			if ((i + 1) >= argc)
-			{
-				printf("Error: bad arguments.\n");
-				return EC_BADARGS;
-			}
-			strcpy(output_path, argv[++i]);
+			strcpy(argv[i][1] == 'i' ? input_path : output_path, argv[i + 1]);
+			++i;
 		}
 	}
 
@@ -84,53 +94,142 @@ int main(int argc, char *argv[])
 			printf("Type %s -h to get a quick help.\n", argv[0]);
 			return EC_NOACTION;
 	}
-
-	// never executed
-	return EC_NONE;
 }
 
-void help(void)
+static void help(void)
 {
-	static const char contents[] = "Quick help:\n"
+	printf("Quick help:\n"
 		"  -h           help\n"
 		"  -c           compile\n"
 		"  -i <path>    specifies input path\n"
-		"  -o <path>    specifies output path\n";
-	printf(contents);
+		"  -o <path>    specifies output path\n");
 }
 
-char *get_output_filename(char *input_filename)
+// Reads a whole file into memory; returns NULL if it can't.
+static unsigned char *read_file(const char *path, unsigned int *size)
 {
-	static char outbuff[PATH_LEN];
-	// generate output filename from input filename
-	char *base = strrchr(input_filename, '/');
-	base = base ? base + 1 : input_filename;
-	strcpy(outbuff, base);
-
-	base = strrchr(outbuff, '.');
-	if (base) *base = '\0';
-	strcat(outbuff, ".RUN");
-	return outbuff;
-}
-
-int compile(void)
-{
-	enum ErrCode ret = EC_NONE;
-
-	if ('\0' == output_path[0])
+	FILE *input = fopen(path, "rb");
+	if (!input)
+		return NULL;
+	fseek(input, 0, SEEK_END);
+	long length = ftell(input);
+	fseek(input, 0, SEEK_SET);
+	unsigned char *data = malloc(length > 0 ? length : 1);
+	if (data && fread(data, 1, length, input) != (size_t) length)
 	{
-		strcpy(output_path, input_path);
+		free(data);
+		data = NULL;
 	}
+	fclose(input);
+	*size = (unsigned int) length;
+	return data;
+}
+
+static int write_file(const char *path, const unsigned char *data, unsigned int size)
+{
+	FILE *output = fopen(path, "wb");
+	if (!output)
+		return -1;
+	int ok = fwrite(data, 1, size, output) == size;
+	return (fclose(output) == 0 && ok) ? 0 : -1;
+}
+
+static int names_equal(const char *a, const char *b)
+{
+	while (*a && toupper((unsigned char) *a) == toupper((unsigned char) *b))
+	{
+		++a;
+		++b;
+	}
+	return toupper((unsigned char) *a) == toupper((unsigned char) *b);
+}
+
+static void host_log(const char *line)
+{
+	printf("%s\n", line);
+	if (!strncmp(line, "ERROR", 5))
+		++error_count;
+}
+
+static unsigned char *host_find_run(const char *name, unsigned int *size)
+{
+	for (int i = 0; i < script_count; ++i)
+	{
+		if (scripts[i].run && names_equal(scripts[i].name, name))
+		{
+			*size = scripts[i].run_size;
+			return scripts[i].run;
+		}
+	}
+	return NULL;
+}
+
+static unsigned char *copy_of(const unsigned char *data, unsigned int size)
+{
+	unsigned char *copy = malloc(size ? size : 1);
+	if (copy)
+		memcpy(copy, data, size);
+	return copy;
+}
+
+static int compare_scripts(const void *a, const void *b)
+{
+	return strcmp(((const struct Script *) a)->name, ((const struct Script *) b)->name);
+}
+
+// Loads every .SRC file of the input directory, in name order.
+static int load_scripts(void)
+{
+	DIR *dirp = opendir(input_path);
+	if (NULL == dirp)
+		return -1;
+
+	struct dirent *entry;
+	while ((entry = readdir(dirp)))
+	{
+		const char *dot = strrchr(entry->d_name, '.');
+		if (!dot || strcmp(dot, ".SRC") || (size_t)(dot - entry->d_name) >= NAME_LEN)
+			continue;
+
+		scripts = realloc(scripts, (script_count + 1) * sizeof(struct Script));
+		struct Script *script = &scripts[script_count];
+		memset(script, 0, sizeof(*script));
+		memcpy(script->name, entry->d_name, dot - entry->d_name);
+
+		char path[PATH_LEN * 2];
+		snprintf(path, sizeof(path), "%s/%s", input_path, entry->d_name);
+		script->src = read_file(path, &script->src_size);
+		if (!script->src)
+		{
+			printf("ERROR:  Could not read %s\n", path);
+			++error_count;
+			continue;
+		}
+		++script_count;
+	}
+	closedir(dirp);
+	qsort(scripts, script_count, sizeof(struct Script), compare_scripts);
+	return 0;
+}
+
+static int compile(void)
+{
+	if ('\0' == output_path[0])
+		strcpy(output_path, input_path);
 	printf("Input path: %s\n", input_path);
 	printf("Output path: %s\n", output_path);
 
-	struct Buffer src_buffer;
-	alloc_buffer(&src_buffer, SRC_BUFFER_SIZE);
-	struct Buffer run_buffer;
-	alloc_buffer(&run_buffer, RUN_BUFFER_SIZE);
+	struct src_host host = { host_log, host_find_run };
+	src_set_host(&host);
 
-	DIR *dirp = opendir(input_path);
-	if (NULL == dirp)
+	char path[PATH_LEN * 2];
+	unsigned int define_size;
+	snprintf(path, sizeof(path), "%s/DEFINE.TXT", input_path);
+	unsigned char *define_text = read_file(path, &define_size);
+	if (!src_define_setup(define_text, define_size))
+		return EC_COMPILE;
+
+	if (load_scripts() < 0)
 	{
 		printf("Error: data directory not found.\n");
 		return EC_NODIR;
@@ -141,77 +240,51 @@ int compile(void)
 #else
 	mkdir(output_path, 0755);
 #endif
-	sfs_init();
-	set_working_dir(output_path);
-	src_define_setup(input_path);
 
-	printf("Headerizing...\n");
-	struct dirent *entry = NULL;
-	while (entry = readdir(dirp))
+	printf("Headerizing %d scripts...\n", script_count);
+	for (int i = 0; i < script_count; ++i)
 	{
-		if (strcmp(entry->d_name, ".") && strcmp(entry->d_name, ".."))
+		const unsigned char *run;
+		unsigned int run_size;
+		if (src_headerize(scripts[i].src, scripts[i].src_size, scripts[i].name, &run, &run_size))
 		{
-			if (strstr(entry->d_name, ".SRC"))
-			{
-				char inpath[PATH_LEN];
-				sprintf(inpath, "%s/%s", input_path, entry->d_name);
-				read_file_to_buffer(inpath, &src_buffer);
-				if (SSE_NONE != src_headerize(&src_buffer, &run_buffer))
-				{
-					printf("Headerizing failed for %s.\n", inpath);
-					ret = EC_COMPILE;
-					break;
-				}
-
-				char outpath[PATH_LEN];
-				sprintf(outpath, "%s/%s", output_path, get_output_filename(entry->d_name));
-				write_buffer_to_file(outpath, &run_buffer);
-			}
+			scripts[i].run = copy_of(run, run_size);
+			scripts[i].run_size = run_size;
+		}
+		else
+		{
+			printf("ERROR:  Headerizing failed for %s.SRC\n", scripts[i].name);
+			++error_count;
 		}
 	}
-	closedir(dirp);
-	printf("Headerizing done.\n");
-
-	if (EC_NONE != ret)
-		return ret;
+	if (error_count)
+		return EC_COMPILE;
 
 	printf("Compilerizing...\n");
-	dirp = opendir(input_path);
-	entry = NULL;
-	while (entry = readdir(dirp))
+	for (int i = 0; i < script_count; ++i)
 	{
-		if (strcmp(entry->d_name, ".") && strcmp(entry->d_name, ".."))
+		const unsigned char *run;
+		unsigned int run_size;
+		if (!src_compilerize(scripts[i].src, scripts[i].src_size, scripts[i].name, &run, &run_size))
 		{
-			if (strstr(entry->d_name, ".SRC"))
-			{
-				char inpath[PATH_LEN];
-				char outpath[PATH_LEN];
+			printf("ERROR:  Compilerizing failed for %s.SRC\n", scripts[i].name);
+			++error_count;
+			continue;
+		}
 
-				// we need to load headerized RUN before compilerization
-				sprintf(outpath, "%s/%s", output_path, get_output_filename(entry->d_name));
-				read_file_to_buffer(outpath, &run_buffer);
+		// Later scripts look up this one's functions in its compiled data, as in the game.
+		free(scripts[i].run);
+		scripts[i].run = copy_of(run, run_size);
+		scripts[i].run_size = run_size;
 
-				sprintf(inpath, "%s/%s", input_path, entry->d_name);
-				read_file_to_buffer(inpath, &src_buffer);
-
-				char filename[16];
-				sscanf(entry->d_name, "%[^.]", filename);
-
-				if (SSE_NONE != src_compilerize(&src_buffer, &run_buffer, filename))
-				{
-					printf("Compilerizing failed for %s.\n", inpath);
-					ret = EC_COMPILE;
-					break;
-				}
-
-				write_buffer_to_file(outpath, &run_buffer);
-			}
+		snprintf(path, sizeof(path), "%s/%s.RUN", output_path, scripts[i].name);
+		if (write_file(path, run, run_size) < 0)
+		{
+			printf("ERROR:  Could not write %s\n", path);
+			++error_count;
 		}
 	}
-	closedir(dirp);
 	printf("Compilerizing done.\n");
 
-	free_buffer(&src_buffer);
-	free_buffer(&run_buffer);
-	return ret;
+	return error_count ? EC_COMPILE : EC_NONE;
 }

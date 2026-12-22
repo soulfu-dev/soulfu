@@ -12,10 +12,15 @@ project(SoulFuTools LANGUAGES C)
 
 set(SOULFU_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
 
-add_executable(ssc
-    "${SOULFU_ROOT}/ssc/main.c"
-    "${SOULFU_ROOT}/ssc/buffer.c"
-    "${SOULFU_ROOT}/ssc/soulfu_script.c")
+# The shared script compiler (script/), built for the build machine.
+add_library(soulfu_script_host STATIC "${SOULFU_ROOT}/script/src_compiler.c")
+target_include_directories(soulfu_script_host PUBLIC "${SOULFU_ROOT}/script")
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(soulfu_script_host PRIVATE -fno-strict-aliasing -fwrapv -Wno-pointer-sign)
+endif()
+
+add_executable(ssc "${SOULFU_ROOT}/ssc/main.c")
+target_link_libraries(ssc PRIVATE soulfu_script_host)
 add_executable(sdp "${SOULFU_ROOT}/sdp/main.c")
 add_executable(slc "${SOULFU_ROOT}/slc/main.c")
 set(SOULFU_TOOLS ssc sdp slc)
