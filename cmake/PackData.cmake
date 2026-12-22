@@ -30,14 +30,17 @@ file(COPY "${DATADIR}/" DESTINATION "${STAGE}"
     PATTERN "*.RUN" EXCLUDE
     PATTERN "*.LAN" EXCLUDE)
 
-message(STATUS "Compiling scripts")
-run_tool("Compiling scripts" "${SSC}" -c -i "${STAGE}")
 
 file(GLOB languages "${LANGDIR}/*.txt")
 foreach(txt IN LISTS languages)
     get_filename_component(name "${txt}" NAME_WE)
     run_tool("Converting ${name}.txt" "${SLC}" --to-lan "${txt}" -o "${STAGE}/${name}.LAN")
 endforeach()
+
+# After the languages: ssc's link check looks for the files the scripts name, such as
+# ENGLISH.LAN.
+message(STATUS "Compiling scripts")
+run_tool("Compiling scripts" "${SSC}" -c -i "${STAGE}")
 
 message(STATUS "Packing ${OUTPUT}")
 file(REMOVE "${OUTPUT}")

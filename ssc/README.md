@@ -7,11 +7,16 @@ A compiler for SoulFu game scripts, written in C. This tool processes script fil
 - Compiles SoulFu script files (.SRC) into runnable bytecode (.RUN)
 - Handles preprocessing, tokenization, and opcode generation
 - Supports function definitions, variables, and control structures
-- Includes buffer management utilities for file I/O
+- Checks that the compiled scripts link: fails on calls to missing functions and on
+  `FILE:` strings naming files that don't exist
+
+The compiler itself is the library in [`../script`](../script/src_compiler.h), which the
+game also uses for its in-game recompile; `main.c` is the command-line front end.
 
 ## Building
 
-The project uses a Makefile for building:
+The CMake build of the repository builds `ssc` (`build/<preset>/tools/ssc`) along with
+the game. On its own, the Makefile still works:
 
 ```bash
 make
@@ -59,9 +64,16 @@ Compile all `.SRC` files in a custom input directory and output to a different d
 ./ssc -c -i my_scripts -o compiled_output
 ```
 
-Note: The compiler processes all `.SRC` files found in the input directory. It performs two passes:
+Note: The compiler processes all `.SRC` files found in the input directory. It performs three passes:
 1. Headerization (preprocessing)
-2. Compilerization (full compilation)
+2. Compilerization (full compilation); the `.RUN` files are written after this pass
+3. A link check, on copies in memory: the same linking the game does when it loads the
+   scripts. It looks for the files that `FILE:` strings name in the input directory,
+   taking `NAME.RGB` from `NAME.JPG` or `NAME.PCX`, `NAME.RAW` from `NAME.OGG` and
+   `NAME.RDY` from `NAME.DDD`, as the game decompresses them. The input directory must
+   therefore hold the whole data set, including the `.LAN` language files.
+
+Any error in any pass gives exit code 4, after reporting every error found.
 
 ## License
 

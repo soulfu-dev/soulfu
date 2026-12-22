@@ -23,6 +23,10 @@
 //      host.find_run under the script's name.
 //   4. src_compilerize() every SRC file, and replace each header with the
 //      compiled RUN data (host.find_run must return the newest data).
+//   5. src_functionize() every compiled RUN file in place (linking): this fills in
+//      call addresses, string pointers and FILE: references.  A linked file is only
+//      meaningful to the program that linked it (it holds that program's file
+//      numbers), so ssc links copies and writes the unlinked files.
 //
 // The compiler keeps its state in globals and is not reentrant.
 
@@ -39,6 +43,22 @@ struct src_host
     // Returns the RUN data (a header or a compiled file) of the script with the given
     // name (8 characters at most, no extension) and stores its size, or returns NULL.
     unsigned char* (*find_run)(const char* name, unsigned int* size);
+
+    // Linking only (may be NULL for compiling).  file_number returns the number the
+    // program uses for a data file named NAME.EXT ("FILE:NAME.EXT" strings), or -1 if
+    // there is no such file.  run_file_number returns the number of the file whose RUN
+    // data find_run returned.
+    int (*file_number)(const char* name);
+    int (*run_file_number)(const unsigned char* run_data);
+};
+
+// Problems the game's linker tolerates, counted by src_functionize for tools that
+// want to be stricter (ssc's link check).  Each one is also logged as an ERROR line.
+struct src_link_problems
+{
+    int missing_functions;  // calls to functions no script defines (the call does nothing)
+    int missing_run_files;  // FILE:NAME.RUN strings for scripts that don't exist (NULL)
+    int missing_files;      // FILE: strings for other files that don't exist (link fails)
 };
 
 void src_set_host(const struct src_host* host);
@@ -53,6 +73,13 @@ signed char src_headerize(const unsigned char* src_text, unsigned int src_size, 
                           const unsigned char** run_data, unsigned int* run_size);
 signed char src_compilerize(const unsigned char* src_text, unsigned int src_size, char* filename,
                             const unsigned char** run_data, unsigned int* run_size);
+
+// Links one compiled RUN file in place.  Returns FALSE if it can't be linked (a
+// FILE: string names a missing non-RUN file, or the data is cut short); the game
+// then drops the file.  problems may be NULL; if given, the tolerated problems are
+// counted and logged there.
+signed char src_functionize(unsigned char* run_data, unsigned int run_size, char* filename,
+                            struct src_link_problems* problems);
 
 // Looks up "FILE.FUNCTION" or "FUNCTION" (in filename, then GENERIC) and returns the
 // information selected by request (SRC_REQUEST_*), or NULL.

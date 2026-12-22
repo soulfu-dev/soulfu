@@ -3,7 +3,9 @@
 #
 # Compiles every datadir/*.SRC with ssc and compares the SHA-256 of each .RUN
 # file with tests/golden/scripts.sha256.  Also checks that two compilations give
-# identical output.
+# identical output.  ssc also links the scripts and fails on any missing function
+# or file, so the scripts are compiled in a copy of datadir with the language
+# files, as the build does (cmake/PackData.cmake).
 #
 # A difference means either the compiler changed (check that it was intended) or
 # a script changed.  After an intended change, refresh the golden file with:
@@ -14,11 +16,24 @@
 
 GOLDEN="$TESTS_DIR/golden/scripts.sha256"
 require_file "$SSC"
+require_file "$SLC"
 make_temp_dir
+
+STAGE="$TEST_TMP/stage"
+mkdir -p "$STAGE"
+find "$REPO_ROOT/datadir" -maxdepth 1 -type f ! -name '*.RUN' ! -name '*.LAN' -exec cp {} "$STAGE" \;
+for txt in "$REPO_ROOT"/language/*.txt; do
+    name=$(basename "$txt" .txt)
+    if ! "$SLC" --to-lan "$txt" -o "$STAGE/$name.LAN" > "$TEST_TMP/slc.log" 2>&1; then
+        fail "slc could not convert $name.txt"
+        cat "$TEST_TMP/slc.log"
+        finish
+    fi
+done
 
 compile() {
     mkdir -p "$1"
-    if ! "$SSC" -c -i "$REPO_ROOT/datadir" -o "$1" > "$1.log" 2>&1; then
+    if ! "$SSC" -c -i "$STAGE" -o "$1" > "$1.log" 2>&1; then
         fail "ssc exited with an error (log: $1.log)"
         tail -20 "$1.log"
         finish

@@ -48,6 +48,8 @@ static char input_path[PATH_LEN] = DEFAULT_SDF_DIR;
 static char output_path[PATH_LEN] = "";
 static struct Script *scripts = NULL;
 static int script_count = 0;
+static char (*data_files)[PATH_LEN] = NULL;	// every file of the input directory, for FILE: strings
+static int data_file_count = 0;
 static int error_count = 0;
 
 static void help(void);
@@ -164,6 +166,70 @@ static unsigned char *host_find_run(const char *name, unsigned int *size)
 	return NULL;
 }
 
+static int find_data_file(const char *name)
+{
+	for (int i = 0; i < data_file_count; ++i)
+	{
+		if (names_equal(data_files[i], name))
+			return i;
+	}
+	return -1;
+}
+
+// The game decompresses some files when it loads the datafile, before it links the
+// scripts, and the scripts refer to the results: NAME.RGB comes from NAME.JPG or
+// NAME.PCX, NAME.RAW from NAME.OGG and NAME.RDY from NAME.DDD.
+static const char *const decoded_from[][3] = {
+	{ ".RGB", ".JPG", ".PCX" },
+	{ ".RAW", ".OGG", NULL },
+	{ ".RDY", ".DDD", NULL },
+};
+
+static int host_file_number(const char *name)
+{
+	int found = find_data_file(name);
+	if (found >= 0)
+		return found;
+
+	const char *dot = strrchr(name, '.');
+	for (size_t d = 0; dot && d < sizeof(decoded_from) / sizeof(decoded_from[0]); ++d)
+	{
+		if (!names_equal(dot, decoded_from[d][0]))
+			continue;
+		for (int k = 1; k < 3 && decoded_from[d][k]; ++k)
+		{
+			char source[PATH_LEN];
+			snprintf(source, sizeof(source), "%.*s%s", (int)(dot - name), name, decoded_from[d][k]);
+			found = find_data_file(source);
+			if (found >= 0)
+				return found;
+		}
+	}
+	// The RUN files are written to the output directory, which may be another one.
+	// (dot was found above)
+	if (dot && names_equal(dot, ".RUN") && (size_t)(dot - name) < NAME_LEN)
+	{
+		char script_name[NAME_LEN] = "";
+		memcpy(script_name, name, dot - name);
+		for (int i = 0; i < script_count; ++i)
+		{
+			if (names_equal(scripts[i].name, script_name))
+				return data_file_count + i;
+		}
+	}
+	return -1;
+}
+
+static int host_run_file_number(const unsigned char *run_data)
+{
+	for (int i = 0; i < script_count; ++i)
+	{
+		if (scripts[i].run == run_data)
+			return data_file_count + i;
+	}
+	return 65535;
+}
+
 static unsigned char *copy_of(const unsigned char *data, unsigned int size)
 {
 	unsigned char *copy = malloc(size ? size : 1);
@@ -212,6 +278,49 @@ static int load_scripts(void)
 	return 0;
 }
 
+// Lists every file of the input directory, for the link check.
+static int list_data_files(void)
+{
+	DIR *dirp = opendir(input_path);
+	if (NULL == dirp)
+		return -1;
+
+	struct dirent *entry;
+	while ((entry = readdir(dirp)))
+	{
+		if (entry->d_name[0] == '.' || strlen(entry->d_name) >= PATH_LEN)
+			continue;
+		data_files = realloc(data_files, (data_file_count + 1) * sizeof(*data_files));
+		strcpy(data_files[data_file_count++], entry->d_name);
+	}
+	closedir(dirp);
+	return 0;
+}
+
+// Links every compiled script the way the game does at startup, and fails on anything
+// the game would only shrug at: calls to functions that don't exist, and FILE: strings
+// naming files that don't exist.  The linking works on the copies in memory; the RUN
+// files written are unlinked, as the game expects.
+static void link_check(void)
+{
+	struct src_link_problems problems = { 0, 0, 0 };
+
+	printf("Checking links...\n");
+	if (list_data_files() < 0)
+	{
+		printf("ERROR:  Could not list %s\n", input_path);
+		++error_count;
+		return;
+	}
+	for (int i = 0; i < script_count; ++i)
+	{
+		if (!src_functionize(scripts[i].run, scripts[i].run_size, scripts[i].name, &problems))
+			printf("ERROR:  Linking failed for %s.RUN\n", scripts[i].name);
+	}
+	printf("Link check: %d missing functions, %d missing RUN files, %d missing files.\n",
+		problems.missing_functions, problems.missing_run_files, problems.missing_files);
+}
+
 static int compile(void)
 {
 	if ('\0' == output_path[0])
@@ -219,7 +328,7 @@ static int compile(void)
 	printf("Input path: %s\n", input_path);
 	printf("Output path: %s\n", output_path);
 
-	struct src_host host = { host_log, host_find_run };
+	struct src_host host = { host_log, host_find_run, host_file_number, host_run_file_number };
 	src_set_host(&host);
 
 	char path[PATH_LEN * 2];
@@ -285,6 +394,9 @@ static int compile(void)
 		}
 	}
 	printf("Compilerizing done.\n");
+
+	if (!error_count)
+		link_check();
 
 	return error_count ? EC_COMPILE : EC_NONE;
 }

@@ -3023,3 +3023,266 @@ signed char src_headerize(const unsigned char* src_text, unsigned int src_size, 
     src_log("FOUND:    Found error headerizing %s.SRC", filename);
     return FALSE;
 }
+
+//-----------------------------------------------------------------------------------------------
+static int src_host_file_number(const unsigned char* name)
+{
+    return host.file_number ? host.file_number((const char*) name) : -1;
+}
+
+//-----------------------------------------------------------------------------------------------
+static int src_host_run_file_number(const unsigned char* run_data)
+{
+    return host.run_file_number ? host.run_file_number(run_data) : 65535;
+}
+
+//-----------------------------------------------------------------------------------------------
+static signed char src_is_run_filename(const unsigned char* name)
+{
+    // <ZZ> Returns TRUE if a FILE: reference names a RUN file (NAME.RUN)...
+    const unsigned char* dot = (const unsigned char*) strrchr((const char*) name, '.');
+    return dot && (dot[1] == 'R' || dot[1] == 'r') && (dot[2] == 'U' || dot[2] == 'u') &&
+           (dot[3] == 'N' || dot[3] == 'n') && dot[4] == 0;
+}
+
+//-----------------------------------------------------------------------------------------------
+signed char src_functionize(unsigned char* run_data, unsigned int run_size, char* filename,
+                            struct src_link_problems* problems)
+{
+    // <ZZ> This function fills in the CallFunction addresses for a single file.  This is the
+    //      last stage of SRC compilation, sorta like a linker stage...  Returns FALSE if it had
+    //      trouble (the caller should then drop the file), TRUE if not.  If problems isn't
+    //      NULL, references that the game tolerates (calls to missing functions, missing RUN
+    //      files) are counted and logged there too.
+    unsigned char* datastart;
+    unsigned char* data;
+    unsigned char* lastdata;
+    unsigned char* calladdress;
+    unsigned char* addresslocation;
+    unsigned short number_of_functions;
+    unsigned short number_of_strings;
+    unsigned char opcode;
+    unsigned short offset;
+    int i, j;
+    int file_num;
+
+
+    found_error = FALSE;
+
+
+    // Figure out where our data is, and where it stops
+    data = run_data;
+    lastdata = data + run_size;
+    datastart = data;
+
+
+    // Skip over the header data for this RUN file...
+    data+=MAX_FAST_FUNCTION<<1;  // Skip the fast function lookups...
+    number_of_functions = src_get_u16(data);
+    data+=2;
+    number_of_strings = src_get_u16(data);
+    data+=2;
+    repeat(i, number_of_functions)
+    {
+        // Check the name to see if it's one of the fast functions...
+        j = -1;
+        if(strcmp(data+2, "SPAWN") == 0) j = FAST_FUNCTION_SPAWN;
+        else if(strcmp(data+2, "REFRESH") == 0) j = FAST_FUNCTION_REFRESH;
+        else if(strcmp(data+2, "EVENT") == 0) j = FAST_FUNCTION_EVENT;
+        else if(strcmp(data+2, "AISCRIPT") == 0) j = FAST_FUNCTION_AISCRIPT;
+        else if(strcmp(data+2, "BUTTONEVENT") == 0) j = FAST_FUNCTION_BUTTONEVENT;
+        else if(strcmp(data+2, "GETNAME") == 0) j = FAST_FUNCTION_GETNAME;
+        else if(strcmp(data+2, "UNPRESSED") == 0) j = FAST_FUNCTION_UNPRESSED;
+        else if(strcmp(data+2, "FRAMEEVENT") == 0) j = FAST_FUNCTION_FRAMEEVENT;
+        else if(strcmp(data+2, "MODELSETUP") == 0) j = FAST_FUNCTION_MODELSETUP;
+        else if(strcmp(data+2, "DEFENSERATING") == 0) j = FAST_FUNCTION_DEFENSERATING;
+        else if(strcmp(data+2, "SETUP") == 0) j = FAST_FUNCTION_SETUP;
+        else if(strcmp(data+2, "DIRECTUSAGE") == 0) j = FAST_FUNCTION_DIRECTUSAGE;
+        else if(strcmp(data+2, "ENCHANTUSAGE") == 0) j = FAST_FUNCTION_ENCHANTUSAGE;
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!  More fast functions go here...
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+        if(j != -1)
+        {
+            // It is a fast function, so fill in the look up table with it's entry point...
+            *(datastart+j) = *(data);
+            *(datastart+j+1) = *(data+1);
+        }
+        // Go to the next entry
+        data+=2;                // Skip the address
+        data+=strlen(data)+1;   // Skip the name and 0
+        data+=strlen(data)+1;   // Skip the return and any arguments and 0
+    }
+    repeat(i, number_of_strings)
+    {
+        // Check each string...
+        offset = src_get_u16(data);
+        if(data[2] == 'F' && data[3] == 'I' && data[4] == 'L' && data[5] == 'E' && data[6] == ':')
+        {
+            // It's a weird "FILE:BLAH.BLA" type of string
+            file_num = src_host_file_number(data+2+5);
+            if(file_num >= 0)
+            {
+                #ifdef VERBOSE_COMPILE
+                    src_log("INFO:     Found file %s as number %d", data+2+5, file_num);
+                #endif
+                src_put_u32(datastart+offset, (unsigned int) file_num);
+                // Change the push opcode from 229 (4-byte int) to 233 (file data ref)
+                if(offset > 0) *(datastart+offset-1) = 233;
+            }
+            else if(src_is_run_filename(data+2+5))
+            {
+                // Probably in a spawn, so we don't need to kill the file...
+                #ifdef VERBOSE_COMPILE
+                    src_log("INFO:     Writing a NULL value for RUN file");
+                #endif
+                src_put_u32(datastart+offset, 0);
+                if(offset > 0) *(datastart+offset-1) = 233;
+                if(problems)
+                {
+                    src_log("ERROR:  %s : RUN file %s couldn't be found", filename, data+2+5);
+                    problems->missing_run_files++;
+                }
+            }
+            else
+            {
+                src_log("ERROR:  %s : File %s couldn't be found", filename, data+2+5);
+                if(problems) problems->missing_files++;
+                found_error = TRUE;
+            }
+        }
+        else
+        {
+            // It's a normal "BLAH BLAH BLAH" type of string
+            #ifdef VERBOSE_COMPILE
+               src_log("INFO:     Found string %s at 0x%x", data+2, (data+2));
+            #endif
+            src_put_u32(datastart+offset, (unsigned int)((data+2) - datastart));
+            // Change push opcode from 229 (4-byte int) to 232 (file-relative pointer)
+            if(offset > 0) *(datastart+offset-1) = 232;
+        }
+
+
+        // Go to the next entry
+        data+=2;                // Skip the address
+        data+=strlen(data)+1;   // Skip the name and 0
+    }
+
+
+    // Now we're at the start of the opcodes...   Go through every opcode, looking for
+    // OPCODE_CALLFUNCTION, and stick in the correct address...
+    while(data < lastdata && found_error == FALSE)
+    {
+        // Read the opcode
+        opcode = *data;
+        #ifdef VERBOSE_COMPILE
+            src_log("INFO:       FUNC-OP:  0x%02x  at  0x%04x", opcode, data-datastart);
+        #endif
+        data++;
+        if(opcode == OPCODE_CALLFUNCTION)
+        {
+            // Make sure there's still data left to read, before reading the extension...
+            if(data < lastdata-19)
+            {
+                // Check for errors in the extension...
+                addresslocation = data;
+
+
+                // Spit out debug info...
+                #ifdef VERBOSE_COMPILE
+                    src_log("INFO:       Function %s at 0x%04x", data+16, data-datastart+16);
+                    src_log("INFO:         Address at: 0x%04x", data-datastart);
+                    src_log("INFO:         Return at: 0x%04x", data-datastart+4);
+                    src_log("INFO:         Arguments at: 0x%04x", data-datastart+8);
+                    src_log("INFO:         File Start at: 0x%04x", data-datastart+12);
+                #endif
+
+
+                // Skip the call address, return address, argument address, and filestart address...
+                // Data should now be at the function name
+                data+=16;
+
+
+                // Get target file start for offset calculations
+                {
+                unsigned char* target_file_start = src_mega_find_function(data, filename, SRC_REQUEST_FILESTART);
+
+                // Fill in the call address (offset from target file start)
+                calladdress = src_mega_find_function(data, filename, SRC_REQUEST_OFFSET);
+                src_put_u32(addresslocation, calladdress ? (unsigned int)(calladdress - target_file_start) : 0);
+
+
+                // Error check...
+                if(calladdress == NULL)
+                {
+                    #ifdef VERBOSE_COMPILE
+                        src_log("INFO:       Couldn't find function %s", data);
+                    #endif
+                    // Don't destroy file, because a null address should just be ignored...
+                    if(problems)
+                    {
+                        src_log("ERROR:  %s : Function %s couldn't be found", filename, data);
+                        problems->missing_functions++;
+                    }
+                }
+
+
+
+                // Fill in the argument address...   +1 to ignore return value...
+                calladdress = src_mega_find_function(data, filename, SRC_REQUEST_ARGUMENTS);
+                src_put_u32(addresslocation+8, (target_file_start && calladdress) ? (unsigned int)(calladdress + 1 - target_file_start) : 0);
+
+
+                // Fill in the filestart address (store file number instead of pointer)
+                if(target_file_start) {
+                    src_put_u32(addresslocation+12, (unsigned int) src_host_run_file_number(target_file_start));
+                } else {
+                    src_put_u32(addresslocation+12, 65535);
+                }
+
+
+                // Skip the function name and the trailing zero
+                data+=strlen(data)+1;
+
+
+                // Fill in the return address...
+                src_put_u32(addresslocation+4, (unsigned int)(data - datastart));
+                }  // Close the target_file_start block
+            }
+            else
+            {
+                src_log("ERROR:  Ran out of data while parsing %s.RUN", filename);
+                found_error = TRUE;
+            }
+        }
+        else
+        {
+            // Skip over the extensions of the boring non-function opcodes...
+            if(opcode == OPCODE_JUMP || opcode == OPCODE_IFFALSEJUMP) data+=2;
+            if((opcode & 224) == 160) data+=1;              // integer.property...
+            if((opcode & 224) == 224)
+            {
+                // Extended information...
+                if(opcode == 227) data++;                   // 1 byte integer
+                if(opcode == 228) data+=2;                  // 2 byte integer
+                if(opcode == 229) data+=4;                  // 4 byte integer
+                if(opcode == 230) data+=4;                  // 4 byte float
+                if(opcode == 232) data+=4;                  // 4 byte file-relative pointer
+                if(opcode == 233) data+=4;                  // 4 byte file data ref
+            }
+        }
+        i++;
+    }
+
+
+    // Delete the RUN file if there are any linking errors...
+    if(found_error)
+    {
+        src_log("FOUND:    Found error functionizing %s.RUN", filename);
+        return FALSE;
+    }
+    return TRUE;
+}

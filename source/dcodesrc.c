@@ -19,7 +19,7 @@
 // <ZZ> This file connects the game to the shared script compiler in script/ (see
 //      script/src_compiler.h) and links compiled scripts:
 //      src_load_defines            - Reads the global defines from DEFINE.TXT in the datafile
-//      src_functionize             - Fill in all of the function jumps for a RUN file (helper)
+//      src_functionize_file        - Links a RUN file in the datafile
 //      src_compilerize_file        - Compiles a SRC file in the datafile (DEVTOOL)
 //      src_headerize_file          - Generates the header of a SRC file in the datafile (DEVTOOL)
 //      src_stage_compile           - Wrapper for headerize, compilerize, and functionize
@@ -41,11 +41,26 @@ static unsigned char* src_host_find_run(const char* name, unsigned int* size)
 }
 
 //-----------------------------------------------------------------------------------------------
+static int src_host_file_number(const char* name)
+{
+    // <ZZ> Gives the linker the number of a file in the datafile, for FILE:NAME.EXT strings...
+    unsigned char* index = sdf_find_index((char*) name);
+    if(index == NULL) return -1;
+    return sdf_find_index_by_data(sdf_index_get_data(index));
+}
+
+//-----------------------------------------------------------------------------------------------
+static int src_host_run_file_number(const unsigned char* run_data)
+{
+    return sdf_find_index_by_data((unsigned char*) run_data);
+}
+
+//-----------------------------------------------------------------------------------------------
 signed char src_load_defines(void)
 {
     // <ZZ> This function sets up the compiler with the global #define's and #property's of
     //      DEFINE.TXT.  It returns TRUE if it worked okay, or FALSE if not.
-    static const struct src_host host = { src_host_log, src_host_find_run };
+    static const struct src_host host = { src_host_log, src_host_find_run, src_host_file_number, src_host_run_file_number };
     unsigned char* index;
 
     src_set_host(&host);
@@ -145,254 +160,20 @@ signed char src_compilerize_file(unsigned char* index, unsigned char* filename)
 #endif
 
 //-----------------------------------------------------------------------------------------------
-signed char src_functionize(unsigned char* index, char* filename)
+signed char src_functionize_file(unsigned char* index, char* filename)
 {
-    // <ZZ> This function fills in the CallFunction addresses for a single file.  If it finds
-    //      an error, the file is deleted...  This is the last stage of SRC compilation, sorta
-    //      like a linker stage...  Returns FALSE if it had trouble, TRUE if not.
-    unsigned char* datastart;
-    unsigned char* data;
-    unsigned char* lastdata;
-    unsigned char* calladdress;
-    unsigned char* addresslocation;
-    unsigned short number_of_functions;
-    unsigned short number_of_strings;
-    unsigned char opcode;
-    unsigned short offset;
-    int i, j;
-    unsigned char newfilename[9], newfiletype;
-
-
-    // Log what we're doing
+    // <ZZ> This function links a RUN file in the datafile with the shared linker.  If it finds
+    //      an error, the file is deleted...  Returns FALSE if it had trouble, TRUE if not.
     #ifdef DEVTOOL
         log_message("INFO:     Functionizing %s.RUN", filename);
     #endif
-    found_error = FALSE;
-
-
-    // Figure out where our data is, and where it stops
-    data = sdf_index_get_data(index);
-    lastdata = data + (sdf_read_unsigned_int(index+4) & 0x00FFFFFF);
-    datastart = data;
-
-
-    // Skip over the header data for this RUN file...
-    data+=MAX_FAST_FUNCTION<<1;  // Skip the fast function lookups...
-    number_of_functions = sdf_read_unsigned_short(data);
-    data+=2;
-    number_of_strings = sdf_read_unsigned_short(data);
-    data+=2;
-    repeat(i, number_of_functions)
+    if(src_functionize(sdf_index_get_data(index), sdf_read_unsigned_int(index+4) & 0x00FFFFFF, filename, NULL))
     {
-        // Check the name to see if it's one of the fast functions...
-        j = -1;
-        if(strcmp(data+2, "SPAWN") == 0) j = FAST_FUNCTION_SPAWN;
-        else if(strcmp(data+2, "REFRESH") == 0) j = FAST_FUNCTION_REFRESH;
-        else if(strcmp(data+2, "EVENT") == 0) j = FAST_FUNCTION_EVENT;
-        else if(strcmp(data+2, "AISCRIPT") == 0) j = FAST_FUNCTION_AISCRIPT;
-        else if(strcmp(data+2, "BUTTONEVENT") == 0) j = FAST_FUNCTION_BUTTONEVENT;
-        else if(strcmp(data+2, "GETNAME") == 0) j = FAST_FUNCTION_GETNAME;
-        else if(strcmp(data+2, "UNPRESSED") == 0) j = FAST_FUNCTION_UNPRESSED;
-        else if(strcmp(data+2, "FRAMEEVENT") == 0) j = FAST_FUNCTION_FRAMEEVENT;
-        else if(strcmp(data+2, "MODELSETUP") == 0) j = FAST_FUNCTION_MODELSETUP;
-        else if(strcmp(data+2, "DEFENSERATING") == 0) j = FAST_FUNCTION_DEFENSERATING;
-        else if(strcmp(data+2, "SETUP") == 0) j = FAST_FUNCTION_SETUP;
-        else if(strcmp(data+2, "DIRECTUSAGE") == 0) j = FAST_FUNCTION_DIRECTUSAGE;
-        else if(strcmp(data+2, "ENCHANTUSAGE") == 0) j = FAST_FUNCTION_ENCHANTUSAGE;
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!  More fast functions go here...
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-        if(j != -1)
-        {
-            // It is a fast function, so fill in the look up table with it's entry point...
-            *(datastart+j) = *(data);
-            *(datastart+j+1) = *(data+1);
-        }
-        // Go to the next entry
-        data+=2;                // Skip the address
-        data+=strlen(data)+1;   // Skip the name and 0
-        data+=strlen(data)+1;   // Skip the return and any arguments and 0
+        return TRUE;
     }
-    repeat(i, number_of_strings)
-    {
-        // Check each string...
-        offset = sdf_read_unsigned_short(data);
-        if(data[2] == 'F' && data[3] == 'I' && data[4] == 'L' && data[5] == 'E' && data[6] == ':')
-        {
-            // It's a weird "FILE:BLAH.BLA" type of string
-            {
-                unsigned char* file_idx_ptr = (unsigned char*) sdf_find_index(data+2+5);
-                if(file_idx_ptr)
-                {
-                    int file_num = sdf_find_index_by_data(sdf_index_get_data(file_idx_ptr));
-                    #ifdef VERBOSE_COMPILE
-                        log_message("INFO:     Found file %s as file_num %d", data+2+5, file_num);
-                    #endif
-                    sdf_write_unsigned_int(datastart+offset, (unsigned int) file_num);
-                    // Change the push opcode from 229 (4-byte int) to 233 (file data ref)
-                    if(offset > 0) *(datastart+offset-1) = 233;
-                }
-                else
-                {
-                    #ifdef VERBOSE_COMPILE
-                        log_message("INFO:       File %s couldn't be found", data+2+5);
-                    #endif
-                    if(sdf_fix_filename(data+2+5, newfilename, &newfiletype))
-                    {
-                        if(newfiletype == SDF_FILE_IS_RUN)
-                        {
-                            // Probably in a spawn, so we don't need to kill the file...
-                            #ifdef VERBOSE_COMPILE
-                                log_message("INFO:     Writing a NULL value for RUN file");
-                            #endif
-                            sdf_write_unsigned_int(datastart+offset, 0);
-                            if(offset > 0) *(datastart+offset-1) = 233;
-                        }
-                    else
-                    {
-                        log_message("ERROR:  %s :  File %s couldn't be found", filename, data+2+5);
-                        found_error = TRUE;
-                    }
-                }
-                else
-                {
-                    log_message("ERROR:  %s : File %s couldn't be found", filename, data+2+5);
-                    found_error = TRUE;
-                }
-            }
-            }  // Close file_idx_ptr block
-        }
-        else
-        {
-            // It's a normal "BLAH BLAH BLAH" type of string
-            #ifdef VERBOSE_COMPILE
-               log_message("INFO:     Found string %s at 0x%x", data+2, (data+2));
-            #endif
-            sdf_write_unsigned_int(datastart+offset, (unsigned int)((data+2) - datastart));
-            // Change push opcode from 229 (4-byte int) to 232 (file-relative pointer)
-            if(offset > 0) *(datastart+offset-1) = 232;
-        }
-
-
-        // Go to the next entry
-        data+=2;                // Skip the address
-        data+=strlen(data)+1;   // Skip the name and 0
-    }
-
-
-    // Now we're at the start of the opcodes...   Go through every opcode, looking for
-    // OPCODE_CALLFUNCTION, and stick in the correct address...
-    while(data < lastdata && found_error == FALSE)
-    {
-        // Read the opcode
-        opcode = *data;
-        #ifdef VERBOSE_COMPILE
-            log_message("INFO:       FUNC-OP:  0x%02x  at  0x%04x", opcode, data-datastart);
-        #endif
-        data++;
-        if(opcode == OPCODE_CALLFUNCTION)
-        {
-            // Make sure there's still data left to read, before reading the extension...
-            if(data < lastdata-19)
-            {
-                // Check for errors in the extension...
-                addresslocation = data;
-
-
-                // Spit out debug info...
-                #ifdef VERBOSE_COMPILE
-                    log_message("INFO:       Function %s at 0x%04x", data+16, data-datastart+16);
-                    log_message("INFO:         Address at: 0x%04x", data-datastart);
-                    log_message("INFO:         Return at: 0x%04x", data-datastart+4);
-                    log_message("INFO:         Arguments at: 0x%04x", data-datastart+8);
-                    log_message("INFO:         File Start at: 0x%04x", data-datastart+12);
-                #endif
-
-
-                // Skip the call address, return address, argument address, and filestart address...
-                // Data should now be at the function name
-                data+=16;
-
-
-                // Get target file start for offset calculations
-                {
-                unsigned char* target_file_start = src_mega_find_function(data, filename, SRC_REQUEST_FILESTART);
-
-                // Fill in the call address (offset from target file start)
-                calladdress = src_mega_find_function(data, filename, SRC_REQUEST_OFFSET);
-                sdf_write_unsigned_int(addresslocation, calladdress ? (unsigned int)(calladdress - target_file_start) : 0);
-
-
-                // Error check...
-                if(calladdress == NULL)
-                {
-                    #ifdef VERBOSE_COMPILE
-                        log_message("INFO:       Couldn't find function %s", data);
-                    #endif
-                    // Don't destroy file, because a null address should just be ignored...
-                }
-
-
-
-                // Fill in the argument address...   +1 to ignore return value...
-                calladdress = src_mega_find_function(data, filename, SRC_REQUEST_ARGUMENTS)+1;
-                sdf_write_unsigned_int(addresslocation+8, target_file_start ? (unsigned int)(calladdress - target_file_start) : 0);
-
-
-                // Fill in the filestart address (store file number instead of pointer)
-                if(target_file_start) {
-                    sdf_write_unsigned_int(addresslocation+12, (unsigned int) sdf_find_index_by_data(target_file_start));
-                } else {
-                    sdf_write_unsigned_int(addresslocation+12, 65535);
-                }
-
-
-                // Skip the function name and the trailing zero
-                data+=strlen(data)+1;
-
-
-                // Fill in the return address...
-                sdf_write_unsigned_int(addresslocation+4, (unsigned int)(data - datastart));
-                }  // Close the target_file_start block
-            }
-            else
-            {
-                log_message("ERROR:  Ran out of data while parsing %s.RUN", filename);
-                found_error = TRUE;
-            }
-        }
-        else
-        {
-            // Skip over the extensions of the boring non-function opcodes...
-            if(opcode == OPCODE_JUMP || opcode == OPCODE_IFFALSEJUMP) data+=2;
-            if((opcode & 224) == 160) data+=1;              // integer.property...
-            if((opcode & 224) == 224)
-            {
-                // Extended information...
-                if(opcode == 227) data++;                   // 1 byte integer
-                if(opcode == 228) data+=2;                  // 2 byte integer
-                if(opcode == 229) data+=4;                  // 4 byte integer
-                if(opcode == 230) data+=4;                  // 4 byte float
-                if(opcode == 232) data+=4;                  // 4 byte file-relative pointer
-                if(opcode == 233) data+=4;                  // 4 byte file data ref
-            }
-        }
-        i++;
-    }
-
-
-    // Delete the RUN file if there are any linking errors...
-    if(found_error)
-    {
-        log_message("FOUND:    Found error functionizing %s.RUN", filename);
-        free(datastart);
-        *(index+4) = SDF_FILE_IS_UNUSED;
-        return FALSE;
-    }
-    return TRUE;
+    free(sdf_index_get_data(index));
+    *(index+4) = SDF_FILE_IS_UNUSED;
+    return FALSE;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -439,7 +220,7 @@ signed char src_stage_compile(unsigned char stage, unsigned char mask)
             }
             if(stage == SRC_FUNCTIONIZE && filetype == SDF_FILE_IS_RUN)
             {
-                sofarsogood = src_functionize(index, filename) & sofarsogood;
+                sofarsogood = src_functionize_file(index, filename) & sofarsogood;
             }
         }
     }
