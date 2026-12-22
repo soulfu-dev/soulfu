@@ -44,6 +44,7 @@ struct Phrase
 {
 	char key[MAX_KEY_LEN];
 	unsigned char text[MAX_TEXT];	// in font codes
+	char source[MAX_TEXT];		// as written in the file (UTF-8), for messages
 	int max_length;			// 0 = no limit (only from the master file)
 	int line;
 	int set;
@@ -281,6 +282,7 @@ static int read_language(const char *path, struct PhraseList *list, int is_maste
 		phrase->line = line_number;
 		phrase->set = 1;
 
+		snprintf(phrase->source, sizeof(phrase->source), "%s", p);
 		int out_length = 0;
 		const unsigned char *s = (const unsigned char *) p;
 		while (*s)
@@ -378,7 +380,7 @@ static int to_lan(void)
 		{
 			char detail[MAX_TEXT + MAX_KEY_LEN + 64];
 			snprintf(detail, sizeof(detail), "%s is %d characters, at most %d fit: \"%s\"",
-				phrase->key, font_length(text->text), phrase->max_length, (const char *) text->text);
+				phrase->key, font_length(text->text), phrase->max_length, text->source);
 			file_error(text == phrase ? (is_translation ? base_path : input_path) : input_path,
 				text->line, "too long:", detail);
 		}
