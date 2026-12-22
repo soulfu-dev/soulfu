@@ -20,6 +20,8 @@
 //          <tick> move <x> <y>     Move the mouse to virtual screen coordinates
 //          <tick> shot <file>      Save a screenshot of the next drawn frame (binary PPM)
 //          <tick> quit             Quit the game
+//          <tick> recompile        Recompile all scripts in the game and check that nothing
+//                                  changed (DEVTOOL builds only)
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
@@ -32,8 +34,9 @@
 #define TESTHOOK_MOVE  2
 #define TESTHOOK_SHOT  3
 #define TESTHOOK_QUIT  4
+#define TESTHOOK_RECOMPILE 5
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile" };
 
 typedef struct
 {
@@ -123,6 +126,10 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     else if(strcmp(name, "quit") == 0)
     {
         command->type = TESTHOOK_QUIT;
+    }
+    else if(strcmp(name, "recompile") == 0)
+    {
+        command->type = TESTHOOK_RECOMPILE;
     }
     else
     {
@@ -296,6 +303,13 @@ void testhook_update(unsigned int tick)
             case TESTHOOK_QUIT:
                 log_message("INFO:   Test script asked to quit");
                 quitgame = TRUE;
+                break;
+            case TESTHOOK_RECOMPILE:
+                #ifdef DEVTOOL
+                    src_recompile_check();
+                #else
+                    log_message("ERROR:  The recompile test command needs a DEVTOOL build");
+                #endif
                 break;
         }
     }

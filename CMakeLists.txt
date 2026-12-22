@@ -88,7 +88,8 @@ set_source_files_properties(${SOULFU_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
 add_executable(soulfu "${PROJECT_SOURCE_DIR}/source/soulfu.c" ${SOULFU_SOURCES})
 set_source_files_properties("${PROJECT_SOURCE_DIR}/source/soulfu.c" PROPERTIES HEADER_FILE_ONLY FALSE)
 target_include_directories(soulfu PRIVATE "${PROJECT_SOURCE_DIR}/source")
-target_link_libraries(soulfu PRIVATE soulfu_deps)
+add_subdirectory(script)
+target_link_libraries(soulfu PRIVATE soulfu_script soulfu_deps)
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     # The code reads binary data through pointer casts everywhere and relies on
@@ -105,6 +106,7 @@ if(SOULFU_SANITIZE)
     # code and harmless with GCC and Clang, so those two checks are off for now.
     set(_sanitize -fsanitize=address,undefined -fno-sanitize=alignment,shift-base -fno-omit-frame-pointer)
     target_compile_options(soulfu PRIVATE ${_sanitize})
+    target_compile_options(soulfu_script PRIVATE ${_sanitize})
     target_link_options(soulfu PRIVATE ${_sanitize})
 endif()
 

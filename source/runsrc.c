@@ -5668,7 +5668,7 @@ float_stack_head-=num_float_args;
 
                     // Recompile all of the SRC files that've been updated...
                     log_error_count = 0;
-                    src_define_setup();
+                    src_load_defines();
                     compiler_error = FALSE;
                     src_stage_compile(SRC_HEADERIZE, SDF_FLAG_WAS_UPDATED);
                     src_stage_compile(SRC_COMPILERIZE, SDF_FLAG_WAS_UPDATED);
@@ -7683,3 +7683,78 @@ push_int_stack(TRUE);
 }
 
 //-----------------------------------------------------------------------------------------------
+#ifdef DEVTOOL
+//-----------------------------------------------------------------------------------------------
+signed char src_recompile_check(void)
+{
+    // <ZZ> This function recompiles and relinks every script in the datafile the way the
+    //      development tools do (UPDATE_RECOMPILE), then checks that every RUN file came out
+    //      byte for byte as it was.  The scripts in the datafile were compiled by ssc and
+    //      linked at startup, so this checks that the game's compiler path matches ssc's.
+    //      Used by the test hook...  Returns TRUE if nothing changed.
+    unsigned char** saved_data;
+    unsigned int* saved_size;
+    unsigned char* index;
+    unsigned char filename[9];
+    unsigned char filetype;
+    int i, recompiled, differ;
+
+    // Remember every linked RUN file...
+    saved_data = calloc(sdf_num_files, sizeof(unsigned char*));
+    saved_size = calloc(sdf_num_files, sizeof(unsigned int));
+    if(saved_data == NULL || saved_size == NULL)
+    {
+        log_message("ERROR:  Recompile check is out of memory");
+        free(saved_data);
+        free(saved_size);
+        return FALSE;
+    }
+    repeat(i, sdf_num_files)
+    {
+        index = sdf_index + (i<<4);
+        if(sdf_get_filename(i, filename, &filetype) && filetype == SDF_FILE_IS_RUN)
+        {
+            saved_size[i] = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
+            saved_data[i] = malloc(saved_size[i]);
+            if(saved_data[i]) memcpy(saved_data[i], sdf_index_get_data(index), saved_size[i]);
+        }
+        else if(filetype == SDF_FILE_IS_SRC)
+        {
+            *(index+4) |= SDF_FLAG_WAS_UPDATED;
+        }
+    }
+
+    // Recompile everything, as UPDATE_RECOMPILE does for the files that were edited...
+    obj_recompile_start();
+    src_load_defines();
+    compiler_error = FALSE;
+    src_stage_compile(SRC_HEADERIZE, SDF_FLAG_WAS_UPDATED);
+    src_stage_compile(SRC_COMPILERIZE, SDF_FLAG_WAS_UPDATED);
+    while(src_stage_compile(SRC_FUNCTIONIZE, SDF_ALL) == FALSE);
+    damage_setup();
+    obj_recompile_end();
+    sdf_flag_clear(SDF_FLAG_WAS_UPDATED);
+
+    // Compare...
+    recompiled = 0;
+    differ = 0;
+    repeat(i, sdf_num_files)
+    {
+        if(saved_data[i] == NULL) continue;
+        index = sdf_index + (i<<4);
+        recompiled++;
+        if(!sdf_get_filename(i, filename, &filetype) || filetype != SDF_FILE_IS_RUN ||
+           (sdf_read_unsigned_int(index+4) & 0x00FFFFFF) != saved_size[i] ||
+           memcmp(sdf_index_get_data(index), saved_data[i], saved_size[i]) != 0)
+        {
+            log_message("ERROR:  Recompile check: %s.RUN changed", filename);
+            differ++;
+        }
+        free(saved_data[i]);
+    }
+    free(saved_data);
+    free(saved_size);
+    log_message("INFO:   Recompile check: %d scripts recompiled, %d changed", recompiled, differ);
+    return (differ == 0);
+}
+#endif

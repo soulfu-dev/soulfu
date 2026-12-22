@@ -1327,6 +1327,7 @@ void setup_shadow(void)
 {
     // <ZZ> This function fills in the shadow_texture table
     unsigned char* data;
+    unsigned char token[SRC_MAX_TOKEN_SIZE];
     int i;
     unsigned int value;
 
@@ -1341,21 +1342,23 @@ void setup_shadow(void)
 
     // Fill in the table
     i = 0;
-    if(sdf_open("SHADOW.TXT"))
+    data = sdf_find_index("SHADOW.TXT");
+    if(data)
     {
-        while(sdf_read_line() && i < MAX_SHADOW_TEXTURE)
+        src_text_open(sdf_index_get_data(data), sdf_read_unsigned_int(data+4) & 0x00FFFFFF);
+        while(src_text_next_line() && i < MAX_SHADOW_TEXTURE)
         {
             // Check for a file...
-            if(src_read_token(token_buffer[0]))
+            if(src_read_token(token))
             {
-                if(token_buffer[0][0] == '-' || token_buffer[0][0] == '=')
+                if(token[0] == '-' || token[0] == '=')
                 {
-                    src_read_token((token_buffer[0]+1));
+                    src_read_token((token+1));
                 }
                 #ifdef VERBOSE_COMPILE
-                    log_message("INFO:     Looking for %s", token_buffer[0]);
+                    log_message("INFO:     Looking for %s", token);
                 #endif
-                data = sdf_find_index(token_buffer[0]);
+                data = sdf_find_index(token);
                 value = 0;
                 if(data)
                 {

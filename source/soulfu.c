@@ -881,7 +881,7 @@ int main(int argc, char *argv[])
 
   sine_table_setup();
   if(!random_setup(game_seed)) { log_message("ERROR:  random_setup() failed");  exit(1); }
-  if(!src_define_setup()) { log_message("ERROR:  src_define_setup() failed"); exit(1); }
+  if(!src_load_defines()) { log_message("ERROR:  src_load_defines() failed"); exit(1); }
 
 
 #ifdef DEVTOOL

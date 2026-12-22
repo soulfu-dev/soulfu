@@ -13,6 +13,7 @@ ctest --preset release -L smoke   # only the smoke tests
 | --- | --- |
 | `tools.scripts` | `tests/test_scripts.sh`: every `datadir/*.SRC` compiles, compiling twice gives identical output, and the `.RUN` files match `tests/golden/scripts.sha256`. |
 | `tools.data` | `tests/test_datatools.sh`: data file names fit 8.3, the build's staging directory holds every `datadir` file unchanged, `datafile.sdf` holds exactly the staged files and repacking them gives an identical archive, language files survive a round trip through `.LAN`, and every language file has as many lines as `ENGLISH.txt`. |
+| `smoke.recompile` | DEVTOOL builds only (`dev`, `asan`): recompiles and relinks every script inside the game, as the in-game script editor does, and checks that every RUN file comes out exactly as ssc built it. Scripts with a `#requires devtool` line are only added for DEVTOOL builds. |
 | `smoke.<script>` | `tests/test_smoke.sh`: runs the game under Xvfb with `tests/smoke/<script>.txt`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |
 
 For the sanitizer build, use the `asan` preset: `cmake --preset asan && cmake --build --preset asan && ctest --preset asan`.
@@ -55,6 +56,7 @@ Each line starts with a tick (16 ms game ticks since the main loop started), fol
 1400 move 100 100            # move the cursor
 1500 key W 120               # hold W for 120 ticks (default: one frame)
 1600 shot town.ppm           # screenshot of the next frame
+1650 recompile               # recompile all scripts and check nothing changed (DEVTOOL builds)
 1700 quit
 ```
 

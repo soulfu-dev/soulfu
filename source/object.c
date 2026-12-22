@@ -20,9 +20,6 @@
 // <ZZ> This file contains functions related to characters, particles, and windows...
 //      obj_setup           - Gets ready to spawn stuff
 //      obj_spawn           - Creates a new object of the desired type
-//      obj_reset_property  - Gets ready to use properties
-//      obj_add_property    - Registers a property name...  for window.x type stuff in script
-//      obj_get_property    - Searches for a property name...  Returns index or -1 if not found
 //      obj_get_script_name - Helper for the recompile functions
 //      obj_recompile_start - Figures out which script each object is attached to
 //      obj_recompile_end   - Gets the new script address for each object
@@ -70,11 +67,7 @@ char main_window_script_name[MAX_WINDOW][8];
 
 
 // Property stuff...
-#define MAX_PROPERTY 256  // Must be 256...  Or else script props need to have 2 byte extensions...
-char property_token[MAX_PROPERTY][8];         // Tags for the properties...  the x of window.x...
-char property_type[MAX_PROPERTY];             // F or I or others...
-unsigned short property_offset[MAX_PROPERTY]; // Offset of data for this property
-int obj_num_property;                         // The number of registered properties
+// The property table (property_token, property_type, property_offset) is in script/src_compiler.c
 
 
 // List of object numbers...  No particular order to contents
@@ -644,61 +637,6 @@ void promote_window(int window)
         main_window_order[main_used_window_count] = window;
         main_used_window_count++;
     }
-}
-
-//-----------------------------------------------------------------------------------------------
-void obj_reset_property(void)
-{
-    // <ZZ> This function clears out our properties
-    obj_num_property = 0;
-}
-
-//-----------------------------------------------------------------------------------------------
-void obj_add_property(char* tag, char type, char* offset)
-{
-    // <ZZ> This function registers a new property index...  The x in window.x for example.
-    //      Tag is the name of the property, type is F or I or something, offset is the
-    //      location of the data for this property relative to the start of the object's
-    //      data (and is stored in ASCII text... "202" not the number 202).
-    int i;
-
-    if(obj_num_property < MAX_PROPERTY)
-    {
-        // Copy the name
-        repeat(i, 8) { property_token[obj_num_property][i] = tag[i]; }
-        property_token[obj_num_property][7] = 0;
-
-        // Copy the type (auto-promote file pointer properties on 64-bit)
-        if(type == 'I' && (strcmp(tag, "IMAGE") == 0 || strcmp(tag, "IMAGE2") == 0))
-        {
-            type = 'P';
-        }
-        property_type[obj_num_property] = type;
-
-        // Copy the offset
-        sscanf(offset, "%d", &i);
-        property_offset[obj_num_property] = i;
-
-        #ifdef VERBOSE_COMPILE
-            log_message("INFO:   Added property %s as number %d...  Type %c, Offset %d", property_token[obj_num_property], obj_num_property, property_type[obj_num_property], property_offset[obj_num_property]);
-        #endif
-        obj_num_property++;
-    }
-}
-
-//-----------------------------------------------------------------------------------------------
-int obj_get_property(char* token)
-{
-    // <ZZ> This function returns the index of the first property that matches token.  If there
-    //      aren't any matches, it returns -1.
-    int i;
-
-    // Check each define...
-    repeat(i, obj_num_property)
-    {
-        if(strcmp(token, property_token[i]) == 0) return i;
-    }
-    return -1;
 }
 
 //-----------------------------------------------------------------------------------------------

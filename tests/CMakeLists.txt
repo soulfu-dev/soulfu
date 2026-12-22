@@ -55,6 +55,11 @@ find_program(XVFB_RUN xvfb-run)
 file(GLOB _smoke_scripts CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/smoke/*.txt")
 foreach(script IN LISTS _smoke_scripts)
     get_filename_component(name "${script}" NAME_WE)
+    # "#requires devtool" scripts use test commands that only DEVTOOL builds have.
+    file(STRINGS "${script}" _requires REGEX "^#requires devtool")
+    if(_requires AND NOT SOULFU_DEVTOOL)
+        continue()
+    endif()
     add_test(NAME smoke.${name} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_smoke.sh" "${name}")
     set_tests_properties(smoke.${name} PROPERTIES
         LABELS smoke

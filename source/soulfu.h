@@ -44,6 +44,7 @@
 
 #include <vorbis/codec.h>
 #include "jpeglib.h"
+#include "src_compiler.h"   // shared script compiler and RUN file format (script/)
 
 # define SF_EXTERN extern
 
@@ -230,20 +231,7 @@ SF_EXTERN unsigned char* kanji_data;
 
 
 // For direct code->script calls...
-#  define MAX_FAST_FUNCTION          16  // For predefined script functions like Spawn
-#  define FAST_FUNCTION_SPAWN        0   // Offset for the Spawn() function
-#  define FAST_FUNCTION_REFRESH      2   // Offset for the Refresh() function
-#  define FAST_FUNCTION_EVENT        4   // Offset for the Event() function
-#  define FAST_FUNCTION_AISCRIPT     6   // Offset for the AIScript() function
-#  define FAST_FUNCTION_BUTTONEVENT  8   // Offset for the ButtonEvent() function
-#  define FAST_FUNCTION_GETNAME      10  // Offset for the GetName() function
-#  define FAST_FUNCTION_UNPRESSED    12  // Offset for the Unpressed() function
-#  define FAST_FUNCTION_FRAMEEVENT   14  // Offset for the FrameEvent() function
-#  define FAST_FUNCTION_MODELSETUP   16  // Offset for the ModelSetup() function...
-#  define FAST_FUNCTION_DEFENSERATING 18 // Offset for the DefenseRating() function...
-#  define FAST_FUNCTION_SETUP        20  // Offset for the Setup() function...
-#  define FAST_FUNCTION_DIRECTUSAGE  22  // Offset for the DirectUsage() function...
-#  define FAST_FUNCTION_ENCHANTUSAGE 24  // Offset for the EnchantUsage() function...
+// MAX_FAST_FUNCTION and the FAST_FUNCTION_* offsets are in script/src_format.h
 
 
 // Level of detail stuff
@@ -794,6 +782,10 @@ signed char sdf_load(const char *datafile);
 void sdf_unload(void);
 
 signed char src_compile_archive(unsigned char stage);
+signed char src_load_defines(void);
+#ifdef DEVTOOL
+signed char src_recompile_check(void);
+#endif
 
 #define SRC_HEADERIZE   1   // The first stage of compilation
 #define SRC_COMPILERIZE 2   // The second stage of compilation

@@ -65,13 +65,18 @@ endif()
 # ==============================================================================
 # 4. Game Target Configuration
 # ==============================================================================
-set(SRC_FILES ../../../../../../source/soulfu.c)
+# The repository root (this file is in android/app/src/main/cpp).
+get_filename_component(SOULFU_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
+set(SRC_FILES ${SOULFU_ROOT}/source/soulfu.c)
 
 add_library(soulfu SHARED ${SRC_FILES})
 
+# The shared script compiler (script/), also used by ssc.
+add_subdirectory(${SOULFU_ROOT}/script ${CMAKE_CURRENT_BINARY_DIR}/soulfu-script)
+
 # Include header paths for all native dependencies
 target_include_directories(soulfu PRIVATE 
-    source
+    ${SOULFU_ROOT}/source
     ${CMAKE_CURRENT_SOURCE_DIR}/SDL2/include
     ${CMAKE_CURRENT_SOURCE_DIR}/SDL/include
     ${CMAKE_CURRENT_SOURCE_DIR}/gl4es/include
@@ -89,6 +94,7 @@ find_library(gles-lib GLESv2)
 
 # Link everything into libsoulfu.so
 target_link_libraries(soulfu PRIVATE
+    soulfu_script
     SDL2::SDL2
     GL              # gl4es translation layer
     ogg
