@@ -65,7 +65,7 @@ int Effect(int self)
       if(type == ITEM_BOOK_2)
         subwin.int2829 = BookFile("ARMS.DAT", "FILE:BKARMS.DAT")
       if(type == ITEM_BOOK_1)
-        subwin.int2829 = "FILE:BKROGUE.DAT"
+        subwin.int2829 = BookFile("ROGUE.DAT", "FILE:BKROGUE.DAT")
 
 
 

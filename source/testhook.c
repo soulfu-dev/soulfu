@@ -106,9 +106,16 @@ static unsigned char testhook_parse_line(char* line, int line_number)
 
     if(strcmp(name, "key") == 0)
     {
+        char *underscore;
         command->type = TESTHOOK_KEY;
         command->x = 0;
-        if(sscanf(line+used, "%255s %d", command->arg, &command->x) < 1 || SDL_GetScancodeFromName(command->arg) == SDL_SCANCODE_UNKNOWN)
+        if(sscanf(line+used, "%255s %d", command->arg, &command->x) >= 1)
+        {
+            // An underscore stands for a space in SDL's key names (Keypad_6)
+            while((underscore = strchr(command->arg, '_')))
+                *underscore = ' ';
+        }
+        if(command->arg[0] == 0 || SDL_GetScancodeFromName(command->arg) == SDL_SCANCODE_UNKNOWN)
         {
             log_message("ERROR:  Test script line %d has an unknown key", line_number);
             return FALSE;

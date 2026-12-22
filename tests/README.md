@@ -59,6 +59,7 @@ Each line starts with a tick (16 ms game ticks since the main loop started), fol
 1350 rclick 224 230          # right click (uses an inventory item, such as a book)
 1400 move 100 100            # move the cursor
 1500 key W 120               # hold W for 120 ticks (default: one frame)
+1510 key Keypad_6            # SDL key names; _ stands for a space
 1600 shot town.ppm           # screenshot of the next frame
 1620 touch 0 down 70 230     # touch screen: finger 0-9, down/move/up, x, y
 1630 touch 0 up 70 230

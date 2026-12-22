@@ -12,7 +12,57 @@
 #define rog_numchar   self.stat10l
 #define rog_active    self.stat10h
 #define rog_moves     self.stat11w
+#define rog_book      self.stat12w  // TRUE for the roguelike book (BKROGUE.DAT or a translation)
 #define ROG_MAXCHAR   15
+
+// The game's texts are on the book's hidden pages (see language/books/ENGLISH/ROGUE.txt),
+// one per row of 25 cells, in the book font.  In a message, * is a name and # a number.
+#define ROG_TEXT          2625
+#define TEXT_WELCOME      0
+#define TEXT_LEVEL_UP     2
+#define TEXT_DROPPED      3
+#define TEXT_DEFEATED     4
+#define TEXT_ON_LEVEL     5
+#define TEXT_SCORE        6
+#define TEXT_IT_HITS      7
+#define TEXT_YOU_KILLED   8
+#define TEXT_YOU_HIT      9
+#define TEXT_IT_MISSED    10
+#define TEXT_YOU_MISSED   11
+#define TEXT_BURIED       12
+#define TEXT_DUG_FREE     13
+#define TEXT_RESTING      14
+#define TEXT_DOOR_BLOCKED 15
+#define TEXT_DOOR_CLOSE   16
+#define TEXT_DOOR_OPEN    17
+#define TEXT_SECRET_DOOR  18
+#define TEXT_FIND_NOTHING 19
+#define TEXT_DESCEND      20
+#define TEXT_SWAP_WEAPON  21
+#define TEXT_SWAP_ARMOR   22
+#define TEXT_FOUND_GOLD   23
+#define TEXT_FULL         24
+#define TEXT_NOT_FULL     26
+#define TEXT_NOTHING_GET  28
+#define TEXT_BREAK_DOOR   29
+#define TEXT_BREAK_WALL   30
+#define TEXT_DIG_WALL     31
+#define TEXT_TOO_HARD     32
+#define TEXT_COLLAPSE     33
+#define TEXT_CAVE_IN      34
+#define TEXT_PICK_NOSE    36
+#define TEXT_HUNGRY       37
+#define TEXT_VERY_HUNGRY  38
+#define TEXT_STARVING     39
+#define TEXT_WEAPONS      40  // Torch, Mattock, Dagger, Mace, Sword (WEAPON_ order)
+#define TEXT_ARMORS       45  // Leather, Studded, Chain, Plate (ARMOR_ order)
+#define TEXT_GOLD         49
+#define TEXT_GOBLIN       50
+#define TEXT_SKULTON      51
+#define TEXT_PORC         52
+#define TEXT_STALKER      53
+#define TEXT_TROLL        54
+#define TEXT_DRAGON       55
 
 #define CLEAR_FULL    0
 #define CLEAR_PARTIAL 1
@@ -63,6 +113,73 @@ Spawn()
   icon0 = 0
   file = NULL
   rog_active = FALSE
+  rog_book = FALSE
+
+
+//-----------------------------------------------------------------------
+// Copies one of the game's texts into out, without its trailing spaces.
+int RogText(int row, int out)
+  int self, i, last, start
+  self = FindSelf()
+  start = ROG_TEXT + (row*25)
+  last = 0
+  i = 0
+  while(i < 25)
+    if(FileReadByte(file, start+i) != ' ')
+      last = i+1
+    i++
+  i = 0
+  while(i < last)
+    StringSetValue(out, i, FileReadByte(file, start+i))
+    i++
+  StringSetValue(out, last, 0)
+  return out
+
+
+//-----------------------------------------------------------------------
+// One of the game's texts in String(0), with name for * and number for #.
+int RogFormat(int row, int name, int number)
+  int i, length, value, text
+  text = RogText(row, String(2))
+  StringClear(String(0))
+  i = 0
+  value = StringGetValue(text, i)
+  while(value)
+    if(value == '*')
+      StringAppend(String(0), name, 256)
+    else
+      if(value == '#')
+        StringAppendNumber(String(0), number, 256)
+      else
+        length = StringLength(String(0))
+        StringSetValue(String(0), length, value)
+        StringSetValue(String(0), length+1, 0)
+    i++
+    value = StringGetValue(text, i)
+  return String(0)
+
+
+//-----------------------------------------------------------------------
+int RogSay(int row, int name, int number)
+  RogMessage(RogFormat(row, name, number))
+
+
+//-----------------------------------------------------------------------
+// TRUE if the book is the roguelike, in English or translated.
+int RogIsBook()
+  int self, language
+  self = FindSelf()
+  if(file == "FILE:BKROGUE.DAT")
+    return TRUE
+  language = SystemGet(SYS_USERLANGUAGE, 0, 0)
+  if(language > 0)
+    StringClear(String(0))
+    StringAppend(String(0), "B", 16)
+    StringAppendNumber(String(0), language, 16)
+    StringAppend(String(0), "ROGUE.DAT", 16)
+    if(file == FileOpen(String(0), FILE_NORMAL))
+      return TRUE
+  return FALSE
 
 
 //-----------------------------------------------------------------------
@@ -164,7 +281,7 @@ int RogDestroyCharacter(int chartopoof)
         FileWriteByte(file, 2263, FileReadByte(file, 2263)+1)
         FileWriteByte(file, 2264, FileReadByte(file, 2264)+1)
         FileWriteByte(file, 2265, FileReadByte(file, 2265)+1)
-        RogMessage("You gained a level!")
+        RogSay(TEXT_LEVEL_UP, NULL, 0)
 
       
       
@@ -178,7 +295,7 @@ int RogDestroyCharacter(int chartopoof)
       write = write+25
       chartopoof++
   if(killspawn)
-    RogMessage("It dropped something...")
+    RogSay(TEXT_DROPPED, NULL, 0)
     RogSpawnCharacter(x, y, killspawn)
 
 
@@ -239,7 +356,7 @@ int RogSpawnCharacter(int x, int y, int icon)
       if(icon == '$')
         name = "Gold"
       if(icon == 'G')
-        name = "Goblin"
+        name = RogText(TEXT_GOBLIN, String(1))
         special = SPECIAL_WALK
         hits = RollDice(1, 2)+2
         weapon = WEAPON_GOBLIN
@@ -251,21 +368,21 @@ int RogSpawnCharacter(int x, int y, int icon)
           weapon = WEAPON_MATTOCK
           special = SPECIAL_DIG
       if(icon == 'S')
-        name = "Skulton"
+        name = RogText(TEXT_SKULTON, String(1))
         special = SPECIAL_WALK
         hits = RollDice(2, 2)+2
         weapon = WEAPON_MATTOCK
         armor = ARMOR_SKULTON
         killspawn = 2
       if(icon == 'P')
-        name = "Porc"
+        name = RogText(TEXT_PORC, String(1))
         special = SPECIAL_WALK
         hits = RollDice(1, 4)+4
         weapon = WEAPON_DAGGER
         armor = ARMOR_STUDDED
         killspawn = 4
       if(icon == '.')
-        name = "Stalker"
+        name = RogText(TEXT_STALKER, String(1))
         special = SPECIAL_WALK
         hits = RollDice(1, 4)+4
         dexterity = 30
@@ -273,7 +390,7 @@ int RogSpawnCharacter(int x, int y, int icon)
         armor = ARMOR_LEATHER
         killspawn = '$'
       if(icon == 'T')
-        name = "Troll"
+        name = RogText(TEXT_TROLL, String(1))
         special = SPECIAL_WALK
         hits = RollDice(3, 4)+5
         strength = 50
@@ -282,7 +399,7 @@ int RogSpawnCharacter(int x, int y, int icon)
         armor = ARMOR_TROLL
         killspawn = 5
       if(icon == 'D')
-        name = "Dragon"
+        name = RogText(TEXT_DRAGON, String(1))
         special = SPECIAL_WALK
         hits = RollDice(8, 4)+8
         strength = 100
@@ -448,17 +565,9 @@ int RogDrawEquipment(int weapon, int armor, int gold)
 
 
   // Weapon
-  name = "Torch"
-  if(weapon == WEAPON_MATTOCK)
-    name = "Mattock"
-  if(weapon == WEAPON_DAGGER)
-    name = "Dagger"
-  if(weapon == WEAPON_MACE)
-    name = "Mace"
-  if(weapon == WEAPON_SWORD)
-    name = "Sword"
   i = 0
   if(weapon >= 0 && weapon <= WEAPON_SWORD)
+    name = RogText(TEXT_WEAPONS+weapon, String(1))
     value = StringGetValue(name, i)
     while(value)
       FileWriteByte(file, 525+i, value)
@@ -470,15 +579,9 @@ int RogDrawEquipment(int weapon, int armor, int gold)
 
 
   // Armor
-  name = "Leather Jerkin"
-  if(armor == ARMOR_STUDDED)
-    name = "Studded Leather"
-  if(armor == ARMOR_CHAIN)
-    name = "Chainshirt"
-  if(armor == ARMOR_PLATE)
-    name = "Platemail"
   i = 0
   if(armor >= 0 && armor <= ARMOR_PLATE)
+    name = RogText(TEXT_ARMORS+armor, String(1))
     value = StringGetValue(name, i)
     while(value)
       FileWriteByte(file, 550+i, value)
@@ -495,10 +598,7 @@ int RogDrawEquipment(int weapon, int armor, int gold)
     FileWriteByte(file, 575+i, ' ')
     i++
   if(gold > 0)
-    value = gold
-    StringClear(String(0))
-    StringAppendNumber(String(0), value, 256)
-    StringAppend(String(0), " Gold", 256)
+    RogFormat(TEXT_GOLD, NULL, gold)
     i = 0
     value = StringGetValue(String(0), i)
     while(value)
@@ -828,8 +928,8 @@ int RogStartGame()
   int self, value, x, y
   self = FindSelf()
   RogMessage("\205\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\206\207")
-  RogMessage("\237Welcome to the Halls of\239")
-  RogMessage("\237     Unhappiness       \239")
+  RogSay(TEXT_WELCOME, NULL, 0)
+  RogSay(TEXT_WELCOME+1, NULL, 0)
   RogMessage("\253\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\254\255")
   rog_depth = 0
   rog_level = 1
@@ -853,24 +953,16 @@ int RogEndGame()
 
 
 
-  RogMessage("You have been defeated")
+  RogSay(TEXT_DEFEATED, NULL, 0)
 
 
   // on level ....., with a
-  StringClear(String(0))
-  StringAppend(String(0), "on level ", 256)
-  StringAppendNumber(String(0), rog_depth, 256)
-  StringAppend(String(0), ", with a", 256)
-  RogMessage(String(0))
+  RogSay(TEXT_ON_LEVEL, NULL, rog_depth)
 
 
   // score of ...... points.
   score = 50 + rog_moves + rog_gold + rog_exp + (rog_depth*100)
-  StringClear(String(0))
-  StringAppend(String(0), "score of ", 256)
-  StringAppendNumber(String(0), score, 256)
-  StringAppend(String(0), " points.", 256)
-  RogMessage(String(0))
+  RogSay(TEXT_SCORE, NULL, score)
 
 
   // Finish up...
@@ -951,37 +1043,20 @@ int RogAttack(int attacker, int defender)
 
       // Hit for damage...
       if(defender == 0)
-        StringAppend(String(0), "The ", 256)
-        StringAppend(String(0), file+attacker+1, 256)
-        StringAppend(String(0), " hits for ", 256)
-        StringAppendNumber(String(0), damage, 256)
-        StringAppend(String(0), "!", 256)
-        RogMessage(String(0))
+        RogSay(TEXT_IT_HITS, file+attacker+1, damage)
       else
         if(FileReadByte(file, defdata+12) == 0)
           // Defeated monster
-          StringAppend(String(0), "You defeated the ", 256)
-          StringAppend(String(0), file+defdata+1, 256)
-          StringAppend(String(0), "!", 256)
-          RogMessage(String(0))
+          RogSay(TEXT_YOU_KILLED, file+defdata+1, 0)
         else
           // Hit monster
-          StringAppend(String(0), "You hit for ", 256)
-          StringAppendNumber(String(0), damage, 256)
-          StringAppend(String(0), " damage!", 256)
-          RogMessage(String(0))
+          RogSay(TEXT_YOU_HIT, NULL, damage)
     else
       // Missed...
       if(defender == 0)
-        StringAppend(String(0), "The ", 256)
-        StringAppend(String(0), file+attacker+1, 256)
-        StringAppend(String(0), " missed!", 256)
-        RogMessage(String(0))
+        RogSay(TEXT_IT_MISSED, file+attacker+1, 0)
       else
-        StringAppend(String(0), "You missed the ", 256)
-        StringAppend(String(0), file+defdata+1, 256)
-        StringAppend(String(0), "!", 256)
-        RogMessage(String(0))
+        RogSay(TEXT_YOU_MISSED, file+defdata+1, 0)
 
 
 
@@ -1022,14 +1097,14 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
             // Yup...
             if(oldtype == '#')
               if(chartomove == 0)
-                RogMessage("You are still buried...")
+                RogSay(TEXT_BURIED, NULL, 0)
             else
               if(collidechar == 0 || chartomove == 0)
                 RogAttack(chartomove, collidechar)
           else
             // Nope...  Move our character...
             if(oldtype == '#' && chartomove == 0)
-              RogMessage("You dig yourself free!")
+              RogSay(TEXT_DUG_FREE, NULL, 0)
             FileWriteByte(file, index+9, x)
             FileWriteByte(file, index+10, y)
         else
@@ -1041,7 +1116,7 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
       else
         // Not moving
         if(chartomove == 0)
-          RogMessage("Resting...")
+          RogSay(TEXT_RESTING, NULL, 0)
           if(RollDice(1, 5) == 1)
             amount = FileReadByte(file, index+12)
             if(amount < FileReadByte(file, index+11))
@@ -1072,24 +1147,24 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
             // Is it blocked?
             if(collidechar < rog_numchar)
               // Yup...
-              RogMessage("The door is blocked...")
+              RogSay(TEXT_DOOR_BLOCKED, NULL, 0)
             else
               // Open/Close the door without trouble
               tile = 139+(tile&1)
               FileWriteByte(file, 1875+(y*25)+x, tile)
               if(chartomove == 0)
                 if(tile == 139)
-                  RogMessage("You close the door...")
+                  RogSay(TEXT_DOOR_CLOSE, NULL, 0)
                 if(tile == 140)
-                  RogMessage("You open the door...")
+                  RogSay(TEXT_DOOR_OPEN, NULL, 0)
         if(tile == 'S')
           if(chartomove == 0)
             tile = 139
             FileWriteByte(file, 1875+(y*25)+x, tile)
-            RogMessage("You found a secret door!")
+            RogSay(TEXT_SECRET_DOOR, NULL, 0)
         if(tile == '#')
           if(chartomove == 0)
-            RogMessage("You find nothing...")
+            RogSay(TEXT_FIND_NOTHING, NULL, 0)
         if(tile == '.' || tile == '>')
           RogMoveCharacter(chartomove, xadd, yadd, SPECIAL_WALK) 
       else
@@ -1097,7 +1172,7 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
           // Check for stairs...
           tile = FileReadByte(file, 1875+(y*25)+x)
           if(tile == '>')
-            RogMessage("You descend the stairs...")
+            RogSay(TEXT_DESCEND, NULL, 0)
             RogGenerateMap(x, y)
           else
             // Check for items on the floor...
@@ -1121,24 +1196,20 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
               read = 2250+(collidechar*25)
               icon = FileReadByte(file, read)
               if(icon == ')')
-                RogMessage("You exchange weapons...")
+                RogSay(TEXT_SWAP_WEAPON, NULL, 0)
                 oldtype = FileReadByte(file, index+16)
                 newtype = FileReadByte(file, read+16)
                 FileWriteByte(file, index+16, newtype)
                 FileWriteByte(file, read+16, oldtype)
               if(icon == '[')
-                RogMessage("You swap your armor...")
+                RogSay(TEXT_SWAP_ARMOR, NULL, 0)
                 oldtype = FileReadByte(file, index+17)
                 newtype = FileReadByte(file, read+17)
                 FileWriteByte(file, index+17, newtype)
                 FileWriteByte(file, read+17, oldtype)
               if(icon == '$')
                 amount = 5 + RollDice(1, 10) + (RollDice(1, 10)*rog_depth)
-                StringClear(String(0))
-                StringAppend(String(0), "You found ", 256)
-                StringAppendNumber(String(0), amount, 256)
-                StringAppend(String(0), " Gold...", 256)
-                RogMessage(String(0))
+                RogSay(TEXT_FOUND_GOLD, NULL, amount)
                 rog_gold = rog_gold+amount
                 // Set hits to 0 so it poofs...
                 FileWriteByte(file, read+12, 0)
@@ -1147,15 +1218,15 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
                 if(rog_food > 500)
                   rog_food = 500
                 if(rog_food > 300)
-                  RogMessage("That Slime Mold filled")
-                  RogMessage("your belly nicely...")
+                  RogSay(TEXT_FULL, NULL, 0)
+                  RogSay(TEXT_FULL+1, NULL, 0)
                 else
-                  RogMessage("That Slime Mold was")
-                  RogMessage("yummy, but not enough...")
+                  RogSay(TEXT_NOT_FULL, NULL, 0)
+                  RogSay(TEXT_NOT_FULL+1, NULL, 0)
                 // Set hits to 0 so it poofs...
                 FileWriteByte(file, read+12, 0)
             else
-              RogMessage("There's nothing to get...")
+              RogSay(TEXT_NOTHING_GET, NULL, 0)
     if(special == SPECIAL_DIG)
       weapon = FileReadByte(file, index+16)
       if(weapon == WEAPON_MATTOCK)
@@ -1169,20 +1240,20 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
             tile = '.'
             FileWriteByte(file, 1875+(y*25)+x, tile)
             if(chartomove == 0)
-              RogMessage("You break down the door!")
+              RogSay(TEXT_BREAK_DOOR, NULL, 0)
           if(tile == '#')
             if(x > 0 && x < 24 && y > 0 && y < 14)
               if(RollDice(1,2) == 1)
                 tile = '.'
                 FileWriteByte(file, 1875+(y*25)+x, tile)
                 if(chartomove == 0)
-                  RogMessage("You break through!")
+                  RogSay(TEXT_BREAK_WALL, NULL, 0)
               else
                 if(chartomove == 0)
-                  RogMessage("You dig into the wall...")
+                  RogSay(TEXT_DIG_WALL, NULL, 0)
             else
               if(chartomove == 0)
-                RogMessage("This stone is too hard...")
+                RogSay(TEXT_TOO_HARD, NULL, 0)
         else
           if(chartomove == 0)
             if(SystemGet(SYS_KEYDOWN, KEYU, 0))
@@ -1191,15 +1262,15 @@ int RogMoveCharacter(int chartomove, int xadd, int yadd, int special)
               if(tile == '#')
                 // Already buried...
                 RogDamageCharacter(0, 100, DAMAGE_WOUND)
-                RogMessage("The level collapses!")
+                RogSay(TEXT_COLLAPSE, NULL, 0)
               else
                 // Rocks fall on your head...
                 RogDamageCharacter(0, 1, DAMAGE_WOUND)
                 FileWriteByte(file, 1875+(y*25)+x, '#')
-                RogMessage("You dig into the ceiling")
-                RogMessage("and cause a cave-in!")
+                RogSay(TEXT_CAVE_IN, NULL, 0)
+                RogSay(TEXT_CAVE_IN+1, NULL, 0)
             else
-              RogMessage("You pick your nose...")
+              RogSay(TEXT_PICK_NOSE, NULL, 0)
       else
         RogMoveCharacter(chartomove, xadd, yadd, SPECIAL_WALK) 
         
@@ -1288,11 +1359,11 @@ int RogUpdateGame(int force_update)
       rog_moves++
       rog_food--
       if(rog_food == 100)
-        RogMessage("You are getting hungry...")
+        RogSay(TEXT_HUNGRY, NULL, 0)
       if(rog_food == 50)
-        RogMessage("You are very hungry...")
+        RogSay(TEXT_VERY_HUNGRY, NULL, 0)
       if(rog_food == 0)
-        RogMessage("You are starving!")
+        RogSay(TEXT_STARVING, NULL, 0)
         rog_food = 5
         RogDamageCharacter(0, 1, DAMAGE_WOUND)
 
@@ -1359,7 +1430,8 @@ Refresh()
     pages = SystemGet(SYS_FINDDATASIZE, 0, file) / 375
     if(pages == 0)
       GoPoof(POOF_SELF)
-    if(file == "FILE:BKROGUE.DAT")
+    rog_book = RogIsBook()
+    if(rog_book)
       if(pages > 4)
         pages = 4
       RogMessage("")
@@ -1372,7 +1444,7 @@ Refresh()
 
 
   // Do all of the Roguelike stuff here...
-  if(file == "FILE:BKROGUE.DAT")
+  if(rog_book)
     if(pageturn == 32)
       SystemSet(SYS_BLOCKKEYBOARD, 0, 0, 5)
     if(rog_active)
@@ -1398,7 +1470,7 @@ Refresh()
 
   // Draw the bookmark closer...
   if(icon0)
-    icon0 = WindowImage(20.00, 16.0, 3.0, 4.0, "FILE:=BOOKMK.RGB", "Close", icon0)
+    icon0 = WindowImage(20.00, 16.0, 3.0, 4.0, "FILE:=BOOKMK.RGB", StringLanguage(LANG_CLOSE), icon0)
   else
     icon0 = WindowImage(20.00, 16.0, 3.0, 3.0, "FILE:=BOOKMK.RGB", NULL, 0)
 

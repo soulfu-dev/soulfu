@@ -76,8 +76,13 @@ The build turns `books/ENGLISH/<NAME>.txt` into `BK<NAME>.DAT` and a translation
 into `B<language number><NAME>.DAT`, such as `B1GUIDE.DAT` for French; the game
 opens the translation when there is one. A translation keeps the English page count
 (the pages face each other in pairs), and only the books the game hands out need one:
-GUIDE, MAGIC1, BEAST and ARMS. `BKROGUE.DAT` stays a binary file in `datadir`: the
-dungeon game in that book keeps its state in the pages.
+GUIDE, MAGIC1, BEAST, ARMS and ROGUE.
+
+`ROGUE.txt` is the dungeon game of "Ye Olde Book of Rogue". `WBOOK.SRC` draws the game
+over its pages and keeps its state in them, so a translation keeps every text in its
+place and copies the map and monster pages (6 and 7) unchanged. The game's messages
+and names are on pages 8 to 11, one per line, where `*` is a monster's name and `#` a
+number; a monster's name fits in 7 cells.
 
 The book font (`datadir/=BOOKFNT.PCX`) has ASCII and picture tiles, but no room for
 every language's letters. `books/FONTS.txt` lists, for each language, its number and

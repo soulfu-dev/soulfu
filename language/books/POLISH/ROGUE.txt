@@ -1,0 +1,175 @@
+# The Polish translation of BKROGUE.DAT (language/books/ENGLISH/ROGUE.txt).
+# Keep every text in its place and the * and # of the messages; see the
+# English file for the layout.
+=== page 1
+
+
+
+
+
+
+ ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+ ▏  Stara Księga Rogue ▕
+ └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+
+
+
+=== page 2
+▔Cechy▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Życ:
+SIŁ:  0      INT:  0
+ZWN:  0      POZ:  0
+
+▔Ekwipunek▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+▔Wiadomości▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+=== page 3
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Klaw. num.: ruch   ▕
+  ▏U (& klaw. num.):  ▕
+  ▏  otwórz, zamknij, ▕
+  ▏  szukaj, weź, użyj▕
+  ▏D (& klaw. num.):  ▕
+  ▏  kop kilofem      ▕
+  ▏Spacja: start gry  ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 4
+
+  Zyski miesięczne
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+                    ┌▔┐
+                ┌▔┐ ▏ ▕
+ Z  ┌▔┐         ▏ ▕ ▏ ▕
+ y  ▏ ▕     ┌▔┐ ▏ ▕ ▏ ▕
+ s  ▏ ▕     ▏ ▕ ▏ ▕ ▏ ▕
+ k  ▏ ▕ ┌▔┐ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+─────────────────────────
+    Sty Lut Mar Kwi Maj
+=== page 5
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Klaw. num.: ruch   ▕
+  ▏U (& klaw. num.):  ▕
+  ▏  otwórz, zamknij, ▕
+  ▏  szukaj, weź, użyj▕
+  ▏D (& klaw. num.):  ▕
+  ▏  kop kilofem      ▕
+  ▏Spacja: start gry  ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 6
+#########################
+###.#####.###############
+###.#####.###############
+##..........S..##########
+###.###.....###.#########
+#....⢋......###.#########
+###.###.....###.#########
+###.###.....###.#########
+###⢋#####.###....########
+###.#####.###..>.########
+###.#####.###....########
+###..S......S....########
+###.#####.###....########
+###.#####.#####.#########
+#########################
+=== page 7
+@Player⠀⠀⠃⠇⠇⠀⠉⠌⠌⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠉⠊⠁⠁⠆⠆⠅⠀⠀⠀⠀-----
+SSkulton⠀⠃⠉⠅⠅⠊⠊⠅⠁⠄[⠁-----
+SSkulton⠀⠆⠅⠅⠅⠆⠈⠅⠁⠄⠀⠁-----
+GGoblin⠀⠀⠃⠆⠄⠃⠆⠊⠇⠁⠀M⠃-----
+$Gold⠀⠀⠀⠀⠎⠉⠁⠁⠅⠉⠊⠀⠀⠀⠀-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+.Stalker⠀⠅⠊⠈⠄⠉⠞⠆⠅⠀$⠁-----
+%Blah⠀⠀⠀⠀⠋⠋⠁⠁⠊⠅⠈⠀⠀⠀⠀-----
+.Stalker⠀⠍⠉⠇⠇⠊⠞⠅⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠇⠌⠁⠀⠅⠉⠇⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠇⠊⠁⠀⠊⠆⠅⠀⠀⠀⠀-----
+.Stalker⠀⠇⠉⠆⠆⠉⠞⠇⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠂⠂⠁⠁⠅⠈⠅⠀⠀⠀⠀-----
+=== page 8
+▏   Witaj w Komnatach   ▕
+▏      Nieszczęścia     ▕
+Nowy poziom!
+Coś wypadło...
+Zostałeś pokonany
+na poziomie #, wynik:
+# punktów.
+* trafia za #!
+Wróg pokonany: *!
+Trafiasz za #!
+* chybia!
+Pudłujesz: *!
+Wciąż jesteś zasypany...
+Odkopujesz się!
+Odpoczynek...
+=== page 9
+Drzwi są zablokowane...
+Zamykasz drzwi...
+Otwierasz drzwi...
+Tajne drzwi!
+Nic nie znajdujesz...
+Schodzisz po schodach...
+Zmieniasz broń...
+Zmieniasz zbroję...
+Znajdujesz # złota...
+Ten śluzowiec dobrze
+napełnił ci brzuch...
+Ten śluzowiec był
+smaczny, ale to za mało
+Nie ma tu nic do wzięcia
+Wyważasz drzwi!
+=== page 10
+Przebijasz się!
+Kopiesz w ścianie...
+Ten kamień jest za twardy
+Poziom się zawala!
+Kopiesz w sklepieniu
+i wywołujesz zawał!
+Dłubiesz w nosie...
+Robisz się głodny...
+Jesteś bardzo głodny...
+Umierasz z głodu!
+Pochodnia
+Kilof
+Sztylet
+Buzdygan
+Miecz
+=== page 11
+Skórzany kubrak
+Ćwiekowana skóra
+Kolczuga
+Zbroja płytowa
+# złota
+Goblin
+Czacha
+Wieprz
+Łowca
+Troll
+Smok

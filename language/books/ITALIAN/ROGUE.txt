@@ -1,0 +1,175 @@
+# The Italian translation of BKROGUE.DAT (language/books/ENGLISH/ROGUE.txt).
+# Keep every text in its place and the * and # of the messages; see the
+# English file for the layout.
+=== page 1
+
+
+
+
+
+
+ ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+ ▏  Il Libro di Rogue  ▕
+ └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+
+
+
+=== page 2
+▔Dati▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Vita:
+FOR:  0      INT:  0
+DES:  0      LIV:  0
+
+▔Equipaggiamento▔▔▔▔▔▔▔▔▔
+
+
+
+
+▔Messaggi▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+=== page 3
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Tast. num.: muovi  ▕
+  ▏U (& tast. num.):  ▕
+  ▏  apri, chiudi,    ▕
+  ▏  cerca/prendi/usa ▕
+  ▏D (& tast. num.):  ▕
+  ▏  scava col piccone▕
+  ▏Spazio: inizia     ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 4
+
+  Profitti del mese
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+                    ┌▔┐
+                ┌▔┐ ▏ ▕
+ U  ┌▔┐         ▏ ▕ ▏ ▕
+ t  ▏ ▕     ┌▔┐ ▏ ▕ ▏ ▕
+ i  ▏ ▕     ▏ ▕ ▏ ▕ ▏ ▕
+ l  ▏ ▕ ┌▔┐ ▏ ▕ ▏ ▕ ▏ ▕
+ e  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+─────────────────────────
+    Gen Feb Mar Apr Mag
+=== page 5
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Tast. num.: muovi  ▕
+  ▏U (& tast. num.):  ▕
+  ▏  apri, chiudi,    ▕
+  ▏  cerca/prendi/usa ▕
+  ▏D (& tast. num.):  ▕
+  ▏  scava col piccone▕
+  ▏Spazio: inizia     ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 6
+#########################
+###.#####.###############
+###.#####.###############
+##..........S..##########
+###.###.....###.#########
+#....⢋......###.#########
+###.###.....###.#########
+###.###.....###.#########
+###⢋#####.###....########
+###.#####.###..>.########
+###.#####.###....########
+###..S......S....########
+###.#####.###....########
+###.#####.#####.#########
+#########################
+=== page 7
+@Player⠀⠀⠃⠇⠇⠀⠉⠌⠌⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠉⠊⠁⠁⠆⠆⠅⠀⠀⠀⠀-----
+SSkulton⠀⠃⠉⠅⠅⠊⠊⠅⠁⠄[⠁-----
+SSkulton⠀⠆⠅⠅⠅⠆⠈⠅⠁⠄⠀⠁-----
+GGoblin⠀⠀⠃⠆⠄⠃⠆⠊⠇⠁⠀M⠃-----
+$Gold⠀⠀⠀⠀⠎⠉⠁⠁⠅⠉⠊⠀⠀⠀⠀-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+.Stalker⠀⠅⠊⠈⠄⠉⠞⠆⠅⠀$⠁-----
+%Blah⠀⠀⠀⠀⠋⠋⠁⠁⠊⠅⠈⠀⠀⠀⠀-----
+.Stalker⠀⠍⠉⠇⠇⠊⠞⠅⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠇⠌⠁⠀⠅⠉⠇⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠇⠊⠁⠀⠊⠆⠅⠀⠀⠀⠀-----
+.Stalker⠀⠇⠉⠆⠆⠉⠞⠇⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠂⠂⠁⠁⠅⠈⠅⠀⠀⠀⠀-----
+=== page 8
+▏  Benvenuto nelle Sale ▕
+▏    dell'Infelicità    ▕
+Sali di livello!
+Ha perso qualcosa...
+Sei stato sconfitto
+al livello #, con un
+punteggio di # punti.
+* ti colpisce: #!
+* è sconfitto!
+Colpisci: # danni!
+* ti manca!
+Non colpisci *!
+Sei ancora sepolto...
+Ti liberi scavando!
+Riposo...
+=== page 9
+La porta è bloccata...
+Chiudi la porta...
+Apri la porta...
+Una porta segreta!
+Non trovi niente...
+Scendi le scale...
+Cambi l'arma...
+Cambi l'armatura...
+Trovi # monete...
+Quella muffa melmosa ti
+ha riempito la pancia...
+Quella muffa melmosa era
+buona, ma non basta...
+Niente da prendere...
+Sfondi la porta!
+=== page 10
+Passi attraverso!
+Scavi nel muro...
+Questa pietra è dura...
+Il livello crolla!
+Scavi nel soffitto
+e provochi un crollo!
+Ti metti le dita nel naso
+Hai fame...
+Hai molta fame...
+Stai morendo di fame!
+Torcia
+Piccone
+Pugnale
+Mazza
+Spada
+=== page 11
+Farsetto di cuoio
+Cuoio borchiato
+Cotta di maglia
+Armatura a piastre
+# monete
+Goblin
+Teschio
+Porc
+Furtivo
+Troll
+Drago

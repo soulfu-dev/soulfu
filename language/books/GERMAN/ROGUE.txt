@@ -1,0 +1,175 @@
+# The German translation of BKROGUE.DAT (language/books/ENGLISH/ROGUE.txt).
+# Keep every text in its place and the * and # of the messages; see the
+# English file for the layout.
+=== page 1
+
+
+
+
+
+
+ ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+ ▏ Ein olles Rogue-Buch▕
+ └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+
+
+
+=== page 2
+▔Werte▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+LP:
+STÄ:  0      INT:  0
+GES:  0      STU:  0
+
+▔Ausrüstung▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+▔Nachrichten▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+=== page 3
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Ziffernblock: gehen▕
+  ▏U (& Ziffernblock):▕
+  ▏  auf/zu, suchen,  ▕
+  ▏  nehmen, benutzen ▕
+  ▏D (& Ziffernblock):▕
+  ▏  mit Hacke graben ▕
+  ▏Leertaste: Start   ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 4
+
+  Gewinn pro Monat
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+                    ┌▔┐
+                ┌▔┐ ▏ ▕
+ P  ┌▔┐         ▏ ▕ ▏ ▕
+ r  ▏ ▕     ┌▔┐ ▏ ▕ ▏ ▕
+ o  ▏ ▕     ▏ ▕ ▏ ▕ ▏ ▕
+ f  ▏ ▕ ┌▔┐ ▏ ▕ ▏ ▕ ▏ ▕
+ i  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+ t  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+─────────────────────────
+    Jan Feb Mär Apr Mai
+=== page 5
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Ziffernblock: gehen▕
+  ▏U (& Ziffernblock):▕
+  ▏  auf/zu, suchen,  ▕
+  ▏  nehmen, benutzen ▕
+  ▏D (& Ziffernblock):▕
+  ▏  mit Hacke graben ▕
+  ▏Leertaste: Start   ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 6
+#########################
+###.#####.###############
+###.#####.###############
+##..........S..##########
+###.###.....###.#########
+#....⢋......###.#########
+###.###.....###.#########
+###.###.....###.#########
+###⢋#####.###....########
+###.#####.###..>.########
+###.#####.###....########
+###..S......S....########
+###.#####.###....########
+###.#####.#####.#########
+#########################
+=== page 7
+@Player⠀⠀⠃⠇⠇⠀⠉⠌⠌⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠉⠊⠁⠁⠆⠆⠅⠀⠀⠀⠀-----
+SSkulton⠀⠃⠉⠅⠅⠊⠊⠅⠁⠄[⠁-----
+SSkulton⠀⠆⠅⠅⠅⠆⠈⠅⠁⠄⠀⠁-----
+GGoblin⠀⠀⠃⠆⠄⠃⠆⠊⠇⠁⠀M⠃-----
+$Gold⠀⠀⠀⠀⠎⠉⠁⠁⠅⠉⠊⠀⠀⠀⠀-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+.Stalker⠀⠅⠊⠈⠄⠉⠞⠆⠅⠀$⠁-----
+%Blah⠀⠀⠀⠀⠋⠋⠁⠁⠊⠅⠈⠀⠀⠀⠀-----
+.Stalker⠀⠍⠉⠇⠇⠊⠞⠅⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠇⠌⠁⠀⠅⠉⠇⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠇⠊⠁⠀⠊⠆⠅⠀⠀⠀⠀-----
+.Stalker⠀⠇⠉⠆⠆⠉⠞⠇⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠂⠂⠁⠁⠅⠈⠅⠀⠀⠀⠀-----
+=== page 8
+▏   Willkommen in den   ▕
+▏  Hallen des Unglücks  ▕
+Stufe aufgestiegen!
+Es ließ etwas fallen...
+Du wurdest besiegt
+auf Ebene #, mit
+# Punkten.
+* trifft dich: #!
+* ist besiegt!
+Treffer: # Schaden!
+* verfehlt dich!
+Verfehlt: *!
+Du bist noch verschüttet
+Du gräbst dich frei!
+Ausruhen...
+=== page 9
+Die Tür ist blockiert...
+Du schließt die Tür...
+Du öffnest die Tür...
+Eine Geheimtür!
+Du findest nichts...
+Du steigst hinab...
+Du tauschst die Waffe...
+Du tauschst die Rüstung
+Du findest # Gold...
+Der Schleimpilz hat dich
+gut satt gemacht...
+Der Schleimpilz war
+lecker, aber zu wenig...
+Hier gibt es nichts...
+Du trittst die Tür ein!
+=== page 10
+Du brichst durch!
+Du gräbst in die Wand...
+Der Stein ist zu hart...
+Die Ebene stürzt ein!
+Du gräbst in die Decke
+und alles stürzt ein!
+Du bohrst in der Nase...
+Du wirst hungrig...
+Du bist sehr hungrig...
+Du verhungerst!
+Fackel
+Hacke
+Dolch
+Streitkolben
+Schwert
+=== page 11
+Lederwams
+Nietenleder
+Kettenhemd
+Plattenpanzer
+# Gold
+Goblin
+Skelett
+Porc
+Häscher
+Troll
+Drache
