@@ -122,6 +122,7 @@ unsigned int texture_ascii   = 0;
 unsigned int texture_ascii_ptr = 0;  // Used for drawing joint number particles in modeler...
 unsigned int texture_bookfnt = 0;
 unsigned int texture_booktxt = 0;              // The book font with letters for black window text
+unsigned int texture_booklang[LANGUAGE_MAX];  // The book font of each translation (=BOOK<n>), 0 if none
 unsigned int texture_paper[2]= { 0, 0 };
 unsigned int texture_winalt  = 0;
 unsigned int texture_winside = 0;
@@ -1118,7 +1119,8 @@ void display_book_page(unsigned char* page_start, float x_start, float y_start, 
     // Draw the text on the page...
     if(page_start != NULL)
     {
-        display_pick_texture(texture_bookfnt);
+        // A translation's books use its copy of the book font, with its letters...
+        display_pick_texture(texture_booklang[user_language] ? texture_booklang[user_language] : texture_bookfnt);
         if(draw_back_page)
         {
             page_start = page_start + num_columns - 1;
@@ -1953,6 +1955,8 @@ signed char display_load_texture(unsigned char* index)
     if(strcmp(filename, "=ASCII") == 0)   { int _fn = sdf_find_index_by_data(data); texture_ascii_ptr = (_fn != 65535) ? (unsigned int)(_fn + 1) : 0; }
     if(strcmp(filename, "=BOOKFNT") == 0) texture_bookfnt  = *((unsigned int*) (data+2));
     if(strcmp(filename, "=BOOKTXT") == 0) texture_booktxt  = *((unsigned int*) (data+2));
+    if(strncmp(filename, "=BOOK", 5) == 0 && filename[5] >= '1' && filename[5] <= '9' && filename[6] == 0)
+        texture_booklang[filename[5] - '0'] = *((unsigned int*) (data+2));
     if(strcmp(filename, "=PAPER0") == 0)  texture_paper[0] = *((unsigned int*) (data+2));
     if(strcmp(filename, "=PAPER1") == 0)  texture_paper[1] = *((unsigned int*) (data+2));
     if(strcmp(filename, "WINALT") == 0)   texture_winalt   = *((unsigned int*) (data+2));

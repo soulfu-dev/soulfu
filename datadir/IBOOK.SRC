@@ -14,6 +14,22 @@ int GetName()
     STANDARD.ItemName(StringLanguage(LANG_ITEM_BOOK), "1", 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
+// Gives the book in the player's language (B<language number><name>, made from
+// language/books), or the English one if it isn't translated...
+int BookFile(int name, int untranslated)
+  int language, book
+  language = SystemGet(SYS_USERLANGUAGE, 0, 0)
+  if(language > 0)
+    StringClear(String(0))
+    StringAppend(String(0), "B", 16)
+    StringAppendNumber(String(0), language, 16)
+    StringAppend(String(0), name, 16)
+    book = FileOpen(String(0), FILE_NORMAL)
+    if(book)
+      return book
+  return untranslated
+
+//-----------------------------------------------------------------------
 // What this item does when used...
 int Effect(int self)
   int type, subwin
@@ -37,17 +53,17 @@ int Effect(int self)
     subwin = Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WBOOK.RUN")
     if(subwin)
       if(type == ITEM_BOOK_5)
-        subwin.int2829 = "FILE:BKGUIDE.DAT"
+        subwin.int2829 = BookFile("GUIDE.DAT", "FILE:BKGUIDE.DAT")
 //        subwin.int2829 = "FILE:BKVIRTUE.DAT"
       if(type == ITEM_BOOK_4)
-        subwin.int2829 = "FILE:BKMAGIC1.DAT"
+        subwin.int2829 = BookFile("MAGIC1.DAT", "FILE:BKMAGIC1.DAT")
 //        subwin.int2829 = "FILE:BKMAGIC2.DAT"
 //        subwin.int2829 = "FILE:BKMAGIC3.DAT"
 //        subwin.int2829 = "FILE:BKMAGIC4.DAT"
       if(type == ITEM_BOOK_3)
-        subwin.int2829 = "FILE:BKBEAST.DAT"
+        subwin.int2829 = BookFile("BEAST.DAT", "FILE:BKBEAST.DAT")
       if(type == ITEM_BOOK_2)
-        subwin.int2829 = "FILE:BKARMS.DAT"
+        subwin.int2829 = BookFile("ARMS.DAT", "FILE:BKARMS.DAT")
       if(type == ITEM_BOOK_1)
         subwin.int2829 = "FILE:BKROGUE.DAT"
 

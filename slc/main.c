@@ -36,7 +36,8 @@ enum Action
 	A_HELP,
 	A_TO_TXT,
 	A_TO_LAN,
-	A_DEFINES
+	A_DEFINES,
+	A_BOOK
 };
 
 struct Phrase
@@ -57,6 +58,8 @@ struct PhraseList
 static char output_path[PATH_LEN] = "";
 static char input_path[PATH_LEN] = "";
 static char base_path[PATH_LEN] = "";
+static char fonts_path[PATH_LEN] = "";
+static char language_name[MAX_KEY_LEN] = "";
 static enum Action action = A_NONE;
 static int error_count = 0;
 
@@ -464,6 +467,218 @@ static int to_txt(void)
 	return EC_NONE;
 }
 
+// --- Books ---------------------------------------------------------------------
+//
+// A book (language/books/<LANGUAGE>/<NAME>.txt) is a list of pages, each starting
+// with a line "=== ..." and holding up to 15 lines of up to 25 cells.  Lines before
+// the first page are comments.  The book font (=BOOKFNT.PCX) has ASCII, box pieces
+// and picture tiles; each translation's book font (=BOOK<n>.PCX) adds its accented
+// letters in the codes no book uses, as language/books/FONTS.txt lists them.
+
+#define BOOK_W		(25)
+#define BOOK_H		(15)
+#define BOOK_MAX_PAGES	(64)
+#define BOOK_SLOTS	(16)
+
+static const unsigned char book_slot_codes[BOOK_SLOTS] = {
+	0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
+	0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1F, 0x8C
+};
+
+static const struct { unsigned int code_point; unsigned char code; } book_boxes[] = {
+	{ 0x250C, 0xCD }, { 0x2594, 0xCE }, { 0x2510, 0xCF },	// top: corner, line, corner
+	{ 0x251C, 0xDD }, { 0x2500, 0xDE }, { 0x2524, 0xDF },	// middle: tee, line, tee
+	{ 0x258F, 0xED }, { 0x2506, 0xEE }, { 0x2595, 0xEF },	// left side, dotted bar, right side
+	{ 0x2514, 0xFD }, { 0x2581, 0xFE }, { 0x2518, 0xFF },	// bottom: corner, line, corner
+};
+
+// The letters of a translation's book font, in slot order (from FONTS.txt).
+static unsigned int book_letters[BOOK_SLOTS];
+static int book_letter_count = 0;
+
+static int read_book_fonts(void)
+{
+	FILE *input = fopen(fonts_path, "rb");
+	if (!input)
+	{
+		printf("ERROR:  Cannot open %s\n", fonts_path);
+		return -1;
+	}
+	char line[1024];
+	int line_number = 0, found = 0;
+	while (fgets(line, sizeof(line), input))
+	{
+		++line_number;
+		char name[MAX_KEY_LEN];
+		int number, used;
+		if (line[0] == '#' || sscanf(line, "%63s %d %n", name, &number, &used) < 2)
+			continue;
+		if (strcmp(name, language_name))
+			continue;
+		found = 1;
+		const unsigned char *s = (const unsigned char *) line + used;
+		while (*s && *s != '\n' && *s != '\r')
+		{
+			unsigned int c;
+			int n = utf8_decode(s, &c);
+			if (!n)
+			{
+				file_error(fonts_path, line_number, "not UTF-8", NULL);
+				break;
+			}
+			s += n;
+			if (c == ' ')
+				continue;
+			if (book_letter_count == BOOK_SLOTS)
+			{
+				file_error(fonts_path, line_number, "too many letters; the book font has room for 16", NULL);
+				break;
+			}
+			book_letters[book_letter_count++] = c;
+		}
+	}
+	fclose(input);
+	if (!found)
+		printf("ERROR:  %s has no line for %s\n", fonts_path, language_name);
+	return found && !error_count ? 0 : -1;
+}
+
+// Appends the book font codes for one character; returns 0 if the book font can't show it.
+static int put_book_char(unsigned int c, unsigned char *out, int *length)
+{
+	if (c >= 32 && c < 127)
+	{
+		out[(*length)++] = (unsigned char) c;
+		return 1;
+	}
+	if (c >= 0x2800 && c <= 0x28FF)		// braille: a raw code (picture tiles)
+	{
+		out[(*length)++] = (unsigned char) (c - 0x2800);
+		return 1;
+	}
+	for (size_t i = 0; i < sizeof(book_boxes) / sizeof(book_boxes[0]); ++i)
+	{
+		if (book_boxes[i].code_point == c)
+		{
+			out[(*length)++] = book_boxes[i].code;
+			return 1;
+		}
+	}
+	for (int i = 0; i < book_letter_count; ++i)
+	{
+		if (book_letters[i] == c)
+		{
+			out[(*length)++] = book_slot_codes[i];
+			return 1;
+		}
+	}
+	// Plain-letter fallbacks of the window font (accented capitals, quotes, ...)
+	unsigned char codes[8];
+	int n = 0;
+	if (!put_font_char(c, codes, &n))
+		return 0;
+	for (int i = 0; i < n; ++i)
+	{
+		if (codes[i] >= 0x80)
+			return 0;
+	}
+	for (int i = 0; i < n && *length < MAX_TEXT - 1; ++i)
+		out[(*length)++] = codes[i];
+	return 1;
+}
+
+static int book(void)
+{
+	if (language_name[0] && strcmp(language_name, "ENGLISH") && read_book_fonts())
+		return EC_BADINPUT;
+	FILE *input = fopen(input_path, "rb");
+	if (!input)
+	{
+		printf("ERROR:  Cannot open %s\n", input_path);
+		return EC_NOFILE;
+	}
+	static unsigned char pages[BOOK_MAX_PAGES][BOOK_H][BOOK_W];
+	memset(pages, ' ', sizeof(pages));
+	int page = -1, row = 0, line_number = 0;
+	char line[4096];
+	while (fgets(line, sizeof(line), input))
+	{
+		++line_number;
+		size_t len = strlen(line);
+		while (len && (line[len - 1] == '\n' || line[len - 1] == '\r'))
+			line[--len] = 0;
+		if (!strncmp(line, "===", 3))
+		{
+			if (++page == BOOK_MAX_PAGES)
+			{
+				file_error(input_path, line_number, "too many pages", NULL);
+				break;
+			}
+			row = 0;
+			continue;
+		}
+		if (page < 0)
+			continue;			// comments before the first page
+		if (row == BOOK_H)
+		{
+			if (len)
+				file_error(input_path, line_number, "a page has 15 lines at most", NULL);
+			continue;
+		}
+		unsigned char cells[MAX_TEXT];
+		int count = 0;
+		const unsigned char *s = (const unsigned char *) line;
+		while (*s)
+		{
+			unsigned int c;
+			int n = utf8_decode(s, &c);
+			if (!n)
+			{
+				file_error(input_path, line_number, "not UTF-8", NULL);
+				break;
+			}
+			if (!put_book_char(c, cells, &count))
+			{
+				char detail[64];
+				snprintf(detail, sizeof(detail), "U+%04X (%.*s)", c, n, (const char *) s);
+				file_error(input_path, line_number, "the book font has no", detail);
+			}
+			s += n;
+		}
+		if (count > BOOK_W)
+		{
+			char detail[64];
+			snprintf(detail, sizeof(detail), "%d cells, at most %d fit", count, BOOK_W);
+			file_error(input_path, line_number, "too long:", detail);
+			count = BOOK_W;
+		}
+		memcpy(pages[page][row], cells, count);
+		++row;
+	}
+	fclose(input);
+	if (page < 0)
+		printf("ERROR:  %s has no pages\n", input_path);
+	if (error_count || page < 0)
+		return EC_BADINPUT;
+
+	FILE *output = fopen(output_path, "wb");
+	if (!output)
+	{
+		printf("ERROR:  Cannot write %s\n", output_path);
+		return EC_NOFILE;
+	}
+	size_t size = (size_t) (page + 1) * BOOK_H * BOOK_W;
+	int ok = fwrite(pages, 1, size, output) == size;
+	ok = !fclose(output) && ok;
+	if (!ok)
+	{
+		remove(output_path);
+		return EC_NOFILE;
+	}
+	printf("%s: %d pages\n", output_path, page + 1);
+	return EC_NONE;
+}
+
 static void help(void)
 {
 	printf("Quick help:\n"
@@ -472,6 +687,9 @@ static void help(void)
 		"  --base <txt_file>     the master (English) file, when converting a translation\n"
 		"  --defines <txt_file>  writes LANG_<KEY> phrase numbers for DEFINE.TXT\n"
 		"  --to-txt <lan_file>   dumps a LAN file, one phrase per line (font codes)\n"
+		"  --book <txt_file>     converts a book (pages of 25x15 cells) to its DAT file\n"
+		"  --language <NAME>     the book's language (default ENGLISH)\n"
+		"  --fonts <txt_file>    the book font letters of the translations (FONTS.txt)\n"
 		"  -o <file>             specifies the output file\n");
 }
 
@@ -498,6 +716,19 @@ int main(int argc, char *argv[])
 			new_action = A_TO_LAN, target = input_path;
 		else if (!strcmp(argv[i], "--defines"))
 			new_action = A_DEFINES, target = input_path;
+		else if (!strcmp(argv[i], "--book"))
+			new_action = A_BOOK, target = input_path;
+		else if (!strcmp(argv[i], "--fonts"))
+			target = fonts_path;
+		else if (!strcmp(argv[i], "--language"))
+		{
+			if (i + 1 >= argc || strlen(argv[i + 1]) >= sizeof(language_name))
+			{
+				printf("Error: bad arguments.\n");
+				return EC_BADARGS;
+			}
+			strcpy(language_name, argv[++i]);
+		}
 		else if (!strcmp(argv[i], "--base"))
 			target = base_path;
 		else if (!strcmp(argv[i], "-o"))
@@ -553,6 +784,13 @@ int main(int argc, char *argv[])
 			return to_lan();
 		case A_DEFINES:
 			return defines();
+		case A_BOOK:
+			if (output_path[0] == '\0')
+			{
+				printf("Error: --book needs -o.\n");
+				return EC_BADARGS;
+			}
+			return book();
 		case A_NONE:
 		default:
 			printf("Error: no action provided.\n");

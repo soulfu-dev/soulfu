@@ -5,7 +5,8 @@
 #
 # Steps: copy datadir into a fresh staging directory (leaving out any .RUN and
 # .LAN files an old in-tree build left behind), compile the scripts there,
-# convert the language files to .LAN, and pack the directory into OUTPUT.
+# convert the language files to .LAN and the books to .DAT, and pack the
+# directory into OUTPUT.
 
 foreach(var SSC SDP SLC DATADIR LANGDIR STAGE OUTPUT)
     if(NOT DEFINED ${var})
@@ -46,6 +47,32 @@ run_tool("Writing phrase numbers" "${SLC}" --defines "${LANGDIR}/ENGLISH.txt" -o
 file(READ "${STAGE}/LANGDEFS.tmp" langdefs)
 file(APPEND "${STAGE}/DEFINE.TXT" "${langdefs}")
 file(REMOVE "${STAGE}/LANGDEFS.tmp")
+
+# Books (see language/README.md): language/books/ENGLISH/<NAME>.txt becomes
+# BK<NAME>.DAT; a translation, B<number><NAME>.DAT, with the language's number
+# from language/books/FONTS.txt.
+file(STRINGS "${LANGDIR}/books/FONTS.txt" book_fonts REGEX "^[A-Z]")
+file(GLOB books RELATIVE "${LANGDIR}/books" "${LANGDIR}/books/*/*.txt")
+foreach(book IN LISTS books)
+    get_filename_component(language "${book}" DIRECTORY)
+    get_filename_component(name "${book}" NAME_WE)
+    if(language STREQUAL "ENGLISH")
+        set(dat "BK${name}.DAT")
+    else()
+        set(number "")
+        foreach(line IN LISTS book_fonts)
+            if(line MATCHES "^${language}[ \t]+([0-9]+)")
+                set(number "${CMAKE_MATCH_1}")
+            endif()
+        endforeach()
+        if(number STREQUAL "")
+            message(FATAL_ERROR "language/books/FONTS.txt has no line for ${language}")
+        endif()
+        set(dat "B${number}${name}.DAT")
+    endif()
+    run_tool("Converting book ${book}" "${SLC}" --book "${LANGDIR}/books/${book}"
+        --language "${language}" --fonts "${LANGDIR}/books/FONTS.txt" -o "${STAGE}/${dat}")
+endforeach()
 
 # After the languages: ssc's link check looks for the files the scripts name, such as
 # ENGLISH.LAN.

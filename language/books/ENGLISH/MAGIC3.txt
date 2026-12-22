@@ -1,0 +1,177 @@
+# BKMAGIC3.DAT, 11 pages.  See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏  A Catalog of Magics  ▕
+▏      Volume III       ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏    By Grizzlefritz    ▕
+▏          the          ▕
+▏         Mighty        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Missile       ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏The Missile spell      ▕
+▏releases several bolts ▕
+▏of pure Magic that     ▕
+▏chase down their       ▕
+▏target.  Even at long  ▕
+▏range, each bolt can   ▕
+▏inflict between 1-2    ▕
+▏points of Magical      ▕
+▏damage.                ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Sleep         ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Sleep conjures a cloud ▕
+▏of noxious fumes that  ▕
+▏can cause an entire    ▕
+▏group of monsters to   ▕
+▏fall asleep.  Many     ▕
+▏monsters will resist   ▕
+▏its effect, however.   ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Bind          ▕▏ 7 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏The target of the Bind ▕
+▏enchantment is held    ▕
+▏paralyzed by magic as  ▕
+▏long as the spell      ▕
+▏remains in effect.     ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Light         ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Light provides just    ▕
+▏that, Light, in the    ▕
+▏form of a sparkling    ▕
+▏Orb that trails after  ▕
+▏its target.            ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Morph         ▕▏ 7 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Physical appearance is ▕
+▏solid and unchangeable,▕
+▏except to Wizards armed▕
+▏with Morph, a powerful ▕
+▏spell that transforms  ▕
+▏its primary target into▕
+▏the same form as its   ▕
+▏secondary.             ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Fetch         ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏The Fetch spell can    ▕
+▏lift small items, like ▕
+▏Swords and Daggers, and▕
+▏pull them to a desired ▕
+▏location.  Peace-loving▕
+▏Wizards often use this ▕
+▏spell to disarm their  ▕
+▏less-than-peace-loving ▕
+▏assailants.            ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Petrify       ▕▏ 7 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Though it doesn't cause▕
+▏any physical damage,   ▕
+▏the Petrify enchantment▕
+▏turns a foe into solid ▕
+▏rock.  Even Trolls are ▕
+▏affected by this magic,▕
+▏though only for a short▕
+▏period of time.        ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Magic Mapping ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Magic Mapping provides ▕
+▏a Wizard with a perfect▕
+▏mental image of the    ▕
+▏nearby terrain, though ▕
+▏the spell must be cast ▕
+▏often to be of any use.▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Drain         ▕▏ 3 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏The Drain enchantment  ▕
+▏binds two creatures    ▕
+▏together, slowly       ▕
+▏damaging the primary   ▕
+▏target while it heals  ▕
+▏the other.             ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Drain Mana    ▕▏ 3 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Drain Mana is a variant▕
+▏of the Drain spell,    ▕
+▏except this enchantment▕
+▏transfers Mana from    ▕
+▏the primary target to  ▕
+▏the secondary.         ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

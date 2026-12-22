@@ -1,0 +1,15 @@
+# The book font of each translation (datadir/=BOOK<number>.PCX).
+#
+# The book font (=BOOKFNT.PCX) has ASCII, box pieces and picture tiles, but no
+# accented letters, and no book uses the 16 codes 10-1D, 1F and 8C.  Each language
+# gets a copy with its own letters in those codes, in the order given here (16 at
+# most).  Accented capitals fall back to plain letters, as in the window font.
+#
+# After changing a line, rebuild the fonts with language/make_fonts.py.
+#
+# <LANGUAGE> <number, as LANGUAGE.SRC registers it>  <letters>
+FRENCH   1  à â ç è é ê ë î ï ô ù û ü ÿ
+SPANISH  2  á é í ñ ó ú ü ¡ ¿
+ITALIAN  3  à è é ì í ò ó ù
+GERMAN   4  ä ö ü
+POLISH   5  ą ć ę ł ń ó ś ź ż Ł Ż

@@ -45,14 +45,49 @@ typographic quotes and dashes become plain ones. Any other character is an error
 Black window text (the speech bubble's quotes and tips, the fortune cookie) uses
 `datadir/=BOOKTXT.PCX`: the book font, with book-style copies of the window font's
 letters above 0x7F (the book font has picture tiles there). After adding letters to
-`=ASCII.PCX`, rebuild it with `language/make_booktxt.py`.
+`=ASCII.PCX`, rebuild it with `language/make_fonts.py`.
 
 Phrases drawn in a fixed space carry a limit in `ENGLISH.txt`, such as
 `QUIT[16]` for the main menu buttons; `slc` fails on a translation that is longer.
+
+## Books
+
+The books the player reads (`IBOOK.SRC` opens them) are in `books/<LANGUAGE>/`, one
+file per book, each a series of fixed pages of 15 lines of 25 cells:
+
+```
+Anything before the first page is a comment.
+=== page 1
+ A World of Adventure!
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    The first and most
+```
+
+- A line starting with `===` starts a page; the rest of that line is ignored.
+- Shorter lines and pages are padded with spaces.
+- The book font's frame pieces are written as `┌ ▔ ┐ ├ ─ ┤ ▏ ┆ ▕ └ ▁ ┘`.
+- Any other font code is a braille character: U+2800 plus the code, so ⠃ is code 03
+  (the start of a rule) and the pictures in `BEAST.txt` are rows of braille. Copy
+  those from `books/ENGLISH/` when translating.
+
+The build turns `books/ENGLISH/<NAME>.txt` into `BK<NAME>.DAT` and a translation
+into `B<language number><NAME>.DAT`, such as `B1GUIDE.DAT` for French; the game
+opens the translation when there is one. A translation keeps the English page count
+(the pages face each other in pairs), and only the books the game hands out need one:
+GUIDE, MAGIC1, BEAST and ARMS. `BKROGUE.DAT` stays a binary file in `datadir`: the
+dungeon game in that book keeps its state in the pages.
+
+The book font (`datadir/=BOOKFNT.PCX`) has ASCII and picture tiles, but no room for
+every language's letters. `books/FONTS.txt` lists, for each language, its number and
+the letters its books use; `language/make_fonts.py` builds `=BOOK<number>.PCX`, a copy
+of the book font with those letters in free codes, and the game draws that language's
+books with it. A letter that is not listed may still be written if it has a plain
+form (É as E, ß as ss, as in the language files); anything else is an error. After
+changing `FONTS.txt`, run `make_fonts.py` and commit the pictures it writes.
 
 ## Adding a language
 
 The game knows a language by its number: `LANGUAGE.SRC` registers each `.LAN` file
 (`SystemSet(SYS_LANGUAGEFILE, <number>, 0, "FILE:<NAME>.LAN")`), and the main menu
 (`WMAIN.SRC`) has a flag for each. Add a `<NAME>.txt` here, register it in both, and
-add a flag picture.
+add a flag picture. Its books, if any, need a line in `books/FONTS.txt`.

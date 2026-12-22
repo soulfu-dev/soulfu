@@ -1,0 +1,177 @@
+# BKMAGIC1.DAT, 11 pages.  See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏  A Catalog of Magics  ▕
+▏       Volume I        ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏    By Grizzlefritz    ▕
+▏          the          ▕
+▏         Mighty        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Burn          ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Burn is a short range  ▕
+▏offensive spell that   ▕
+▏creates a burst of     ▕
+▏flame directly in front▕
+▏of the caster, which   ▕
+▏inflicts anywhere from ▕
+▏4-8 points of Fire     ▕
+▏damage.                ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Flare         ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏In widespread use among▕
+▏Wizards, Flare is a    ▕
+▏simple ranged spell    ▕
+▏that sends a trail of  ▕
+▏fire racing towards its▕
+▏target.  If it hits,   ▕
+▏Flare causes 4-8 points▕
+▏of Fire damage.        ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Blaze         ▕▏ 3 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Blaze streaks forth    ▕
+▏from the Wizard's      ▕
+▏fingers in a narrow    ▕
+▏ray, burning the target▕
+▏for 8-12 points of     ▕
+▏Fire damage.           ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Fireball      ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏A grown-up version of  ▕
+▏Flare, Fireball allows ▕
+▏a Wizard to lob a small▕
+▏sphere of raw flame at ▕
+▏a target.  The ensuing ▕
+▏explosion causes 8-12  ▕
+▏points of Fire damage  ▕
+▏and 2-4 points of      ▕
+▏Wounds to any creature ▕
+▏within its radius.     ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Levitate      ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Levitate is an asset to▕
+▏any Wizard who tires of▕
+▏walking here and there,▕
+▏as it allows him to    ▕
+▏easily float from one  ▕
+▏location to another.   ▕
+▏It can also be employed▕
+▏to help a friend out of▕
+▏a deep pit, or to help ▕
+▏a monster into one.    ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Unseen        ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Unseen creates a shroud▕
+▏of invisibility that   ▕
+▏follows whatever target▕
+▏the Wizard chooses to  ▕
+▏enchant.  The illusion ▕
+▏is by no means perfect,▕
+▏however, since many    ▕
+▏monsters have well     ▕
+▏developed senses of    ▕
+▏smell and hearing.     ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Unseeing      ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Unseeing is a simple   ▕
+▏counter-spell that     ▕
+▏removes the Unseen     ▕
+▏Enchantment from any   ▕
+▏nearby creatures, items▕
+▏or traps.  Even a      ▕
+▏Quickened Unseen is no ▕
+▏match for this spell.  ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Open          ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏A truly useful spell,  ▕
+▏Open allows a Wizard   ▕
+▏to unlock nearly any   ▕
+▏type of Door or Chest  ▕
+▏with very little       ▕
+▏effort, and very little▕
+▏danger to himself.     ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Identify      ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Identify provides the  ▕
+▏perpetually inquisitive▕
+▏Wizard with a glimpse  ▕
+▏into the strengths and ▕
+▏weaknesses of a given  ▕
+▏monster, and can also  ▕
+▏reveal information     ▕
+▏concerning weapons and ▕
+▏items.                 ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Mend          ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏The Mend enchantment   ▕
+▏stitches up minor      ▕
+▏injuries so well that  ▕
+▏it's impossible to tell▕
+▏a cut or scrape or burn▕
+▏was ever there.  If the▕
+▏enchantment is removed,▕
+▏however, the injury    ▕
+▏will once again appear,▕
+▏often quite painfully. ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

@@ -56,6 +56,7 @@ Each line starts with a tick (16 ms game ticks since the main loop started), fol
 #env SOULFU_TOUCH=1          # environment variable for the game
 #config 279 02               # patch a CONFIG.DAT byte (here: player 1 uses joystick 1)
 1300 click 258 103           # left click (the cursor moves there first)
+1350 rclick 224 230          # right click (uses an inventory item, such as a book)
 1400 move 100 100            # move the cursor
 1500 key W 120               # hold W for 120 ticks (default: one frame)
 1600 shot town.ppm           # screenshot of the next frame

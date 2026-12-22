@@ -51,7 +51,9 @@ include(cmake/HostTools.cmake)
 
 file(GLOB SOULFU_DATA_FILES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/datadir/*"
-    "${PROJECT_SOURCE_DIR}/language/*.txt")
+    "${PROJECT_SOURCE_DIR}/language/*.txt"
+    "${PROJECT_SOURCE_DIR}/language/books/*.txt"
+    "${PROJECT_SOURCE_DIR}/language/books/*/*.txt")
 list(FILTER SOULFU_DATA_FILES EXCLUDE REGEX "\\.(RUN|LAN)$")
 
 set(SOULFU_DATAFILE "${CMAKE_BINARY_DIR}/datafile.sdf")

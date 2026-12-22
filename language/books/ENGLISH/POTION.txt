@@ -1,0 +1,140 @@
+# BKPOTION.DAT, 9 pages.  See language/README.md for the format.
+=== page 1
+
+
+
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏  The Great Zambini's  ▕
+▏GUIDE TO POTION RECIPES▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+=== page 2
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+      INTRODUCTION
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  While I am certain that
+most readers are familiar
+with my name, allow me to
+introduce myself for
+those who've only heard
+it a dozen times or so.
+I am Zambini!  Wielder of
+the Staff, Sayer of the
+Words, and Master of the
+Magical Fire!  A hero in
+his own right and time!
+Zambini!  The Great!
+=== page 3
+  Now!  If you happen to
+be an aspiring Wizard, or
+even a simple Healer,
+this book is the ideal
+reference for every
+Alchemical formula.  I
+have personally examined
+every single possibility,
+yielding this complete
+and thorough study of the
+subject.  Of course, few
+have the extreme talent
+needed to mix potions
+safely, so please, please
+proceed at your own risk.
+=== page 4
+       ┌▔▔▔▔▔▔▔▔┐       ┆
+       ▏Antidote▕       ┆
+       └▁▁▁▁▁▁▁▁┘       ┆
+                        ⠉
+ Ingredients Needed...  ┆
+   ⠊ Healing Potion     ┆
+   ⠊ Jar of Oil         ┆
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┆
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┆
+One single dose of this ┆
+Antidote is able to     ┆
+reverse any type of     ⠉
+Poison, Petrification,  ┆
+or Disease, among a     ┆
+host of other ailments. ┆
+=== page 5
+┆     ┌▔▔▔▔▔▔▔▔▔▔▔┐
+┆     ▏Pure Potion▕
+┆     └▁▁▁▁▁▁▁▁▁▁▁┘
+⠉
+┆ Ingredients Needed...
+┆   ⠊ Mana Potion
+┆   ⠊ Healing Potion
+┆▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+┆▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+┆While Pure Potions may
+┆not be as effective as
+⠉the Potions used in
+┆their making, they are
+┆free of addictive side
+┆effects and safe to use.
+=== page 6
+    ┌▔▔▔▔▔▔▔▔▔▔▔▔▔┐     ┆
+    ▏Unrust Potion▕     ┆
+    └▁▁▁▁▁▁▁▁▁▁▁▁▁┘     ┆
+                        ⠉
+ Ingredients Needed...  ┆
+   ⠊ Pure Potion        ┆
+   ⠊ Antidote           ┆
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┆
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┆
+Unrust Potions are able ┆
+to remove corrosion     ┆
+from any type of metal, ⠉
+restoring it to perfect ┆
+condition.  Not too     ┆
+useful for us Wizards.  ┆
+=== page 7
+┆      ┌▔▔▔▔▔▔▔▔▔▔▔▔┐
+┆      ▏Power Potion▕
+┆      └▁▁▁▁▁▁▁▁▁▁▁▁┘
+⠉
+┆ Ingredients Needed...
+┆   ⠊ Mana Potion
+┆   ⠊ Jar of Milk
+┆▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+┆▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+┆Most Wizards think of
+┆the Power Potion as an
+⠉"Improved" Mana Potion,
+┆and if you command as
+┆much Mana as myself,
+┆you'll know why.
+=== page 8
+     ┌▔▔▔▔▔▔▔▔▔▔▔▔┐     ┆
+     ▏Vigor Potion▕     ┆
+     └▁▁▁▁▁▁▁▁▁▁▁▁┘     ┆
+                        ⠉
+ Ingredients Needed...  ┆
+   ⠊ Healing Potion     ┆
+   ⠊ Jar of Milk        ┆
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┆
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┆
+Vigor Potions are quite ┆
+similar to Healing      ┆
+Potions, only with more ⠉
+pronounced effects (and ┆
+side effects).          ┆
+                        ┆
+=== page 9
+┆       ┌▔▔▔▔▔▔▔▔▔┐
+┆       ▏Magic Ink▕
+┆       └▁▁▁▁▁▁▁▁▁┘
+⠉
+┆ Ingredients Needed...
+┆    ⠊ Mana Potion
+┆    ⠊ Jar of Oil
+┆▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+┆▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+┆Like the letters of a
+┆Dream, magical symbols
+⠉lie hidden within the
+┆pages of every ordinary
+┆Book, and only this Ink
+┆can reveal their form.

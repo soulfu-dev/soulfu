@@ -5,7 +5,7 @@
 # file with tests/golden/scripts.sha256.  Also checks that two compilations give
 # identical output.  ssc also links the scripts and fails on any missing function
 # or file, so the scripts are compiled in a copy of datadir with the language
-# files, as the build does (cmake/PackData.cmake).
+# files and books, as the build does (cmake/PackData.cmake).
 #
 # A difference means either the compiler changed (check that it was intended) or
 # a script changed.  After an intended change, refresh the golden file with:
@@ -39,6 +39,9 @@ if ! "$SLC" --defines "$ENGLISH" -o "$TEST_TMP/langdefs.txt" > "$TEST_TMP/slc.lo
     finish
 fi
 cat "$TEST_TMP/langdefs.txt" >> "$STAGE/DEFINE.TXT"
+# The books (B*.DAT), as the build converted them from language/books
+require_file "$DATA_STAGE"
+cp "$DATA_STAGE"/B*.DAT "$STAGE"/
 
 compile() {
     mkdir -p "$1"

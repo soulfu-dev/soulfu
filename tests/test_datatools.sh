@@ -8,6 +8,8 @@
 #     DEFINE.TXT is staged with the LANG_<KEY> phrase numbers added at the end.
 #   - slc converts every language file, falls back to English for missing keys,
 #     maps text onto the game font and rejects bad files.
+#   - slc converts every book source as staged, translations keep the English
+#     page count, and the book format checks its page sizes and letters.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -139,6 +141,55 @@ if [ "$(lan_phrases "$TEST_TMP/case.LAN")" = "$(printf 'Et\xe9 Ae \xbf\xd7 \x07 
     pass "accented capitals lose the accent, umlauts become Ae, Polish and Latin-1 letters keep their codes"
 else
     fail "unexpected font codes: $(lan_phrases "$TEST_TMP/case.LAN")"
+fi
+
+echo "slc (books)"
+FONTS="$REPO_ROOT/language/books/FONTS.txt"
+for txt in "$REPO_ROOT"/language/books/*/*.txt; do
+    language=$(basename "$(dirname "$txt")")
+    name=$(basename "$txt" .txt)
+    if [ "$language" = ENGLISH ]; then
+        dat=BK$name.DAT
+    else
+        dat=B$(awk -v l="$language" '$1 == l { print $2 }' "$FONTS")$name.DAT
+    fi
+    if "$SLC" --book "$txt" --language "$language" --fonts "$FONTS" -o "$TEST_TMP/book.DAT" > "$TEST_TMP/slc.log" 2>&1 \
+        && cmp -s "$TEST_TMP/book.DAT" "$DATA_STAGE/$dat"; then
+        pass "$language/$name.txt converts, as staged ($dat)"
+    else
+        fail "$language/$name.txt does not convert to the staged $dat"
+        grep ERROR "$TEST_TMP/slc.log" | head -5 | sed 's/^/        /'
+    fi
+    # The pages face each other in pairs, so a translation keeps the English page count...
+    english="$DATA_STAGE/BK$name.DAT"
+    if [ "$language" != ENGLISH ] && [ "$(wc -c < "$DATA_STAGE/$dat")" != "$(wc -c < "$english")" ]; then
+        fail "$language/$name.txt has $(( $(wc -c < "$DATA_STAGE/$dat") / 375 )) pages, English has $(( $(wc -c < "$english") / 375 ))"
+    fi
+done
+
+# book_case <description> <expected: ok|error> <language> <book text>
+book_case() {
+    printf '%s\n' "$4" > "$TEST_TMP/case-book.txt"
+    "$SLC" --book "$TEST_TMP/case-book.txt" --language "$3" --fonts "$FONTS" -o "$TEST_TMP/case.DAT" > "$TEST_TMP/case.log" 2>&1
+    local status=$?
+    if { [ "$2" = ok ] && [ $status -eq 0 ]; } || { [ "$2" = error ] && [ $status -ne 0 ]; }; then
+        pass "$1"
+    else
+        fail "$1 (exit code $status)"
+        sed 's/^/        /' "$TEST_TMP/case.log" | head -5
+    fi
+}
+book_case "a line over 25 cells is an error" error ENGLISH $'=== 1\n12345678901234567890123456'
+book_case "a page over 15 lines is an error" error ENGLISH "=== 1$(printf '\nx%.0s' $(seq 16))"
+book_case "a letter outside the language's book font is an error" error GERMAN $'=== 1\n\xc5\x82'
+book_case "letters, box pieces and raw codes convert" ok POLISH $'comment\n=== 1\n\xc4\x85\xc5\xbb\xe2\x94\x8c\xe2\xa0\x83'
+# Page 1 is "ąŻ┌" and code 03, padded with spaces to 375 bytes: ą is the first Polish
+# letter (slot 10 in FONTS.txt order), Ż the eleventh (slot 1A), ┌ is code CD...
+expected=$(printf '\x10\x1a\xcd\x03' | od -An -tx1 -v | tr -d ' \n')$(printf ' %.0s' $(seq 371) | od -An -tx1 -v | tr -d ' \n')
+if [ "$(od -An -tx1 -v "$TEST_TMP/case.DAT" | tr -d ' \n')" = "$expected" ]; then
+    pass "a page is 375 bytes with letters in the slots, box pieces and raw codes in place"
+else
+    fail "unexpected book bytes: $(od -An -tx1 -v "$TEST_TMP/case.DAT" | tr -d ' \n' | head -c 40)"
 fi
 
 finish

@@ -17,6 +17,7 @@
 //          <tick> key <name> [n]   Press a key (SDL scancode name, e.g. Return) and release
 //                                  it n ticks later (default: on the next drawn frame)
 //          <tick> click <x> <y>    Left click at virtual screen coordinates
+//          <tick> rclick <x> <y>   Right click (uses an item in the inventory)
 //          <tick> move <x> <y>     Move the mouse to virtual screen coordinates
 //          <tick> shot <file>      Save a screenshot of the next drawn frame (binary PPM)
 //          <tick> quit             Quit the game
@@ -39,8 +40,9 @@
 #define TESTHOOK_QUIT  4
 #define TESTHOOK_RECOMPILE 5
 #define TESTHOOK_TOUCH 6
+#define TESTHOOK_RCLICK 7
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick" };
 
 typedef struct
 {
@@ -62,6 +64,7 @@ static unsigned int testhook_held_until[TESTHOOK_MAX_HELD];
 static int testhook_num_held = 0;
 static unsigned char testhook_click_stage = 0;  // 1 = cursor moved, 2 = button down
 static int testhook_click_x, testhook_click_y;
+static Uint8 testhook_click_button = SDL_BUTTON_LEFT;
 
 //-----------------------------------------------------------------------------------------------
 unsigned char testhook_seed(unsigned int* seed)
@@ -111,9 +114,9 @@ static unsigned char testhook_parse_line(char* line, int line_number)
             return FALSE;
         }
     }
-    else if(strcmp(name, "click") == 0 || strcmp(name, "move") == 0)
+    else if(strcmp(name, "click") == 0 || strcmp(name, "rclick") == 0 || strcmp(name, "move") == 0)
     {
-        command->type = (name[0] == 'c') ? TESTHOOK_CLICK : TESTHOOK_MOVE;
+        command->type = (name[0] == 'c') ? TESTHOOK_CLICK : (name[0] == 'r') ? TESTHOOK_RCLICK : TESTHOOK_MOVE;
         if(sscanf(line+used, "%d %d", &command->x, &command->y) != 2)
         {
             log_message("ERROR:  Test script line %d needs x and y", line_number);
@@ -216,7 +219,7 @@ static void testhook_push_mouse(Uint32 type, int x, int y)
     }
     else
     {
-        event.button.button = SDL_BUTTON_LEFT;
+        event.button.button = testhook_click_button;
         event.button.state = (type == SDL_MOUSEBUTTONDOWN) ? SDL_PRESSED : SDL_RELEASED;
         event.button.x = x * screen_x / virtual_x;
         event.button.y = y * screen_y / virtual_y;
@@ -328,6 +331,8 @@ void testhook_update(unsigned int tick)
                 testhook_num_held++;
                 break;
             case TESTHOOK_CLICK:
+            case TESTHOOK_RCLICK:
+                testhook_click_button = (command->type == TESTHOOK_RCLICK) ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
                 testhook_click_x = command->x;
                 testhook_click_y = command->y;
                 testhook_push_mouse(SDL_MOUSEMOTION, command->x, command->y);
