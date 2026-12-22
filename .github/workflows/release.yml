@@ -12,6 +12,10 @@ on:
         default: '0.0.0'
 
 jobs:
+  test:
+    name: Build and test
+    uses: ./.github/workflows/ci.yml
+
   # ──────────────────────────────────────────────────────────────────────────
   # Debian + Linux AMD64
   # ──────────────────────────────────────────────────────────────────────────
@@ -19,15 +23,19 @@ jobs:
     name: Linux packages (amd64)
     runs-on: ubuntu-latest
     container: debian:bookworm
-    continue-on-error: true
+    needs: test
 
     steps:
       - name: Install git
         run: apt-get update && apt-get install -y git
 
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      # Only the data tools are needed; the Android SDL2 and gl4es forks are large.
+      - name: Check out tool submodules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 ssc sdp slc
 
       - name: Determine version
         id: ver
@@ -77,15 +85,19 @@ jobs:
     name: Linux packages (arm64)
     runs-on: ubuntu-22.04-arm
     container: debian:bookworm
-    continue-on-error: true
+    needs: test
 
     steps:
       - name: Install git
         run: apt-get update && apt-get install -y git
 
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      # Only the data tools are needed; the Android SDL2 and gl4es forks are large.
+      - name: Check out tool submodules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 ssc sdp slc
 
       - name: Mark workspace as safe for git
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -138,15 +150,19 @@ jobs:
     name: Linux tar.gz (i386)
     runs-on: ubuntu-latest
     container: debian:bookworm
-    continue-on-error: true
+    needs: test
 
     steps:
       - name: Install git
         run: apt-get update && apt-get install -y git
 
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      # Only the data tools are needed; the Android SDL2 and gl4es forks are large.
+      - name: Check out tool submodules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 ssc sdp slc
 
       - name: Determine version
         id: ver
@@ -186,12 +202,16 @@ jobs:
   windows-win64:
     name: Windows package (win64)
     runs-on: ubuntu-latest
-    continue-on-error: true
+    needs: test
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      # Only the data tools are needed; the Android SDL2 and gl4es forks are large.
+      - name: Check out tool submodules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 ssc sdp slc
 
       - name: Determine version
         id: ver
@@ -289,7 +309,7 @@ jobs:
   release:
     name: Create GitHub Release
     needs: [debian-amd64, debian-arm64, linux-i386, windows-win64]
-    if: always() && startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write

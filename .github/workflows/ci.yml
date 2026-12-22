@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    # master is tested by the nightly workflow, which calls this one.
+    branches-ignore:
+      - master
+  pull_request:
+  workflow_dispatch:
+  # Lets the nightly and release workflows run the tests before packaging.
+  workflow_call:
+
+jobs:
+  test:
+    name: Build and test (Linux)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the data tools are needed; the Android SDL2 and gl4es forks are large.
+      - name: Check out tool submodules
+        run: git submodule update --init --depth 1 ssc sdp slc
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            pkg-config \
+            libsdl2-dev \
+            libogg-dev \
+            libvorbis-dev \
+            libjpeg-dev \
+            libgl-dev \
+            libgl1-mesa-dri \
+            xvfb \
+            xauth \
+            imagemagick
+
+      - name: Build game and data
+        run: make -j"$(nproc)" all
+
+      - name: Script compiler and data tool tests
+        run: make test-tools
+
+      - name: Smoke tests
+        run: make test-smoke
+
+      - name: Build with sanitizers
+        run: make -j"$(nproc)" asan
+
+      - name: Smoke tests with sanitizers
+        env:
+          SOULFU_BINARY: ./soulfu-asan
+          # Mesa and SDL keep some allocations until exit; leaks aren't checked yet.
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1
+          SOULFU_TIMEOUT: 600
+        run: |
+          rm -rf tests/output-plain
+          mv tests/output tests/output-plain
+          make test-smoke
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-output
+          path: |
+            tests/output
+            tests/output-plain
+          if-no-files-found: ignore
