@@ -19,7 +19,7 @@ DATADEP = $(foreach ext,$(DATAEXT),$(wildcard $(DATADIR)/*.$(ext))) $(LANFILES) 
 data: $(DATAFILE)
 
 clean:
-	rm -rf $(TARGET) $(TARGET).exe $(DATAFILE) $(LANFILES) $(SCRIPTRUN) resource.res
+	rm -rf $(TARGET) $(TARGET).exe $(TARGET)-asan $(DATAFILE) $(LANFILES) $(SCRIPTRUN) resource.res tests/output
 
 # TBD: ssc should compile only things that changed since last build
 $(DATAFILE): $(DATADEP) | $(SDP)
@@ -28,14 +28,30 @@ $(DATAFILE): $(DATADEP) | $(SDP)
 $(DATADIR)/%.LAN: language/%.txt | $(SLC)
 	$(SLC) --to-lan $< -o $@
 
-$(SCRIPTRUN): $(SCRIPTSRC) | $(SSC)
+# ssc compiles all scripts in one run, so this is a grouped target (&:).  With a
+# plain rule, make -j would start one ssc per .RUN file and they would overwrite
+# each other's output, leaving corrupt scripts that crash the game.
+$(SCRIPTRUN) &: $(SCRIPTSRC) $(DATADIR)/DEFINE.TXT $(SSC)
 	$(SSC) -c -i $(DATADIR)
 
-$(SDP): | sdp
-	make -C sdp
+$(SDP): sdp/main.c
+	$(MAKE) -C sdp
 
-$(SLC): | slc
-	make -C slc
+$(SLC): slc/main.c
+	$(MAKE) -C slc
 
-$(SSC): | ssc
-	make -C ssc
+$(SSC): $(wildcard ssc/*.c ssc/*.h)
+	$(MAKE) -C ssc
+
+# Tests (see tests/README.md).  The smoke tests need xvfb-run.
+test: test-tools test-smoke
+.PHONY: test
+
+test-tools: $(DATAFILE)
+	tests/test_scripts.sh
+	tests/test_datatools.sh
+.PHONY: test-tools
+
+test-smoke: $(TARGET) $(DATAFILE)
+	tests/test_smoke.sh
+.PHONY: test-smoke

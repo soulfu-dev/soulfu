@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Runs the game once with a test script, in a scratch directory with its own HOME.
+#
+#     tests/run_game.sh <script.txt> <output dir>
+#
+# The output directory receives LOGFILE.TXT, any screenshots (converted to PNG
+# when ImageMagick or Python PIL is available) and the game's stderr.
+#
+# Environment:
+#   SOULFU_BINARY        game binary to run (default: ./soulfu)
+#   SOULFU_TEST_DISPLAY  "host" to use the current display instead of Xvfb
+#   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
+#
+# Exit code is the game's exit code (124 on timeout).
+
+set -u
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+script="$(realpath "$1")"
+out="$2"
+binary="$(realpath "${SOULFU_BINARY:-$REPO_ROOT/soulfu}")"
+
+rm -rf "$out"
+mkdir -p "$out/home/.soulfu"
+ln -s "$REPO_ROOT/datafile.sdf" "$out/datafile.sdf"
+
+# Test configuration: the default CONFIG.DAT with a fixed 1280x720 window
+# (screen size 6, not fullscreen) and player 1 on the keyboard, because there
+# is no joystick in CI.
+config="$out/home/.soulfu/CONFIG.DAT"
+cp "$REPO_ROOT/datadir/CONFIG.DAT" "$config"
+patch_byte() { printf "\\x$2" | dd of="$config" bs=1 seek="$1" conv=notrunc status=none; }
+patch_byte 68 06    # screen size
+patch_byte 72 00    # fullscreen off
+patch_byte 279 01   # player 1 device: keyboard
+
+run() {
+    (
+        cd "$out" || exit 1
+        HOME="$out/home" XDG_CONFIG_HOME="" \
+        SOULFU_INPUT="$script" SOULFU_SEED="${SOULFU_SEED:-1}" SOULFU_QUIT_AFTER="${SOULFU_QUIT_AFTER:-20000}" \
+        SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}" \
+        timeout "${SOULFU_TIMEOUT:-300}" "$@" "$binary" > stderr.txt 2>&1
+    )
+}
+
+if [ "${SOULFU_TEST_DISPLAY:-}" = "host" ]; then
+    run
+else
+    run xvfb-run -a -s "-screen 0 1280x720x24"
+fi
+status=$?
+
+# Convert screenshots so they can be viewed in a browser or CI artifacts.
+for ppm in "$out"/*.ppm; do
+    [ -e "$ppm" ] || break
+    png="${ppm%.ppm}.png"
+    if command -v magick > /dev/null; then
+        magick "$ppm" "$png" && rm "$ppm"
+    elif command -v convert > /dev/null; then
+        convert "$ppm" "$png" && rm "$ppm"
+    elif python3 -c 'import PIL' 2> /dev/null; then
+        python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$png" && rm "$ppm"
+    fi
+done
+rm -f "$out/datafile.sdf"
+exit $status

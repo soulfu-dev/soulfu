@@ -201,6 +201,9 @@ make
 </details>
 
 
+## Running the tests
+After building, run `make test`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
+
 ## What has been done till now?
 + Tools for handling **datafile.sdf** (the archive where all game data is stored) have been implemented. Maybe they are not of the highest quality, but they get work done. To be precise:
   + data packer/unpacker,
