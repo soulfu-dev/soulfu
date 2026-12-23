@@ -445,7 +445,9 @@ void script_memory_setup(void)
     smem_add(system_file_name, sizeof(system_file_name));
     smem_add(unused_file_name, sizeof(unused_file_name));
     smem_add(bad_string, 4);  // "Bad"
-    smem_add(no_link, sizeof(no_link));  // "NO LINK", for models without external bone frames
+#ifdef DEVTOOL
+    smem_add(no_link, sizeof(no_link));  // "NO LINK", for the modeler's models without external bone frames
+#endif
 }
 
 
