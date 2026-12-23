@@ -47,6 +47,7 @@ Scripts are run by the test hooks in `source/testhook.c`, which only act when th
 - `SOULFU_INPUT=<file>`: the script to replay
 - `SOULFU_SEED=<n>`: fixed game seed (`tests/run_game.sh` uses 1)
 - `SOULFU_QUIT_AFTER=<n>`: quit after n ticks as a safety net
+- `SOULFU_FIXED_STEP=1`: every drawn frame advances exactly one tick (and 1/60 s of camera time), however long it took, so runs with the same seed and script draw the same pictures
 
 `tests/run_game.sh` also sets `SOULFU_HOME`, which moves the game's `.soulfu` directory (config and saves) out of your home directory. Unlike `HOME`, it also works under Wine.
 
@@ -72,7 +73,13 @@ To find coordinates, add a `shot` and look at the picture: the virtual x is pixe
 
 `tests/run_game.sh` gives each run its own `HOME` with a test `CONFIG.DAT`: a 1280×720 window, with player 1 on the keyboard (WASD to move, U/I/J/K for actions, Escape for the menu).
 
-Character creation isn't controlled by `SOULFU_SEED` yet, so the starting character can differ between runs. Don't write scripts that depend on the character class.
+Character creation isn't controlled by `SOULFU_SEED` alone, because it depends on timing: the starting character can differ between runs unless `SOULFU_FIXED_STEP` is set too. Don't write smoke scripts that depend on the character class.
+
+## Comparing renderers
+
+`tests/compare_renderer.sh <reference> [<binary>]` plays every scene in `tests/visual/*.txt` with two builds and compares their screenshots pixel by pixel. It uses a fixed seed and `SOULFU_FIXED_STEP`, so both draw the same frames. The reference is a game binary or a git commit; a commit is built once into `build/renderer-ref/<commit>`. The second binary defaults to `build/release/soulfu`. `build/renderer-compare/` gets both pictures of each shot and a diff picture with the differing pixels in red. The script fails if more than `SOULFU_DIFF_LIMIT` percent (default 0.5) of a shot's pixels differ by more than 16 in some channel. It needs Python with Pillow and isn't part of `ctest`.
+
+It is for the move to the new renderer: run it against the last commit with the old one after each change, and add a scene to `tests/visual/` for anything the scenes don't show yet.
 
 ## Known gaps
 

@@ -1,0 +1,4 @@
+# The "Be nice!" window with its on-screen keyboard.
+1300 click 266 180         # Be Nice!
+1500 shot be-nice.ppm
+1510 quit

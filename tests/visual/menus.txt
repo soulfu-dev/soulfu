@@ -1,0 +1,6 @@
+# Main menu, then the settings window.
+1290 move 100 200          # a fixed place for the cursor
+1300 shot main-menu.ppm
+1310 click 266 150         # Settings
+1500 shot settings.ppm
+1510 quit

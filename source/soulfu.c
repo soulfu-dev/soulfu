@@ -36,6 +36,10 @@ float main_frame_time(void)
     Uint64 now = SDL_GetPerformanceCounter();
     float frames = 1.0f;
 
+    if(testhook_fixed_step())
+    {
+        return 1.0f;
+    }
     if(last != 0)
     {
         frames = (float) ((double) (now - last) * 60.0 / (double) SDL_GetPerformanceFrequency());

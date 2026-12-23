@@ -718,6 +718,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
 
 // Automated test hooks (testhook.c)
 unsigned char testhook_seed(unsigned int* seed);
+unsigned char testhook_fixed_step(void);
 unsigned char testhook_setup(void);
 void testhook_update(unsigned int tick);
 unsigned char testhook_key_held(unsigned short scancode);

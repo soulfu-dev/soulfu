@@ -9,6 +9,9 @@
 //      and does nothing when they are unset, so normal play is unaffected.
 //
 //      SOULFU_SEED=<n>         Use a fixed game seed instead of the current time.
+//      SOULFU_FIXED_STEP=1     Every drawn frame takes exactly one game tick (16 ms) and
+//                              1/60 s of camera time, however long it really took, so that
+//                              runs with the same seed and script draw the same pictures.
 //      SOULFU_QUIT_AFTER=<n>   Quit after n game ticks (16 ms each) as a safety net.
 //      SOULFU_INPUT=<file>     Replay a test script.  One command per line, '#' starts
 //                              a comment.  Each line starts with the tick at which it runs
@@ -76,6 +79,19 @@ unsigned char testhook_seed(unsigned int* seed)
     if(value == NULL || *value == 0) return FALSE;
     *seed = (unsigned int) strtoul(value, NULL, 0);
     return TRUE;
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char testhook_fixed_step(void)
+{
+    // <ZZ> Returns TRUE if SOULFU_FIXED_STEP is set (looked up once)...
+    static int fixed = -1;
+    if(fixed < 0)
+    {
+        char* value = getenv("SOULFU_FIXED_STEP");
+        fixed = (value != NULL && *value != 0 && *value != '0');
+    }
+    return (unsigned char) fixed;
 }
 
 //-----------------------------------------------------------------------------------------------

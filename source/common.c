@@ -95,6 +95,10 @@ void main_timer_end()
     // <ZZ> This function is for figuring out how slow things are...
     main_timer_end_time = SDL_GetTicks();
     timer_end_length = (main_timer_end_time-main_timer_start_time);
+    if(testhook_fixed_step())
+    {
+        timer_end_length = 16;   // One game tick per frame, for repeatable test runs
+    }
     main_timer_length += timer_end_length;
 
 
