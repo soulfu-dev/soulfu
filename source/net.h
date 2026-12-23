@@ -96,5 +96,6 @@ const char* net_peer_name(NET* net, int peer);  // "" for an empty slot
 int net_peer_ping(NET* net, int peer);          // Round trip in ms (to the host: from a client; to a client: from the host), -1 if unknown
 int net_peer_count(NET* net);                   // Joined peers, ourselves included
 const char* net_reason_text(int reason);
+int net_local_address(char* text, int size);    // This computer's address on its network ("192.168.1.5"); 0 and "" if it has none
 
 #endif

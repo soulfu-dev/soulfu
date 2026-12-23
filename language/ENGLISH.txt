@@ -594,3 +594,27 @@ MAX[3] = MAX
 
 # Drawn at the top of the screen while the game is paused
 PAUSED = -Paused-
+
+# The network menu.  The reasons from NETWORK_LOST on are in the order of source/net.h's NET_REASON_
+NEW_GAME[16] = New Game
+HOST_GAME[16] = Host Game
+JOIN_GAME[16] = Join Game
+LEAVE_GAME[32] = Leave
+STOP_HOSTING[16] = Stop Hosting
+NETWORK_NAME[32] = Your name:
+NETWORK_ADDRESS[32] = Address of the host:
+NETWORK_JOIN_AT[32] = Others on your network join at:
+NETWORK_JOINING[32] = Joining...
+NETWORK_WAITING[32] = Waiting for the host to start...
+NETWORK_NO_HOST = Couldn't host a network game
+NETWORK_NO_JOIN = Couldn't join
+NETWORK_OVER = Network game over
+NETWORK_LOST = connection lost
+NETWORK_LEFT = left
+NETWORK_HOST_QUIT = the host closed the game
+NETWORK_PROTOCOL = different game version
+NETWORK_DATA = different game data
+NETWORK_FULL = the game is full
+NETWORK_BAD_HELLO = not a SoulFu client
+NETWORK_UNREACHABLE = host not found
+NETWORK_KICKED = kicked

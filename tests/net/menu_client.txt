@@ -1,0 +1,19 @@
+# The client of tests/test_net_menu.sh. Its NETWORK.TXT has the address.
+750 click 258 134          # Network Game
+810 click 200 101          # the name: takes off the last letter, adds x
+830 key Backspace
+840 key X
+850 shot menu.ppm
+860 click 333 150          # Join Game
+870 await 2                # the host's 960, so its ticks are 90 ahead
+940 shot waiting.ppm
+1450 players
+1460 shot game.ppm
+1680 shot back.ppm         # the host went back to its menu
+1850 shot over.ppm         # and stopped hosting
+1950 click 333 150         # Join Game again
+1960 await 2
+2010 shot second.ppm
+2020 click 267 157         # Leave
+2110 shot left.ppm
+2120 quit

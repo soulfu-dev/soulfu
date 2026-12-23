@@ -103,7 +103,7 @@ foreach(script IN LISTS _smoke_scripts)
         set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
     endif()
 endforeach()
-foreach(name game join)
+foreach(name game join menu)
     add_test(NAME net.${name} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_net_${name}.sh")
     set_tests_properties(net.${name} PROPERTIES
         LABELS net

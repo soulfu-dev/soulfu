@@ -83,6 +83,54 @@ int NumberOfLocalPlayers()
   return i
 
 //-----------------------------------------------------------------------
+NewGame()
+  // Goes on to making characters.  For the network menu too...
+  float  xpos, xadd, screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+  GoPoof(POOF_ALL_OTHER_WINDOWS)
+  MAPGEN.Setup()
+  MAPGEN.SetCurrentRoom(0)
+  SystemSet(SYS_JOINGAME, 255, 255, 255)
+  if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WSPAWN.RUN")
+  Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLEAVE.RUN")
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+LoadGame()
+  float  xpos, xadd, screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+  GoPoof(POOF_ALL_OTHER_WINDOWS)
+  MAPGEN.Setup()
+  SystemSet(SYS_JOINGAME, 255, 255, 255)
+  if(SystemGet(SYS_LOAD, 1, 0))
+    SystemSet(SYS_LOAD, 1, 0, 0)
+    if(SystemGet(SYS_LOCALPLAYER, 0, 0) != 65535)
+      Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WLOAD.RUN")
+    if(SystemGet(SYS_LOCALPLAYER, 1, 0) != 65535)
+      Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WLOAD.RUN")
+    if(SystemGet(SYS_LOCALPLAYER, 2, 0) != 65535)
+      Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WLOAD.RUN")
+    if(SystemGet(SYS_LOCALPLAYER, 3, 0) != 65535)
+      Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WLOAD.RUN")
+  if(!SystemGet(SYS_LOAD, 1, 0))
+    GoPoof(POOF_ALL_OTHER_WINDOWS)
+  Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLOADER.RUN")
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
 Spawn()
   int self
 
@@ -150,20 +198,7 @@ Refresh()
     i = NumberOfLocalPlayers()
     if(i > 0)
       ButtonSound()
-      GoPoof(POOF_ALL_OTHER_WINDOWS)
-      MAPGEN.Setup()
-      MAPGEN.SetCurrentRoom(0)
-      SystemSet(SYS_JOINGAME, 255, 255, 255)
-      if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WSPAWN.RUN")
-      if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WSPAWN.RUN")
-      if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WSPAWN.RUN")
-      if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WSPAWN.RUN")
-      Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLEAVE.RUN")
-      GoPoof(POOF_SELF)
+      NewGame()
     else
       BuzzerSound()
       no_players = TRUE
@@ -173,23 +208,7 @@ Refresh()
     i = NumberOfLocalPlayers()
     if(i > 0)
       ButtonSound()
-      GoPoof(POOF_ALL_OTHER_WINDOWS)
-      MAPGEN.Setup()
-      SystemSet(SYS_JOINGAME, 255, 255, 255)
-      if(SystemGet(SYS_LOAD, 1, 0))
-        SystemSet(SYS_LOAD, 1, 0, 0)
-        if(SystemGet(SYS_LOCALPLAYER, 0, 0) != 65535)
-          Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WLOAD.RUN")
-        if(SystemGet(SYS_LOCALPLAYER, 1, 0) != 65535)
-          Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WLOAD.RUN")
-        if(SystemGet(SYS_LOCALPLAYER, 2, 0) != 65535)
-          Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WLOAD.RUN")
-        if(SystemGet(SYS_LOCALPLAYER, 3, 0) != 65535)
-          Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WLOAD.RUN")
-      if(!SystemGet(SYS_LOAD, 1, 0))
-        GoPoof(POOF_ALL_OTHER_WINDOWS)
-      Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLOADER.RUN")
-      GoPoof(POOF_SELF)
+      LoadGame()
     else
       BuzzerSound()
       no_players = TRUE
@@ -200,7 +219,7 @@ Refresh()
     if(i > 0)
       ButtonSound()
       GoPoof(POOF_ALL_OTHER_WINDOWS)
-      Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WNETMAP.RUN")
+      Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WNETGAME.RUN")
       GoPoof(POOF_SELF)
     else
       BuzzerSound()
@@ -256,11 +275,7 @@ Refresh()
 
 
   // Why we're not in a network game...
-  i = SystemGet(SYS_NETWORKNOTICE, 0, 0)
-  if(i)
-    y = StringLength(i) + 2
-    WindowBorder(FALSE, y*-0.5, -12.0, StringLength(i)+2, 1, BORDER_LOW_TITLE)
-    WindowString(WHITE, 1.0, 0.1, i)
+  WNETGAME.DrawNotice(-12.0)
 
 
   // Webpage address...

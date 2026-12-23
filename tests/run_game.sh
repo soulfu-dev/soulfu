@@ -14,6 +14,7 @@
 #   SOULFU_TEST_DISPLAY  "host" to use the current display instead of Xvfb
 #   SOULFU_SAVE          saved game to put in slot 1 (the game writes
 #                        its own to <output dir>/home/.soulfu/SAVE1.DAT)
+#   SOULFU_NETWORK_TXT   text of the NETWORK.TXT to start with (name=, address=)
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
 #
 # The script may also set up the run with header lines:
@@ -43,6 +44,9 @@ config="$out/home/.soulfu/CONFIG.DAT"
 cp "$REPO_ROOT/datadir/CONFIG.DAT" "$config"
 if [ -n "${SOULFU_SAVE:-}" ]; then
     cp "$SOULFU_SAVE" "$out/home/.soulfu/SAVE1.DAT"
+fi
+if [ -n "${SOULFU_NETWORK_TXT:-}" ]; then
+    printf '%s\n' "$SOULFU_NETWORK_TXT" > "$out/home/.soulfu/NETWORK.TXT"
 fi
 patch_byte() { printf "\\x$2" | dd of="$config" bs=1 seek="$1" conv=notrunc status=none; }
 patch_byte 68 06    # screen size

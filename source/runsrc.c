@@ -290,6 +290,8 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_WINDOWEVERYONE          232
 #define SYS_NETWORKSLOT             233
 #define SYS_NETWORKNOTICE           234
+#define SYS_NETWORKGAME             235
+#define SYS_NETWORKTEXT             236
 #define SYS_MODELCHECKHACK          255
 
 
@@ -445,7 +447,7 @@ void script_memory_setup(void)
     smem_add(main_window_data, sizeof(main_window_data));
     smem_add(run_string, sizeof(run_string));
     smem_add(message_buffer, sizeof(message_buffer));
-    smem_add(network_notice, sizeof(network_notice));
+    smem_add(network_text, sizeof(network_text));
     smem_add(system_file_name, sizeof(system_file_name));
     smem_add(unused_file_name, sizeof(unused_file_name));
     smem_add(bad_string, 4);  // "Bad"
@@ -2282,6 +2284,10 @@ log_message("INFO:   Starting game");
                                 player_device_button_unpressed[i][j] = FALSE;
                             }
                         }
+                        break;
+                    case SYS_NETWORKGAME:
+                        // Host, join or leave a network game...  j is which...
+                        network_menu(j);
                         break;
                     case SYS_LEAVEGAME:
 // !!!BAD!!!
@@ -4335,7 +4341,14 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         i = network_slot_state(j);
                         break;
                     case SYS_NETWORKNOTICE:
-                        i = (network_notice[0]) ? smem_addr(network_notice) : 0;
+                        i = network_get_notice(j);
+                        break;
+                    case SYS_NETWORKGAME:
+                        i = network_menu_state();
+                        break;
+                    case SYS_NETWORKTEXT:
+                        // j is which one...
+                        i = network_menu_text(j);
                         break;
                     case SYS_NUMNETWORKPLAYER:
                         i = num_remote;

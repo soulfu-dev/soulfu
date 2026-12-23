@@ -23,14 +23,16 @@
 //      network_update        - Handles what arrived; once per frame
 //      network_send_chat     - Sends a chat message to everyone in the game
 //      network_leave         - Leaves the host's game, when a script goes back to the menu
+//      network_menu          - Hosts, joins or leaves a game, for the menu
 //      network_slot_state    - What a player who joined or left needs, for the scripts
 //      network_save_names    - Adds the names of the players to a saved game
 //      network_load_names    - Reads them again
 //      network_player_number - Which player we are on the host (0 for player 1), or -1
 //      network_player_side   - Which way is right for a player on another computer
 //
-//      One player's game hosts, the others join it (see net.h). For now a game is only
-//      hosted or joined from the environment (SOULFU_NET_HOST, SOULFU_NET_JOIN).
+//      One player's game hosts, the others join it (see net.h), from the menu (WNETGAME.SRC)
+//      or the environment (SOULFU_NET_HOST, SOULFU_NET_JOIN).  The menu hosts on SOULFU_NET_PORT
+//      if that's set.
 //
 //      Players: the host plays as player 1 with its own devices. A client is the player
 //      with its peer number (peer 1 is player 2, and so on): the host gives that player
@@ -56,6 +58,7 @@
 
 #define NETWORK_INPUT_SIZE  (19 + WINSHARE_INPUT_SIZE)
 #define NETWORK_NOTICE_TICKS 20000               // How long the main menu shows a notice
+#define NETWORK_SETTINGS_FILE "NETWORK.TXT"      // Next to CONFIG.DAT
 #define NETWORK_NAMES_MAGIC "NETN"
 #define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
@@ -63,7 +66,9 @@
 unsigned char network_on = FALSE;               // TRUE when networking can be used at all (menus check it)
 unsigned short num_remote = 0;                  // Players in the network game besides us
 static NET* network_game = NULL;                // The game we host or joined, if any
-char network_notice[NETWORK_NOTICE_SIZE];
+unsigned char network_text[NETWORK_NUM_TEXT][NETWORK_TEXT_SIZE];
+static int network_notice = NETWORK_NOTICE_NONE;
+static int network_notice_reason = 0;
 static Uint32 network_notice_time;
 static unsigned char network_welcomed = FALSE;  // Client: the host let us in
 static char network_slot_name[NET_MAX_PEERS][NET_NAME_SIZE];    // Who has, or last had, each slot
@@ -220,11 +225,23 @@ void network_load_names(FILE* file)
     }
 }
 
-static void network_set_notice(const char* what, int reason)
+static void network_set_notice(int what, int reason)
 {
-    // <ZZ> Tells the player at the main menu...
-    snprintf(network_notice, sizeof(network_notice), "%s: %s", what, net_reason_text(reason));
+    // <ZZ> Tells the player, in the menus and among the messages...
+    const char* title = (what == NETWORK_NOTICE_NO_HOST) ? "Couldn't host a network game" :
+                        (what == NETWORK_NOTICE_NO_JOIN) ? "Couldn't join" : "Network game over";
+    char text[MAX_MESSAGE_SIZE];
+    network_notice = what;
+    network_notice_reason = reason;
     network_notice_time = SDL_GetTicks();
+    if(what == NETWORK_NOTICE_NO_HOST) snprintf(text, sizeof(text), "%s", title);
+    else snprintf(text, sizeof(text), "%s: %s", title, net_reason_text(reason));
+    message_add(text, "NETWORK", FALSE);
+}
+
+int network_get_notice(int which)
+{
+    return (which == 0) ? network_notice : network_notice_reason;
 }
 
 static void network_remote_joined(int slot)
@@ -412,6 +429,112 @@ void network_player_side(int player, float* side_xy)
 }
 
 //-----------------------------------------------------------------------------------------------
+// The menus (WNETGAME.SRC)
+//-----------------------------------------------------------------------------------------------
+#define TEXT_NAME       0       // The scripts change these two themselves
+#define TEXT_ADDRESS    1
+#define TEXT_OWN        2
+#define TEXT_PLAYER     3       // And the other three
+#define NETWORK_NAME_LENGTH 15  // As much as the menu has room for
+
+static void network_load_settings(void)
+{
+    // <ZZ> Reads the name and the address used last time (CONFIG.DAT has no room for them)...
+    char line[256];
+    char* path = get_path_from_home(NETWORK_SETTINGS_FILE);
+    FILE* file = path ? fopen(path, "r") : NULL;
+    if(!file) return;
+    while(fgets(line, sizeof(line), file))
+    {
+        line[strcspn(line, "\r\n")] = 0;
+        if(strncmp(line, "name=", 5) == 0) snprintf((char*) network_text[TEXT_NAME], NETWORK_NAME_LENGTH+1, "%s", line+5);
+        if(strncmp(line, "address=", 8) == 0) snprintf((char*) network_text[TEXT_ADDRESS], NETWORK_TEXT_SIZE, "%s", line+8);
+    }
+    fclose(file);
+}
+
+static void network_save_settings(void)
+{
+    char* path = get_path_from_home(NETWORK_SETTINGS_FILE);
+    FILE* file = path ? fopen(path, "w") : NULL;
+    if(!file)
+    {
+        log_message("INFO:   Couldn't write %s", NETWORK_SETTINGS_FILE);
+        return;
+    }
+    fprintf(file, "name=%s\naddress=%s\n", (char*) network_text[TEXT_NAME], (char*) network_text[TEXT_ADDRESS]);
+    fclose(file);
+}
+
+static unsigned short network_port(const char* text)
+{
+    // <ZZ> The port to host on, the default one if there's no good one in text...
+    unsigned long port = text ? strtoul(text, NULL, 10) : 0;
+    return (unsigned short) ((port > 0 && port <= 65535) ? port : NET_DEFAULT_PORT);
+}
+
+static void network_start(const char* address, unsigned short port, const char* name)
+{
+    // <ZZ> Joins the game at address, or hosts one if that's NULL...
+    static unsigned char closes_at_exit = FALSE;
+    network_notice = NETWORK_NOTICE_NONE;
+    network_welcomed = FALSE;
+    memset(network_slot_name, 0, sizeof(network_slot_name));
+    if(address)
+    {
+        network_game = net_join(address, name, sdf_hash);
+        if(!network_game) network_set_notice(NETWORK_NOTICE_NO_JOIN, NET_REASON_UNREACHABLE);
+    }
+    else
+    {
+        network_game = net_host(port, name, sdf_hash);
+        net_set_picker(network_game, network_pick_slot);
+        if(network_game) net_local_address((char*) network_text[TEXT_OWN], NETWORK_TEXT_SIZE);
+        else network_set_notice(NETWORK_NOTICE_NO_HOST, 0);
+    }
+    if(network_game && !closes_at_exit)
+    {
+        closes_at_exit = TRUE;
+        atexit(network_close);
+    }
+}
+
+void network_menu(int what)
+{
+    // <ZZ> A menu's button...
+    if(network_game)
+    {
+        log_message("INFO:   Leaving the network game");
+        if(!net_is_host(network_game)) mirror_client_leave(FALSE);
+        network_close();
+    }
+    network_notice = NETWORK_NOTICE_NONE;
+    if(what == NETWORK_GAME_HOST || what == NETWORK_GAME_JOIN)
+    {
+        network_save_settings();
+        network_start((what == NETWORK_GAME_JOIN) ? (char*) network_text[TEXT_ADDRESS] : NULL, network_port(getenv("SOULFU_NET_PORT")), (char*) network_text[TEXT_NAME]);
+    }
+}
+
+int network_menu_state(void)
+{
+    if(!network_game) return NETWORK_GAME_NONE;
+    if(net_is_host(network_game)) return NETWORK_GAME_HOSTING;
+    return net_is_connected(network_game) ? NETWORK_GAME_JOINED : NETWORK_GAME_JOINING;
+}
+
+int network_menu_text(int number)
+{
+    if(number < 0 || number >= NETWORK_NUM_TEXT) return 0;
+    if(number >= TEXT_PLAYER)
+    {
+        if(!net_peer_active(network_game, number-TEXT_PLAYER)) return 0;
+        snprintf((char*) network_text[number], NETWORK_TEXT_SIZE, "%s", net_peer_name(network_game, number-TEXT_PLAYER));
+    }
+    return smem_addr(network_text[number]);
+}
+
+//-----------------------------------------------------------------------------------------------
 void network_setup(void)
 {
     // <ZZ> Hosts a game if SOULFU_NET_HOST is set (to a port, or empty for the default one),
@@ -420,37 +543,16 @@ void network_setup(void)
     const char* host = getenv("SOULFU_NET_HOST");
     const char* join = getenv("SOULFU_NET_JOIN");
     const char* name = getenv("SOULFU_NET_NAME");
-    unsigned long port = NET_DEFAULT_PORT;
 
-    if(!name || !*name) name = "Player";
+    network_load_settings();
+    if(name && *name) snprintf((char*) network_text[TEXT_NAME], NETWORK_NAME_LENGTH+1, "%s", name);
     if(host)
     {
-        if(*host)
-        {
-            port = strtoul(host, NULL, 10);
-            if(port > 65535) port = NET_DEFAULT_PORT;
-        }
-        network_game = net_host((unsigned short) port, name, sdf_hash);
-        net_set_picker(network_game, network_pick_slot);
+        network_start(NULL, network_port(host), (name && *name) ? name : "Player");
     }
     else if(join && *join)
     {
-        network_game = net_join(join, name, sdf_hash);
-    }
-    else
-    {
-        return;
-    }
-    if(network_game)
-    {
-        atexit(network_close);
-    }
-    else
-    {
-        if(host) strcpy(network_notice, "Couldn't host a network game (see LOGFILE.TXT)");
-        else strcpy(network_notice, "Couldn't join: bad address");
-        network_notice_time = SDL_GetTicks();
-        message_add(network_notice, "NETWORK", FALSE);
+        network_start(join, 0, (name && *name) ? name : "Player");
     }
 }
 
@@ -494,7 +596,7 @@ void network_update(void)
     NET_EVENT event;
     char text[MAX_MESSAGE_SIZE];
 
-    if(network_notice[0] && SDL_GetTicks() - network_notice_time > NETWORK_NOTICE_TICKS) network_notice[0] = 0;
+    if(network_notice && SDL_GetTicks() - network_notice_time > NETWORK_NOTICE_TICKS) network_notice = NETWORK_NOTICE_NONE;
     if(!network_game) return;
     while(net_service(network_game, &event))
     {
@@ -521,8 +623,7 @@ void network_update(void)
                 message_add(text, "NETWORK", FALSE);
                 break;
             case NET_EVENT_DISCONNECTED:
-                network_set_notice(network_welcomed ? "Network game over" : "Couldn't join", event.reason);
-                message_add(network_notice, "NETWORK", FALSE);
+                network_set_notice(network_welcomed ? NETWORK_NOTICE_OVER : NETWORK_NOTICE_NO_JOIN, event.reason);
                 break;
             case NET_EVENT_MESSAGE:
                 if(event.message_type == NETWORK_MSG_CHAT && event.channel == NET_RELIABLE)

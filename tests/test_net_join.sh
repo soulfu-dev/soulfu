@@ -25,29 +25,6 @@ start_host() {      # script, output dir
     SOULFU_NET_HOST=$port SOULFU_NET_NAME=Hosty "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/$1" "$2" &
     host_pid=$!
 }
-# Late frames run commands a few ticks late, so these count commands, not ticks.
-wait_await() {      # output dir, n: until the host has reached its nth "await"
-    local _
-    for _ in $(seq 240); do
-        [ "$(grep -cs "tick [0-9]*: await" "$1/LOGFILE.TXT")" -ge "$2" ] 2> /dev/null && return
-        kill -0 "$host_pid" 2> /dev/null || return
-        sleep 0.5
-    done
-}
-run_client() {      # script, output dir
-    SOULFU_NET_JOIN=127.0.0.1:$port SOULFU_NET_NAME=Clienty "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/$1" "$2"
-}
-# Which players had a character at the nth "players" command: "1 2"
-players() {         # output dir, n
-    awk -v want="$2" '/tick [0-9]+: / { on = /: players/; n += on }
-        on && n == want && /Player [0-9] at / { printf "%s%s", sep, $3; sep = " " }' "$1/LOGFILE.TXT" 2> /dev/null
-}
-expect_players() {  # who, output dir, n, wanted, what for
-    local got
-    got=$(players "$2" "$3")
-    if [ "$got" = "$4" ]; then pass "$5 ($1 has players $got)"; else fail "$5 ($1 has players '$got', want '$4')"; fi
-}
-
 echo "Network game on 127.0.0.1:$port"
 start_host join_host.txt "$out-host"
 wait_await "$out-host" 1

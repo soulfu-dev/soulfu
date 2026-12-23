@@ -402,3 +402,27 @@ DAMAGE_ICE = GLACE
 DAMAGE_VOLT = FOUDRE
 DAMAGE_WOUND = BLESSURE
 PAUSED = -Pause-
+
+# The network menu.  The reasons from NETWORK_LOST on are in the order of source/net.h's NET_REASON_
+NEW_GAME = Nouvelle partie
+HOST_GAME = Héberger
+JOIN_GAME = Rejoindre
+LEAVE_GAME = Quitter
+STOP_HOSTING = Ne plus héberger
+NETWORK_NAME = Votre nom :
+NETWORK_ADDRESS = Adresse de l'hôte :
+NETWORK_JOIN_AT = Sur votre réseau, rejoindre à :
+NETWORK_JOINING = Connexion...
+NETWORK_WAITING = En attente de l'hôte...
+NETWORK_NO_HOST = Impossible d'héberger la partie
+NETWORK_NO_JOIN = Connexion impossible
+NETWORK_OVER = Partie en réseau terminée
+NETWORK_LOST = connexion perdue
+NETWORK_LEFT = parti
+NETWORK_HOST_QUIT = l'hôte a fermé la partie
+NETWORK_PROTOCOL = version du jeu différente
+NETWORK_DATA = données du jeu différentes
+NETWORK_FULL = la partie est complète
+NETWORK_BAD_HELLO = pas un client SoulFu
+NETWORK_UNREACHABLE = hôte introuvable
+NETWORK_KICKED = exclu

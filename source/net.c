@@ -150,6 +150,33 @@ const char* net_reason_text(int reason)
 }
 
 
+int net_local_address(char* text, int size)
+{
+    // <ZZ> Asks the system which of our addresses it would use to reach the internet.  Connecting
+    //      a UDP socket sends nothing, so it doesn't matter that nobody's at 192.0.2.1 (an
+    //      address reserved for documentation)...
+    ENetAddress address;
+    ENetSocket socket;
+    int found = 0;
+    text[0] = 0;
+    if(enet_initialize() != 0) return 0;
+    socket = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+    if(socket != ENET_SOCKET_NULL)
+    {
+        if(enet_address_set_host_ip(&address, "192.0.2.1") == 0)
+        {
+            address.port = NET_DEFAULT_PORT;
+            found = (enet_socket_connect(socket, &address) == 0 && enet_socket_get_address(socket, &address) == 0 &&
+                     address.host != ENET_HOST_ANY && enet_address_get_host_ip(&address, text, (size_t) size) == 0);
+        }
+        enet_socket_destroy(socket);
+    }
+    enet_deinitialize();
+    if(!found) text[0] = 0;
+    return found;
+}
+
+
 //-----------------------------------------------------------------------------------------------
 // Starting and stopping
 //-----------------------------------------------------------------------------------------------

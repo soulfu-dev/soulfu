@@ -757,7 +757,7 @@ void mirror_client_leave_lobby(void)
     log_message("INFO:   No longer showing the host's windows");
     mirror_in_lobby = FALSE;
     client_close_windows();
-    client_open_window("WMAIN", virtual_x / 2, virtual_y / 2);
+    client_open_window("WNETGAME", virtual_x / 2, virtual_y / 2);
 }
 
 static void client_enter(void)
@@ -799,7 +799,7 @@ void mirror_client_leave(unsigned char open_menu)
     if(open_menu)
     {
         client_close_windows();
-        client_open_window("WMAIN", virtual_x / 2, virtual_y / 2);
+        client_open_window("WNETGAME", virtual_x / 2, virtual_y / 2);
     }
 }
 
