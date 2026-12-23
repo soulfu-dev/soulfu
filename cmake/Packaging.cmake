@@ -26,6 +26,8 @@ endif()
 install(TARGETS soulfu RUNTIME DESTINATION "${_bindir}")
 install(FILES "${SOULFU_DATAFILE}" DESTINATION "${_datadir}")
 install(FILES "${_root}/Manual.htm" "${_root}/soulfu.jpg" DESTINATION "${_docdir}")
+# ENet is built into the game; its MIT licence asks for its notice to come along.
+install(FILES "${_root}/thirdparty/enet/LICENSE" DESTINATION "${_docdir}" RENAME enet-license.txt)
 
 if(WIN32)
     install(FILES "${_root}/Chest.ico" "${_root}/packaging/license.txt" DESTINATION .)

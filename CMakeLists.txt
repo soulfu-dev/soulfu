@@ -86,7 +86,8 @@ include("${PROJECT_SOURCE_DIR}/source/sources.cmake")
 add_executable(soulfu ${SOULFU_GAME_SOURCES})
 target_include_directories(soulfu PRIVATE "${PROJECT_SOURCE_DIR}/source")
 add_subdirectory(script)
-target_link_libraries(soulfu PRIVATE soulfu_script soulfu_deps)
+add_subdirectory(thirdparty/enet)
+target_link_libraries(soulfu PRIVATE soulfu_script soulfu_enet soulfu_deps)
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     # The code reads binary data through pointer casts everywhere and relies on

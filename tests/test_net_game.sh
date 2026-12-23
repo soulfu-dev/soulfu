@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Two copies of the game on one machine, one hosting a network game on a
+# loopback port and one joining it (source/network.c). Each says something in
+# chat, then the client quits, then the host.
+#
+#     tests/test_net_game.sh
+#
+# Passes when both exit normally without ERROR lines in their logs, the client
+# joined as player 2, each one got the other's chat message, and the host saw
+# the client leave. Logs go to <build dir>/test-output/net-host and net-client.
+
+. "$(dirname "$0")/lib.sh"
+
+require_file "$GAME"
+require_file "$DATAFILE"
+if [ "${SOULFU_TEST_DISPLAY:-}" != "host" ] && ! command -v xvfb-run > /dev/null; then
+    echo "xvfb-run is needed (package xvfb), or set SOULFU_TEST_DISPLAY=host." >&2
+    exit 2
+fi
+
+# A port that's unlikely to be in use; both copies use the loopback address.
+port=$((20000 + RANDOM % 20000))
+host_out="$TEST_OUTPUT/net-host"
+client_out="$TEST_OUTPUT/net-client"
+
+echo "Network game on 127.0.0.1:$port"
+SOULFU_NET_HOST=$port SOULFU_NET_NAME=Hosty \
+    "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/host.txt" "$host_out" &
+host_pid=$!
+# Let the host get to its main loop first; the client keeps trying for 8 s anyway.
+sleep 3
+SOULFU_NET_JOIN=127.0.0.1:$port SOULFU_NET_NAME=Clienty \
+    "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/client.txt" "$client_out"
+client_status=$?
+wait $host_pid
+host_status=$?
+
+check_run() {
+    local who="$1" status="$2" out="$3"
+    if [ "$status" -eq 0 ]; then
+        pass "$who exited normally"
+    else
+        fail "$who exited with status $status"
+        tail -5 "$out/stderr.txt" 2> /dev/null | sed 's/^/        /'
+    fi
+    if [ ! -f "$out/LOGFILE.TXT" ]; then
+        fail "$who wrote no LOGFILE.TXT"
+        return
+    fi
+    if grep -q "ERROR" "$out/LOGFILE.TXT"; then
+        fail "$who's log has errors:"
+        grep "ERROR" "$out/LOGFILE.TXT" | head -10 | sed 's/^/        /'
+    else
+        pass "no errors in $who's log"
+    fi
+    if grep -q "runtime error\|AddressSanitizer\|LeakSanitizer" "$out/stderr.txt" 2> /dev/null; then
+        fail "sanitizer reports in $who's stderr.txt:"
+        grep -m5 "runtime error\|SUMMARY" "$out/stderr.txt" | sed 's/^/        /'
+    fi
+}
+
+expect_log() {
+    local who="$1" out="$2" text="$3"
+    if grep -qF -- "$text" "$out/LOGFILE.TXT" 2> /dev/null; then
+        pass "$who's log: \"$text\""
+    else
+        fail "$who's log lacks \"$text\""
+    fi
+}
+
+check_run host "$host_status" "$host_out"
+check_run client "$client_status" "$client_out"
+expect_log host "$host_out" "Hosting a network game on UDP port $port as Hosty"
+expect_log client "$client_out" "Joined the network game as player 2"
+expect_log host "$host_out" "Clienty joined as player 2"
+expect_log host "$host_out" "Chat from Clienty: Hello from the client"
+expect_log client "$client_out" "Chat from Hosty: Hello from the host"
+expect_log host "$host_out" "Clienty (player 2) left: left"
+
+finish

@@ -551,13 +551,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
     input_read();
     fill_music();
     fill_sound_buffer();
-    // !!!BAD!!!
-    // !!!BAD!!!
-    // !!!BAD!!!
-    //        network_listen();
-    // !!!BAD!!!
-    // !!!BAD!!!
-    // !!!BAD!!!
+    network_update();
 
 
     // Handle camera controls...
@@ -690,15 +684,6 @@ int main(int argc, char *argv[])
     log_message("ERROR:  sdf_load() failed");
     exit(1);
   }
-
-
-  // !!!BAD!!!
-  // !!!BAD!!!
-  // !!!BAD!!!
-  //    network_setup();
-  // !!!BAD!!!
-  // !!!BAD!!!
-  // !!!BAD!!!
   display_kanji_setup();
   data = sdf_find_filetype("VERSION", SDF_FILE_IS_DAT);
   if(data)
@@ -916,6 +901,10 @@ int main(int argc, char *argv[])
   // !!!BAD!!!
   // !!!BAD!!!
 
+
+
+  // Host or join a network game, if the environment says so...
+  network_setup();
 
 
   // Do the main loop...

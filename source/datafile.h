@@ -17,6 +17,7 @@
   #define SDF_FILE_IS_RDY   14  // Lower 4 bits...  File is a 3D model file, ready for use
 extern int sdf_extra_files;
 extern int sdf_can_save;
+extern unsigned int sdf_hash;  // FNV-1a of datafile.sdf as loaded; network games check it
 #define TEXT_SIZE 131072
 extern int sdf_dev_size[16];
 float sdf_read_float(unsigned char* location);

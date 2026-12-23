@@ -7,6 +7,7 @@ cmake --preset release && cmake --build --preset release
 ctest --preset release            # everything
 ctest --preset release -L tools   # only the tool tests
 ctest --preset release -L smoke   # only the smoke tests
+ctest --preset release -L net     # only the network tests
 ```
 
 | Test | What it checks |
@@ -14,6 +15,8 @@ ctest --preset release -L smoke   # only the smoke tests
 | `tools.scripts` | `tests/test_scripts.sh`: every `datadir/*.SRC` compiles and links (no missing functions or files; the scripts are compiled in a copy of `datadir` with the converted language files, as in the build), compiling twice gives identical output, and the `.RUN` files match `tests/golden/scripts.sha256`. |
 | `tools.data` | `tests/test_datatools.sh`: data file names fit 8.3, the build's staging directory holds every `datadir` file unchanged, `datafile.sdf` holds exactly the staged files and repacking them gives an identical archive, the staged `DEFINE.TXT` has the `LANG_` phrase numbers added, every language file converts with `slc` to the staged `.LAN`, and small cases check slc's fallback to English, font mapping and errors. |
 | `tools.scriptmem` | `tests/test_scriptmem.c`: the script memory map gives 64 KB aligned 32-bit addresses, turns addresses into pointers and back (block ends included), logs small numbers, negative numbers and unknown pointers, and forgets removed blocks. |
+| `net.transport` | `tests/test_net.c`: the network transport (`source/net.c`) with a host and clients in one process over 127.0.0.1: joining and peer numbers, names, 500 reliable messages in order, a 64 KB message, unreliable messages (never out of order) and one bigger than a UDP packet, what can't be sent, a full game, leaving, a kick, refused joins (other datafile, other protocol, wrong connect data, garbled or missing hello), bad addresses, the host quitting, and the 8 s timeout when nobody answers. Cross builds run it under the emulator too. |
+| `net.game` | `tests/test_net_game.sh`: two copies of the game, one hosting on a loopback port (`SOULFU_NET_HOST`) and one joining it (`SOULFU_NET_JOIN`); each sends a chat message with the `say` test command (`tests/net/*.txt`), and the test checks both got the other's, the client joined as player 2 and the host saw it leave. Needs `xvfb-run` like the smoke tests. |
 | `smoke.recompile` | DEVTOOL builds only (`dev`, `asan`): recompiles and relinks every script inside the game, as the in-game script editor does, and checks that every RUN file comes out exactly as ssc built it. Scripts with a `#requires devtool` line are only added for DEVTOOL builds. |
 | `smoke.touch` | Plays with the touch controls (`source/touch.c`): forces the touch joystick on, taps through the menus, walks with the stick, presses a button and drags the camera. |
 | `smoke.<script>` | `tests/test_smoke.sh`: runs the game under Xvfb with `tests/smoke/<script>.txt`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |

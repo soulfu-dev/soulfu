@@ -69,6 +69,9 @@ add_library(soulfu SHARED ${SOULFU_GAME_SOURCES})
 # The shared script compiler (script/), also used by ssc.
 add_subdirectory(${SOULFU_ROOT}/script ${CMAKE_CURRENT_BINARY_DIR}/soulfu-script)
 
+# ENet, the UDP library under the network transport (source/net.c).
+add_subdirectory(${SOULFU_ROOT}/thirdparty/enet ${CMAKE_CURRENT_BINARY_DIR}/enet)
+
 # Include header paths for all native dependencies
 target_include_directories(soulfu PRIVATE 
     ${SOULFU_ROOT}/source
@@ -89,6 +92,7 @@ find_library(gles-lib GLESv3)    # The renderer (source/gfx.c) uses OpenGL ES 3.
 # Link everything into libsoulfu.so
 target_link_libraries(soulfu PRIVATE
     soulfu_script
+    soulfu_enet
     SDL2::SDL2
     ogg
     vorbis

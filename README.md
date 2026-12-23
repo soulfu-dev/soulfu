@@ -153,6 +153,10 @@ cmake --build --preset release
 
 On a touch screen (Android, or a touch screen laptop or tablet) the screen also works as a game pad: it is listed as one more joystick in the Controls window, so pick it there like any game pad (with no game pad connected it is Joystk 1, which player 1 uses by default). In the game, a stick on the lower left moves and five buttons on the lower right act as joystick buttons 1-5 (by default left hand, right hand, special 1, special 2 and items). A tap on a window clicks it, a drag over the world turns the camera and a pinch zooms. `SOULFU_TOUCH=1` turns the touch joystick on from the start where SDL doesn't report a touch screen.
 
+## Network play (work in progress)
+
+Network co-op is being rebuilt: one player's game hosts and is the authority, the others join it as clients (up to four players). So far only the transport works, with chat over it; there is no menu for it yet and the joined players don't play together. To try it, start one copy with `SOULFU_NET_HOST=` (or `SOULFU_NET_HOST=<port>`; the default is UDP 17859) and another with `SOULFU_NET_JOIN=<address>[:<port>]`, each with a `SOULFU_NET_NAME`. Both need the same `datafile.sdf`. Joins, departures and chat show in the message window.
+
 ## Running the tests
 After building, run `ctest --preset release`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
 
@@ -176,6 +180,7 @@ Every push and pull request is built and tested by [GitHub Actions](.github/work
 + 64 bit platform support by xmeadow.
 + Each source file is compiled on its own instead of all of them being included into soulfu.c. Each `source/<name>.c` shares what other files need through `source/<name>.h`, and `soulfu.h` includes them all; a new source file goes into `source/sources.cmake`.
 + The game draws with OpenGL 3.3 core (OpenGL ES 3.0 on Android, without gl4es) through `source/gfx.c`: vertex buffers and shaders instead of immediate mode and the fixed-function pipeline. The display macros call it, so the drawing code is unchanged; `tests/compare_renderer.sh` checks it against the old renderer.
++ A new network transport (`source/net.c`) on [ENet](https://github.com/lsalzman/enet) (in `thirdparty/enet`): a host and up to three clients over UDP, with a join handshake that checks the protocol version and `datafile.sdf`, reliable and unreliable messages, and timeouts. It replaces Aaron's unfinished peer-to-peer code; see Network play above.
 + Scripts see memory at 32-bit addresses (source/scriptmem.c), so values that hold memory - files, objects, strings - fit a script integer on 64-bit machines too, instead of the earlier workarounds that kept pointers on the side.
 + As noted above, AI has been improved significantly. Your helpers can now fight a bit better against bumpy enemies (like rats or slimes). Apprentices can cast spells in an intelligent manner. Some TALK commands are implemented, e.g. hold your ground, charge, follow, go to the nearest door. The work is in progress, so expect even more changes.
 + Background music has been enabled. It was already there, composed by Aaron.
@@ -193,7 +198,7 @@ I do not promise anything as the project is done in my free time. I have some id
 + a standalone room editor *(in progress by xmeadow)*,
 + conversion of 3D models along with skeletal animation data *(in progress by xmeadow)*,
 + proper translation - a native speaker's review of the French, German, Italian and Spanish texts,
-+ network game - Aaron wrote a bunch of code for this feature, so I guess it could be made usable with relatively little effort,
++ network game - the transport is done (see Network play); next are remote players' input, state snapshots from the host, the menus and joining over the internet,
 + port to platforms other than PC *(xmeadow confirms that build is possible for RG351 handheld console)*,
 + a new spell Drain - Aaron left some notes and an image (=ODRAIN.PCX), so maybe it could be finished,
 + new areas - judging from music files Aaron left, he had in mind designing Airship, Desert, Forest and Mountain areas,

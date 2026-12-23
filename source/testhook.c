@@ -29,6 +29,8 @@
 //                                  coordinates (see touch.c)
 //          <tick> recompile        Recompile all scripts in the game and check that nothing
 //                                  changed (DEVTOOL builds only)
+//          <tick> say <text>       Send a chat message, as the chat bar does (network.c);
+//                                  the speaker is SOULFU_NET_NAME
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
@@ -46,8 +48,9 @@
 #define TESTHOOK_RECOMPILE 5
 #define TESTHOOK_TOUCH 6
 #define TESTHOOK_RCLICK 7
+#define TESTHOOK_SAY   8
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say" };
 
 typedef struct
 {
@@ -164,6 +167,20 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     else if(strcmp(name, "recompile") == 0)
     {
         command->type = TESTHOOK_RECOMPILE;
+    }
+    else if(strcmp(name, "say") == 0)
+    {
+        char* end;
+        command->type = TESTHOOK_SAY;
+        while(line[used] == ' ' || line[used] == '\t') used++;
+        snprintf(command->arg, sizeof(command->arg), "%s", line+used);
+        end = command->arg + strlen(command->arg);
+        while(end > command->arg && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' ')) *--end = 0;
+        if(command->arg[0] == 0)
+        {
+            log_message("ERROR:  Test script line %d needs a message", line_number);
+            return FALSE;
+        }
     }
     else if(strcmp(name, "touch") == 0)
     {
@@ -375,6 +392,12 @@ void testhook_update(unsigned int tick)
                 break;
             case TESTHOOK_TOUCH:
                 testhook_push_touch(command->touch_type, command->finger, command->x, command->y);
+                break;
+            case TESTHOOK_SAY:
+                {
+                    char* speaker = getenv("SOULFU_NET_NAME");
+                    network_send_chat(0, (unsigned char*) ((speaker && *speaker) ? speaker : "Player"), (unsigned char*) command->arg);
+                }
                 break;
             case TESTHOOK_RECOMPILE:
                 #ifdef DEVTOOL

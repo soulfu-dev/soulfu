@@ -383,6 +383,23 @@ FILE* sdf_open_datafile(const char* installed_path)
   return file;
 }
 
+unsigned int sdf_hash = 0;
+
+static unsigned int sdf_hash_file(FILE* file)
+{
+  // <ZZ> Returns an FNV-1a hash of the whole file, as it is on disk.  Network games use
+  //      it to make sure everyone plays with the same data...
+  static unsigned char buffer[65536];  // Static: off the stack (Android threads have small ones)
+  unsigned int hash = 2166136261u;
+  size_t length, i;
+  fseek(file, 0, SEEK_SET);
+  while((length = fread(buffer, 1, sizeof(buffer), file)) > 0)
+  {
+    for(i = 0; i < length; i++) hash = (hash ^ buffer[i]) * 16777619u;
+  }
+  return hash;
+}
+
 signed char sdf_load(const char *datafile)
 {
   // <ZZ> This function tries to load datafile.sdf by checking its size, checking the header,
@@ -541,6 +558,8 @@ signed char sdf_load(const char *datafile)
 
                 // Everything worked okay
                 sdf_can_save = TRUE;
+                sdf_hash = sdf_hash_file(openfile);
+                log_message("INFO:   Datafile hash is %08x", sdf_hash);
                 fclose(openfile);
 
 

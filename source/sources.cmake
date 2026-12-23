@@ -20,6 +20,7 @@ set(SOULFU_GAME_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/logfile.c"
     "${CMAKE_CURRENT_LIST_DIR}/map.c"
     "${CMAKE_CURRENT_LIST_DIR}/message.c"
+    "${CMAKE_CURRENT_LIST_DIR}/net.c"
     "${CMAKE_CURRENT_LIST_DIR}/network.c"
     "${CMAKE_CURRENT_LIST_DIR}/object.c"
     "${CMAKE_CURRENT_LIST_DIR}/page.c"

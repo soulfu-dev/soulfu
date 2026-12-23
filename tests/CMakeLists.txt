@@ -53,6 +53,23 @@ set_tests_properties(tools.scripts tools.data tools.scriptmem PROPERTIES
     TIMEOUT 300)
 endif()
 
+# The network transport, host and clients in one process over 127.0.0.1. Cross
+# builds run it under the emulator too (Wine: ENet's Windows sockets code).
+add_executable(test_net test_net.c "${PROJECT_SOURCE_DIR}/source/net.c")
+target_link_libraries(test_net PRIVATE soulfu_enet)
+if(MINGW)
+    target_link_options(test_net PRIVATE -static-libgcc)
+endif()
+if(SOULFU_SANITIZE)
+    target_compile_options(test_net PRIVATE ${_sanitize})
+    target_link_options(test_net PRIVATE ${_sanitize})
+endif()
+add_test(NAME net.transport COMMAND test_net)
+set_tests_properties(net.transport PROPERTIES
+    LABELS net
+    ENVIRONMENT "${_env}"
+    TIMEOUT 120)
+
 find_program(XVFB_RUN xvfb-run)
 file(GLOB _smoke_scripts CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/smoke/*.txt")
 foreach(script IN LISTS _smoke_scripts)
@@ -71,6 +88,14 @@ foreach(script IN LISTS _smoke_scripts)
         set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
     endif()
 endforeach()
+add_test(NAME net.game COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_net_game.sh")
+set_tests_properties(net.game PROPERTIES
+    LABELS net
+    ENVIRONMENT "${_env}"
+    TIMEOUT 900)
+if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
+    set_tests_properties(net.game PROPERTIES DISABLED TRUE)
+endif()
 if(NOT XVFB_RUN)
     message(STATUS "xvfb-run not found: smoke tests are disabled (install xvfb)")
 endif()

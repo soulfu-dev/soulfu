@@ -1,0 +1,3 @@
+# The client side of tests/test_net_game.sh: joins at start, says hello, leaves.
+600 say Hello from the client
+1000 quit

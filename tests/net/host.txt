@@ -1,0 +1,4 @@
+# The host side of tests/test_net_game.sh: stays on the main menu, says hello
+# once the client is in, and quits well after the client has left.
+900 say Hello from the host
+2400 quit

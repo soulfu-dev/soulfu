@@ -35,6 +35,8 @@ extern unsigned char network_script_eqbody;
 extern unsigned char network_script_eqlegs;
 extern unsigned char network_script_class;
 extern unsigned short network_script_mount_index;
+void network_setup(void);
+void network_update(void);
 void network_send_chat(unsigned char speaker_class, unsigned char* speaker_name, unsigned char* message);
 
 #endif
