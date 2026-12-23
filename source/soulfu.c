@@ -26,6 +26,26 @@ unsigned short onscreen_draw_count;
 
 #ifndef _LIB
 //-----------------------------------------------------------------------------------------------
+float main_frame_time(void)
+{
+    // <ZZ> This function returns the time since it was last called, in 60ths of a second
+    //      (1.0 at 60 frames per second), for things that should move at the same speed
+    //      however fast frames are drawn.  SDL_GetTicks' whole milliseconds are too coarse
+    //      when frames take a millisecond or two.
+    static Uint64 last = 0;
+    Uint64 now = SDL_GetPerformanceCounter();
+    float frames = 1.0f;
+
+    if(last != 0)
+    {
+        frames = (float) ((double) (now - last) * 60.0 / (double) SDL_GetPerformanceFrequency());
+    }
+    last = now;
+    clip(0.0f, frames, 4.0f);   // The game catches up 4 updates at most too
+    return frames;
+}
+
+//-----------------------------------------------------------------------------------------------
 void main_loop(void)
 {
   int i, j;
@@ -146,7 +166,7 @@ void main_loop(void)
 
 
       // Figure out the camera position...
-      display_camera_position(main_frame_skip, 0.95f, 0.99f);
+      display_camera_position(main_frame_skip, main_frame_time(), 0.95f, 0.99f);
 
 
       // Rotate the camera...

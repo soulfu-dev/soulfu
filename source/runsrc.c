@@ -3084,7 +3084,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         target_xyz[X] = 0.0f;
                         target_xyz[Y] = 0.0f;
                         target_xyz[Z] = 5.0f;
-                        display_camera_position(1, 0.0f, 0.0f);
+                        display_camera_position(1, 1.0f, 0.0f, 0.0f);
                         break;
                     case SYS_RESPAWNCHARACTER:
                         // Respawns the given character, if it was reserved...

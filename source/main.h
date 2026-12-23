@@ -4,5 +4,6 @@
 #define SOULFU_MAIN_H
 
 extern unsigned short onscreen_draw_count;
+float main_frame_time(void);
 
 #endif

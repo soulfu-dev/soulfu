@@ -2426,9 +2426,13 @@ void display_fade(void)
 }
 
 //-----------------------------------------------------------------------------------------------
-void display_camera_position(unsigned short times_to_slog, float slog_weight, float slog_z_weight)
+void display_camera_position(unsigned short times_to_slog, float frames, float slog_weight, float slog_z_weight)
 {
     // <ZZ> This function generates the camera's xyz position, based on its rotation...
+    //      times_to_slog is the number of game updates since the last call, frames the
+    //      time since then in 60ths of a second.  The camera eases toward its target as it
+    //      did at 60 frames per second (two easing steps a frame), however fast the game
+    //      draws, and the screen shake kicks once per game update.
     float angle_xy[2];
     unsigned short i;
     unsigned short num_local_player;
@@ -2441,6 +2445,9 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
     float offset_xyz[3];
     float shake_modifier;
     float centrid_distance;
+    float steps;
+    float keep, keep_z, keep_distance, keep_zoom, keep_rotation;
+    int turn;
 
 
     // Track local player characters...  Centrid of local players is the camera target...
@@ -2538,24 +2545,36 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
     }
 
 
-    // Slog the target so it's more squishy...
-    inverse_weight = 1.0f - slog_weight;
-    inverse_z_weight = 1.0f - slog_z_weight;
-    times_to_slog++;
-    repeat(i, times_to_slog)
+    // Slog the target so it's more squishy...  The game used to ease once per game update
+    // plus once per drawn frame, so how tightly the camera followed depended on the frame
+    // rate.  Now it eases by the time that passed, as much as it did at 60 frames per
+    // second: each easing step keeps slog_weight of the old value, so n steps keep
+    // slog_weight to the power of n.
+    steps = times_to_slog + frames;
+    keep = (float) pow(slog_weight, steps);
+    keep_z = (float) pow(slog_z_weight, steps);
+    inverse_weight = 1.0f - keep;
+    inverse_z_weight = 1.0f - keep_z;
+    target_xyz[X] = (target_xyz[X]*keep) + (target_temp_xyz[X]*inverse_weight);
+    target_xyz[Y] = (target_xyz[Y]*keep) + (target_temp_xyz[Y]*inverse_weight);
+    target_xyz[Z] = (target_xyz[Z]*keep_z) + (target_temp_xyz[Z]*inverse_z_weight);
+
+
+    // Each step used to be distance = distance*0.95 + (to_distance+centrid_distance)*0.05,
+    // and to_distance = to_distance*0.99 + 35*0.01 (gradually back to the default zoom)...
+    keep_distance = (float) pow(0.95f, steps);
+    keep_zoom = (float) pow(0.99f, steps);
+    camera_distance = (camera_distance*keep_distance) + ((camera_to_distance+centrid_distance)*(1.0f-keep_distance));
+    camera_to_distance = (camera_to_distance*keep_zoom) + (35.0f*(1.0f-keep_zoom));
+
+
+    // Each step used to turn by a 16th of what's left to turn...
+    keep_rotation = (float) pow(15.0f/16.0f, steps);
+    repeat(i, 2)
     {
-        target_xyz[X] = (target_xyz[X]*slog_weight) + (target_temp_xyz[X]*inverse_weight);
-        target_xyz[Y] = (target_xyz[Y]*slog_weight) + (target_temp_xyz[Y]*inverse_weight);
-        target_xyz[Z] = (target_xyz[Z]*slog_z_weight) + (target_temp_xyz[Z]*inverse_z_weight);
-
-//        camera_distance = (camera_distance*0.95f) + (camera_to_distance*0.05f);
-        camera_distance = (camera_distance*0.90f) + (camera_to_distance*0.05f) + ((camera_distance+centrid_distance)*0.05f);
-        camera_to_distance = (camera_to_distance*0.99f) + (35.0f*0.01f);  // Gradually return camera to default zoom...
-
-        camera_rotation_xy[X] += camera_rotation_add_xy[X]>>4;
-        camera_rotation_add_xy[X] -= camera_rotation_add_xy[X]>>4;
-        camera_rotation_xy[Y] += camera_rotation_add_xy[Y]>>4;
-        camera_rotation_add_xy[Y] -= camera_rotation_add_xy[Y]>>4;
+        turn = (int) (camera_rotation_add_xy[i] * (1.0f-keep_rotation));
+        camera_rotation_xy[i] += turn;
+        camera_rotation_add_xy[i] -= turn;
     }
 
 
@@ -2582,9 +2601,11 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
         offset_xyz[Y] *= shake_modifier;
         offset_xyz[Z] *= shake_modifier;
 
-        target_xyz[X] += offset_xyz[X];
-        target_xyz[Y] += offset_xyz[Y];
-        target_xyz[Z] += offset_xyz[Z];
+        // One kick per game update (it used to be one per drawn frame, so the faster the
+        // game drew, the harder the screen shook)...
+        target_xyz[X] += offset_xyz[X] * times_to_slog;
+        target_xyz[Y] += offset_xyz[Y] * times_to_slog;
+        target_xyz[Z] += offset_xyz[Z] * times_to_slog;
 
         screen_shake_timer -= main_frame_skip;
     }

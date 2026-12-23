@@ -134,7 +134,7 @@ void display_load_all_textures(void);
 signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned char color_depth, unsigned char z_depth, unsigned char full_screen);
 void display_start_fade(unsigned char type, signed char direction, float x, float y, unsigned char* color);
 void display_fade(void);
-void display_camera_position(unsigned short times_to_slog, float slog_weight, float slog_z_weight);
+void display_camera_position(unsigned short times_to_slog, float frames, float slog_weight, float slog_z_weight);
 void display_look_at(float* lilcam_xyz, float* liltarg_xyz);
 void display_kanji_setup(void);
 
