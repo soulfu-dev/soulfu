@@ -75,6 +75,8 @@ char main_window_script_name[MAX_WINDOW][8];
 unsigned char  main_character_on[MAX_CHARACTER];
 unsigned char  main_character_reserve_on[MAX_CHARACTER];
 unsigned char  main_particle_on[MAX_PARTICLE];
+unsigned char  main_character_spawned[MAX_CHARACTER];  // Goes up whenever another object takes the slot, so mirror.c can tell
+unsigned char  main_particle_spawned[MAX_PARTICLE];
 unsigned short main_unused_window[MAX_WINDOW];
 unsigned short main_window_order[MAX_WINDOW];
 
@@ -218,6 +220,7 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
                     z = floor_z;
                 }
                 main_character_on[i] = TRUE;
+                main_character_spawned[i]++;
                 *((float*) (main_character_data[i])) = x;
                 *((float*) (main_character_data[i]+4)) = y;
                 *((float*) (main_character_data[i]+8)) = z;
@@ -382,6 +385,7 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
 
                 // At this point, i should be the correct index to use for this object...
                 main_particle_on[i] = TRUE;
+                main_particle_spawned[i]++;
                 *((float*) (main_particle_data[i])) = x;
                 *((float*) (main_particle_data[i]+4)) = y;
                 *((float*) (main_particle_data[i]+8)) = z;

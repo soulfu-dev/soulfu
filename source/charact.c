@@ -2597,6 +2597,7 @@ void character_local_player_control(void)
     unsigned char* character_data;
     unsigned char axis;
     float x, y;
+    float side_xy[2];
 
 
     repeat(i, MAX_LOCAL_PLAYER)
@@ -2610,11 +2611,14 @@ void character_local_player_control(void)
                 if(player_device_controls_active[i])
                 {
                     // Generate gotoxy, based on camera rotation...  Map_side_xy shouldn't have gotten corrupted
-                    // by window cameras...
+                    // by window cameras...  A player on another computer has a camera of its own.
+                    side_xy[X] = map_side_xy[X];
+                    side_xy[Y] = map_side_xy[Y];
+                    network_player_side(i, side_xy);
                     x = *((float*) (character_data));
                     y = *((float*) (character_data+4));
-                    x+= (player_device_xy[i][X]*map_side_xy[X] - player_device_xy[i][Y]*map_side_xy[Y])*10.0f;
-                    y+= (player_device_xy[i][X]*map_side_xy[Y] + player_device_xy[i][Y]*map_side_xy[X])*10.0f;
+                    x+= (player_device_xy[i][X]*side_xy[X] - player_device_xy[i][Y]*side_xy[Y])*10.0f;
+                    y+= (player_device_xy[i][X]*side_xy[Y] + player_device_xy[i][Y]*side_xy[X])*10.0f;
                     *((float*) (character_data+12)) = x;
                     *((float*) (character_data+16)) = y;
 

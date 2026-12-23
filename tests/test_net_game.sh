@@ -2,15 +2,17 @@
 # Two copies of the game on one machine, one hosting a network game on a
 # loopback port and one joining it (source/network.c). Each says something in
 # chat; the host starts a game with the client as player 2, the client's
-# keyboard walks that player; then the client quits, then the host
+# keyboard walks that player, then takes the party through the town's gate;
+# the client shows all of it; then the client quits, then the host
 # (tests/net/host.txt and client.txt).
 #
 #     tests/test_net_game.sh
 #
 # Passes when both exit normally without ERROR lines in their logs, the client
 # joined as player 2, each one got the other's chat message, player 2 walked
-# in the host's game while player 1 stood still, and the host saw the client
-# leave. Logs and screenshots go to <build dir>/test-output/net-host and
+# in the host's game while player 1 stood still, the client showed everyone
+# where the host had them and went along to the next room, and the host saw the
+# client leave. Logs and screenshots go to <build dir>/test-output/net-host and
 # net-client.
 
 . "$(dirname "$0")/lib.sh"
@@ -80,11 +82,14 @@ expect_log host "$host_out" "Clienty joined as player 2"
 expect_log host "$host_out" "Chat from Clienty: Hello from the client"
 expect_log client "$client_out" "Chat from Hosty: Hello from the host"
 expect_log host "$host_out" "Clienty plays as player 2"
+expect_log client "$client_out" "In the host's room 1 (The Town)"
+expect_log client "$client_out" "In the host's room 2"
+expect_log client "$client_out" "snapshots, "
 expect_log host "$host_out" "Clienty (player 2) left: left"
 
 # "Player N at x y z" lines from the two "players" commands
 position() {
-    grep "Player $2 at" "$host_out/LOGFILE.TXT" 2> /dev/null | sed -n "$1p" | sed 's/.* at //'
+    grep "Player $2 at" "${3:-$host_out}/LOGFILE.TXT" 2> /dev/null | sed -n "$1p" | sed 's/.* at //'
 }
 moved() {
     # Distance on the ground between the first and second position of player $1
@@ -105,5 +110,18 @@ if [ "$p1" -ge 0 ] && [ "$p1" -lt 2 ]; then
 else
     fail "player 1 moved $p1 units (-1: no character)"
 fi
+
+# The client's first "players" is from when everyone stands where the host's
+# second one has them.
+for player in 1 2; do
+    there=$(position 2 $player)
+    here=$(position 1 $player "$client_out")
+    if [ -n "$there" ] && [ -n "$here" ] && echo "$there $here" |
+            awk '{ exit !(($4-$1)^2 + ($5-$2)^2 + ($6-$3)^2 < 4) }'; then
+        pass "the client shows player $player where the host has it ($here)"
+    else
+        fail "the client shows player $player at '$here', the host has it at '$there'"
+    fi
+done
 
 finish

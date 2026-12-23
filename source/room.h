@@ -39,6 +39,7 @@ unsigned char room_select_inlist(unsigned short item);
     vertex_xyz[Z] = temp_xyz[Z] + z; \
 }
 void room_restock_monsters(unsigned char* srf_file, unsigned char* object_defeated_list, unsigned char difficulty, unsigned short seed, unsigned short object_group);
+extern unsigned char room_spawn_objects;
 unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destination_buffer, unsigned char* ddd_wall_door_file, unsigned short rotation, unsigned char* door_wall_list, unsigned char* object_defeated_list, unsigned char difficulty, unsigned short seed, unsigned short object_group);
 #ifdef DEVTOOL
 void room_srf_clear_exterior(unsigned char* data, unsigned short vertex, unsigned char force_clear);

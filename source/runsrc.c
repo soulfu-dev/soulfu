@@ -2081,6 +2081,7 @@ log_message("INFO:   Starting game");
 // !!!BAD!!!
 // !!!BAD!!!  Should probably rework for network...
 // !!!BAD!!!
+                        network_leave();
                         play_game_active = FALSE;
                         main_game_active = FALSE;
                         pause_active = FALSE;
@@ -2145,6 +2146,7 @@ log_message("INFO:   Starting game");
                         // m is the RGB file
                         if(k > -1 && k < MAX_WATER_FRAME)
                         {
+                            mirror_water_texture(j ? MIRROR_SHIMMER : MIRROR_WATER, k, smem_ptr(m));
                             if(j)
                             {
                                 texture_shimmer[k] = *((unsigned int*) (smem_ptr(m)+2));
@@ -2442,6 +2444,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                             // Test room...
                             room_uncompress(smem_ptr(j), roombuffer, smem_ptr(k), 0, NULL, NULL, 0, 0, global_room_active_group);
                         }
+                        mirror_room_loaded(smem_ptr(j), smem_ptr(k), m);
                         arg_address = current_object_data;                      // Backup...
                         j = current_object_item;                                // Backup...
                         character_update_all();
@@ -2813,6 +2816,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                     case SYS_SANDTEXTURE:
                         // m is the RGB file
                         texture_sand = *((unsigned int*) (smem_ptr(m)+2));
+                        mirror_water_texture(MIRROR_SAND, 0, smem_ptr(m));
                         break;
                     case SYS_PAYINGCUSTOMER:
                         // m is either TRUE or FALSE
@@ -3153,6 +3157,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             opcode = main_character_reserve_on[k];
                             main_character_reserve_on[k] = main_character_reserve_on[m];
                             main_character_reserve_on[m] = opcode;
+                            main_character_spawned[k]++;
+                            main_character_spawned[m]++;
                         }
                         break;
                     case SYS_LUCK:
@@ -3181,6 +3187,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 arg_address = roombuffer + (*((unsigned int*) (roombuffer+SRF_TEXTURE_OFFSET)));
                                 arg_address += (k<<3);
                                 *((unsigned int*) (arg_address)) = *((unsigned int*) call_address);
+                                mirror_room_texture(k, call_address-2);
                             }
                         }
                         break;
@@ -3225,6 +3232,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_CAMERASPIN:
                         // m is the new spin...
+                        mirror_camera_turned((unsigned short) (m - camera_rotation_xy[X]));
                         camera_rotation_xy[X] = (unsigned short) m;
                         break;
                     case SYS_ROOMRESTOCK:
@@ -5518,29 +5526,16 @@ float_stack_head-=num_float_args;
                 pop_int_stack(i);                                    // Pitch skip
                 pop_int_stack_ptr(call_address);    // Raw file start
 
-                // Setup volume and pan...
-                opcode = 128;  // Pan
+                // Characters and particles are heard from where they are...
                 if((current_object_data >= main_character_data[0] && current_object_data <= main_character_data[MAX_CHARACTER-1]) || (current_object_data >= main_particle_data[0] && current_object_data <= main_particle_data[MAX_PARTICLE-1]))
                 {
-                    // We're dealing with a character or particle, so do volume falloff with distance...
-                    e = ((float*)current_object_data)[X] - target_xyz[X];
-                    f = ((float*)current_object_data)[Y] - target_xyz[Y];
-                    script_temp_e = ((float*)current_object_data)[Z] - target_xyz[Z];
-                    script_temp_e = e*e + f*f + script_temp_e*script_temp_e;
-
-                    // Should be full volume at 50 feet...
-                    script_temp_e = (j*2500.0f)/script_temp_e;
-                    clip(0.0f, script_temp_e, ((float) j));
-                    j = (unsigned char) script_temp_e;
-
-                    // Now figger pan based on side dot...
-                    script_temp_e = 128.0f + ((camera_side_xyz[X]*e + camera_side_xyz[Y]*f)*5.0f);
-                    clip(0.0f, script_temp_e, 255.0f);
-                    opcode = (unsigned char) script_temp_e;
+                    play_sound_at(call_address, j, (unsigned short) i, (float*) current_object_data);
+                    mirror_sound(call_address, j, (unsigned short) i, (float*) current_object_data);
                 }
-
-
-                play_sound(0, call_address, (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, NULL);
+                else
+                {
+                    play_sound(0, call_address, (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), 128, (unsigned short) i, NULL);
+                }
                 push_int_stack(TRUE);
                 break;
             case OPCODE_PLAYMEGASOUND:
@@ -5577,6 +5572,7 @@ float_stack_head-=num_float_args;
                 pop_int_stack(i);                                       // Start time
                 pop_int_stack_ptr(call_address);       // Mus file start
                 play_music(call_address, (unsigned short) i, opcode);
+                mirror_music(call_address, (unsigned short) i, opcode);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_UPDATEFILES:

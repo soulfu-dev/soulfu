@@ -1,7 +1,15 @@
 # The client side of tests/test_net_game.sh: joins at start, says hello, then
-# its player 1 keyboard walks player 2 in the host's game and swings, and it leaves.
+# its player 1 keyboard walks player 2 in the host's game and swings, takes the
+# party through the town's gate, and leaves.
 600 say Hello from the client
-2000 key D 400             # walk right for about 6 s
+2000 key D 400             # walk right for about 6 s, to the fence
+2300 shot walking.ppm
 2450 key U                 # attack
 2470 key U
-2700 quit
+2640 shot walked.ppm
+2650 players               # where the client sees everyone
+2660 key S 40              # around the end of the fence...
+2700 key D 300             # ...and through the gate
+3100 shot room2.ppm
+3110 players
+3150 quit

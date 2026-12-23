@@ -70,6 +70,21 @@ set_tests_properties(net.transport PROPERTIES
     ENVIRONMENT "${_env}"
     TIMEOUT 120)
 
+# The snapshots the host sends (source/netsnap.c), over a link that loses some.
+add_executable(test_netsnap test_netsnap.c "${PROJECT_SOURCE_DIR}/source/netsnap.c")
+if(MINGW)
+    target_link_options(test_netsnap PRIVATE -static-libgcc)
+endif()
+if(SOULFU_SANITIZE)
+    target_compile_options(test_netsnap PRIVATE ${_sanitize})
+    target_link_options(test_netsnap PRIVATE ${_sanitize})
+endif()
+add_test(NAME net.snapshots COMMAND test_netsnap)
+set_tests_properties(net.snapshots PROPERTIES
+    LABELS net
+    ENVIRONMENT "${_env}"
+    TIMEOUT 120)
+
 find_program(XVFB_RUN xvfb-run)
 file(GLOB _smoke_scripts CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/smoke/*.txt")
 foreach(script IN LISTS _smoke_scripts)

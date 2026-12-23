@@ -22,6 +22,9 @@
 //      network_setup         - Hosts or joins a game if the environment asks for it
 //      network_update        - Handles what arrived; once per frame
 //      network_send_chat     - Sends a chat message to everyone in the game
+//      network_leave         - Leaves the host's game, when a script goes back to the menu
+//      network_player_number - Which player we are on the host (0 for player 1), or -1
+//      network_player_side   - Which way is right for a player on another computer
 //
 //      One player's game hosts, the others join it (see net.h). For now a game is only
 //      hosted or joined from the environment (SOULFU_NET_HOST, SOULFU_NET_JOIN).
@@ -30,8 +33,10 @@
 //      with its peer number (peer 1 is player 2, and so on): the host gives that player
 //      slot the PLAYER_DEVICE_REMOTE device while the client is there, and the client
 //      sends what its player 1 device does every frame (NETWORK_MSG_INPUT). A local
-//      player the host had in that slot gets it back when the client leaves. Clients
-//      don't see the host's game yet (snapshots come next), so they still run their own.
+//      player the host had in that slot gets it back when the client leaves.
+//
+//      What clients see: while the host plays, mirror.c shows its game on the clients
+//      instead of their own.
 //
 //      This replaced an unfinished peer-to-peer design from 2007 (each computer owned its
 //      own characters and broadcast them to the room); it's in git history before this
@@ -41,10 +46,7 @@
 #include "soulfu.h"
 #include "net.h"
 
-#define NETWORK_MSG_CHAT    (NET_MSG_GAME + 0)  // u8 speaker class, speaker name, text
-#define NETWORK_MSG_INPUT   (NET_MSG_GAME + 1)  // Client -> host, unreliable, every frame: see network_send_input
-
-#define NETWORK_INPUT_SIZE  12
+#define NETWORK_INPUT_SIZE  19
 #define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
@@ -63,6 +65,9 @@ static unsigned char network_have_input[MAX_LOCAL_PLAYER];       // Got an input
 static unsigned char network_last_presses[MAX_LOCAL_PLAYER][5];
 static unsigned char network_last_releases[MAX_LOCAL_PLAYER][4];
 static Uint32 network_last_input_time[MAX_LOCAL_PLAYER];
+static unsigned short network_camera_spin[MAX_LOCAL_PLAYER];     // Which way the client's camera looks...
+static unsigned char network_camera_room[MAX_LOCAL_PLAYER];      // ...and the room it is in (mirror.c)
+
 unsigned char* netlist = NULL;                  // NETLIST.DAT: character scripts by network number (not loaded yet)
 
 
@@ -127,7 +132,9 @@ static void network_remote_joined(int slot)
     }
     player_device_type[slot] = PLAYER_DEVICE_REMOTE;
     network_have_input[slot] = FALSE;
+    network_camera_room[slot] = 0;
     network_clear_slot(slot);
+    mirror_host_client_joined(slot);
     log_message("INFO:   %s plays as player %d", net_peer_name(network_game, slot), slot+1);
 }
 
@@ -158,7 +165,9 @@ static void network_send_input(void)
     //      presses     5 * u8, how many times each button (left, right, special 1, special 2,
     //                  items) was pressed so far, wrapping around
     //      releases    4 * u8, the same for letting go of the first four
-    //      Room for one more byte...
+    //      camera      u16, camera_rotation_xy[X]: the stick is relative to our own camera
+    //      room        u8, the room we see (0 if we see none)
+    //      snapshot    u32, the newest one we have
     unsigned char buffer[NETWORK_INPUT_SIZE];
     int j;
     float value;
@@ -176,6 +185,13 @@ static void network_send_input(void)
     buffer[2] = player_device_inventory_down[0] ? 1 : 0;
     memcpy(buffer+3, network_input_presses, 5);
     memcpy(buffer+8, network_input_releases, 4);
+    buffer[12] = (unsigned char) camera_rotation_xy[X];
+    buffer[13] = (unsigned char) (camera_rotation_xy[X] >> 8);
+    buffer[14] = mirror_client_room();
+    repeat(j, 4)
+    {
+        buffer[15+j] = (unsigned char) (mirror_client_snapshot() >> (j*8));
+    }
     net_send(network_game, NET_HOST, NET_UNRELIABLE, NETWORK_MSG_INPUT, buffer, NETWORK_INPUT_SIZE);
 }
 
@@ -217,6 +233,9 @@ static void network_input_arrived(int slot, const unsigned char* data, int lengt
     }
     memcpy(network_last_presses[slot], data+3, 5);
     memcpy(network_last_releases[slot], data+8, 4);
+    network_camera_spin[slot] = (unsigned short) (data[12] | (data[13] << 8));
+    network_camera_room[slot] = data[14];
+    mirror_host_client_confirmed(slot, data[15] | (data[16] << 8) | (data[17] << 16) | ((unsigned int) data[18] << 24));
     network_have_input[slot] = TRUE;
     network_last_input_time[slot] = SDL_GetTicks();
 }
@@ -249,6 +268,37 @@ static void network_close(void)
     }
     network_release_all_slots();
     num_remote = 0;
+    mirror_client_forget();
+}
+
+void network_leave(void)
+{
+    // <ZZ> A script goes back to the main menu.  If that's from the host's game, we leave it
+    //      (the main menu does this every frame, so only then)...
+    if(mirror_active)
+    {
+        log_message("INFO:   Leaving the host's game");
+        mirror_client_leave(FALSE);
+        network_close();
+    }
+}
+
+int network_player_number(void)
+{
+    return net_self(network_game);
+}
+
+void network_player_side(int player, float* side_xy)
+{
+    // <ZZ> Fills in the side vector of the player's own camera if it plays on another computer
+    //      (see display_look_at and display_camera_position)...
+    float angle;
+    if(player_device_type[player] == PLAYER_DEVICE_REMOTE && network_camera_room[player] != 0)
+    {
+        angle = ((unsigned short) (network_camera_spin[player] + mirror_host_turn_since(network_camera_room[player]))) * 2.0f * PI / 65536.0f;
+        side_xy[X] = (float) cos(angle);
+        side_xy[Y] = (float) -sin(angle);
+    }
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -365,10 +415,15 @@ void network_update(void)
                 {
                     network_input_arrived(event.peer, event.data, event.length);
                 }
+                if(event.message_type >= NETWORK_MSG_ROOM && !net_is_host(network_game))
+                {
+                    mirror_client_message(event.message_type, event.data, event.length);
+                }
                 break;
         }
         if(event.type == NET_EVENT_DISCONNECTED)
         {
+            mirror_client_leave(TRUE);
             network_close();
             return;
         }
@@ -377,6 +432,7 @@ void network_update(void)
     if(net_is_host(network_game))
     {
         network_check_stale_input();
+        mirror_host_update(network_game);
     }
     else if(net_is_connected(network_game))
     {

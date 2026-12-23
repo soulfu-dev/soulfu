@@ -874,6 +874,7 @@ SF_EXTERN const char ff_map[MAX_FAST_FUNCTION][32];
 #include "particle.h"
 #include "charact.h"
 #include "network.h"
+#include "mirror.h"
 #include "runsrc.h"
 #include "main.h"
 

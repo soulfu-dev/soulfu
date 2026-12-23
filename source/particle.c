@@ -835,6 +835,93 @@ void particle_draw_above_water()
 }
 
 //-----------------------------------------------------------------------------------------------
+unsigned char particle_update_stuck(unsigned short particle)
+{
+    // <ZZ> This function moves a particle along with the character it's stuck to.  Returns FALSE
+    //      if that character is gone (or has no model)...  The character's bone frame must have
+    //      been generated already.
+    unsigned char* particle_data = main_particle_data[particle];
+    unsigned char* data;
+    unsigned char* frame_data;
+    unsigned char* base_model_data;
+    unsigned char* character_data;
+    unsigned short character;
+    float* joint_data;
+    unsigned short joint[2];
+    unsigned short num_bone, bone, num_base_model, num_bone_frame, frame;
+    unsigned char base_model;
+    float scalar_xyz[3];
+
+    // Figger out who we're stuck to...
+    bone = particle_data[64];
+    character = (*((unsigned short*) (particle_data+86))) & (MAX_CHARACTER-1);
+    character_data = main_character_data[character];
+    data = model_slot_get_ptr(character_data + 256);
+    if(main_character_on[character] && data != NULL)
+    {
+        // Get information from the character variables...
+        unsigned char* rdy_start2 = data;
+        frame = *((unsigned short*) (character_data + 178));
+
+        // Start reading the RDY file...
+        data+=3;
+        num_base_model = *data;  data++;
+        num_bone_frame = *((unsigned short*) data); data+=2;
+        if(frame >= num_bone_frame) frame = 0;
+        data+=(ACTION_MAX<<1);
+        data+=(MAX_DDD_SHADOW_TEXTURE);
+
+
+        // Go to the current base model
+        frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame*BONE_FRAME_ENTRY_SIZE)));
+        base_model = *(frame_data + 2);
+        data = data + (base_model*20);
+        base_model_data = rdy_read_ptr(data, rdy_start2);
+        base_model_data+=6;
+        num_bone = *((unsigned short*) base_model_data);
+        if(bone >= num_bone) bone = 0;
+
+
+        // Skip to the bone connection info of the base model...
+        base_model_data = rdy_read_ptr(data+16, rdy_start2);
+        base_model_data += bone*9;
+        joint[0] = *((unsigned short*) (base_model_data+1));
+        joint[1] = *((unsigned short*) (base_model_data+3));
+        joint[0]*=3;
+        joint[1]*=3;
+
+
+        // Go to the current frame...
+        frame_data = temp_character_bone_frame[character];
+        if(frame_data)
+        {
+            joint_data = (float*) (frame_data+(num_bone*24));
+            frame_data+= (24*bone);
+
+
+            // Find the particle position...  Not too complicated...
+            scalar_xyz[X] = (((signed short) particle_data[68]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
+            scalar_xyz[Y] = (((signed short) particle_data[69]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
+            scalar_xyz[Z] = (((signed short) particle_data[70]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
+            *((float*) (particle_data)) = joint_data[joint[0]] + (((joint_data[joint[1]] - joint_data[joint[0]])) * scalar_xyz[X]) + ((*((float*) (frame_data))) * scalar_xyz[Y]) + ((*((float*) (frame_data+12))) * scalar_xyz[Z]);
+            *((float*) (particle_data+4)) = joint_data[joint[0]+1] + (((joint_data[joint[1]+1] - joint_data[joint[0]+1])) * scalar_xyz[X]) + ((*((float*) (frame_data+4))) * scalar_xyz[Y]) + ((*((float*) (frame_data+16))) * scalar_xyz[Z]);
+            *((float*) (particle_data+8)) = joint_data[joint[0]+2] + (((joint_data[joint[1]+2] - joint_data[joint[0]+2])) * scalar_xyz[X]) + ((*((float*) (frame_data+8))) * scalar_xyz[Y]) + ((*((float*) (frame_data+20))) * scalar_xyz[Z]);
+
+
+            // Find the last particle position...  Not too complicated...
+            scalar_xyz[X] = (((signed short) particle_data[71]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
+            scalar_xyz[Y] = (((signed short) particle_data[72]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
+            scalar_xyz[Z] = (((signed short) particle_data[73]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
+            *((float*) (particle_data+12)) = joint_data[joint[0]] + (((joint_data[joint[1]] - joint_data[joint[0]])) * scalar_xyz[X]) + ((*((float*) (frame_data))) * scalar_xyz[Y]) + ((*((float*) (frame_data+12))) * scalar_xyz[Z]);
+            *((float*) (particle_data+16)) = joint_data[joint[0]+1] + (((joint_data[joint[1]+1] - joint_data[joint[0]+1])) * scalar_xyz[X]) + ((*((float*) (frame_data+4))) * scalar_xyz[Y]) + ((*((float*) (frame_data+16))) * scalar_xyz[Z]);
+            *((float*) (particle_data+20)) = joint_data[joint[0]+2] + (((joint_data[joint[1]+2] - joint_data[joint[0]+2])) * scalar_xyz[X]) + ((*((float*) (frame_data+8))) * scalar_xyz[Y]) + ((*((float*) (frame_data+20))) * scalar_xyz[Z]);
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+//-----------------------------------------------------------------------------------------------
 void particle_update_all()
 {
     // <ZZ> This function moves the particles in the room, calls their refreshes, updates
@@ -844,15 +931,11 @@ void particle_update_all()
     unsigned short flags;
     float distance, collide_distance;
     unsigned char* data;
-    unsigned char* frame_data;
-    unsigned char* base_model_data;
     unsigned char* character_data;
     unsigned char* target_data;
     float x, y, z;
     float* joint_data;
-    unsigned short joint[2];
-    unsigned short num_bone, bone, num_base_model, num_bone_frame, frame;
-    unsigned char base_model;
+    unsigned short num_base_model, num_bone_frame, frame;
     unsigned char frame_event_flags;
     float scalar_xyz[3];
     unsigned short fast_count;
@@ -879,72 +962,7 @@ void particle_update_all()
             // Update position for stuck particles...
             if(flags & PART_STUCK_ON)
             {
-                // Figger out who we're stuck to...
-                bone = particle_data[64];
-                character = (*((unsigned short*) (particle_data+86))) & (MAX_CHARACTER-1);
-                character_data = main_character_data[character];
-                data = model_slot_get_ptr(character_data + 256);
-                if(main_character_on[character] && data != NULL)
-                {
-                    // Get information from the character variables...
-                    unsigned char* rdy_start2 = data;
-                    frame = *((unsigned short*) (character_data + 178));
-
-                    // Start reading the RDY file...
-                    data+=3;
-                    num_base_model = *data;  data++;
-                    num_bone_frame = *((unsigned short*) data); data+=2;
-                    if(frame >= num_bone_frame) frame = 0;
-                    data+=(ACTION_MAX<<1);
-                    data+=(MAX_DDD_SHADOW_TEXTURE);
-
-
-                    // Go to the current base model
-                    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame*BONE_FRAME_ENTRY_SIZE)));
-                    base_model = *(frame_data + 2);
-                    data = data + (base_model*20);
-                    base_model_data = rdy_read_ptr(data, rdy_start2);
-                    base_model_data+=6;
-                    num_bone = *((unsigned short*) base_model_data);
-                    if(bone >= num_bone) bone = 0;
-
-
-                    // Skip to the bone connection info of the base model...
-                    base_model_data = rdy_read_ptr(data+16, rdy_start2);
-                    base_model_data += bone*9;
-                    joint[0] = *((unsigned short*) (base_model_data+1));
-                    joint[1] = *((unsigned short*) (base_model_data+3));
-                    joint[0]*=3;
-                    joint[1]*=3;
-
-
-                    // Go to the current frame...
-                    frame_data = temp_character_bone_frame[character];
-                    if(frame_data)
-                    {
-                        joint_data = (float*) (frame_data+(num_bone*24));
-                        frame_data+= (24*bone);
-
-
-                        // Find the particle position...  Not too complicated...
-                        scalar_xyz[X] = (((signed short) particle_data[68]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
-                        scalar_xyz[Y] = (((signed short) particle_data[69]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
-                        scalar_xyz[Z] = (((signed short) particle_data[70]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
-                        *((float*) (particle_data)) = joint_data[joint[0]] + (((joint_data[joint[1]] - joint_data[joint[0]])) * scalar_xyz[X]) + ((*((float*) (frame_data))) * scalar_xyz[Y]) + ((*((float*) (frame_data+12))) * scalar_xyz[Z]);
-                        *((float*) (particle_data+4)) = joint_data[joint[0]+1] + (((joint_data[joint[1]+1] - joint_data[joint[0]+1])) * scalar_xyz[X]) + ((*((float*) (frame_data+4))) * scalar_xyz[Y]) + ((*((float*) (frame_data+16))) * scalar_xyz[Z]);
-                        *((float*) (particle_data+8)) = joint_data[joint[0]+2] + (((joint_data[joint[1]+2] - joint_data[joint[0]+2])) * scalar_xyz[X]) + ((*((float*) (frame_data+8))) * scalar_xyz[Y]) + ((*((float*) (frame_data+20))) * scalar_xyz[Z]);
-
-
-                        // Find the last particle position...  Not too complicated...
-                        scalar_xyz[X] = (((signed short) particle_data[71]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
-                        scalar_xyz[Y] = (((signed short) particle_data[72]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
-                        scalar_xyz[Z] = (((signed short) particle_data[73]) - ATTACHED_SCALAR_ADD) * ATTACHED_SCALAR_DIVIDE;
-                        *((float*) (particle_data+12)) = joint_data[joint[0]] + (((joint_data[joint[1]] - joint_data[joint[0]])) * scalar_xyz[X]) + ((*((float*) (frame_data))) * scalar_xyz[Y]) + ((*((float*) (frame_data+12))) * scalar_xyz[Z]);
-                        *((float*) (particle_data+16)) = joint_data[joint[0]+1] + (((joint_data[joint[1]+1] - joint_data[joint[0]+1])) * scalar_xyz[X]) + ((*((float*) (frame_data+4))) * scalar_xyz[Y]) + ((*((float*) (frame_data+16))) * scalar_xyz[Z]);
-                        *((float*) (particle_data+20)) = joint_data[joint[0]+2] + (((joint_data[joint[1]+2] - joint_data[joint[0]+2])) * scalar_xyz[X]) + ((*((float*) (frame_data+8))) * scalar_xyz[Y]) + ((*((float*) (frame_data+20))) * scalar_xyz[Z]);
-                    }
-                }
-                else
+                if(!particle_update_stuck(i))
                 {
                     // Poof particle...  Either character it was attached to poof'd, or that character's model has become invalid...
                     // Should automatically get poofed when obj_destroy() is called for character, so this is a double check...

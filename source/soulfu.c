@@ -127,7 +127,18 @@ void main_loop(void)
 
       // Move characters around...
       main_frame_skip = 0;
-      if(main_timer_length >= 16)
+      if(mirror_active)
+      {
+        // Someone else's network game...  Their computer moves everything, we only show it.
+        while(main_timer_length >= 16)
+        {
+          main_timer_length-=16;
+          main_game_frame++;
+          main_frame_skip++;
+        }
+        mirror_client_frame();
+      }
+      else if(main_timer_length >= 16)
       {
         // Only do up to 4 updates per drawn frame to ensure that the game doesn' get totally
         // hosed from being too slow to update (and constantly has more and more frames

@@ -26,7 +26,7 @@
 #define NET_HOST            0       // The host's peer number
 #define NET_ALL             255     // net_send: every peer that has joined (host: all clients)
 #define NET_NAME_SIZE       32      // A player name, with its terminating 0
-#define NET_PROTOCOL_VERSION 2      // Bump when messages change (the game's too); peers must match
+#define NET_PROTOCOL_VERSION 3      // Bump when messages change (the game's too); peers must match
 
 #define NET_RELIABLE        0
 #define NET_UNRELIABLE      1

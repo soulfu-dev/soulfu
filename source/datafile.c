@@ -59,8 +59,6 @@
 #define SDF_FILETYPE_COUNT  16  // The number of defined extensions
   #define SDF_FILE_IS_JPG    2  // Lower 4 bits...  File is a JPEG texture
   #define SDF_FILE_IS_OGG    3  // Lower 4 bits...  File is an Ogg Vorbis sound
-  #define SDF_FILE_IS_SRF    6  // Lower 4 bits...  File is a Supercool Room Format File
-  #define SDF_FILE_IS_MUS    7  // Lower 4 bits...  File is a Music file (my format)
   #define SDF_FILE_IS_PCX   11  // Lower 4 bits...  File is a PCX texture
   #define SDF_FILE_IS_LAN   12  // Lower 4 bits...  File is a Language text file
 //  #define SDF_FILE_IS_TIL   15  // Lower 4 bits...  File is a 3D model file, used for tiles

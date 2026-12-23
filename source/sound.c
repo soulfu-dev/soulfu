@@ -228,6 +228,33 @@ void play_sound(unsigned int start_delay, unsigned char* sound_file_start, unsig
 }
 
 //-----------------------------------------------------------------------------------------------
+void play_sound_at(unsigned char* sound_file_start, int volume, unsigned short pitch_skip, float* xyz)
+{
+    // <ZZ> This function plays a sound from a place in the room, as loud and as far left or
+    //      right as the camera hears it...
+    float x, y, value;
+    unsigned char pan;
+
+    // Do volume falloff with distance...
+    x = xyz[X] - target_xyz[X];
+    y = xyz[Y] - target_xyz[Y];
+    value = xyz[Z] - target_xyz[Z];
+    value = x*x + y*y + value*value;
+
+    // Should be full volume at 50 feet...
+    value = (volume*2500.0f)/value;
+    clip(0.0f, value, ((float) volume));
+    volume = (unsigned char) value;
+
+    // Now figger pan based on side dot...
+    value = 128.0f + ((camera_side_xyz[X]*x + camera_side_xyz[Y]*y)*5.0f);
+    clip(0.0f, value, 255.0f);
+    pan = (unsigned char) value;
+
+    play_sound(0, sound_file_start, (unsigned char) ((((unsigned char) volume)*master_sfx_volume)>>8), pan, pitch_skip, NULL);
+}
+
+//-----------------------------------------------------------------------------------------------
 void copy_sound_buffer_to_sdl(void *udata, Uint8 *stream, int len)
 {
     // <ZZ> This function copies our sound buffer over to SDL.  Automatically called by SDL

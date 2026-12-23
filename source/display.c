@@ -2403,6 +2403,22 @@ void display_fade(void)
 }
 
 //-----------------------------------------------------------------------------------------------
+static unsigned char display_camera_follows(int player, unsigned char others_too)
+{
+    // <ZZ> Returns TRUE if the camera should keep a player in view...
+    if(mirror_active)
+    {
+        // In someone else's network game mirror.c puts whoever we should see first...
+        return (player == 0);
+    }
+    if(player_device_type[player] == PLAYER_DEVICE_REMOTE)
+    {
+        return others_too;
+    }
+    return (player_device_type[player] != PLAYER_DEVICE_NONE);
+}
+
+//-----------------------------------------------------------------------------------------------
 void display_camera_position(unsigned short times_to_slog, float frames, float slog_weight, float slog_z_weight)
 {
     // <ZZ> This function generates the camera's xyz position, based on its rotation...
@@ -2425,6 +2441,19 @@ void display_camera_position(unsigned short times_to_slog, float frames, float s
     float steps;
     float keep, keep_z, keep_distance, keep_zoom, keep_rotation;
     int turn;
+    unsigned char others_too;
+
+
+    // Players on other computers have their own cameras, so ours only follows them when
+    // there's nobody left here...
+    others_too = TRUE;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        if(display_camera_follows(i, FALSE) && local_player_character[i] < MAX_CHARACTER && main_character_on[local_player_character[i]])
+        {
+            others_too = FALSE;
+        }
+    }
 
 
     // Track local player characters...  Centrid of local players is the camera target...
@@ -2435,7 +2464,7 @@ void display_camera_position(unsigned short times_to_slog, float frames, float s
     repeat(i, MAX_LOCAL_PLAYER)
     {
         // Is this player active?
-        if(player_device_type[i])
+        if(display_camera_follows(i, others_too))
         {
             // Find this player's character
             character = local_player_character[i];
@@ -2473,7 +2502,7 @@ void display_camera_position(unsigned short times_to_slog, float frames, float s
         repeat(i, MAX_LOCAL_PLAYER)
         {
             // Is this player active?
-            if(player_device_type[i])
+            if(display_camera_follows(i, others_too))
             {
                 // Find this player's character
                 character = local_player_character[i];
@@ -2499,7 +2528,7 @@ void display_camera_position(unsigned short times_to_slog, float frames, float s
     repeat(i, MAX_LOCAL_PLAYER)
     {
         // Is this player active?
-        if(player_device_type[i])
+        if(display_camera_follows(i, others_too))
         {
             // Find this player's character
             character = local_player_character[i];

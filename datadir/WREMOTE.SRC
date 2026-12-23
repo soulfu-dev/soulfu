@@ -1,0 +1,62 @@
+// What a client of a network game sees over the host's game (see
+// source/mirror.c):  its character's name, hits and mana, and the
+// question whether to quit when escape is pressed.  The rest of the
+// windows run on the host...
+
+#define escape_mode   self.stat02l
+#define button_one    self.stat02h
+
+#define KEYESCAPE  41
+
+#define HITS_RED    (224<<16)
+#define MANA_BLUE   (255 | (64<<8))
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  escape_mode = FALSE
+  button_one = 0
+
+
+//-----------------------------------------------------------------------
+Refresh()
+  int    self, target
+  float  screenx, midx, midy, scale
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  midx = screenx / 2
+  self = FindSelf()
+
+
+  // Our character's status, where the status window is in a game of our own...
+  midy = self.y
+  scale = SystemGet(SYS_WINDOWSCALE, 0, 0) / 600.0
+  self.y = 300.0 - (3.0 * (scale + 6.0))
+  target = FindByIndex(SystemGet(SYS_LOCALPLAYER, 0, 0))
+  if(target)
+    TitleBar(FALSE, 0.0, 0.0, target.name)
+    WindowBorder(FALSE, -8.5, 0.0, 17, 2, BORDER_BOX)
+    WSTATUS.DrawStatusBar(0.0, 0.0, HITS_RED, target.hits, target.hitsmax, target.hitstap, target.pstimer)
+    if(target.manamax)
+      WSTATUS.DrawStatusBar(0.0, 1.0, MANA_BLUE, target.mana, target.manamax, target.manatap, FALSE)
+  self.y = midy
+
+
+  // Quit?
+  if(SystemGet(SYS_KEYPRESSED, KEYESCAPE, 0))
+    ButtonSound()
+    escape_mode = !escape_mode
+    button_one = 0
+  if(escape_mode)
+    if(button_one == 250)
+      ButtonSound()
+      GoPoof(POOF_ALL_OTHER_WINDOWS)
+      Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WMAIN.RUN")
+      SystemSet(SYS_LEAVEGAME, 0, 0, 0)
+      GoPoof(POOF_SELF)
+    WindowBorder(FALSE, -10.0, -2.0, 20, 4, BORDER_FULL)
+    CenterString(WHITE, 10.0, 0.5, StringLanguage(LANG_REALLY_QUIT))
+    button_one = ButtonImage(button_one, 5.0, 2.0, 10.0, 2.0, StringLanguage(LANG_QUIT))
+
+//-----------------------------------------------------------------------

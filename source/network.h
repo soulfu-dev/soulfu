@@ -35,7 +35,18 @@ extern unsigned char network_script_eqbody;
 extern unsigned char network_script_eqlegs;
 extern unsigned char network_script_class;
 extern unsigned short network_script_mount_index;
+
+// Message types (net.h)
+#define NETWORK_MSG_CHAT        32  // u8 speaker class, speaker name, text
+#define NETWORK_MSG_INPUT       33  // Client -> host, unreliable, every frame: see network_send_input
+#define NETWORK_MSG_ROOM        34  // Host -> client: see mirror.c
+#define NETWORK_MSG_SNAPSHOT    35  // Host -> client, unreliable: see mirror.c
+#define NETWORK_MSG_MUSIC       36  // Host -> client: see mirror.c
+
 void network_setup(void);
+void network_leave(void);
+int network_player_number(void);
+void network_player_side(int player, float* side_xy);
 void network_update(void);
 void network_send_chat(unsigned char speaker_class, unsigned char* speaker_name, unsigned char* message);
 

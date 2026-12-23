@@ -10,6 +10,8 @@
   #define SDF_FILE_IS_TXT    1  // Lower 4 bits...  File is a text or random naming file
   #define SDF_FILE_IS_RGB    4  // Lower 4 bits...  File is a decompressed texture (don't save)
   #define SDF_FILE_IS_RAW    5  // Lower 4 bits...  File is a decompressed sound (don't save)
+  #define SDF_FILE_IS_SRF    6  // Lower 4 bits...  File is a Supercool Room Format File
+  #define SDF_FILE_IS_MUS    7  // Lower 4 bits...  File is a Music file (my format)
   #define SDF_FILE_IS_DAT    8  // Lower 4 bits...  File is a Data file (raw data)
   #define SDF_FILE_IS_SRC    9  // Lower 4 bits...  File is a script source file
   #define SDF_FILE_IS_RUN   10  // Lower 4 bits...  File is a compiled script file

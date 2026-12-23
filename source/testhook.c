@@ -31,7 +31,8 @@
 //                                  changed (DEVTOOL builds only)
 //          <tick> say <text>       Send a chat message, as the chat bar does (network.c);
 //                                  the speaker is SOULFU_NET_NAME
-//          <tick> players          Log where each player's character is ("Player 2 at x y z")
+//          <tick> players          Log where each player's character is ("Player 2 at x y z"), as
+//                                  the host has it, or as a client of a network game shows it
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
@@ -410,8 +411,8 @@ void testhook_update(unsigned int tick)
                     int i;
                     repeat(i, MAX_LOCAL_PLAYER)
                     {
-                        unsigned short character = local_player_character[i];
-                        if(player_device_type[i] && character < MAX_CHARACTER && main_character_on[character])
+                        unsigned short character = mirror_active ? mirror_player_character[i] : local_player_character[i];
+                        if((player_device_type[i] || mirror_active) && character < MAX_CHARACTER && main_character_on[character])
                         {
                             float* xyz = (float*) main_character_data[character];
                             log_message("INFO:   Player %d at %.2f %.2f %.2f", i+1, xyz[X], xyz[Y], xyz[Z]);

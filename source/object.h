@@ -26,6 +26,8 @@ extern char main_particle_script_name[MAX_PARTICLE][8];
 extern unsigned char main_character_on[MAX_CHARACTER];
 extern unsigned char main_character_reserve_on[MAX_CHARACTER];
 extern unsigned char main_particle_on[MAX_PARTICLE];
+extern unsigned char main_character_spawned[MAX_CHARACTER];
+extern unsigned char main_particle_spawned[MAX_PARTICLE];
 extern unsigned short main_window_order[MAX_WINDOW];
 extern unsigned short main_unused_particle_count;
 extern unsigned short main_used_window_count;

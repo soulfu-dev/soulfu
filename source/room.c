@@ -2286,6 +2286,7 @@ void room_restock_monsters(unsigned char* srf_file, unsigned char* object_defeat
 }
 
 //-----------------------------------------------------------------------------------------------
+unsigned char room_spawn_objects = TRUE;    // FALSE for a client in a network game: the host tells it what's in the room
 unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destination_buffer, unsigned char* ddd_wall_door_file, unsigned short rotation, unsigned char* door_wall_list, unsigned char* object_defeated_list, unsigned char difficulty, unsigned short seed, unsigned short object_group)
 {
     // <ZZ> This function converts a .SRF room file into something useable in the game...  Converts units
@@ -2908,7 +2909,10 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
     // Now spawn all of the objects...
-    room_spawn_all(srf_file, rotation, door_wall_list, object_defeated_list, difficulty, seed, object_group);
+    if(room_spawn_objects)
+    {
+        room_spawn_all(srf_file, rotation, door_wall_list, object_defeated_list, difficulty, seed, object_group);
+    }
 
 
 

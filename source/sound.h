@@ -13,6 +13,7 @@ extern unsigned char channel_new_volume[MAX_CHANNEL][2];
 #define MUSIC_STOP 0
 extern int music_tempo;
 void play_sound(unsigned int start_delay, unsigned char* sound_file_start, unsigned char volume, unsigned char pan, unsigned short pitch_skip, unsigned char* loop_data);
+void play_sound_at(unsigned char* sound_file_start, int volume, unsigned short pitch_skip, float* xyz);
 void sound_reset_channels(void);
 void sound_setup(void);
 void fill_sound_buffer(void);
