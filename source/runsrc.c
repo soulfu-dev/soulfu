@@ -1448,7 +1448,12 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         // m is the new value (DEVICE_JOYSTICK_0, DEVICE_BUTTON_0, etc.)
                         // Returns FALSE if the change wasn't accepted...
                         j = j&(MAX_LOCAL_PLAYER-1);
-                        if(k == PLAYER_DEVICE_TYPE)
+                        if(k == PLAYER_DEVICE_TYPE && player_device_type[j] == PLAYER_DEVICE_REMOTE)
+                        {
+                            // A network player has the slot until it leaves (network.c)...
+                            opcode = FALSE;
+                        }
+                        else if(k == PLAYER_DEVICE_TYPE)
                         {
                             // Setting the main player device type...
                             if(m >= PLAYER_DEVICE_JOYSTICK_1)
@@ -3614,8 +3619,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         j = j&(MAX_LOCAL_PLAYER-1);
                         if(k == PLAYER_DEVICE_TYPE)
                         {
-                            // Current device...
+                            // Current device...  A network player looks like a keyboard to scripts
                             i = player_device_type[j];
+                            if(i == PLAYER_DEVICE_REMOTE) i = PLAYER_DEVICE_KEYBOARD;
                         }
                         else
                         {

@@ -31,6 +31,7 @@
 //                                  changed (DEVTOOL builds only)
 //          <tick> say <text>       Send a chat message, as the chat bar does (network.c);
 //                                  the speaker is SOULFU_NET_NAME
+//          <tick> players          Log where each player's character is ("Player 2 at x y z")
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
@@ -49,8 +50,9 @@
 #define TESTHOOK_TOUCH 6
 #define TESTHOOK_RCLICK 7
 #define TESTHOOK_SAY   8
+#define TESTHOOK_PLAYERS 9
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players" };
 
 typedef struct
 {
@@ -167,6 +169,10 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     else if(strcmp(name, "recompile") == 0)
     {
         command->type = TESTHOOK_RECOMPILE;
+    }
+    else if(strcmp(name, "players") == 0)
+    {
+        command->type = TESTHOOK_PLAYERS;
     }
     else if(strcmp(name, "say") == 0)
     {
@@ -397,6 +403,24 @@ void testhook_update(unsigned int tick)
                 {
                     char* speaker = getenv("SOULFU_NET_NAME");
                     network_send_chat(0, (unsigned char*) ((speaker && *speaker) ? speaker : "Player"), (unsigned char*) command->arg);
+                }
+                break;
+            case TESTHOOK_PLAYERS:
+                {
+                    int i;
+                    repeat(i, MAX_LOCAL_PLAYER)
+                    {
+                        unsigned short character = local_player_character[i];
+                        if(player_device_type[i] && character < MAX_CHARACTER && main_character_on[character])
+                        {
+                            float* xyz = (float*) main_character_data[character];
+                            log_message("INFO:   Player %d at %.2f %.2f %.2f", i+1, xyz[X], xyz[Y], xyz[Z]);
+                        }
+                        else
+                        {
+                            log_message("INFO:   Player %d has no character", i+1);
+                        }
+                    }
                 }
                 break;
             case TESTHOOK_RECOMPILE:

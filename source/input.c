@@ -34,6 +34,8 @@ unsigned char key_down[MAX_KEY];                // TRUE if key is held down
 unsigned char key_pressed[MAX_KEY];             // TRUE if key was just pressed (updated once per timing cycle)
 unsigned char key_unpressed[MAX_KEY];           // TRUE if key was just released (updated once per timing cycle)
 unsigned char window_key_pressed[MAX_KEY];      // TRUE if key was just pressed (updated once per display)
+unsigned char player_device_edge_pressed[MAX_LOCAL_PLAYER];    // Buttons the device pressed this frame (bits 0-3, bit 4 items)
+unsigned char player_device_edge_unpressed[MAX_LOCAL_PLAYER];  // Buttons the device let go this frame (bits 0-3)
 unsigned char key_buffer[MAX_KEY_BUFFER];       // For reading keyboard strings
 unsigned char key_buffer_read;                  // FIFO read position
 unsigned char key_buffer_write;                 // FIFO write position
@@ -226,9 +228,16 @@ void input_update(void)
     repeat(i, MAX_LOCAL_PLAYER)
     {
         player_device_inventory_toggle[i] = FALSE;
-        player_device_inventory_down[i] = FALSE;
-        if(player_device_type[i] > 1)
+        player_device_edge_pressed[i] = 0;
+        player_device_edge_unpressed[i] = 0;
+        if(player_device_type[i] == PLAYER_DEVICE_REMOTE)
         {
+            // A network player: network_update() sets its stick and buttons as input arrives,
+            // and keeps the items button held state...
+        }
+        else if(PLAYER_DEVICE_IS_JOYSTICK(player_device_type[i]))
+        {
+            player_device_inventory_down[i] = FALSE;
             // Joystick controls...
             joystick = (player_device_type[i]-2) & (MAX_JOYSTICK-1);
             player_device_xy[i][X] = joystick_position_xy[joystick][X];
@@ -250,6 +259,8 @@ void input_update(void)
                         player_device_button_unpressed[i][j] = FALSE;
                     }
                     player_device_button_unpressed[i][j] |= joystick_button_unpressed[joystick][button];
+                    player_device_edge_pressed[i] |= (joystick_button_pressed[joystick][button] ? 1 : 0) << j;
+                    player_device_edge_unpressed[i] |= (joystick_button_unpressed[joystick][button] ? 1 : 0) << j;
                 }
             }
             button = player_device_button[i][PLAYER_DEVICE_BUTTON_ITEMS];
@@ -257,10 +268,12 @@ void input_update(void)
             {
                 player_device_inventory_toggle[i] = joystick_button_pressed[joystick][button];
                 player_device_inventory_down[i] = joystick_button_down[joystick][button];
+                player_device_edge_pressed[i] |= (player_device_inventory_toggle[i] ? 16 : 0);
             }
         }
         else
         {
+            player_device_inventory_down[i] = FALSE;
             player_device_xy[i][X] = 0.0f;
             player_device_xy[i][Y] = 0.0f;
             if(player_device_type[i] == 1)
@@ -309,10 +322,13 @@ void input_update(void)
                             player_device_button_unpressed[i][j] = FALSE;
                         }
                         player_device_button_unpressed[i][j] |= key_unpressed[button];
+                        player_device_edge_pressed[i] |= (key_pressed[button] ? 1 : 0) << j;
+                        player_device_edge_unpressed[i] |= (key_unpressed[button] ? 1 : 0) << j;
                     }
                     button = player_device_button[i][PLAYER_DEVICE_BUTTON_ITEMS] % MAX_KEY;
                     player_device_inventory_toggle[i] = key_pressed[button];
                     player_device_inventory_down[i] = key_down[button];
+                    player_device_edge_pressed[i] |= (player_device_inventory_toggle[i] ? 16 : 0);
                 }
             }
         }
@@ -1160,7 +1176,7 @@ void input_camera_controls(void)
         repeat(i, MAX_LOCAL_PLAYER)
         {
             // Is the player a joystick player?
-            if(player_device_type[i] > 1)
+            if(PLAYER_DEVICE_IS_JOYSTICK(player_device_type[i]))
             {
                 // Yup...  Check buttons
                 joystick = player_device_type[i] - PLAYER_DEVICE_JOYSTICK_1;

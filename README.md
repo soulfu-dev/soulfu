@@ -155,7 +155,7 @@ On a touch screen (Android, or a touch screen laptop or tablet) the screen also 
 
 ## Network play (work in progress)
 
-Network co-op is being rebuilt: one player's game hosts and is the authority, the others join it as clients (up to four players). So far only the transport works, with chat over it; there is no menu for it yet and the joined players don't play together. To try it, start one copy with `SOULFU_NET_HOST=` (or `SOULFU_NET_HOST=<port>`; the default is UDP 17859) and another with `SOULFU_NET_JOIN=<address>[:<port>]`, each with a `SOULFU_NET_NAME`. Both need the same `datafile.sdf`. Joins, departures and chat show in the message window.
+Network co-op is being rebuilt: one player's game hosts and is the authority, the others join it as clients (up to four players). So far the transport works, with chat over it, and a client's player 1 controls (keyboard or game pad) drive a player in the host's game: the client with peer number N is player N+1 there. Clients don't see the host's game yet, and there is no menu for any of it. To try it, start one copy with `SOULFU_NET_HOST=` (or `SOULFU_NET_HOST=<port>`; the default is UDP 17859) and another with `SOULFU_NET_JOIN=<address>[:<port>]`, each with a `SOULFU_NET_NAME`. Both need the same `datafile.sdf`. Joins, departures and chat show in the message window. Once the client has joined, start a Local Game on the host: there is a spawn window for the client's player too, and after Start Game the client's controls move that character on the host's screen. A local player the host had in that slot gets it back when the client leaves.
 
 ## Running the tests
 After building, run `ctest --preset release`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
@@ -198,7 +198,7 @@ I do not promise anything as the project is done in my free time. I have some id
 + a standalone room editor *(in progress by xmeadow)*,
 + conversion of 3D models along with skeletal animation data *(in progress by xmeadow)*,
 + proper translation - a native speaker's review of the French, German, Italian and Spanish texts,
-+ network game - the transport is done (see Network play); next are remote players' input, state snapshots from the host, the menus and joining over the internet,
++ network game - the transport and remote players' input are done (see Network play); next are state snapshots from the host, the windows (character creation, inventory) on the clients, the menus and joining over the internet,
 + port to platforms other than PC *(xmeadow confirms that build is possible for RG351 handheld console)*,
 + a new spell Drain - Aaron left some notes and an image (=ODRAIN.PCX), so maybe it could be finished,
 + new areas - judging from music files Aaron left, he had in mind designing Airship, Desert, Forest and Mountain areas,

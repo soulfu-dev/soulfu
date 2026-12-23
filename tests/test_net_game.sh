@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Two copies of the game on one machine, one hosting a network game on a
 # loopback port and one joining it (source/network.c). Each says something in
-# chat, then the client quits, then the host.
+# chat; the host starts a game with the client as player 2, the client's
+# keyboard walks that player; then the client quits, then the host
+# (tests/net/host.txt and client.txt).
 #
 #     tests/test_net_game.sh
 #
 # Passes when both exit normally without ERROR lines in their logs, the client
-# joined as player 2, each one got the other's chat message, and the host saw
-# the client leave. Logs go to <build dir>/test-output/net-host and net-client.
+# joined as player 2, each one got the other's chat message, player 2 walked
+# in the host's game while player 1 stood still, and the host saw the client
+# leave. Logs and screenshots go to <build dir>/test-output/net-host and
+# net-client.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -75,6 +79,31 @@ expect_log client "$client_out" "Joined the network game as player 2"
 expect_log host "$host_out" "Clienty joined as player 2"
 expect_log host "$host_out" "Chat from Clienty: Hello from the client"
 expect_log client "$client_out" "Chat from Hosty: Hello from the host"
+expect_log host "$host_out" "Clienty plays as player 2"
 expect_log host "$host_out" "Clienty (player 2) left: left"
+
+# "Player N at x y z" lines from the two "players" commands
+position() {
+    grep "Player $2 at" "$host_out/LOGFILE.TXT" 2> /dev/null | sed -n "$1p" | sed 's/.* at //'
+}
+moved() {
+    # Distance on the ground between the first and second position of player $1
+    local a b
+    a=$(position 1 "$1"); b=$(position 2 "$1")
+    [ -n "$a" ] && [ -n "$b" ] || { echo -1; return; }
+    echo "$a $b" | awk '{ dx = $4 - $1; dy = $5 - $2; printf "%d\n", sqrt(dx*dx + dy*dy) }'
+}
+p1=$(moved 1)
+p2=$(moved 2)
+if [ "$p2" -ge 20 ]; then
+    pass "player 2 walked $p2 units on the host, by the client's keyboard"
+else
+    fail "player 2 moved $p2 units on the host (want 20 or more; -1: no character)"
+fi
+if [ "$p1" -ge 0 ] && [ "$p1" -lt 2 ]; then
+    pass "player 1 (the host's) stood still"
+else
+    fail "player 1 moved $p1 units (-1: no character)"
+fi
 
 finish

@@ -30,6 +30,8 @@ datafile="$(realpath "${SOULFU_DATAFILE:-$REPO_ROOT/build/release/datafile.sdf}"
 
 rm -rf "$out"
 mkdir -p "$out/home/.soulfu"
+# Absolute, because the game runs from inside it and gets SOULFU_HOME below it.
+out="$(cd "$out" && pwd)"
 ln -s "$datafile" "$out/datafile.sdf"
 
 # Test configuration: the default CONFIG.DAT with a fixed 1280x720 window

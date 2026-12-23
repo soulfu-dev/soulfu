@@ -1,4 +1,13 @@
-# The host side of tests/test_net_game.sh: stays on the main menu, says hello
-# once the client is in, and quits well after the client has left.
+# The host side of tests/test_net_game.sh. Says hello once the client is in,
+# starts a local game with the client as player 2 (two spawn windows, one Start
+# button), logs where the players are before and after the client walks, and
+# quits well after the client has left.
 900 say Hello from the host
-2400 quit
+1000 click 258 103         # Main menu: Local Game
+1250 shot spawn.ppm
+1260 click 335 279         # Start Game
+1900 shot town.ppm
+1910 players
+2700 players
+2710 shot walked.ppm
+3300 quit

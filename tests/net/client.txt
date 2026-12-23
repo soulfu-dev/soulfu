@@ -1,3 +1,7 @@
-# The client side of tests/test_net_game.sh: joins at start, says hello, leaves.
+# The client side of tests/test_net_game.sh: joins at start, says hello, then
+# its player 1 keyboard walks player 2 in the host's game and swings, and it leaves.
 600 say Hello from the client
-1000 quit
+2000 key D 400             # walk right for about 6 s
+2450 key U                 # attack
+2470 key U
+2700 quit

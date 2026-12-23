@@ -24,8 +24,14 @@
 //      network_send_chat     - Sends a chat message to everyone in the game
 //
 //      One player's game hosts, the others join it (see net.h). For now a game is only
-//      hosted or joined from the environment (SOULFU_NET_HOST, SOULFU_NET_JOIN), and only
-//      chat goes over it; the menus and playing together come later.
+//      hosted or joined from the environment (SOULFU_NET_HOST, SOULFU_NET_JOIN).
+//
+//      Players: the host plays as player 1 with its own devices. A client is the player
+//      with its peer number (peer 1 is player 2, and so on): the host gives that player
+//      slot the PLAYER_DEVICE_REMOTE device while the client is there, and the client
+//      sends what its player 1 device does every frame (NETWORK_MSG_INPUT). A local
+//      player the host had in that slot gets it back when the client leaves. Clients
+//      don't see the host's game yet (snapshots come next), so they still run their own.
 //
 //      This replaced an unfinished peer-to-peer design from 2007 (each computer owned its
 //      own characters and broadcast them to the room); it's in git history before this
@@ -36,11 +42,27 @@
 #include "net.h"
 
 #define NETWORK_MSG_CHAT    (NET_MSG_GAME + 0)  // u8 speaker class, speaker name, text
+#define NETWORK_MSG_INPUT   (NET_MSG_GAME + 1)  // Client -> host, unreliable, every frame: see network_send_input
+
+#define NETWORK_INPUT_SIZE  12
+#define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
 unsigned char network_on = FALSE;               // TRUE when networking can be used at all (menus check it)
 unsigned short num_remote = 0;                  // Players in the network game besides us
 static NET* network_game = NULL;                // The game we host or joined, if any
+
+// Client: what player 1's device has done so far.  Presses and releases are counted
+// rather than flagged, so the host can't miss one when an input message is lost...
+static unsigned char network_input_presses[5];  // The four buttons, then the items button
+static unsigned char network_input_releases[4];
+
+// Host: per player slot
+static unsigned char network_saved_device[MAX_LOCAL_PLAYER];     // The device the slot had before a client took it
+static unsigned char network_have_input[MAX_LOCAL_PLAYER];       // Got an input message since the client joined
+static unsigned char network_last_presses[MAX_LOCAL_PLAYER][5];
+static unsigned char network_last_releases[MAX_LOCAL_PLAYER][4];
+static Uint32 network_last_input_time[MAX_LOCAL_PLAYER];
 unsigned char* netlist = NULL;                  // NETLIST.DAT: character scripts by network number (not loaded yet)
 
 
@@ -80,6 +102,143 @@ unsigned short network_script_mount_index;          // high-data only
 
 
 //-----------------------------------------------------------------------------------------------
+static void network_clear_slot(int slot)
+{
+    // <ZZ> Lets go of everything a player slot's device holds...
+    int j;
+    player_device_xy[slot][X] = 0.0f;
+    player_device_xy[slot][Y] = 0.0f;
+    repeat(j, 4)
+    {
+        player_device_button_pressed[slot][j] = FALSE;
+        player_device_button_unpressed[slot][j] = FALSE;
+    }
+    player_device_inventory_toggle[slot] = FALSE;
+    player_device_inventory_down[slot] = FALSE;
+}
+
+static void network_remote_joined(int slot)
+{
+    // <ZZ> Host: a client takes over the player slot with its number...
+    if(slot <= 0 || slot >= MAX_LOCAL_PLAYER) return;
+    if(player_device_type[slot] != PLAYER_DEVICE_REMOTE)
+    {
+        network_saved_device[slot] = player_device_type[slot];
+    }
+    player_device_type[slot] = PLAYER_DEVICE_REMOTE;
+    network_have_input[slot] = FALSE;
+    network_clear_slot(slot);
+    log_message("INFO:   %s plays as player %d", net_peer_name(network_game, slot), slot+1);
+}
+
+static void network_remote_left(int slot)
+{
+    // <ZZ> Host: gives the slot back to whatever device it had...
+    if(slot <= 0 || slot >= MAX_LOCAL_PLAYER || player_device_type[slot] != PLAYER_DEVICE_REMOTE) return;
+    network_clear_slot(slot);
+    player_device_type[slot] = network_saved_device[slot];
+    network_have_input[slot] = FALSE;
+}
+
+static void network_release_all_slots(void)
+{
+    int i;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        network_remote_left(i);
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void network_send_input(void)
+{
+    // <ZZ> Client: sends player 1's stick and buttons to the host...
+    //      x, y        s8 each, the stick (-127 to 127)
+    //      flags       u8, bit 0: items button held
+    //      presses     5 * u8, how many times each button (left, right, special 1, special 2,
+    //                  items) was pressed so far, wrapping around
+    //      releases    4 * u8, the same for letting go of the first four
+    //      Room for one more byte...
+    unsigned char buffer[NETWORK_INPUT_SIZE];
+    int j;
+    float value;
+
+    repeat(j, 5)
+    {
+        if(player_device_edge_pressed[0] & (1 << j)) network_input_presses[j]++;
+    }
+    repeat(j, 4)
+    {
+        if(player_device_edge_unpressed[0] & (1 << j)) network_input_releases[j]++;
+    }
+    value = player_device_xy[0][X];  clip(-1.0f, value, 1.0f);  buffer[0] = (unsigned char) (signed char) (value * 127.0f);
+    value = player_device_xy[0][Y];  clip(-1.0f, value, 1.0f);  buffer[1] = (unsigned char) (signed char) (value * 127.0f);
+    buffer[2] = player_device_inventory_down[0] ? 1 : 0;
+    memcpy(buffer+3, network_input_presses, 5);
+    memcpy(buffer+8, network_input_releases, 4);
+    net_send(network_game, NET_HOST, NET_UNRELIABLE, NETWORK_MSG_INPUT, buffer, NETWORK_INPUT_SIZE);
+}
+
+static void network_input_arrived(int slot, const unsigned char* data, int length)
+{
+    // <ZZ> Host: turns a client's input message into that player's device state, the way
+    //      input_update() does for local devices (presses stay set until a character uses
+    //      them)...
+    int j;
+    unsigned char count;
+
+    if(length < NETWORK_INPUT_SIZE || slot <= 0 || slot >= MAX_LOCAL_PLAYER) return;
+    if(player_device_type[slot] != PLAYER_DEVICE_REMOTE) return;
+
+    player_device_xy[slot][X] = ((signed char) data[0]) / 127.0f;
+    player_device_xy[slot][Y] = ((signed char) data[1]) / 127.0f;
+    player_device_inventory_down[slot] = (data[2] & 1) ? TRUE : FALSE;
+    if(network_have_input[slot])
+    {
+        repeat(j, 4)
+        {
+            count = (unsigned char) (data[3+j] - network_last_presses[slot][j]);
+            if(count > 0 && count < 128)
+            {
+                player_device_button_pressed[slot][j] = TRUE;
+                player_device_button_unpressed[slot][j] = FALSE;
+            }
+            count = (unsigned char) (data[8+j] - network_last_releases[slot][j]);
+            if(count > 0 && count < 128)
+            {
+                player_device_button_unpressed[slot][j] = TRUE;
+            }
+        }
+        count = (unsigned char) (data[7] - network_last_presses[slot][4]);
+        if(count > 0 && count < 128)
+        {
+            player_device_inventory_toggle[slot] = TRUE;
+        }
+    }
+    memcpy(network_last_presses[slot], data+3, 5);
+    memcpy(network_last_releases[slot], data+8, 4);
+    network_have_input[slot] = TRUE;
+    network_last_input_time[slot] = SDL_GetTicks();
+}
+
+static void network_check_stale_input(void)
+{
+    // <ZZ> Host: a player whose input stopped coming lets go of the stick, rather than
+    //      walking on until the connection times out...
+    int i;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        if(player_device_type[i] == PLAYER_DEVICE_REMOTE && network_have_input[i] &&
+           SDL_GetTicks() - network_last_input_time[i] > NETWORK_INPUT_STALE)
+        {
+            player_device_xy[i][X] = 0.0f;
+            player_device_xy[i][Y] = 0.0f;
+            player_device_inventory_down[i] = FALSE;
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
 static void network_close(void)
 {
     // <ZZ> Leaves the network game, or ends it if we host it...
@@ -88,6 +247,7 @@ static void network_close(void)
         net_close(network_game, 300);
         network_game = NULL;
     }
+    network_release_all_slots();
     num_remote = 0;
 }
 
@@ -182,11 +342,13 @@ void network_update(void)
             case NET_EVENT_PEER_JOINED:
                 if(event.peer != NET_HOST)
                 {
-                    snprintf(text, sizeof(text), "%s joined", net_peer_name(network_game, event.peer));
+                    snprintf(text, sizeof(text), "%s joined as player %d", net_peer_name(network_game, event.peer), event.peer+1);
                     message_add(text, "NETWORK", FALSE);
+                    if(net_is_host(network_game)) network_remote_joined(event.peer);
                 }
                 break;
             case NET_EVENT_PEER_LEFT:
+                if(net_is_host(network_game)) network_remote_left(event.peer);
                 snprintf(text, sizeof(text), "Player %d left (%s)", event.peer+1, net_reason_text(event.reason));
                 message_add(text, "NETWORK", FALSE);
                 break;
@@ -199,6 +361,10 @@ void network_update(void)
                 {
                     network_chat_arrived(event.peer, event.data, event.length);
                 }
+                if(event.message_type == NETWORK_MSG_INPUT && net_is_host(network_game))
+                {
+                    network_input_arrived(event.peer, event.data, event.length);
+                }
                 break;
         }
         if(event.type == NET_EVENT_DISCONNECTED)
@@ -208,6 +374,14 @@ void network_update(void)
         }
     }
     num_remote = (unsigned short) (net_is_connected(network_game) ? net_peer_count(network_game) - 1 : 0);
+    if(net_is_host(network_game))
+    {
+        network_check_stale_input();
+    }
+    else if(net_is_connected(network_game))
+    {
+        network_send_input();
+    }
     net_flush(network_game);
 }
 

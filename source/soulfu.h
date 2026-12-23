@@ -137,6 +137,8 @@ SF_EXTERN unsigned char player_device_type[MAX_LOCAL_PLAYER];  // None, Keyboard
 #define PLAYER_DEVICE_JOYSTICK_2 3
 #define PLAYER_DEVICE_JOYSTICK_3 4
 #define PLAYER_DEVICE_JOYSTICK_4 5
+#define PLAYER_DEVICE_REMOTE 6      // A player in a network game we host (network.c fills its input); scripts see a keyboard
+#define PLAYER_DEVICE_IS_JOYSTICK(type) ((type) >= PLAYER_DEVICE_JOYSTICK_1 && (type) <= PLAYER_DEVICE_JOYSTICK_4)
 SF_EXTERN unsigned short player_device_button[MAX_LOCAL_PLAYER][MAX_PLAYER_DEVICE_BUTTON];  // Either keyboard scan codes or joystick button numbers...
 #define PLAYER_DEVICE_TYPE -1
 #define PLAYER_DEVICE_BUTTON_LEFT 0
