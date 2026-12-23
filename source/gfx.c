@@ -21,9 +21,11 @@
 //      Vertices are moved into eye space by the current modelview matrix as they come in,
 //      as OpenGL 1.x did, and collected in a batch.  Fans, strips and quads become separate
 //      triangles and line loops become lines, so primitives of one kind join the same
-//      batch.  The batch is drawn (gfx_flush) before anything changes how it would be
-//      drawn: the projection, a shader setting, a texture, or GL state such as blending,
-//      which callers change only after calling gfx_flush.  Drawing order stays the same.
+//      batch.  Each vertex also carries the depth range and whether it is textured, so
+//      those don't split batches.  The batch is drawn (gfx_flush) before anything changes
+//      how it would be drawn: the projection, a shader setting, another texture for
+//      textured vertices, or GL state such as blending, which callers change only after
+//      calling gfx_flush.  Drawing order stays the same.
 //
 //      gfx_setup                 - Compiles the shader and makes the vertex buffer
 //      gfx_flush                 - Draws what has been collected
@@ -102,20 +104,27 @@ static const char* gfx_vertex_shader =
     "in vec3 a_position;\n"         // Already in eye space
     "in vec2 a_texpos;\n"
     "in vec4 a_color;\n"
+    "in vec2 a_depth_range;\n"     // glDepthRange
+    "in float a_textured;\n"       // GL_TEXTURE_2D on, with GL_MODULATE
     "uniform mat4 u_projection;\n"
     "uniform float u_point_size;\n"
     "out vec3 v_eye;\n"
     "out vec2 v_texpos;\n"
     "out vec4 v_color;\n"
     "flat out vec4 v_flat_color;\n"     // The color of the last vertex, as GL_FLAT shading
+    "flat out float v_textured;\n"
     "void main()\n"
     "{\n"
     "    v_eye = a_position;\n"
     "    v_texpos = a_texpos;\n"
     "    v_color = a_color;\n"
     "    v_flat_color = a_color;\n"
+    "    v_textured = a_textured;\n"
     "    gl_PointSize = u_point_size;\n"
-    "    gl_Position = u_projection * vec4(a_position, 1.0);\n"
+    "    vec4 position = u_projection * vec4(a_position, 1.0);\n"
+         // Depth from -w..w to the range, as glDepthRange maps it from 0..1 (GL's own range stays 0..1)
+    "    position.z = (2.0*a_depth_range.x - 1.0)*position.w + (a_depth_range.y - a_depth_range.x)*(position.z + position.w);\n"
+    "    gl_Position = position;\n"
     "}\n";
 
 static const char* gfx_fragment_shader =
@@ -123,8 +132,8 @@ static const char* gfx_fragment_shader =
     "in vec2 v_texpos;\n"
     "in vec4 v_color;\n"
     "flat in vec4 v_flat_color;\n"
+    "flat in float v_textured;\n"
     "uniform sampler2D u_texture;\n"
-    "uniform int u_textured;\n"         // GL_TEXTURE_2D on, with GL_MODULATE
     "uniform int u_flat;\n"             // glShadeModel(GL_FLAT)
     "uniform float u_alpha_ref;\n"      // GL_ALPHA_TEST with GL_GREATER, -1 when off
     "uniform int u_fog;\n"              // Linear GL_FOG by eye distance
@@ -137,7 +146,7 @@ static const char* gfx_fragment_shader =
     "{\n"
     "    vec4 color = (u_flat != 0) ? v_flat_color : v_color;\n"
     "    if(u_clip != 0 && dot(u_clip_plane, vec4(v_eye, 1.0)) < 0.0) discard;\n"
-    "    if(u_textured != 0) color *= texture(u_texture, v_texpos);\n"
+    "    if(v_textured > 0.5) color *= texture(u_texture, v_texpos);\n"
     "    if(color.a <= u_alpha_ref) discard;\n"
     "    if(u_fog != 0)\n"
     "    {\n"
@@ -150,11 +159,13 @@ static const char* gfx_fragment_shader =
 #define GFX_ATTRIBUTE_POSITION  0
 #define GFX_ATTRIBUTE_TEXPOS    1
 #define GFX_ATTRIBUTE_COLOR     2
+#define GFX_ATTRIBUTE_DEPTH     3
+#define GFX_ATTRIBUTE_TEXTURED  4
 
 static GLuint gfx_program = 0;
 static GLuint gfx_buffer = 0;
 static GLuint gfx_vertex_array = 0;
-static GLint gfx_uniform_projection, gfx_uniform_point_size, gfx_uniform_texture, gfx_uniform_textured;
+static GLint gfx_uniform_projection, gfx_uniform_point_size, gfx_uniform_texture;
 static GLint gfx_uniform_flat, gfx_uniform_alpha_ref, gfx_uniform_fog, gfx_uniform_fog_color;
 static GLint gfx_uniform_fog_range, gfx_uniform_clip, gfx_uniform_clip_plane;
 
@@ -165,6 +176,8 @@ typedef struct
     float xyz[3];           // Eye space
     float uv[2];
     unsigned char rgba[4];
+    float depth_range[2];
+    unsigned char textured[4];  // Only the first is used, the rest keep floats aligned
 } GFX_VERTEX;
 
 static GFX_VERTEX* gfx_batch = NULL;    // Vertices waiting to be drawn
@@ -175,10 +188,16 @@ static int gfx_mode = -1;                       // What gfx_begin is drawing, -1
 static int gfx_first = 0;                       // Where its vertices start in the batch
 static float gfx_current_uv[2] = {0.0f, 0.0f};
 static unsigned char gfx_current_rgba[4] = {255, 255, 255, 255};
+static float gfx_current_depth_range[2] = {0.0f, 1.0f};
+static unsigned char gfx_current_textured = FALSE;      // For the primitive being drawn
+static GFX_VERTEX* gfx_scratch = NULL;                  // For gfx_end
+static int gfx_scratch_size = 0;
 
 // Shader state, and whether the shader has been told...
 static unsigned char gfx_textured = FALSE;
-static unsigned int gfx_bound_texture = 0;
+static unsigned int gfx_bound_texture = 0;      // What the game picked
+static unsigned int gfx_gl_texture = 0;         // What OpenGL has bound
+static unsigned char gfx_batch_textured = FALSE;    // Whether the batch has textured vertices
 static unsigned char gfx_flat_shading = FALSE;
 static unsigned char gfx_alpha_test_on = FALSE;
 static float gfx_alpha_ref_value = 0.0f;
@@ -189,6 +208,13 @@ static unsigned char gfx_clip_on = FALSE;
 static float gfx_clip_eye[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 static float gfx_point_size_value = 1.0f;
 static unsigned char gfx_uniforms_dirty = TRUE;
+
+// OpenGL state, so asking for what is already set draws nothing...
+static int gfx_depth_func = -1;     // 0 for no depth test
+static int gfx_depth_mask = -1;
+static int gfx_cull_face = -1;      // 0 for no culling, else the front face
+static int gfx_blend_source = -1;   // 0 for no blending
+static int gfx_blend_dest = -1;
 
 // The matrix stacks...
 #define GFX_STACK_DEPTH 32
@@ -252,6 +278,8 @@ unsigned char gfx_setup(void)
     glBindAttribLocation(gfx_program, GFX_ATTRIBUTE_POSITION, "a_position");
     glBindAttribLocation(gfx_program, GFX_ATTRIBUTE_TEXPOS, "a_texpos");
     glBindAttribLocation(gfx_program, GFX_ATTRIBUTE_COLOR, "a_color");
+    glBindAttribLocation(gfx_program, GFX_ATTRIBUTE_DEPTH, "a_depth_range");
+    glBindAttribLocation(gfx_program, GFX_ATTRIBUTE_TEXTURED, "a_textured");
     glLinkProgram(gfx_program);
     glDeleteShader(vertex);
     glDeleteShader(fragment);
@@ -266,7 +294,6 @@ unsigned char gfx_setup(void)
     gfx_uniform_projection = glGetUniformLocation(gfx_program, "u_projection");
     gfx_uniform_point_size = glGetUniformLocation(gfx_program, "u_point_size");
     gfx_uniform_texture = glGetUniformLocation(gfx_program, "u_texture");
-    gfx_uniform_textured = glGetUniformLocation(gfx_program, "u_textured");
     gfx_uniform_flat = glGetUniformLocation(gfx_program, "u_flat");
     gfx_uniform_alpha_ref = glGetUniformLocation(gfx_program, "u_alpha_ref");
     gfx_uniform_fog = glGetUniformLocation(gfx_program, "u_fog");
@@ -283,9 +310,13 @@ unsigned char gfx_setup(void)
     glEnableVertexAttribArray(GFX_ATTRIBUTE_POSITION);
     glEnableVertexAttribArray(GFX_ATTRIBUTE_TEXPOS);
     glEnableVertexAttribArray(GFX_ATTRIBUTE_COLOR);
+    glEnableVertexAttribArray(GFX_ATTRIBUTE_DEPTH);
+    glEnableVertexAttribArray(GFX_ATTRIBUTE_TEXTURED);
     glVertexAttribPointer(GFX_ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, sizeof(GFX_VERTEX), (void*) offsetof(GFX_VERTEX, xyz));
     glVertexAttribPointer(GFX_ATTRIBUTE_TEXPOS, 2, GL_FLOAT, GL_FALSE, sizeof(GFX_VERTEX), (void*) offsetof(GFX_VERTEX, uv));
     glVertexAttribPointer(GFX_ATTRIBUTE_COLOR, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(GFX_VERTEX), (void*) offsetof(GFX_VERTEX, rgba));
+    glVertexAttribPointer(GFX_ATTRIBUTE_DEPTH, 2, GL_FLOAT, GL_FALSE, sizeof(GFX_VERTEX), (void*) offsetof(GFX_VERTEX, depth_range));
+    glVertexAttribPointer(GFX_ATTRIBUTE_TEXTURED, 1, GL_UNSIGNED_BYTE, GL_FALSE, sizeof(GFX_VERTEX), (void*) offsetof(GFX_VERTEX, textured));
 #ifndef SOULFU_GLES
     glEnable(GL_PROGRAM_POINT_SIZE);    // ES always takes gl_PointSize
 #endif
@@ -298,6 +329,10 @@ unsigned char gfx_setup(void)
     }
     gfx_matrix_current = GFX_MODELVIEW;
     gfx_uniforms_dirty = TRUE;
+    gfx_gl_texture = 0;
+    gfx_batch_textured = FALSE;
+    gfx_depth_func = -1;  gfx_depth_mask = -1;  gfx_cull_face = -1;
+    gfx_blend_source = -1;  gfx_blend_dest = -1;
     return TRUE;
 }
 
@@ -308,7 +343,6 @@ void gfx_flush(void)
     if(gfx_batch_count == 0) return;
     if(gfx_uniforms_dirty)
     {
-        glUniform1i(gfx_uniform_textured, gfx_textured && gfx_bound_texture != 0);
         glUniform1i(gfx_uniform_flat, gfx_flat_shading);
         glUniform1f(gfx_uniform_alpha_ref, gfx_alpha_test_on ? gfx_alpha_ref_value : -1.0f);
         glUniform1i(gfx_uniform_fog, gfx_fog_on);
@@ -323,6 +357,7 @@ void gfx_flush(void)
     glBufferData(GL_ARRAY_BUFFER, gfx_batch_count * sizeof(GFX_VERTEX), gfx_batch, GL_STREAM_DRAW);
     glDrawArrays(gfx_batch_mode, 0, gfx_batch_count);
     gfx_batch_count = 0;
+    gfx_batch_textured = FALSE;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -360,6 +395,20 @@ void gfx_begin(int mode)
         gfx_flush();
         gfx_batch_mode = batch_mode;
     }
+
+    // A textured primitive needs its texture bound, which draws textured vertices that use
+    // another one first.  Untextured ones don't care which texture is bound...
+    gfx_current_textured = (gfx_textured && gfx_bound_texture != 0);
+    if(gfx_current_textured)
+    {
+        if(gfx_bound_texture != gfx_gl_texture)
+        {
+            if(gfx_batch_textured) gfx_flush();
+            glBindTexture(GL_TEXTURE_2D, gfx_bound_texture);
+            gfx_gl_texture = gfx_bound_texture;
+        }
+        gfx_batch_textured = TRUE;
+    }
     gfx_mode = mode;
     gfx_first = gfx_batch_count;
 }
@@ -389,8 +438,14 @@ void gfx_end(void)
     }
 
     // Copy the primitive's vertices out of the way, then write the pieces in their place...
-    in = malloc(count * sizeof(GFX_VERTEX));
-    if(in == NULL) { gfx_batch_count = gfx_first;  gfx_mode = -1;  return; }
+    if(count > gfx_scratch_size)
+    {
+        in = realloc(gfx_scratch, count * 2 * sizeof(GFX_VERTEX));
+        if(in == NULL) { gfx_batch_count = gfx_first;  gfx_mode = -1;  return; }
+        gfx_scratch = in;
+        gfx_scratch_size = count * 2;
+    }
+    in = gfx_scratch;
     memcpy(in, &gfx_batch[gfx_first], count * sizeof(GFX_VERTEX));
     gfx_batch_count = gfx_first;
     switch(gfx_mode)
@@ -432,7 +487,6 @@ void gfx_end(void)
             }
             break;
     }
-    free(in);
     gfx_mode = -1;
 }
 
@@ -458,6 +512,10 @@ void gfx_vertex3f(float x, float y, float z)
     vertex->uv[0] = gfx_current_uv[0];
     vertex->uv[1] = gfx_current_uv[1];
     memcpy(vertex->rgba, gfx_current_rgba, 4);
+    vertex->depth_range[0] = gfx_current_depth_range[0];
+    vertex->depth_range[1] = gfx_current_depth_range[1];
+    vertex->textured[0] = gfx_current_textured;
+    vertex->textured[1] = 0;  vertex->textured[2] = 0;  vertex->textured[3] = 0;
 }
 
 void gfx_vertex3fv(const float* xyz)        { gfx_vertex3f(xyz[0], xyz[1], xyz[2]); }
@@ -490,30 +548,38 @@ void gfx_color4f(float r, float g, float b, float a)
 
 void gfx_texture(unsigned char on)
 {
-    on = (on != 0);
-    gfx_change(on != gfx_textured);
-    gfx_textured = on;
+    // Per vertex, so it's only remembered until the next gfx_begin...
+    gfx_textured = (on != 0);
 }
 
 void gfx_bind_texture(unsigned int texture)
 {
-    if(texture == gfx_bound_texture) return;
-    gfx_flush();
-    gfx_uniforms_dirty = TRUE;      // Texture 0 turns texturing off
+    // Bound when something textured is drawn with it (gfx_begin)...
     gfx_bound_texture = texture;
-    glBindTexture(GL_TEXTURE_2D, texture);
+}
+
+void gfx_upload_texture(unsigned int texture)
+{
+    // <ZZ> This function binds a texture right away, for glTexImage2D and glTexParameter...
+    if(texture != gfx_gl_texture)
+    {
+        if(gfx_batch_textured) gfx_flush();
+        glBindTexture(GL_TEXTURE_2D, texture);
+        gfx_gl_texture = texture;
+    }
+    gfx_bound_texture = texture;
 }
 
 void gfx_delete_texture(unsigned int texture)
 {
     // Draws what may still use it first, and forgets it is bound as GL does...
-    gfx_flush();
-    glDeleteTextures(1, &texture);
-    if(texture == gfx_bound_texture)
+    if(texture == gfx_gl_texture)
     {
-        gfx_bound_texture = 0;
-        gfx_uniforms_dirty = TRUE;
+        if(gfx_batch_textured) gfx_flush();
+        gfx_gl_texture = 0;
     }
+    glDeleteTextures(1, &texture);
+    if(texture == gfx_bound_texture) gfx_bound_texture = 0;
 }
 
 void gfx_flat(unsigned char on)
@@ -603,14 +669,63 @@ void gfx_clip_plane(unsigned char on, const double* equation)
     }
 }
 
+void gfx_depth_test(int func)
+{
+    // <ZZ> This function turns the depth test on with a comparison (GL_LEQUAL...), or off with 0...
+    if(func == gfx_depth_func) return;
+    gfx_flush();
+    if(func == 0) glDisable(GL_DEPTH_TEST);
+    else
+    {
+        if(gfx_depth_func <= 0) glEnable(GL_DEPTH_TEST);
+        glDepthFunc(func);
+    }
+    gfx_depth_func = func;
+}
+
+void gfx_depth_write(unsigned char on)
+{
+    on = (on != 0);
+    if(on == gfx_depth_mask) return;
+    gfx_flush();
+    glDepthMask(on ? GL_TRUE : GL_FALSE);
+    gfx_depth_mask = on;
+}
+
+void gfx_cull(int front_face)
+{
+    // <ZZ> This function culls back faces, with GL_CW or GL_CCW front faces, or nothing with 0...
+    if(front_face == gfx_cull_face) return;
+    gfx_flush();
+    if(front_face == 0) glDisable(GL_CULL_FACE);
+    else
+    {
+        if(gfx_cull_face <= 0) glEnable(GL_CULL_FACE);
+        glFrontFace(front_face);
+    }
+    gfx_cull_face = front_face;
+}
+
+void gfx_blend(int source, int dest)
+{
+    // <ZZ> This function sets the blend function, or turns blending off with source 0...
+    if(source == gfx_blend_source && (source == 0 || dest == gfx_blend_dest)) return;
+    gfx_flush();
+    if(source == 0) glDisable(GL_BLEND);
+    else
+    {
+        if(gfx_blend_source <= 0) glEnable(GL_BLEND);
+        glBlendFunc(source, dest);
+    }
+    gfx_blend_source = source;
+    gfx_blend_dest = dest;
+}
+
 void gfx_depth_range(float near_value, float far_value)
 {
-    gfx_flush();
-#ifdef SOULFU_GLES
-    glDepthRangef(near_value, far_value);
-#else
-    glDepthRange(near_value, far_value);
-#endif
+    // Per vertex, the shader does it...
+    gfx_current_depth_range[0] = near_value;
+    gfx_current_depth_range[1] = far_value;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -771,6 +886,6 @@ unsigned char gfx_project(float x, float y, float z, float* window_xyz)
     glGetIntegerv(GL_VIEWPORT, viewport);
     window_xyz[0] = viewport[0] + (clip[0] + 1.0f) * 0.5f * viewport[2];
     window_xyz[1] = viewport[1] + (clip[1] + 1.0f) * 0.5f * viewport[3];
-    window_xyz[2] = (clip[2] + 1.0f) * 0.5f;
+    window_xyz[2] = gfx_current_depth_range[0] + (gfx_current_depth_range[1] - gfx_current_depth_range[0]) * (clip[2] + 1.0f) * 0.5f;
     return TRUE;
 }

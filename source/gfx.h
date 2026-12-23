@@ -38,6 +38,7 @@ void gfx_color4f(float r, float g, float b, float a);
 // State the shaders handle...
 void gfx_texture(unsigned char on);
 void gfx_bind_texture(unsigned int texture);
+void gfx_upload_texture(unsigned int texture);
 void gfx_delete_texture(unsigned int texture);
 void gfx_flat(unsigned char on);
 void gfx_alpha_test(unsigned char on);
@@ -46,6 +47,10 @@ void gfx_fog(unsigned char on, const float* color, float start, float end);
 void gfx_clip_plane(unsigned char on, const double* equation);
 void gfx_point_size(float size);
 void gfx_depth_range(float near_value, float far_value);
+void gfx_depth_test(int func);
+void gfx_depth_write(unsigned char on);
+void gfx_cull(int front_face);
+void gfx_blend(int source, int dest);
 
 // The matrix stacks, as glMatrixMode and friends...
 void gfx_matrix_mode(int mode);

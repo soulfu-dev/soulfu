@@ -165,12 +165,12 @@ unsigned int max_texture_size = 256;
 // <ZZ> Some macros to do simple stuff...
 #define display_clear_zbuffer()         { gfx_flush();  glClear(GL_DEPTH_BUFFER_BIT); }
 float global_depth_min = 0.066f;
-#define display_zbuffer_shadow()        { gfx_flush();  glEnable(GL_DEPTH_TEST);  glDepthMask(FALSE); glDepthFunc(GL_GEQUAL); }
+#define display_zbuffer_shadow()        { gfx_depth_test(GL_GEQUAL);  gfx_depth_write(FALSE); }
 #define display_paperdoll_func(ALPHA)   { gfx_alpha_ref(ALPHA*0.00390625f); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_COLOR); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ZERO); }
 //#define display_blend_supermult()       { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_ALPHA); }
-#define display_blend_double()          { gfx_flush();  glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ONE); }
+#define display_blend_double()          { gfx_blend(GL_DST_COLOR, GL_ONE); }
 //#define display_depth_shadow()          { glDepthRange(0.5f, 0.9995f); }
 //#define display_depth_backface()        { glDepthRange(0.5010f, 1.0f); }
 #ifdef DEVTOOL
@@ -179,7 +179,6 @@ float global_depth_min = 0.066f;
 #define display_start_points()          { gfx_begin(GFX_POINTS); }
 #define display_perspective_off()       { }   // Was GL_PERSPECTIVE_CORRECTION_HINT; shaders always correct
 #define display_perspective_on()        { }
-#define display_line_size(S)            { gfx_flush();  glLineWidth((float) S); }
 #define display_point_size(S)           { gfx_point_size((float) S); }
 float fog_color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 #define display_fog_on()                { gfx_fog(TRUE, fog_color, 1500.0f, MAX_TERRAIN_FOG_DISTANCE); }
@@ -1654,7 +1653,7 @@ signed char display_load_texture(unsigned char* index)
             break;
     }
     glGenTextures(1, (unsigned int*) (data+2));
-    gfx_bind_texture(*((unsigned int*) (data+2)));
+    gfx_upload_texture(*((unsigned int*) (data+2)));
 
 /* changes for the skyboxing mode by MiR 2008 Block 1*/
     char skbx[7];  // "SKYBOX" plus the terminating 0

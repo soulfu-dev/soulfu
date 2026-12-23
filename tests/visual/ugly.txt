@@ -1,5 +1,6 @@
 # The town in "fast and ugly" mode (no texture filtering).
 #config 101 01
+1290 move 100 200          # keep the cursor in one place
 1300 click 258 103         # Local Game
 1560 click 335 279         # Start Game
 2200 shot town.ppm

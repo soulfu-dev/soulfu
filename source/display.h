@@ -41,20 +41,20 @@ extern unsigned int texture_automap_virtue;
 #define display_clear_buffers()     { gfx_flush();  glClearColor(color_temp[0]*ONE_OVER_255, color_temp[1]*ONE_OVER_255, color_temp[2]*ONE_OVER_255, 1.0);  if(volumetric_shadows_on) { glClearStencil(8);  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); } else { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); } }
 #define display_swap()              { gfx_flush();  SDL_GL_SwapWindow(main_window); }
 #define display_viewport(x, y, w, h) { gfx_flush();  glViewport(x, y, w, h); }
-#define display_zbuffer_on()        { gfx_flush();  glEnable(GL_DEPTH_TEST);  glDepthMask(TRUE);  glDepthFunc(GL_LEQUAL); }
-#define display_zbuffer_off()       { gfx_flush();  glDisable(GL_DEPTH_TEST); glDepthMask(FALSE); }
-#define display_zbuffer_write_on()  { gfx_flush();  glDepthMask(TRUE); }
-#define display_zbuffer_write_off() { gfx_flush();  glDepthMask(FALSE); }
-#define display_cull_on()           { gfx_flush();  glEnable(GL_CULL_FACE); glFrontFace(GL_CW); }
-#define display_cull_off()          { gfx_flush();  glDisable(GL_CULL_FACE); }
-#define display_cull_frontface()    { gfx_flush();  glEnable(GL_CULL_FACE); glFrontFace(GL_CCW); }
+#define display_zbuffer_on()        { gfx_depth_test(GL_LEQUAL);  gfx_depth_write(TRUE); }
+#define display_zbuffer_off()       { gfx_depth_test(0);  gfx_depth_write(FALSE); }
+#define display_zbuffer_write_on()  { gfx_depth_write(TRUE); }
+#define display_zbuffer_write_off() { gfx_depth_write(FALSE); }
+#define display_cull_on()           { gfx_cull(GL_CW); }
+#define display_cull_off()          { gfx_cull(0); }
+#define display_cull_frontface()    { gfx_cull(GL_CCW); }
 #define display_shade_on()          { gfx_flat(FALSE); }
 #define display_shade_off()         { gfx_flat(TRUE); }
 #define display_paperdoll_on()      { gfx_alpha_test(TRUE); }
 #define display_paperdoll_off()     { gfx_alpha_test(FALSE); }
-#define display_blend_trans()       { gfx_flush();  glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
-#define display_blend_light()       { gfx_flush();  glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); }
-#define display_blend_off()         { gfx_flush();  glDisable(GL_BLEND); }
+#define display_blend_trans()       { gfx_blend(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
+#define display_blend_light()       { gfx_blend(GL_SRC_ALPHA, GL_ONE); }
+#define display_blend_off()         { gfx_blend(0, 0); }
 #define display_depth_scene()       { gfx_depth_range(0.5005f, 1.0f); }
 #ifdef DEVTOOL
     #define display_depth_layer(LAYER)  { };
