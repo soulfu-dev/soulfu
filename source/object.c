@@ -453,16 +453,16 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
                     j = 224;
                     while(j < 252)
                     {
-                        *((unsigned int*)(main_character_data[i]+j)) = 0;
+                        *((unsigned int*)(main_window_data[i]+j)) = 0;
                         j+=4;
                     }
 
 
-                    // Clear out model assigns...
+                    // Clear out model assigns (each 24-byte model slot stores file numbers, not pointers)
                     j = 256;
                     while(j < 616)
                     {
-                        *((unsigned char**)(main_character_data[i]+j)) = NULL;
+                        memset(main_window_data[i]+j, 0, 24);
                         j+=24;
                     }
 
