@@ -38,55 +38,55 @@ extern unsigned int texture_automap_town;
 extern unsigned int texture_automap_boss;
 extern unsigned int texture_automap_virtue;
 #define ONE_OVER_255 0.003921568627450980392156862745098f
-#define display_clear_buffers()         { glClearColor(color_temp[0]*ONE_OVER_255, color_temp[1]*ONE_OVER_255, color_temp[2]*ONE_OVER_255, 1.0);  if(volumetric_shadows_on) { glClearStencil(8);  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); } else { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); } }
-#define display_swap()                  { SDL_GL_SwapWindow(main_window); }
-#define display_viewport(x, y, w, h)    { glViewport(x, y, w, h); }
-#define display_zbuffer_on()            { glEnable(GL_DEPTH_TEST);  glDepthMask(TRUE);  glDepthFunc(GL_LEQUAL); }
-#define display_zbuffer_off()           { glDisable(GL_DEPTH_TEST); glDepthMask(FALSE); }
-#define display_zbuffer_write_on()      { glDepthMask(TRUE); }
-#define display_zbuffer_write_off()     { glDepthMask(FALSE); }
-#define display_cull_on()               { glEnable(GL_CULL_FACE); glFrontFace(GL_CW); }
-#define display_cull_off()              { glDisable(GL_CULL_FACE); }
-#define display_cull_frontface()        { glEnable(GL_CULL_FACE); glFrontFace(GL_CCW); }
-#define display_shade_on()              { glShadeModel(GL_SMOOTH); }
-#define display_shade_off()             { glShadeModel(GL_FLAT); }
-#define display_paperdoll_on()          { glEnable(GL_ALPHA_TEST); }
-#define display_paperdoll_off()         { glDisable(GL_ALPHA_TEST); }
-#define display_blend_trans()           { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
-#define display_blend_light()           { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); }
-#define display_blend_off()             { glDisable(GL_BLEND); }
-#define display_depth_scene()           { glDepthRange(0.5005f, 1.0f); }
+#define display_clear_buffers()     { gfx_flush();  glClearColor(color_temp[0]*ONE_OVER_255, color_temp[1]*ONE_OVER_255, color_temp[2]*ONE_OVER_255, 1.0);  if(volumetric_shadows_on) { glClearStencil(8);  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); } else { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); } }
+#define display_swap()              { gfx_flush();  SDL_GL_SwapWindow(main_window); }
+#define display_viewport(x, y, w, h) { gfx_flush();  glViewport(x, y, w, h); }
+#define display_zbuffer_on()        { gfx_flush();  glEnable(GL_DEPTH_TEST);  glDepthMask(TRUE);  glDepthFunc(GL_LEQUAL); }
+#define display_zbuffer_off()       { gfx_flush();  glDisable(GL_DEPTH_TEST); glDepthMask(FALSE); }
+#define display_zbuffer_write_on()  { gfx_flush();  glDepthMask(TRUE); }
+#define display_zbuffer_write_off() { gfx_flush();  glDepthMask(FALSE); }
+#define display_cull_on()           { gfx_flush();  glEnable(GL_CULL_FACE); glFrontFace(GL_CW); }
+#define display_cull_off()          { gfx_flush();  glDisable(GL_CULL_FACE); }
+#define display_cull_frontface()    { gfx_flush();  glEnable(GL_CULL_FACE); glFrontFace(GL_CCW); }
+#define display_shade_on()          { gfx_flat(FALSE); }
+#define display_shade_off()         { gfx_flat(TRUE); }
+#define display_paperdoll_on()      { gfx_alpha_test(TRUE); }
+#define display_paperdoll_off()     { gfx_alpha_test(FALSE); }
+#define display_blend_trans()       { gfx_flush();  glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
+#define display_blend_light()       { gfx_flush();  glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); }
+#define display_blend_off()         { gfx_flush();  glDisable(GL_BLEND); }
+#define display_depth_scene()       { gfx_depth_range(0.5005f, 1.0f); }
 #ifdef DEVTOOL
     #define display_depth_layer(LAYER)  { };
 #endif
 #ifdef DEVTOOL
 #else
-    #define display_depth_layer(LAYER)  { glDepthRange(0.5006f - (LAYER*0.0002f), 1.0f); }
+    #define display_depth_layer(LAYER)  { gfx_depth_range(0.5006f - (LAYER*0.0002f), 1.0f); }
 #endif
-#define display_depth_overlay(DEPTH)    { glDepthRange(e, e+(0.5/((float)MAX_WINDOW))); }
-#define display_texture_on()            { glEnable(GL_TEXTURE_2D); }
-#define display_texture_off()           { glDisable(GL_TEXTURE_2D); }
-#define display_pick_texture(X)         { glBindTexture(GL_TEXTURE_2D, X); }
-#define display_start_strip()           { glBegin(GL_TRIANGLE_STRIP); }
-#define display_start_fan()             { glBegin(GL_TRIANGLE_FAN); }
-#define display_color(PTR)              { glColor3ubv(PTR); }
-#define display_texpos(PTR)             { glTexCoord2fv(PTR); } 
-#define display_vertex(PTR)             { glVertex3fv(PTR); }
-#define display_point(PTR)              { glVertex2fv(PTR); }
-#define display_end()                   { glEnd(); }
-#define display_draw_on()               { glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); }
-#define display_draw_off()              { glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); }
-#define display_stencilbuffer_on()      { glEnable(GL_STENCIL_TEST); glStencilMask(255); } // glEnable(GL_STENCIL);}
-#define display_stencilbuffer_off()     { glDisable(GL_STENCIL_TEST); } // glDisable(GL_STENCIL); }
-#define display_stencilbuffer_back()    { glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); glStencilFunc(GL_ALWAYS, 0, 255); }  // For drawing backfaces of volumetric shadows...  Increment stencil buffer...
-#define display_stencilbuffer_front()   { glStencilOp(GL_KEEP, GL_KEEP, GL_DECR); glStencilFunc(GL_ALWAYS, 0, 255);  } // For drawing frontfaces of volumetric shadows...  Decrement stencil buffer...
-#define display_stencilbuffer_shadow(BIAS)  { glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP); glStencilFunc(GL_NOTEQUAL,  BIAS, 255);  } // For drawing final shadow over entire screen...  Only passes if stencil buffer equals BIAS...
-#define display_start_line()            { glBegin(GL_LINES); }
-#define display_start_line_loop()       { glBegin(GL_LINE_LOOP); }
-#define display_vertex_xy(X, Y)         { glVertex2f(X, Y); }
-#define display_vertex_xyz(X, Y, Z)     { glVertex3f(X, Y, Z); }
-#define display_texpos_xy(X, Y)         { glTexCoord2f(X, Y); }
-#define display_color_alpha(PTR)        { glColor4ubv(PTR); }
+#define display_depth_overlay(DEPTH) { gfx_depth_range(e, e+(0.5/((float)MAX_WINDOW))); }
+#define display_texture_on()        { gfx_texture(TRUE); }
+#define display_texture_off()       { gfx_texture(FALSE); }
+#define display_pick_texture(X)     { gfx_bind_texture(X); }
+#define display_start_strip()       { gfx_begin(GFX_TRIANGLE_STRIP); }
+#define display_start_fan()         { gfx_begin(GFX_TRIANGLE_FAN); }
+#define display_color(PTR)          { gfx_color3ubv(PTR); }
+#define display_texpos(PTR)         { gfx_texcoord2fv(PTR); }
+#define display_vertex(PTR)         { gfx_vertex3fv(PTR); }
+#define display_point(PTR)          { gfx_vertex2fv(PTR); }
+#define display_end()               { gfx_end(); }
+#define display_draw_on()           { gfx_flush();  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); }
+#define display_draw_off()          { gfx_flush();  glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); }
+#define display_stencilbuffer_on()  { gfx_flush();  glEnable(GL_STENCIL_TEST); glStencilMask(255); }
+#define display_stencilbuffer_off() { gfx_flush();  glDisable(GL_STENCIL_TEST); }
+#define display_stencilbuffer_back() { gfx_flush();  glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); glStencilFunc(GL_ALWAYS, 0, 255); }  // For drawing backfaces of volumetric shadows...  Increment stencil buffer...
+#define display_stencilbuffer_front() { gfx_flush();  glStencilOp(GL_KEEP, GL_KEEP, GL_DECR); glStencilFunc(GL_ALWAYS, 0, 255);  } // For drawing frontfaces of volumetric shadows...  Decrement stencil buffer...
+#define display_stencilbuffer_shadow(BIAS) { gfx_flush();  glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP); glStencilFunc(GL_NOTEQUAL,  BIAS, 255);  } // For drawing final shadow over entire screen...  Only passes if stencil buffer equals BIAS...
+#define display_start_line()        { gfx_begin(GFX_LINES); }
+#define display_start_line_loop()   { gfx_begin(GFX_LINE_LOOP); }
+#define display_vertex_xy(X, Y)     { gfx_vertex2f(X, Y); }
+#define display_vertex_xyz(X, Y, Z) { gfx_vertex3f(X, Y, Z); }
+#define display_texpos_xy(X, Y)     { gfx_texcoord2f(X, Y); }
+#define display_color_alpha(PTR)    { gfx_color4ubv(PTR); }
 #ifdef DEVTOOL
 void display_export_tga(unsigned char* filename, unsigned char* data_start, unsigned short x_size, unsigned short y_size, signed char bytes_per_pixel);
 #endif

@@ -484,13 +484,13 @@ static void touch_draw_circle(float cx, float cy, float r, float red, float gree
     int i;
     float theta;
 
-    glColor4f(red, green, blue, alpha);
+    gfx_color4f(red, green, blue, alpha);
     display_start_fan();
-        glVertex2f(cx, cy);
+        gfx_vertex2f(cx, cy);
         for(i = 0; i <= 24; i++)
         {
             theta = 2.0f * 3.1415926f * (float) i / 24.0f;
-            glVertex2f(cx + r * cosf(theta), cy + r * sinf(theta));
+            gfx_vertex2f(cx + r * cosf(theta), cy + r * sinf(theta));
         }
     display_end();
 }
@@ -521,13 +521,13 @@ void touch_draw(void)
     knob_x = stick_x + joystick_position_xy[joystick][X] * TOUCH_STICK_RADIUS;
     knob_y = stick_y + joystick_position_xy[joystick][Y] * TOUCH_STICK_RADIUS;
 
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
-    glOrtho(0.0, virtual_x, virtual_y, 0.0, -1.0, 1.0);
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_push_matrix();
+    gfx_load_identity();
+    gfx_ortho(0.0, virtual_x, virtual_y, 0.0, -1.0, 1.0);
+    gfx_matrix_mode(GFX_MODELVIEW);
+    gfx_push_matrix();
+    gfx_load_identity();
     display_zbuffer_off();
     display_texture_off();
     display_blend_trans();
@@ -542,7 +542,7 @@ void touch_draw(void)
     // Button numbers, as the Controls window shows bindings (Btn1-Btn5)...
     display_texture_on();
     display_pick_texture(texture_ascii);
-    glColor4f(1.0f, 1.0f, 1.0f, 0.8f);
+    gfx_color4f(1.0f, 1.0f, 1.0f, 0.8f);
     repeat(i, TOUCH_NUM_BUTTON)
     {
         scale = (i < 4) ? 10.0f : 8.0f;
@@ -551,8 +551,8 @@ void touch_draw(void)
 
     display_blend_off();
     display_zbuffer_on();
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
+    gfx_pop_matrix();
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_pop_matrix();
+    gfx_matrix_mode(GFX_MODELVIEW);
 }

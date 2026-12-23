@@ -996,17 +996,12 @@ void render_get_point_xy(float x, float y, float z, float* x_spot, float* y_spot
     // <ZZ> This function gets the onscreen coordinates of a given point, based on the current
     //      projection and model matrices...  If it's not onscreen, it sets the values to -9999
     //      something...
-    float feedback_buffer[4];
+    float window_xyz[3];
 
-    glFeedbackBuffer(4, GL_2D, feedback_buffer);
-    glRenderMode(GL_FEEDBACK);
-    glBegin(GL_POINTS);
-        display_vertex_xyz(x, y, z);
-    display_end();
-    if(glRenderMode(GL_RENDER))
+    if(gfx_project(x, y, z, window_xyz))
     {
-        *x_spot = feedback_buffer[1]*virtual_x/((float)screen_x);
-        *y_spot = virtual_y - (feedback_buffer[2]*virtual_y/((float)screen_y));
+        *x_spot = window_xyz[0]*virtual_x/((float)screen_x);
+        *y_spot = virtual_y - (window_xyz[1]*virtual_y/((float)screen_y));
     }
     else
     {
@@ -1023,18 +1018,13 @@ void render_get_point_xyd(float x, float y, float z, float* x_spot, float* y_spo
     // <ZZ> This function gets the onscreen coordinates of a given point, based on the current
     //      projection and model matrices.  D is depth...  If it's not onscreen, it sets the
     //      values to -9999 something...
-    float feedback_buffer[4];
+    float window_xyz[3];
 
-    glFeedbackBuffer(4, GL_3D, feedback_buffer);
-    glRenderMode(GL_FEEDBACK);
-    glBegin(GL_POINTS);
-        display_vertex_xyz(x, y, z);
-    display_end();
-    if(glRenderMode(GL_RENDER))
+    if(gfx_project(x, y, z, window_xyz))
     {
-        *x_spot = feedback_buffer[1]*virtual_x/((float)screen_x);
-        *y_spot = virtual_y - (feedback_buffer[2]*virtual_y/((float)screen_y));
-        *d_spot = feedback_buffer[3];
+        *x_spot = window_xyz[0]*virtual_x/((float)screen_x);
+        *y_spot = virtual_y - (window_xyz[1]*virtual_y/((float)screen_y));
+        *d_spot = window_xyz[2];
     }
     else
     {
@@ -1060,7 +1050,7 @@ unsigned char render_get_point_xyz(float x, float y, float* x_spot, float* y_spo
     {
         if(x < (script_window_x+script_window_w) && y < (script_window_y+script_window_h))
         {
-            glGetFloatv(GL_MODELVIEW_MATRIX, temp_matrix);
+            gfx_get_matrix(GFX_MODELVIEW, temp_matrix);
             x = x - script_window_x;
             y = y - script_window_y;
             x = x / script_window_w;

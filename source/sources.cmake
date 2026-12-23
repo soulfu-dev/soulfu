@@ -14,6 +14,7 @@ set(SOULFU_GAME_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/display.c"
     "${CMAKE_CURRENT_LIST_DIR}/experi.c"
     "${CMAKE_CURRENT_LIST_DIR}/gameseed.c"
+    "${CMAKE_CURRENT_LIST_DIR}/gfx.c"
     "${CMAKE_CURRENT_LIST_DIR}/input.c"
     "${CMAKE_CURRENT_LIST_DIR}/item.c"
     "${CMAKE_CURRENT_LIST_DIR}/logfile.c"

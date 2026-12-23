@@ -127,7 +127,7 @@ Clone the repository inside MSYS2, so script files keep Unix line endings. Copy 
 <details>
 <summary>Android</summary>
 
-Check out the Android submodules (`git submodule update --init android/app/src/main/cpp/SDL2 android/app/src/main/cpp/gl4es`) and build with Gradle; it builds `datafile.sdf` with CMake first, so `cmake` and a host C compiler are needed too:
+Check out the SDL2 submodule (`git submodule update --init android/app/src/main/cpp/SDL2`) and build with Gradle; it builds `datafile.sdf` with CMake first, so `cmake` and a host C compiler are needed too:
 ```sh
 cd android
 ./gradlew assembleDebug
@@ -175,6 +175,7 @@ Every push and pull request is built and tested by [GitHub Actions](.github/work
   + Arena by bravebebe.
 + 64 bit platform support by xmeadow.
 + Each source file is compiled on its own instead of all of them being included into soulfu.c. Each `source/<name>.c` shares what other files need through `source/<name>.h`, and `soulfu.h` includes them all; a new source file goes into `source/sources.cmake`.
++ The game draws with OpenGL 3.3 core (OpenGL ES 3.0 on Android, without gl4es) through `source/gfx.c`: vertex buffers and shaders instead of immediate mode and the fixed-function pipeline. The display macros call it, so the drawing code is unchanged; `tests/compare_renderer.sh` checks it against the old renderer.
 + Scripts see memory at 32-bit addresses (source/scriptmem.c), so values that hold memory - files, objects, strings - fit a script integer on 64-bit machines too, instead of the earlier workarounds that kept pointers on the side.
 + As noted above, AI has been improved significantly. Your helpers can now fight a bit better against bumpy enemies (like rats or slimes). Apprentices can cast spells in an intelligent manner. Some TALK commands are implemented, e.g. hold your ground, charge, follow, go to the nearest door. The work is in progress, so expect even more changes.
 + Background music has been enabled. It was already there, composed by Aaron.

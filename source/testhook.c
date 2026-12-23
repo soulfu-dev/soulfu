@@ -402,6 +402,7 @@ void testhook_frame_drawn(void)
     int row;
 
     if(testhook_shot_file[0] == 0) return;
+    gfx_flush();
     pixels = malloc(screen_x * screen_y * 3);
     file = fopen(testhook_shot_file, "wb");
     if(pixels && file)

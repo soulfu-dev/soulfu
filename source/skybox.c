@@ -56,26 +56,6 @@ unsigned int texture_skybox_5  = 0;
 
 //void LoadSkyBoxTextures(unsigned int texIds[6]);
 //void DrawSkyBox(unsigned int texIds[6]);
-/* 
-void UploadSkyTextures(unsigned int texIDs[6], SimpImg images[6])
-{
-  glGenTextures(6, texIDs);
-  glEnable(GL_TEXTURE_2D);
-  for (int i=0; i<6; i++)
-  {
-    glBindTexture(GL_TEXTURE_2D, texIDs[i]);
-    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 
-                 images[i].W, images[i].H, 
-                 0, GL_RGB, GL_UNSIGNED_BYTE, images[i].data);
-  }
-  GLerror("Error after binding textures");
-} */
-
 void LoadSkyBoxTextures(unsigned int texIds[6],unsigned int texSrc[6]) {
     //texture_skybox_0
     texIds[0]=texSrc[4];//ok top
@@ -126,21 +106,21 @@ void DrawSkyBox(unsigned int  texIds[6])
 
   for (i = 5; i >= 0; i--) 
   {
-    glBindTexture(GL_TEXTURE_2D, texIds[i]);
-    glBegin(GL_QUADS);
+    gfx_bind_texture(texIds[i]);
+    gfx_begin(GFX_QUADS);
     {
       /*glTexCoord2f(0,1);  glVertex3fv(&v[faces[i][0]][0]);
       glTexCoord2f(1,1);  glVertex3fv(&v[faces[i][1]][0]);
       glTexCoord2f(1,0);  glVertex3fv(&v[faces[i][2]][0]);
       glTexCoord2f(0,0);  glVertex3fv(&v[faces[i][3]][0]);*/
 
-      glTexCoord2f(0,0);  glVertex3fv(&v[faces[i][0]][0]);
-      glTexCoord2f(0,1);  glVertex3fv(&v[faces[i][1]][0]);
-      glTexCoord2f(1,1);  glVertex3fv(&v[faces[i][2]][0]);
-      glTexCoord2f(1,0);  glVertex3fv(&v[faces[i][3]][0]);
+      gfx_texcoord2f(0,0);  gfx_vertex3fv(&v[faces[i][0]][0]);
+      gfx_texcoord2f(0,1);  gfx_vertex3fv(&v[faces[i][1]][0]);
+      gfx_texcoord2f(1,1);  gfx_vertex3fv(&v[faces[i][2]][0]);
+      gfx_texcoord2f(1,0);  gfx_vertex3fv(&v[faces[i][3]][0]);
       
     }
-    glEnd();
+    gfx_end();
   }
 }
 

@@ -445,6 +445,7 @@ void script_memory_setup(void)
     smem_add(system_file_name, sizeof(system_file_name));
     smem_add(unused_file_name, sizeof(unused_file_name));
     smem_add(bad_string, 4);  // "Bad"
+    smem_add(no_link, sizeof(no_link));  // "NO LINK", for models without external bone frames
 }
 
 
@@ -6992,7 +6993,7 @@ float_stack_head-=num_float_args;
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DEND:
-                glLoadMatrixf(window_camera_matrix);
+                gfx_load_matrix(window_camera_matrix);
                 display_viewport(0,0,screen_x,screen_y);
                 display_zbuffer_off();
                 display_depth_scene();
@@ -7030,26 +7031,26 @@ float_stack_head-=num_float_args;
                 else if(opcode == WIN_ORTHO)
                 {
                     // Special for modeler...
-                    glMatrixMode(GL_PROJECTION);
-                    glLoadIdentity();
-                    glOrtho(-e, e, -f, f, ZNEAR, script_temp_e);
-                    glMatrixMode(GL_MODELVIEW);
+                    gfx_matrix_mode(GFX_PROJECTION);
+                    gfx_load_identity();
+                    gfx_ortho(-e, e, -f, f, ZNEAR, script_temp_e);
+                    gfx_matrix_mode(GFX_MODELVIEW);
                 }
                 else if(opcode == WIN_FRUSTUM)
                 {
                     // Special for modeler...
-                    glMatrixMode(GL_PROJECTION);
-                    glLoadIdentity();
-                    glFrustum(-e, e, -f, f, ZNEAR, script_temp_e);
+                    gfx_matrix_mode(GFX_PROJECTION);
+                    gfx_load_identity();
+                    gfx_frustum(-e, e, -f, f, ZNEAR, script_temp_e);
                     screen_frustum_x = e;
                     screen_frustum_y = f;
-                    glMatrixMode(GL_MODELVIEW);
+                    gfx_matrix_mode(GFX_MODELVIEW);
                 }
                 #ifdef DEVTOOL
                     else
                     {
                         // Special for modeler...
-                        glScalef(e, f, script_temp_e);
+                        gfx_scale(e, f, script_temp_e);
                     }
                 #endif
                 push_int_stack(TRUE);

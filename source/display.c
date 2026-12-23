@@ -163,31 +163,31 @@ unsigned int max_texture_size = 256;
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Some macros to do simple stuff...
-#define display_clear_zbuffer()         { glClear(GL_DEPTH_BUFFER_BIT); }
+#define display_clear_zbuffer()         { gfx_flush();  glClear(GL_DEPTH_BUFFER_BIT); }
 float global_depth_min = 0.066f;
-#define display_zbuffer_shadow()        { glEnable(GL_DEPTH_TEST);  glDepthMask(FALSE); glDepthFunc(GL_GEQUAL); }
-#define display_paperdoll_func(ALPHA)   { glAlphaFunc(GL_GREATER, ALPHA*0.00390625f); }
+#define display_zbuffer_shadow()        { gfx_flush();  glEnable(GL_DEPTH_TEST);  glDepthMask(FALSE); glDepthFunc(GL_GEQUAL); }
+#define display_paperdoll_func(ALPHA)   { gfx_alpha_ref(ALPHA*0.00390625f); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_COLOR); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ZERO); }
 //#define display_blend_supermult()       { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_ALPHA); }
-#define display_blend_double()          { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ONE); }
+#define display_blend_double()          { gfx_flush();  glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ONE); }
 //#define display_depth_shadow()          { glDepthRange(0.5f, 0.9995f); }
 //#define display_depth_backface()        { glDepthRange(0.5010f, 1.0f); }
 #ifdef DEVTOOL
 #else
 #endif
-#define display_start_points()          { glBegin(GL_POINTS); }
-#define display_perspective_off()       { glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST); }
-#define display_perspective_on()        { glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); }
-#define display_line_size(S)            { glLineWidth((float) S); }
-#define display_point_size(S)           { glPointSize((float) S); }
+#define display_start_points()          { gfx_begin(GFX_POINTS); }
+#define display_perspective_off()       { }   // Was GL_PERSPECTIVE_CORRECTION_HINT; shaders always correct
+#define display_perspective_on()        { }
+#define display_line_size(S)            { gfx_flush();  glLineWidth((float) S); }
+#define display_point_size(S)           { gfx_point_size((float) S); }
 float fog_color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-#define display_fog_on()                { glEnable(GL_FOG); glFogf(GL_FOG_MODE, GL_LINEAR); glFogfv(GL_FOG_COLOR, fog_color); glFogf(GL_FOG_START, 1500.0f); glFogf(GL_FOG_END, MAX_TERRAIN_FOG_DISTANCE); }
-#define display_fog_off()               { glDisable(GL_FOG); }
+#define display_fog_on()                { gfx_fog(TRUE, fog_color, 1500.0f, MAX_TERRAIN_FOG_DISTANCE); }
+#define display_fog_off()               { gfx_fog(FALSE, NULL, 1500.0f, MAX_TERRAIN_FOG_DISTANCE); }
 double clip_equation[4] = { 0.0, 0.0, 1.0, 0.0};
-#define display_clip_on()               { glClipPlane(GL_CLIP_PLANE0, clip_equation); glEnable(GL_CLIP_PLANE0); }
-#define display_clip_off()              { glDisable(GL_CLIP_PLANE0); }
-#define display_flip_z()                { glScalef(1.0, 1.0, -1.0); }
+#define display_clip_on()               { gfx_clip_plane(TRUE, clip_equation); }
+#define display_clip_off()              { gfx_clip_plane(FALSE, NULL); }
+#define display_flip_z()                { gfx_scale(1.0, 1.0, -1.0); }
 
 
 
@@ -1425,7 +1425,7 @@ void display_unload_all_textures(void)
         if((filetype & 15) == SDF_FILE_IS_RGB)
         {
             data = sdf_index_get_data(index);
-            if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
+            if((*(data+1)) & TEXTURE_ON_CARD)  gfx_delete_texture(*((unsigned int*) (data+2)));
         }
     }
 }
@@ -1637,7 +1637,7 @@ signed char display_load_texture(unsigned char* index)
 
     // Now load the texture onto the graphics card...  We do have a graphics card, right?
     data = sdf_index_get_data(index);
-    if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
+    if((*(data+1)) & TEXTURE_ON_CARD)  gfx_delete_texture(*((unsigned int*) (data+2)));
     switch(filename[0])
     {
         case '-':
@@ -1654,7 +1654,7 @@ signed char display_load_texture(unsigned char* index)
             break;
     }
     glGenTextures(1, (unsigned int*) (data+2));
-    glBindTexture(GL_TEXTURE_2D, *((unsigned int*) (data+2)));
+    gfx_bind_texture(*((unsigned int*) (data+2)));
 
 /* changes for the skyboxing mode by MiR 2008 Block 1*/
     char skbx[7];  // "SKYBOX" plus the terminating 0
@@ -1662,8 +1662,8 @@ signed char display_load_texture(unsigned char* index)
     int numtex = 0;
     if(strncmp(filename, "SKYBOX",6) == 0) {
         //glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         //log_message("found skybox %d %d",numsky,numtex);
@@ -1724,7 +1724,7 @@ signed char display_load_texture(unsigned char* index)
                 // Add the image to the texture...
                 if(((unsigned int) size_x) <= max_texture_size && ((unsigned int) size_y) <= max_texture_size)
                 {
-                    glTexImage2D(GL_TEXTURE_2D, level, 4, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
+                    glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA8, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
 //log_message("INFO:     Adding (alpha) mip level %d (%dx%d) to %s.RGB", level, size_x, size_y, filename);
                     level++;
                 }
@@ -1787,7 +1787,7 @@ signed char display_load_texture(unsigned char* index)
         else
         {
             // Non-mipmapped texture...
-            glTexImage2D(GL_TEXTURE_2D, 0, 4, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
         }
     }
     else
@@ -1800,7 +1800,7 @@ signed char display_load_texture(unsigned char* index)
                 // Add the image to the texture...
                 if(((unsigned int) size_x) <= max_texture_size && ((unsigned int) size_y) <= max_texture_size)
                 {
-                    glTexImage2D(GL_TEXTURE_2D, level, 3, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
+                    glTexImage2D(GL_TEXTURE_2D, level, GL_RGB8, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
 //log_message("INFO:     Adding mip level %d (%dx%d) to %s.RGB", level, size_x, size_y, filename);
 // !!!BAD!!!
 // !!!BAD!!! Mip map scaling test export...
@@ -1870,7 +1870,7 @@ signed char display_load_texture(unsigned char* index)
         else
         {
             // Non-mipmapped texture...
-            glTexImage2D(GL_TEXTURE_2D, 0, 3, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
         }
     }
 
@@ -1952,47 +1952,6 @@ void display_load_all_textures(void)
 }
 
 //-----------------------------------------------------------------------------------------------
-unsigned char display_extension_supported(unsigned char* extension_name)
-{
-    // <ZZ> This function returns TRUE if the given extension is supported...
-    unsigned char* extensions;
-	unsigned char* data;
-    unsigned char perfect_match;
-    unsigned short length;
-
-    extensions = (unsigned char*) glGetString(GL_EXTENSIONS);
-    data = extensions;
-    length = strlen(extension_name);
-    while(data)
-    {
-        data = strstr(data, extension_name);
-        if(data)
-        {
-            // Found a matching substring, but make sure it doesn't have something in front
-            // of it, or at its end...
-            perfect_match = TRUE;
-            if(data != extensions)
-            {
-                if( (*(data-1)) !=' ')
-                {
-                    // Had somethin' funny in front...  Means we didn't really match it...
-                    perfect_match = FALSE;
-                }
-            }
-            if(perfect_match)
-            {
-                if( (*(data+length)) ==' ' || (*(data+length)) == 0)
-                {
-                    return TRUE;
-                }
-            }
-            data+=length;
-        }
-    }
-    return FALSE;
-}
-
-//-----------------------------------------------------------------------------------------------
 void display_handle_resize(int w, int h)
 {
     screen_x = w;
@@ -2002,19 +1961,38 @@ void display_handle_resize(int w, int h)
     display_viewport(0, 0, screen_x, screen_y);
 
     // Recalculate projection matrix
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_load_identity();
     screen_frustum_x = virtual_x / 1000;
     screen_frustum_y = virtual_y / 1000;
-    glFrustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
+    gfx_frustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
 
     // Recalculate window camera matrix
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-    glScalef(1.0, -1.0, 1.0);
-    glTranslatef(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
-    glScalef(0.004f, 0.004f, 1.0);
-    glGetFloatv(GL_MODELVIEW_MATRIX, window_camera_matrix);
+    gfx_matrix_mode(GFX_MODELVIEW);
+    gfx_load_identity();
+    gfx_scale(1.0, -1.0, 1.0);
+    gfx_translate(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
+    gfx_scale(0.004f, 0.004f, 1.0);
+    gfx_get_matrix(GFX_MODELVIEW, window_camera_matrix);
+}
+
+//-----------------------------------------------------------------------------------------------
+static void display_context_attributes(void)
+{
+    // <ZZ> This function asks SDL for the OpenGL the renderer (gfx.c) is written for: 3.3 core
+    //      on the desktop, ES 3.0 with SOULFU_GLES...
+#ifdef SOULFU_GLES
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#else
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    #ifdef __APPLE__
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+    #endif
+#endif
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -2089,6 +2067,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     {
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     }
+    display_context_attributes();
 
 
     flags = SDL_WINDOW_OPENGL;
@@ -2117,6 +2096,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
         SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, TRUE);
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
         volumetric_shadows_on = FALSE;
+        display_context_attributes();
 
         main_window = SDL_CreateWindow("SoulFu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
             size_x, size_y, flags);
@@ -2127,6 +2107,15 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
             SDL_Quit();
             return FALSE;
         }
+    }
+
+
+    // The renderer's shaders and buffers...
+    if(!gfx_setup())
+    {
+        log_message("ERROR:  The renderer couldn't start");
+        SDL_Quit();
+        return FALSE;
     }
 
 
@@ -2158,8 +2147,6 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     log_message("INFO:     Vendor        == %s", glGetString(GL_VENDOR));
     log_message("INFO:     Renderer      == %s", glGetString(GL_RENDERER));
     log_message("INFO:     Version       == %s", glGetString(GL_VERSION));
-    glGetIntegerv(GL_MAX_CLIP_PLANES, &value);
-    log_message("INFO:     Clip Planes   == %d", value);
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
     log_message("INFO:     Max Tex Size  == %d", value);
     max_texture_size = (unsigned int) value;
@@ -2194,43 +2181,34 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     display_swap();
 
 
-    // Make sure the graphics library doesn't try to do its own lighting...
-    glDisable(GL_LIGHTING);
-
-
     // Setup our camera's field of view...
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_load_identity();
     screen_frustum_x = virtual_x / 1000;
     screen_frustum_y = virtual_y / 1000;
-    glFrustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
-
-
-    // Setup the texture matrix...
-    glMatrixMode(GL_TEXTURE);
-    glLoadIdentity();
+    gfx_frustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
 
 
     // Setup our initial camera matrix
     // This fixes rotation so it makes sense...  x,y checkerboard...  z height off ground
     // It also scoots the camera back a tad, so the near clipping plane is where it should be...
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-    glGetFloatv(GL_MODELVIEW_MATRIX, rotate_camera_matrix);
-    glTranslatef(0.0, 0.0, -(ZNEAR+1));
-    glRotatef(90.0, 1.0, 0.0, 0.0);
-    glRotatef(180.0, 0.0, 1.0, 0.0);
-    glScalef(-1.0, 1.0, 1.0);
-    glGetFloatv(GL_MODELVIEW_MATRIX, initial_camera_matrix);
+    gfx_matrix_mode(GFX_MODELVIEW);
+    gfx_load_identity();
+    gfx_get_matrix(GFX_MODELVIEW, rotate_camera_matrix);
+    gfx_translate(0.0, 0.0, -(ZNEAR+1));
+    gfx_rotate(90.0, 1.0, 0.0, 0.0);
+    gfx_rotate(180.0, 0.0, 1.0, 0.0);
+    gfx_scale(-1.0, 1.0, 1.0);
+    gfx_get_matrix(GFX_MODELVIEW, initial_camera_matrix);
 
 
     // Setup the window matrix...  Don't worry about projection...  Just turn off z...
     // Top left corner is 0, 0...  Bottom right is 400, 300...
-    glLoadIdentity();
-    glScalef(1.0, -1.0, 1.0);
-    glTranslatef(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
-    glScalef(0.004f, 0.004f, 1.0);
-    glGetFloatv(GL_MODELVIEW_MATRIX, window_camera_matrix);
+    gfx_load_identity();
+    gfx_scale(1.0, -1.0, 1.0);
+    gfx_translate(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
+    gfx_scale(0.004f, 0.004f, 1.0);
+    gfx_get_matrix(GFX_MODELVIEW, window_camera_matrix);
     log_message("INFO:   ------------------------------------------");
 
 
@@ -2269,7 +2247,7 @@ void display_loadin(float amount_done)
     display_zbuffer_off();
     display_cull_on();
     display_clear_buffers();
-    glLoadMatrixf(window_camera_matrix);
+    gfx_load_matrix(window_camera_matrix);
     x_add = 15.0f;
     x = (virtual_x - (x_add*7.0f))*0.5f;
     repeat(i, 7)
@@ -2648,7 +2626,7 @@ void display_look_at(float* lilcam_xyz, float* liltarg_xyz)
 
 
     // Front
-    glLoadMatrixf(initial_camera_matrix);
+    gfx_load_matrix(initial_camera_matrix);
     x = lilcam_xyz[X]-liltarg_xyz[X];
     y = lilcam_xyz[Y]-liltarg_xyz[Y];
     z = lilcam_xyz[Z]-liltarg_xyz[Z];
@@ -2671,8 +2649,8 @@ void display_look_at(float* lilcam_xyz, float* liltarg_xyz)
     rotate_camera_matrix[2] = rotate_camera_matrix[4]*rotate_camera_matrix[9];
     rotate_camera_matrix[6] = -rotate_camera_matrix[0]*rotate_camera_matrix[9];
     rotate_camera_matrix[10] = rotate_camera_matrix[0]*rotate_camera_matrix[5]-rotate_camera_matrix[4]*rotate_camera_matrix[1];
-    glMultMatrixf(rotate_camera_matrix);
-    glTranslatef(-lilcam_xyz[X], -lilcam_xyz[Y], -lilcam_xyz[Z]);
+    gfx_mult_matrix(rotate_camera_matrix);
+    gfx_translate(-lilcam_xyz[X], -lilcam_xyz[Y], -lilcam_xyz[Z]);
 
 
     // Stuff for cartoon lighting
@@ -2694,13 +2672,13 @@ void display_look_at(float* lilcam_xyz, float* liltarg_xyz)
 
 
     // Figure out the onscreen point matrix...
-    glGetFloatv(GL_MODELVIEW_MATRIX, modelview_matrix);
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glMultMatrixf(modelview_matrix);
-    glGetFloatv(GL_PROJECTION_MATRIX, onscreen_matrix);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
+    gfx_get_matrix(GFX_MODELVIEW, modelview_matrix);
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_push_matrix();
+    gfx_mult_matrix(modelview_matrix);
+    gfx_get_matrix(GFX_PROJECTION, onscreen_matrix);
+    gfx_pop_matrix();
+    gfx_matrix_mode(GFX_MODELVIEW);
 }
 
 //-----------------------------------------------------------------------------------------------

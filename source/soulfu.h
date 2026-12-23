@@ -40,15 +40,19 @@
 // Stuff for SDL
 
 
+// The renderer (gfx.c) uses OpenGL 3.3 core on the desktop and OpenGL ES 3.0 on Android, or
+// anywhere SOULFU_GLES is defined...
+#if defined(__ANDROID__) && !defined(SOULFU_GLES)
+    #define SOULFU_GLES
+#endif
 #ifdef __ANDROID__
-    #include <GL/gl.h>
-    #include <SDL.h>
     #include <unistd.h>
-    #include <GLES/gl.h>
-    #include <GLES/glext.h>
     #include <stdbool.h>
+#endif
+#include <SDL.h>
+#ifdef SOULFU_GLES
+    #include <GLES3/gl3.h>
 #else
-    #include <SDL.h>
     #include <SDL_opengl.h>
 #endif
 
@@ -731,6 +735,7 @@ unsigned char* language_phrase(unsigned short phrase, unsigned char* fallback);
 #define LANG_PAUSED 575
 void message_add(char* message_text, char* speaker_name, unsigned char sanitize);
 void setup_shadow(void);
+extern unsigned char no_link[8];     // "NO LINK", returned for models without external bone frames
 unsigned char* render_get_set_external_linkage(unsigned char* data, unsigned char* link_data);
 unsigned char render_pregenerate_normals(unsigned char* data, unsigned short frame, unsigned char detail_level);
 unsigned char particle_attach_to_character(unsigned short particle, unsigned short character, unsigned char bone_type);
@@ -836,6 +841,7 @@ SF_EXTERN const char ff_map[MAX_FAST_FUNCTION][32];
 // soulfu.c (each header can use what the ones before it declare).
 #include "logfile.h"
 #include "scriptmem.h"
+#include "gfx.h"
 #include "gameseed.h"
 #include "common.h"
 #include "datafile.h"

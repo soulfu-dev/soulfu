@@ -262,7 +262,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
     // Draw window stuff...
     drawing_world = FALSE;
-    glLoadMatrixf(window_camera_matrix);
+    gfx_load_matrix(window_camera_matrix);
     display_zbuffer_off();
     display_texture_on();
     display_blend_trans();
