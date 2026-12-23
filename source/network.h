@@ -9,6 +9,7 @@ extern unsigned short num_remote;
 #define NETWORK_GAME_LEAVE      0       // SYS_NETWORKGAME, to set...
 #define NETWORK_GAME_HOST       1
 #define NETWORK_GAME_JOIN       2
+#define NETWORK_GAME_INTERNET   3       // While hosting:  lets others join over the internet
 #define NETWORK_GAME_NONE       0       // ...and to get
 #define NETWORK_GAME_HOSTING    1
 #define NETWORK_GAME_JOINING    2
@@ -17,11 +18,12 @@ extern unsigned short num_remote;
 #define NETWORK_NOTICE_NO_HOST  1
 #define NETWORK_NOTICE_NO_JOIN  2
 #define NETWORK_NOTICE_OVER     3
-#define NETWORK_NUM_TEXT        7       // SYS_NETWORKTEXT:  our name, the address to join, our own address, and the players' names
+#define NETWORK_NUM_TEXT        8       // SYS_NETWORKTEXT:  our name, the address to join, our own address, the one on the internet, and the players' names
 #define NETWORK_TEXT_SIZE       32
 extern unsigned char network_text[NETWORK_NUM_TEXT][NETWORK_TEXT_SIZE];
 void network_menu(int what);            // Hosts, joins or leaves a game
 int network_menu_state(void);
+int network_internet_state(void);       // PORTMAP_
 int network_menu_text(int number);      // Script address of a text, or 0
 int network_get_notice(int which);      // Why we're not in a network game:  0 for what happened, 1 for the NET_REASON_
 void network_save_names(FILE* file);                // At the end of a saved game:  whose characters they are

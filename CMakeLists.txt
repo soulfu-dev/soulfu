@@ -111,6 +111,7 @@ endif()
 if(WIN32)
     enable_language(RC)
     target_sources(soulfu PRIVATE "${PROJECT_SOURCE_DIR}/resource.rc")
+    target_link_libraries(soulfu PRIVATE iphlpapi)     # portmap.c
     if(MINGW)
         target_link_options(soulfu PRIVATE -static-libgcc)
     endif()

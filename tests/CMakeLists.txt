@@ -70,6 +70,26 @@ set_tests_properties(net.transport PROPERTIES
     ENVIRONMENT "${_env}"
     TIMEOUT 120)
 
+# Opening the router's port (source/portmap.c), with a fake router.  net.menu uses
+# the program as a router too.
+add_executable(test_portmap test_portmap.c "${PROJECT_SOURCE_DIR}/source/portmap.c")
+target_link_libraries(test_portmap PRIVATE soulfu_enet)
+if(WIN32)
+    target_link_libraries(test_portmap PRIVATE iphlpapi)
+endif()
+if(MINGW)
+    target_link_options(test_portmap PRIVATE -static-libgcc)
+endif()
+if(SOULFU_SANITIZE)
+    target_compile_options(test_portmap PRIVATE ${_sanitize})
+    target_link_options(test_portmap PRIVATE ${_sanitize})
+endif()
+add_test(NAME net.portmap COMMAND test_portmap)
+set_tests_properties(net.portmap PROPERTIES
+    LABELS net
+    ENVIRONMENT "${_env}"
+    TIMEOUT 120)
+
 # The snapshots the host sends (source/netsnap.c), over a link that loses some.
 add_executable(test_netsnap test_netsnap.c "${PROJECT_SOURCE_DIR}/source/netsnap.c")
 if(MINGW)
@@ -109,6 +129,8 @@ foreach(name game join menu)
         LABELS net
         ENVIRONMENT "${_env}"
         TIMEOUT 900)
+    set_property(TEST net.${name} APPEND PROPERTY
+        ENVIRONMENT "SOULFU_FAKE_ROUTER=$<TARGET_FILE:test_portmap>")
     if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
         set_tests_properties(net.${name} PROPERTIES DISABLED TRUE)
     endif()

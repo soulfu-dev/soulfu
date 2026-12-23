@@ -495,16 +495,27 @@
 #define NETWORK_GAME_LEAVE          0   // To set
 #define NETWORK_GAME_HOST           1
 #define NETWORK_GAME_JOIN           2
+#define NETWORK_GAME_INTERNET       3   // While hosting:  asks the router to let others join over the internet
 #define NETWORK_GAME_NONE           0   // To get
 #define NETWORK_GAME_HOSTING        1
 #define NETWORK_GAME_JOINING        2
 #define NETWORK_GAME_JOINED         3
 
+// For SystemGet(SYS_NETWORKGAME, 1, 0), whether others can join over the internet.  The last three
+// have texts, from LANG_ROUTER_NONE on
+#define INTERNET_OFF                0
+#define INTERNET_ASKING             1
+#define INTERNET_OPEN               2
+#define INTERNET_NO_ROUTER          3
+#define INTERNET_REFUSED            4
+#define INTERNET_SHARED             5
+
 // For SYS_NETWORKTEXT
 #define NETWORK_TEXT_NAME           0   // Our name (15 characters), scripts may change it
 #define NETWORK_TEXT_ADDRESS        1   // The address to join (31 characters), scripts may change it
 #define NETWORK_TEXT_OWN_ADDRESS    2   // Where others on our network find us
-#define NETWORK_TEXT_PLAYER         3   // And the next three...  NULL for players who aren't there
+#define NETWORK_TEXT_INTERNET       3   // Where others find us over the internet, once INTERNET_OPEN
+#define NETWORK_TEXT_PLAYER         4   // And the next three...  NULL for players who aren't there
 
 
 

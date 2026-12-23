@@ -4344,7 +4344,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         i = network_get_notice(j);
                         break;
                     case SYS_NETWORKGAME:
-                        i = network_menu_state();
+                        i = (j == 1) ? network_internet_state() : network_menu_state();
                         break;
                     case SYS_NETWORKTEXT:
                         // j is which one...

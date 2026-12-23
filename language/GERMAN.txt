@@ -428,3 +428,11 @@ NETWORK_FULL = das Spiel ist voll
 NETWORK_BAD_HELLO = kein SoulFu-Client
 NETWORK_UNREACHABLE = Host nicht gefunden
 NETWORK_KICKED = rausgeworfen
+
+# Letting others join over the internet (source/portmap.c)
+INTERNET_OPEN = Für das Internet öffnen
+INTERNET_JOIN_AT = Über das Internet beitreten:
+ROUTER_ASKING = Frage den Router...
+ROUTER_NONE = Der Router antwortet nicht
+ROUTER_REFUSED = Router hat Port nicht geöffnet
+ROUTER_SHARED = Router ohne öffentliche Adresse

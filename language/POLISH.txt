@@ -443,3 +443,11 @@ NETWORK_FULL = brak wolnych miejsc
 NETWORK_BAD_HELLO = to nie jest klient SoulFu
 NETWORK_UNREACHABLE = nie znaleziono gospodarza
 NETWORK_KICKED = wyrzucono z gry
+
+# Letting others join over the internet (source/portmap.c)
+INTERNET_OPEN = Otwórz na internet
+INTERNET_JOIN_AT = Przez internet dołączą pod:
+ROUTER_ASKING = Pytam router...
+ROUTER_NONE = Router nie odpowiada
+ROUTER_REFUSED = Router nie otworzył portu
+ROUTER_SHARED = Router bez publicznego adresu

@@ -27,6 +27,7 @@ set(SOULFU_GAME_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/object.c"
     "${CMAKE_CURRENT_LIST_DIR}/page.c"
     "${CMAKE_CURRENT_LIST_DIR}/particle.c"
+    "${CMAKE_CURRENT_LIST_DIR}/portmap.c"
     "${CMAKE_CURRENT_LIST_DIR}/random.c"
     "${CMAKE_CURRENT_LIST_DIR}/render.c"
     "${CMAKE_CURRENT_LIST_DIR}/room.c"

@@ -1,17 +1,18 @@
 # The host of tests/test_net_menu.sh: everything through the menus.
 750 click 258 134          # Network Game
 850 click 200 150          # Host Game
-950 shot hosting.ppm
+880 click 200 116          # Open to the internet, with the fake router
+940 shot hosting.ppm
 960 await 2
 1050 shot joined.ppm
-1060 click 200 157          # New Game
+1060 click 200 187          # New Game
 1250 click 335 279         # Start Game
 1550 players
 1560 key Escape            # back to the main menu, with the client
 1600 click 230 158
 1700 click 258 134         # still hosting
 1800 shot again.ppm
-1860 click 200 172         # Stop Hosting
+1860 click 200 202         # Stop Hosting
 1950 click 200 150         # Host Game again
 1970 await 2
 2050 shot second.ppm

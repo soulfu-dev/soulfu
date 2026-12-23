@@ -7,6 +7,7 @@
 #define button_three  self.stat01l
 #define button_four   self.stat01h
 #define join_wait     self.stat02l
+#define button_five   self.stat02h
 
 //-----------------------------------------------------------------------
 Spawn()
@@ -16,6 +17,7 @@ Spawn()
   button_two = 0
   button_three = 0
   button_four = 0
+  button_five = 0
   join_wait = 0
 
 
@@ -68,7 +70,7 @@ GoToMain()
 
 //-----------------------------------------------------------------------
 Refresh()
-  int self, state, name_text, address_text
+  int self, state, name_text, address_text, internet
 
   self = FindSelf()
   state = SystemGet(SYS_NETWORKGAME, 0, 0)
@@ -140,16 +142,39 @@ Refresh()
       return 0
 
 
-    WindowBorder(FALSE, -17.0, -9.0, 34, 13, BORDER_FULL)
+    if(button_five == 250)
+      ButtonSound()
+      SystemSet(SYS_NETWORKGAME, NETWORK_GAME_INTERNET, 0, 0)
+
+
+    WindowBorder(FALSE, -17.0, -9.0, 34, 17, BORDER_FULL)
     name_text = SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_OWN_ADDRESS, 0)
     if(StringLength(name_text) > 0)
       WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_NETWORK_JOIN_AT))
       WindowString(YELLOW, 1.0, 2.0, name_text)
-    DrawPlayers(1.0, 4.0)
-    button_one = ButtonImage(button_one, 0.0, 9.0, 17.0, 2.0, StringLanguage(LANG_NEW_GAME))
-    button_two = ButtonImage(button_two, 17.0, 9.0, 17.0, 2.0, StringLanguage(LANG_LOAD_GAME))
-    button_three = ButtonImage(button_three, 0.0, 11.0, 17.0, 2.0, StringLanguage(LANG_STOP_HOSTING))
-    button_four = ButtonImage(button_four, 17.0, 11.0, 17.0, 2.0, StringLanguage(LANG_MAIN_MENU))
+
+
+    // Over the internet...
+    internet = SystemGet(SYS_NETWORKGAME, 1, 0)
+    if(internet == INTERNET_ASKING)
+      button_five = 0
+      WindowString(WHITE, 1.0, 3.5, StringLanguage(LANG_ROUTER_ASKING))
+    else
+      if(internet == INTERNET_OPEN)
+        button_five = 0
+        WindowString(WHITE, 1.0, 3.5, StringLanguage(LANG_INTERNET_JOIN_AT))
+        WindowString(YELLOW, 1.0, 4.5, SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_INTERNET, 0))
+      else
+        button_five = ButtonImage(button_five, 0.0, 3.5, 34.0, 2.0, StringLanguage(LANG_INTERNET_OPEN))
+        if(internet != INTERNET_OFF)
+          WindowString(YELLOW, 1.0, 6.0, StringLanguage(LANG_ROUTER_NONE + internet - INTERNET_NO_ROUTER))
+
+
+    DrawPlayers(1.0, 8.0)
+    button_one = ButtonImage(button_one, 0.0, 13.0, 17.0, 2.0, StringLanguage(LANG_NEW_GAME))
+    button_two = ButtonImage(button_two, 17.0, 13.0, 17.0, 2.0, StringLanguage(LANG_LOAD_GAME))
+    button_three = ButtonImage(button_three, 0.0, 15.0, 17.0, 2.0, StringLanguage(LANG_STOP_HOSTING))
+    button_four = ButtonImage(button_four, 17.0, 15.0, 17.0, 2.0, StringLanguage(LANG_MAIN_MENU))
     return 0
 
 
