@@ -2,14 +2,15 @@
 # starts a local game with the client as player 2 (two spawn windows, one Start
 # button), logs where the players are before and after the client walks, and
 # quits well after the client has left.
-900 say Hello from the host
-1000 click 258 103         # Main menu: Local Game
-1250 shot spawn.ppm
-1260 click 335 279         # Start Game
-1900 shot town.ppm
-1910 players
-2700 players
-2710 shot walked.ppm
-3200 shot room2.ppm
-3210 players
-3900 quit
+10 await 2                 # both scripts count ticks from when the client joins
+550 say Hello from the host
+620 click 258 103         # Main menu: Local Game
+950 shot spawn.ppm
+1210 click 335 279         # Start Game
+1710 shot town.ppm
+1720 players
+2510 players
+2520 shot walked.ppm
+3010 shot room2.ppm
+3020 players
+3710 quit

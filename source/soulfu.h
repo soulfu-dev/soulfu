@@ -728,6 +728,7 @@ unsigned char testhook_fixed_step(void);
 unsigned char testhook_setup(void);
 void testhook_update(unsigned int tick);
 unsigned char testhook_key_held(unsigned short scancode);
+unsigned char testhook_mouse_held(void);
 void testhook_frame_drawn(void);
 
 void language_message_add(unsigned short message_index);
@@ -875,6 +876,9 @@ SF_EXTERN const char ff_map[MAX_FAST_FUNCTION][32];
 #include "charact.h"
 #include "network.h"
 #include "mirror.h"
+#include "winshare.h"
+#define ALPHA_LIGHT 512                         // WindowMegaImage: add to what's behind
+void enchant_cursor_update(void);
 #include "runsrc.h"
 #include "main.h"
 

@@ -46,7 +46,11 @@ extern unsigned char joystick_button_unpressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON
 extern unsigned char joystick_button_down[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
 extern float joystick_position_xy[MAX_JOYSTICK][5];
 #define input_quick_reset_key_buffer() { key_buffer_read = 0;  key_buffer_write = 0; }
+#define MAX_KEY_BUFFER 256                      // Must be 256
+extern unsigned char key_buffer[MAX_KEY_BUFFER];
+extern unsigned char* mouse_last_click_object;
 void input_update(void);
+void input_update_mouse(void);
 void input_setup(void);
 unsigned char input_read_key_buffer(void);
 void input_reset_window_key_pressed(void);

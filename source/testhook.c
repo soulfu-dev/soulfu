@@ -21,6 +21,8 @@
 //                                  it n ticks later (default: on the next drawn frame)
 //          <tick> click <x> <y>    Left click at virtual screen coordinates
 //          <tick> rclick <x> <y>   Right click (uses an item in the inventory)
+//          <tick> press <x> <y>    Press the left button there and keep it down (to drag)...
+//          <tick> release <x> <y>  ...and let go of it there
 //          <tick> move <x> <y>     Move the mouse to virtual screen coordinates
 //          <tick> shot <file>      Save a screenshot of the next drawn frame (binary PPM)
 //          <tick> quit             Quit the game
@@ -31,6 +33,8 @@
 //                                  changed (DEVTOOL builds only)
 //          <tick> say <text>       Send a chat message, as the chat bar does (network.c);
 //                                  the speaker is SOULFU_NET_NAME
+//          <tick> await <n>        Stop counting ticks until there are n players in the network
+//                                  game, so that all of their scripts go on together
 //          <tick> players          Log where each player's character is ("Player 2 at x y z"), as
 //                                  the host has it, or as a client of a network game shows it
 //
@@ -52,8 +56,11 @@
 #define TESTHOOK_RCLICK 7
 #define TESTHOOK_SAY   8
 #define TESTHOOK_PLAYERS 9
+#define TESTHOOK_PRESS 10
+#define TESTHOOK_RELEASE 11
+#define TESTHOOK_AWAIT 12
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await" };
 
 typedef struct
 {
@@ -73,6 +80,10 @@ static char testhook_shot_file[TESTHOOK_MAX_ARG];
 static SDL_Scancode testhook_held_key[TESTHOOK_MAX_HELD];
 static unsigned int testhook_held_until[TESTHOOK_MAX_HELD];
 static int testhook_num_held = 0;
+static unsigned char testhook_mouse_down = FALSE;
+static int testhook_await = 0;                  // Players to wait for, 0 if not waiting
+static unsigned int testhook_await_tick;        // When that started
+static unsigned int testhook_waited = 0;        // Ticks spent waiting, which don't count
 static unsigned char testhook_click_stage = 0;  // 1 = cursor moved, 2 = button down
 static int testhook_click_x, testhook_click_y;
 static Uint8 testhook_click_button = SDL_BUTTON_LEFT;
@@ -145,9 +156,9 @@ static unsigned char testhook_parse_line(char* line, int line_number)
             return FALSE;
         }
     }
-    else if(strcmp(name, "click") == 0 || strcmp(name, "rclick") == 0 || strcmp(name, "move") == 0)
+    else if(strcmp(name, "click") == 0 || strcmp(name, "rclick") == 0 || strcmp(name, "move") == 0 || strcmp(name, "press") == 0 || strcmp(name, "release") == 0)
     {
-        command->type = (name[0] == 'c') ? TESTHOOK_CLICK : (name[0] == 'r') ? TESTHOOK_RCLICK : TESTHOOK_MOVE;
+        command->type = (name[0] == 'c') ? TESTHOOK_CLICK : (name[0] == 'm') ? TESTHOOK_MOVE : (name[0] == 'p') ? TESTHOOK_PRESS : (name[1] == 'c') ? TESTHOOK_RCLICK : TESTHOOK_RELEASE;
         if(sscanf(line+used, "%d %d", &command->x, &command->y) != 2)
         {
             log_message("ERROR:  Test script line %d needs x and y", line_number);
@@ -170,6 +181,15 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     else if(strcmp(name, "recompile") == 0)
     {
         command->type = TESTHOOK_RECOMPILE;
+    }
+    else if(strcmp(name, "await") == 0)
+    {
+        command->type = TESTHOOK_AWAIT;
+        if(sscanf(line+used, "%d", &command->x) != 1)
+        {
+            log_message("ERROR:  Test script line %d needs a number of players", line_number);
+            return FALSE;
+        }
     }
     else if(strcmp(name, "players") == 0)
     {
@@ -311,6 +331,12 @@ static void testhook_push_key(Uint32 type, SDL_Scancode scancode)
 }
 
 //-----------------------------------------------------------------------------------------------
+unsigned char testhook_mouse_held(void)
+{
+    // <ZZ> Returns TRUE if a test script is holding the mouse button down...
+    return testhook_mouse_down;
+}
+
 unsigned char testhook_key_held(unsigned short scancode)
 {
     // <ZZ> Returns TRUE if a test script is holding the given key down...
@@ -328,7 +354,15 @@ void testhook_update(unsigned int tick)
     // <ZZ> Called once per drawn frame, before input is read.  Runs every command whose
     //      tick has come, and releases keys and buttons pressed on an earlier frame...
     TESTHOOK_COMMAND* command;
+    unsigned int real_tick = tick;
     int i;
+
+    if(testhook_await > 0 && num_remote + 1 >= testhook_await)
+    {
+        testhook_waited = real_tick - testhook_await_tick;      // (With earlier waits, as that's a script tick)
+        testhook_await = 0;
+    }
+    tick = (testhook_await > 0) ? testhook_await_tick : real_tick - testhook_waited;
 
     i = 0;
     while(i < testhook_num_held)
@@ -350,7 +384,7 @@ void testhook_update(unsigned int tick)
     if(testhook_click_stage == 1)
     {
         testhook_push_mouse(SDL_MOUSEBUTTONDOWN, testhook_click_x, testhook_click_y);
-        testhook_click_stage = 2;
+        testhook_click_stage = testhook_mouse_down ? 0 : 2;     // "press" keeps it down
         return;
     }
     if(testhook_click_stage == 2)
@@ -390,6 +424,15 @@ void testhook_update(unsigned int tick)
             case TESTHOOK_MOVE:
                 testhook_push_mouse(SDL_MOUSEMOTION, command->x, command->y);
                 break;
+            case TESTHOOK_PRESS:
+            case TESTHOOK_RELEASE:
+                testhook_mouse_down = (command->type == TESTHOOK_PRESS);
+                testhook_click_button = SDL_BUTTON_LEFT;
+                testhook_click_x = command->x;
+                testhook_click_y = command->y;
+                testhook_push_mouse(SDL_MOUSEMOTION, command->x, command->y);
+                testhook_click_stage = testhook_mouse_down ? 1 : 2;
+                return;
             case TESTHOOK_SHOT:
                 strcpy(testhook_shot_file, command->arg);
                 break;
@@ -406,6 +449,10 @@ void testhook_update(unsigned int tick)
                     network_send_chat(0, (unsigned char*) ((speaker && *speaker) ? speaker : "Player"), (unsigned char*) command->arg);
                 }
                 break;
+            case TESTHOOK_AWAIT:
+                testhook_await = command->x;
+                testhook_await_tick = tick;
+                return;
             case TESTHOOK_PLAYERS:
                 {
                     int i;
@@ -434,7 +481,7 @@ void testhook_update(unsigned int tick)
         }
     }
 
-    if(testhook_quit_after > 0 && tick >= testhook_quit_after && !quitgame)
+    if(testhook_quit_after > 0 && real_tick >= testhook_quit_after && !quitgame)
     {
         log_message("INFO:   Test hook quit after %u ticks", tick);
         quitgame = TRUE;

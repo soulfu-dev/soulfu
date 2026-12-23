@@ -64,7 +64,8 @@ run() {
 if [ "${SOULFU_TEST_DISPLAY:-}" = "host" ]; then
     run
 else
-    run xvfb-run -a -s "-screen 0 1280x720x24"
+    # -a alone lets two runs that start together pick the same display.
+    run xvfb-run -a -n $((100 + RANDOM % 20000)) -s "-screen 0 1280x720x24"
 fi
 status=$?
 

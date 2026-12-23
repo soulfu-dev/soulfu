@@ -106,6 +106,7 @@ Spawn()
   self = FindSelf()
   file = "FILE:CONFIG.DAT"
   player = self.z
+  SystemSet(SYS_WINDOWPLAYER, 0, 0, player)
   offset = (player<<5)+112
   team = TEAM_GOOD
   petrify = 0

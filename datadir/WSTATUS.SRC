@@ -1065,6 +1065,7 @@ Spawn()
   int    self
   self = FindSelf()
   player = self.z
+  SystemSet(SYS_WINDOWPLAYER, 0, 0, player)
   gem0 = FALSE
   gem1 = FALSE
   gem2 = FALSE

@@ -36,7 +36,7 @@
 //      player the host had in that slot gets it back when the client leaves.
 //
 //      What clients see: while the host plays, mirror.c shows its game on the clients
-//      instead of their own.
+//      instead of their own, and winshare.c their windows.
 //
 //      This replaced an unfinished peer-to-peer design from 2007 (each computer owned its
 //      own characters and broadcast them to the room); it's in git history before this
@@ -46,7 +46,7 @@
 #include "soulfu.h"
 #include "net.h"
 
-#define NETWORK_INPUT_SIZE  19
+#define NETWORK_INPUT_SIZE  (19 + WINSHARE_INPUT_SIZE)
 #define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
@@ -135,6 +135,7 @@ static void network_remote_joined(int slot)
     network_camera_room[slot] = 0;
     network_clear_slot(slot);
     mirror_host_client_joined(slot);
+    winshare_client_joined(slot);
     log_message("INFO:   %s plays as player %d", net_peer_name(network_game, slot), slot+1);
 }
 
@@ -168,6 +169,7 @@ static void network_send_input(void)
     //      camera      u16, camera_rotation_xy[X]: the stick is relative to our own camera
     //      room        u8, the room we see (0 if we see none)
     //      snapshot    u32, the newest one we have
+    //      mouse       WINSHARE_INPUT_SIZE bytes, see winshare_write_input
     unsigned char buffer[NETWORK_INPUT_SIZE];
     int j;
     float value;
@@ -192,6 +194,7 @@ static void network_send_input(void)
     {
         buffer[15+j] = (unsigned char) (mirror_client_snapshot() >> (j*8));
     }
+    winshare_write_input(buffer+19);
     net_send(network_game, NET_HOST, NET_UNRELIABLE, NETWORK_MSG_INPUT, buffer, NETWORK_INPUT_SIZE);
 }
 
@@ -236,6 +239,7 @@ static void network_input_arrived(int slot, const unsigned char* data, int lengt
     network_camera_spin[slot] = (unsigned short) (data[12] | (data[13] << 8));
     network_camera_room[slot] = data[14];
     mirror_host_client_confirmed(slot, data[15] | (data[16] << 8) | (data[17] << 16) | ((unsigned int) data[18] << 24));
+    winshare_input_arrived(slot, data+19, !network_have_input[slot]);
     network_have_input[slot] = TRUE;
     network_last_input_time[slot] = SDL_GetTicks();
 }
@@ -269,13 +273,14 @@ static void network_close(void)
     network_release_all_slots();
     num_remote = 0;
     mirror_client_forget();
+    winshare_client_forget();
 }
 
 void network_leave(void)
 {
     // <ZZ> A script goes back to the main menu.  If that's from the host's game, we leave it
     //      (the main menu does this every frame, so only then)...
-    if(mirror_active)
+    if(mirror_active || mirror_in_lobby)
     {
         log_message("INFO:   Leaving the host's game");
         mirror_client_leave(FALSE);
@@ -388,6 +393,7 @@ void network_update(void)
             case NET_EVENT_CONNECTED:
                 snprintf(text, sizeof(text), "Joined %s's game", net_peer_name(network_game, NET_HOST));
                 message_add(text, "NETWORK", FALSE);
+                winshare_client_connected(network_game);
                 break;
             case NET_EVENT_PEER_JOINED:
                 if(event.peer != NET_HOST)
@@ -415,7 +421,12 @@ void network_update(void)
                 {
                     network_input_arrived(event.peer, event.data, event.length);
                 }
-                if(event.message_type >= NETWORK_MSG_ROOM && !net_is_host(network_game))
+                if(event.message_type >= NETWORK_MSG_WINDOWS)
+                {
+                    if(net_is_host(network_game)) winshare_host_message(event.peer, event.message_type, event.data, event.length);
+                    else winshare_client_message(event.message_type, event.data, event.length);
+                }
+                else if(event.message_type >= NETWORK_MSG_ROOM && !net_is_host(network_game))
                 {
                     mirror_client_message(event.message_type, event.data, event.length);
                 }
@@ -433,10 +444,12 @@ void network_update(void)
     {
         network_check_stale_input();
         mirror_host_update(network_game);
+        winshare_host_update(network_game);
     }
     else if(net_is_connected(network_game))
     {
         network_send_input();
+        winshare_client_update(network_game);
     }
     net_flush(network_game);
 }

@@ -50,6 +50,47 @@ float main_frame_time(void)
 }
 
 //-----------------------------------------------------------------------------------------------
+void enchant_cursor_update(void)
+{
+    // <ZZ> Picks the target of an enchantment, for whoever's mouse it is (see winshare.c)...
+    if(enchant_cursor_active)
+    {
+      // Constantly check for dead character...
+      enchant_cursor_active = FALSE;
+      if(enchant_cursor_character < MAX_CHARACTER)
+      {
+        if(main_character_on[enchant_cursor_character])
+        {
+          if(main_character_data[enchant_cursor_character][82] > 0)
+          {
+            enchant_cursor_active = TRUE;
+          }
+        }
+      }
+    }
+    if(mouse_draw && enchant_cursor_active)
+    {
+      // Is player still alive?
+      if(mouse_pressed[BUTTON0])
+      {
+        // Was it clicked on a character?
+        if(mouse_current_object==NULL && mouse_current_item < MAX_CHARACTER)
+        {
+          // Figger out who the target is...
+          enchant_cursor_target = mouse_current_item;
+          enchant_cursor_target_item = 0;  // Means character itself...
+          call_enchantment_function();
+          if(return_int)
+          {
+            // Revert to normal cursor if EnchantUsage() returns TRUE
+            enchant_cursor_active = FALSE;
+          }
+        }
+      }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
 void main_loop(void)
 {
   int i, j;
@@ -281,6 +322,8 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
 
     promotion_count = 0;
+    winshare_client_draw();
+    winshare_frame_begin();
     repeat(i, main_used_window_count)
     {
 #ifdef DEVTOOL
@@ -297,7 +340,9 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
       j = main_window_order[i];
       main_window_poof_count = 0;
       window3d_order = MAX_WINDOW - ((unsigned char) i);
+      winshare_window_begin(j);
       fast_run_script(main_window_script_start[j], FAST_FUNCTION_REFRESH, main_window_data[j]);
+      winshare_window_end();
 #ifdef DEVTOOL
       if(current_object_data != main_window_data[j])
       {
@@ -318,41 +363,8 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
 
     // Handle funky enchantment targeting clicks...
-    if(enchant_cursor_active)
-    {
-      // Constantly check for dead character...
-      enchant_cursor_active = FALSE;
-      if(enchant_cursor_character < MAX_CHARACTER)
-      {
-        if(main_character_on[enchant_cursor_character])
-        {
-          if(main_character_data[enchant_cursor_character][82] > 0)
-          {
-            enchant_cursor_active = TRUE;
-          }
-        }
-      }
-    }
-    if(mouse_draw && enchant_cursor_active)
-    {
-      // Is player still alive?
-      if(mouse_pressed[BUTTON0])
-      {
-        // Was it clicked on a character?
-        if(mouse_current_object==NULL && mouse_current_item < MAX_CHARACTER)
-        {
-          // Figger out who the target is...
-          enchant_cursor_target = mouse_current_item;
-          enchant_cursor_target_item = 0;  // Means character itself...
-          call_enchantment_function();
-          if(return_int)
-          {
-            // Revert to normal cursor if EnchantUsage() returns TRUE
-            enchant_cursor_active = FALSE;
-          }
-        }
-      }
-    }
+    enchant_cursor_update();
+    winshare_frame_end();
 
 
 
@@ -423,7 +435,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
       y = mouse_y;
 
       // Draw the cursor
-      if(enchant_cursor_active)
+      if(enchant_cursor_active || winshare_targeting)
       {
         display_string(cursor_target, x-7.5f, y-7.5f, 15);
       }

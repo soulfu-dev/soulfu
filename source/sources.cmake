@@ -40,4 +40,5 @@ set(SOULFU_GAME_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/touch.c"
     "${CMAKE_CURRENT_LIST_DIR}/volume.c"
     "${CMAKE_CURRENT_LIST_DIR}/water.c"
+    "${CMAKE_CURRENT_LIST_DIR}/winshare.c"
 )

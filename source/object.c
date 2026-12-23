@@ -160,6 +160,7 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
     unsigned char new_team, new_subtype, new_class;
     unsigned short new_owner, new_target;
     float floor_z;
+    int before;     // For winshare.c
 
 
     // Stuff for setting team & owner & target on spawn...
@@ -467,8 +468,10 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
 
 
                     main_window_script_start[i] = script_file_start;
+                    before = winshare_window_spawned(i);
                     j = main_unused_window_count;
                     fast_run_script(script_file_start, FAST_FUNCTION_SPAWN, main_window_data[i]);
+                    winshare_window_ready(before);
                     if(main_unused_window_count > j)
                     {
                         // Window poofed in its Spawn() script...

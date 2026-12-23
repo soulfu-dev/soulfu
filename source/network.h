@@ -42,6 +42,14 @@ extern unsigned short network_script_mount_index;
 #define NETWORK_MSG_ROOM        34  // Host -> client: see mirror.c
 #define NETWORK_MSG_SNAPSHOT    35  // Host -> client, unreliable: see mirror.c
 #define NETWORK_MSG_MUSIC       36  // Host -> client: see mirror.c
+#define NETWORK_MSG_MAP         37  // Host -> client: see mirror.c
+// These are for winshare.c...
+#define NETWORK_MSG_WINDOWS     38  // Host -> client, unreliable: what the client's windows look like
+#define NETWORK_MSG_SOUND       39  // Host -> client: u32 file, u8 volume, u8 pan, u16 pitch
+#define NETWORK_MSG_TEXT        40  // Host -> client: speaker name, text for the message window
+#define NETWORK_MSG_FADE        41  // Host -> client: u8 type, u8 red, green, blue
+#define NETWORK_MSG_KEYS        42  // Client -> host: for each key u8 0, u16 character or u8 1, u16 scancode
+#define NETWORK_MSG_CONFIG      43  // Both ways: the client's part of CONFIG.DAT
 
 void network_setup(void);
 void network_leave(void);

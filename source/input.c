@@ -28,7 +28,6 @@
 #define JOY_TOLERANCE 5000                      // Joystick must move so much before it activates...
 
 
-#define MAX_KEY_BUFFER 256                      // Must be 256
 #define MAX_ASCII 128                           // Must be 128
 unsigned char key_down[MAX_KEY];                // TRUE if key is held down
 unsigned char key_pressed[MAX_KEY];             // TRUE if key was just pressed (updated once per timing cycle)
@@ -172,11 +171,11 @@ int input_map_joystick_instance_id(int instance_id)
 }
 
 //-------------------------------------------------------------------------------------------
-void input_update(void)
+void input_update_mouse(void)
 {
-    // <ZZ> This function helps in doing the mouse/window interface & stuff...
-    unsigned short i, j, button;
-    unsigned short joystick;
+    // <ZZ> This function does the part of input_update() for the mouse and the windows...  The
+    //      host of a network game needs it for the other players' mice too.
+    unsigned short i;
 
 
     // For WindowInput()...  Clicking outside the input box unsets it...
@@ -222,6 +221,17 @@ void input_update(void)
         mouse_pressed[i] = 0;
         mouse_unpressed[i] = 0;
     }
+}
+
+//-------------------------------------------------------------------------------------------
+void input_update(void)
+{
+    // <ZZ> This function helps in doing the mouse/window interface & stuff...
+    unsigned short i, j, button;
+    unsigned short joystick;
+
+
+    input_update_mouse();
 
 
     // For player controls...
@@ -861,8 +871,8 @@ void input_read(void)
 
     // Do a device state check on the mouse every 16 drawn frames to make sure our
     // information is accurate (just in case we still get a stuck button)...  Not while
-    // a finger holds the button...
-    if((main_video_frame & 15) == 8 && !touch_pointer_active())
+    // a finger or a test script holds the button...
+    if((main_video_frame & 15) == 8 && !touch_pointer_active() && !testhook_mouse_held())
     {
         button_state = SDL_GetMouseState(NULL, NULL);
         repeat(i, MAX_MOUSE_BUTTON)

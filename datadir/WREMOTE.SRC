@@ -1,15 +1,11 @@
-// What a client of a network game sees over the host's game (see
-// source/mirror.c):  its character's name, hits and mana, and the
-// question whether to quit when escape is pressed.  The rest of the
-// windows run on the host...
+// The question whether to quit when escape is pressed, for clients of
+// a network game.  Their other windows run on the host (see
+// source/winshare.c)...
 
 #define escape_mode   self.stat02l
 #define button_one    self.stat02h
 
 #define KEYESCAPE  41
-
-#define HITS_RED    (224<<16)
-#define MANA_BLUE   (255 | (64<<8))
 
 //-----------------------------------------------------------------------
 Spawn()
@@ -21,26 +17,12 @@ Spawn()
 
 //-----------------------------------------------------------------------
 Refresh()
-  int    self, target
-  float  screenx, midx, midy, scale
+  int    self
+  float  screenx, midx
 
   screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
   midx = screenx / 2
   self = FindSelf()
-
-
-  // Our character's status, where the status window is in a game of our own...
-  midy = self.y
-  scale = SystemGet(SYS_WINDOWSCALE, 0, 0) / 600.0
-  self.y = 300.0 - (3.0 * (scale + 6.0))
-  target = FindByIndex(SystemGet(SYS_LOCALPLAYER, 0, 0))
-  if(target)
-    TitleBar(FALSE, 0.0, 0.0, target.name)
-    WindowBorder(FALSE, -8.5, 0.0, 17, 2, BORDER_BOX)
-    WSTATUS.DrawStatusBar(0.0, 0.0, HITS_RED, target.hits, target.hitsmax, target.hitstap, target.pstimer)
-    if(target.manamax)
-      WSTATUS.DrawStatusBar(0.0, 1.0, MANA_BLUE, target.mana, target.manamax, target.manatap, FALSE)
-  self.y = midy
 
 
   // Quit?

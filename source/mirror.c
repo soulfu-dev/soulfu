@@ -26,6 +26,8 @@
 //      build the same room (room_uncompress) without anything in it.  Rooms are numbered from
 //      1 as the host loads them; 0 says that the host isn't playing right now.
 //
+//      Before each room comes a NETWORK_MSG_MAP with all of the rooms, for the map window.
+//
 //      Snapshots: every MIRROR_INTERVAL game updates the host sends each client a
 //      NETWORK_MSG_SNAPSHOT: everyone's characters, the characters and particles in the room
 //      (packed into words here, only the changed ones sent: netsnap.c), the water level, the
@@ -184,11 +186,12 @@ static void file_table_setup(void)
     file_table_ready = TRUE;
 }
 
-static unsigned int file_get_id(int address)
+unsigned int mirror_file_id_at(int address)
 {
     // <ZZ> Returns what to call the file at a script address, 0 if there is none...
     unsigned int slot;
     if(address <= 0) return 0;
+    if(!file_table_ready) file_table_setup();
     slot = file_address_slot(address);
     while(file_by_address[slot].id)
     {
@@ -198,9 +201,9 @@ static unsigned int file_get_id(int address)
     return 0;
 }
 
-static unsigned int file_get_id_of(unsigned char* data)
+unsigned int mirror_file_id(unsigned char* data)
 {
-    return data ? file_get_id(smem_addr(data)) : 0;
+    return data ? mirror_file_id_at(smem_addr(data)) : 0;
 }
 
 static MIRROR_FILE* file_find(unsigned int id, unsigned char type)
@@ -208,6 +211,7 @@ static MIRROR_FILE* file_find(unsigned int id, unsigned char type)
     // <ZZ> Returns the file with an id, or NULL if there is none of that type...
     unsigned int slot = id & (FILE_TABLE_SIZE-1);
     if(id == 0) return NULL;
+    if(!file_table_ready) file_table_setup();
     while(file_by_id[slot].id)
     {
         if(file_by_id[slot].id == id)
@@ -219,13 +223,13 @@ static MIRROR_FILE* file_find(unsigned int id, unsigned char type)
     return NULL;
 }
 
-static unsigned char* file_find_data(unsigned int id, unsigned char type)
+unsigned char* mirror_file_find(unsigned int id, unsigned char type)
 {
     MIRROR_FILE* file = file_find(id, type);
     return file ? file->data : NULL;
 }
 
-static int file_find_address(unsigned int id, unsigned char type)
+int mirror_file_address(unsigned int id, unsigned char type)
 {
     MIRROR_FILE* file = file_find(id, type);
     return file ? file->address : 0;
@@ -361,7 +365,7 @@ void mirror_sound(unsigned char* sound_file, int volume, unsigned short pitch_sk
     MIRROR_SOUND* sound;
     if(!host_ready || host_num_sound >= MIRROR_MAX_SOUND || volume <= 0) return;
     sound = &host_sound[host_num_sound];
-    sound->file = file_get_id_of(sound_file);
+    sound->file = mirror_file_id(sound_file);
     sound->volume = (unsigned char) ((volume > 255) ? 255 : volume);
     sound->pitch = pitch_skip;
     sound->xy = pack_two(xyz[X], xyz[Y], POSITION_SCALE);
@@ -408,7 +412,7 @@ static void pack_character(int character, unsigned int* word)
     word[CHAR_DAMAGE] = (SHORT_AT(data, 168) > TIMER_LIMIT) ? TIMER_LIMIT : SHORT_AT(data, 168);
     word[CHAR_FLAGS_MOUNT] = SHORT_AT(data, 60) | ((unsigned int) SHORT_AT(data, 164) << 16);
     word[CHAR_RIDER_OWNER] = SHORT_AT(data, 106) | ((unsigned int) SHORT_AT(data, 76) << 16);
-    word[CHAR_SCRIPT] = file_get_id_of(main_character_script_start[character]);
+    word[CHAR_SCRIPT] = mirror_file_id(main_character_script_start[character]);
     repeat(i, CHAR_NUM_BYTES)
     {
         repeat(j, 4)
@@ -419,7 +423,7 @@ static void pack_character(int character, unsigned int* word)
     repeat(i, CHAR_NUM_MODEL)
     {
         memcpy(&value, data + 256 + (i<<2), 4);
-        word[CHAR_MODEL+i] = ((i % 6) == 5) ? value : file_get_id((int) value);
+        word[CHAR_MODEL+i] = ((i % 6) == 5) ? value : mirror_file_id_at((int) value);
     }
 }
 
@@ -434,7 +438,7 @@ static void pack_particle(int particle, unsigned int* word)
     memcpy(&word[PART_WIDTH], data+40, 4);
     memcpy(&address, data+44, 4);
     memcpy(&word[PART_COLOR], data+48, 4);
-    word[PART_IMAGE] = file_get_id(address);
+    word[PART_IMAGE] = mirror_file_id_at(address);
     word[PART_SPIN_FLAGS] = SHORT_AT(data, 56) | ((unsigned int) SHORT_AT(data, 60) << 16);
     word[PART_ALPHA_STUCK] = data[79];
     if(SHORT_AT(data, 60) & PART_STUCK_ON)
@@ -520,29 +524,47 @@ static void host_send_room(NET* net, int client, unsigned char playing)
     if(playing)
     {
         write = put_number(write, room_turn, 2);
-        write = put_number(write, file_get_id_of(room_srf), 4);
-        write = put_number(write, file_get_id_of(room_ddd), 4);
+        write = put_number(write, mirror_file_id(room_srf), 4);
+        write = put_number(write, mirror_file_id(room_ddd), 4);
         memcpy(write, map_room_data[room_map_room]+4, 36);
         write += 36;
         repeat(i, 32)
         {
-            write = put_number(write, file_get_id_of(room_texture[i]), 4);
+            write = put_number(write, mirror_file_id(room_texture[i]), 4);
         }
         repeat(i, 3)
         {
             repeat(j, MAX_WATER_FRAME)
             {
-                if(i != MIRROR_SAND || j == 0) write = put_number(write, file_get_id_of(water_texture[i][j]), 4);
+                if(i != MIRROR_SAND || j == 0) write = put_number(write, mirror_file_id(water_texture[i][j]), 4);
             }
         }
     }
     net_send(net, client, NET_RELIABLE, NETWORK_MSG_ROOM, mirror_buffer, (int) (write - mirror_buffer));
 }
 
+static void host_send_map(NET* net, int client)
+{
+    // <ZZ> Tells a client about all of the rooms, unless there are too many: then its map only
+    //      has the one it's in...
+    unsigned char* write = mirror_buffer;
+    int i;
+    if(4 + num_map_room*40 > MIRROR_MAX_MESSAGE) return;
+    write = put_number(write, num_map_room, 2);
+    write = put_number(write, room_map_room, 2);
+    repeat(i, num_map_room)
+    {
+        write = put_number(write, mirror_file_id(model_slot_get_ptr(map_room_data[i])), 4);
+        memcpy(write, map_room_data[i]+4, 36);
+        write += 36;
+    }
+    net_send(net, client, NET_RELIABLE, NETWORK_MSG_MAP, mirror_buffer, (int) (write - mirror_buffer));
+}
+
 static void host_send_music(NET* net, int client)
 {
     unsigned char* write = mirror_buffer;
-    write = put_number(write, file_get_id_of(music_file), 4);
+    write = put_number(write, mirror_file_id(music_file), 4);
     write = put_number(write, music_start, 2);
     write = put_number(write, music_play_mode, 1);
     net_send(net, client, NET_RELIABLE, NETWORK_MSG_MUSIC, mirror_buffer, (int) (write - mirror_buffer));
@@ -583,7 +605,6 @@ void mirror_host_update(NET* net)
     }
     if(!host_ready)
     {
-        if(!file_table_ready) file_table_setup();
         if(host_character.word == NULL && !netsnap_source_setup(&host_character, MAX_CHARACTER, CHAR_NUM_WORD)) return;
         if(host_particle.word == NULL && !netsnap_source_setup(&host_particle, MAX_PARTICLE, PART_NUM_WORD)) return;
         host_ready = TRUE;
@@ -602,6 +623,7 @@ void mirror_host_update(NET* net)
         {
             if(client_room[i] != (playing ? room_number : 0))
             {
+                if(playing) host_send_map(net, i);
                 host_send_room(net, i, playing);
                 client_room[i] = playing ? room_number : 0;
             }
@@ -637,6 +659,7 @@ typedef struct
 } MIRROR_FRAME;
 
 unsigned char mirror_active = FALSE;
+unsigned char mirror_in_lobby = FALSE;
 unsigned short mirror_player_character[MAX_LOCAL_PLAYER] = {MAX_CHARACTER, MAX_CHARACTER, MAX_CHARACTER, MAX_CHARACTER};
 static NETSNAP_VIEW view_character;             // The newest snapshot
 static NETSNAP_VIEW view_particle;
@@ -649,6 +672,16 @@ static int frame_first = 0;
 static int frame_count = 0;
 static unsigned char wait_room[512];            // The last room message, until a snapshot from that room comes
 static int wait_room_length = 0;
+static unsigned char* wait_map = NULL;          // The last map message, for the same room
+static int wait_map_length = 0;
+
+static void client_forget_map(void)
+{
+    free(wait_map);
+    wait_map = NULL;
+    wait_map_length = 0;
+}
+
 static unsigned char view_room = 0;             // The number of the room we built
 static unsigned char camera_must_jump = FALSE;  // First frame in a room
 static double clock_offset = 0.0;               // The host's game frame - our clock
@@ -695,18 +728,49 @@ static void client_close_windows(void)
     mouse_draw = TRUE;
 }
 
+static void client_open_windows(void)
+{
+    // <ZZ> Replaces our own menus with the windows a client has: messages, and one to leave...
+    //      The others come from the host (winshare.c).
+    client_close_windows();
+    client_open_window("WMESSAGE", virtual_x / 2, virtual_y / 2);
+    client_open_window("WREMOTE", virtual_x / 2, virtual_y / 2);
+}
+
+void mirror_client_enter_lobby(void)
+{
+    // <ZZ> The host has a window for us, but no game yet...
+    if(mirror_active || mirror_in_lobby) return;
+    log_message("INFO:   Showing the host's windows");
+    mirror_in_lobby = TRUE;
+    play_game_active = FALSE;
+    obj_poof_all(CHARACTER);
+    obj_poof_all(PARTICLE);
+    play_music(NULL, 0, MUSIC_STOP);
+    client_open_windows();
+}
+
+void mirror_client_leave_lobby(void)
+{
+    // <ZZ> The host went back to its menu, so we do too...
+    if(!mirror_in_lobby) return;
+    log_message("INFO:   No longer showing the host's windows");
+    mirror_in_lobby = FALSE;
+    client_close_windows();
+    client_open_window("WMAIN", virtual_x / 2, virtual_y / 2);
+}
+
 static void client_enter(void)
 {
     // <ZZ> Puts away our own menus and game, to show the host's...
     log_message("INFO:   Showing the host's game");
-    client_close_windows();
+    if(!mirror_in_lobby) client_open_windows();
+    mirror_in_lobby = FALSE;
     obj_poof_all(CHARACTER);
     obj_poof_all(PARTICLE);
     play_game_active = TRUE;
     camera_rotation_xy[X] = 32000;              // As when starting a game here
     mirror_active = TRUE;
-    client_open_window("WMESSAGE", virtual_x / 2, virtual_y / 2);
-    client_open_window("WREMOTE", virtual_x / 2, virtual_y / 2);
 }
 
 void mirror_client_leave(unsigned char open_menu)
@@ -721,6 +785,8 @@ void mirror_client_leave(unsigned char open_menu)
     {
         mirror_player_character[i] = MAX_CHARACTER;
     }
+    if(open_menu) mirror_client_leave_lobby();
+    mirror_in_lobby = FALSE;
     if(!mirror_active) return;
     log_message("INFO:   No longer showing the host's game");
     mirror_active = FALSE;
@@ -742,6 +808,7 @@ void mirror_client_forget(void)
     // <ZZ> We're not in that network game any more...
     netsnap_view_free(&view_character);
     netsnap_view_free(&view_particle);
+    client_forget_map();
     free(frame_list);
     frame_list = NULL;
     view_snapshot = 0;
@@ -749,6 +816,41 @@ void mirror_client_forget(void)
     view_count = 0;
     view_bytes = 0.0;
     view_most_bytes = 0;
+}
+
+static void client_build_map(void)
+{
+    // <ZZ> Fills in the other rooms, if we know them...
+    MIRROR_READER reader;
+    const unsigned char* first;
+    int i, rooms, current;
+    if(wait_map == NULL) return;
+    reader.read = wait_map;
+    reader.end = wait_map + wait_map_length;
+    reader.bad = FALSE;
+    rooms = (int) get_number(&reader, 2);
+    current = (int) get_number(&reader, 2);
+    if(reader.bad || rooms > MAX_MAP_ROOM || current >= rooms || reader.end - reader.read != rooms*40) return;
+    first = reader.read;
+    repeat(i, rooms)
+    {
+        if(mirror_file_find(get_number(&reader, 4), SDF_FILE_IS_SRF) == NULL)
+        {
+            // Can't draw it, so keep just the room we're in...
+            log_message("ERROR:  The host's map has a room we don't have");
+            return;
+        }
+        reader.read += 36;
+    }
+    reader.read = first;
+    repeat(i, rooms)
+    {
+        model_slot_set_ptr(map_room_data[i], mirror_file_find(get_number(&reader, 4), SDF_FILE_IS_SRF));
+        memcpy(map_room_data[i]+4, reader.read, 36);
+        reader.read += 36;
+    }
+    num_map_room = (unsigned short) rooms;
+    map_current_room = (unsigned short) current;
 }
 
 static unsigned char client_build_room(void)
@@ -765,8 +867,8 @@ static unsigned char client_build_room(void)
     wait_room_length = 0;
     number = (unsigned char) get_number(&reader, 1);
     turn = (unsigned short) get_number(&reader, 2);
-    srf_file = file_find_data(get_number(&reader, 4), SDF_FILE_IS_SRF);
-    ddd_file = file_find_data(get_number(&reader, 4), SDF_FILE_IS_DDD);
+    srf_file = mirror_file_find(get_number(&reader, 4), SDF_FILE_IS_SRF);
+    ddd_file = mirror_file_find(get_number(&reader, 4), SDF_FILE_IS_DDD);
     if(srf_file == NULL || ddd_file == NULL || reader.end - reader.read < 36)
     {
         log_message("ERROR:  The host is in a room we don't have");
@@ -786,7 +888,7 @@ static unsigned char client_build_room(void)
 
     repeat(i, 32)
     {
-        data = file_find_data(get_number(&reader, 4), SDF_FILE_IS_RGB);
+        data = mirror_file_find(get_number(&reader, 4), SDF_FILE_IS_RGB);
         if(data)
         {
             memcpy(roombuffer + (*((unsigned int*) (roombuffer+SRF_TEXTURE_OFFSET))) + (i<<3), data+2, 4);
@@ -797,7 +899,7 @@ static unsigned char client_build_room(void)
         repeat(j, MAX_WATER_FRAME)
         {
             if(i == MIRROR_SAND && j > 0) break;
-            data = file_find_data(get_number(&reader, 4), SDF_FILE_IS_RGB);
+            data = mirror_file_find(get_number(&reader, 4), SDF_FILE_IS_RGB);
             if(data)
             {
                 memcpy((i == MIRROR_WATER) ? &texture_water[j] : (i == MIRROR_SHIMMER) ? &texture_shimmer[j] : &texture_sand, data+2, 4);
@@ -805,6 +907,8 @@ static unsigned char client_build_room(void)
         }
     }
 
+    client_build_map();
+    client_forget_map();        // (The next room may come without one)
     if(!mirror_active) client_enter();
     else camera_rotation_xy[X] += turn;
     camera_must_jump = TRUE;
@@ -835,7 +939,6 @@ static void client_snapshot_arrived(const unsigned char* data, int length)
         // don't confirm them, so what's in them is sent again...
         if(wait_room_length < 1 || wait_room[0] != room) return;
     }
-    if(!file_table_ready) file_table_setup();
     if(frame_list == NULL) frame_list = calloc(MIRROR_MAX_FRAME, sizeof(MIRROR_FRAME));
     if(view_character.word == NULL) netsnap_view_setup(&view_character, MAX_CHARACTER, CHAR_NUM_WORD);
     if(view_particle.word == NULL) netsnap_view_setup(&view_particle, MAX_PARTICLE, PART_NUM_WORD);
@@ -920,8 +1023,7 @@ static void client_music_arrived(const unsigned char* data, int length)
     unsigned short start = (unsigned short) get_number(&reader, 2);
     unsigned char mode = (unsigned char) get_number(&reader, 1);
     if(reader.bad) return;
-    if(!file_table_ready) file_table_setup();
-    play_music(file_find_data(file, SDF_FILE_IS_MUS), start, mode);
+    play_music(mirror_file_find(file, SDF_FILE_IS_MUS), start, mode);
 }
 
 void mirror_client_message(int type, const unsigned char* data, int length)
@@ -940,6 +1042,12 @@ void mirror_client_message(int type, const unsigned char* data, int length)
             // Snapshots say when to go there, so that there's something to see...
             memcpy(wait_room, data, length);
             wait_room_length = length;
+            break;
+        case NETWORK_MSG_MAP:
+            free(wait_map);
+            wait_map = malloc(length > 0 ? length : 1);
+            wait_map_length = wait_map ? length : 0;
+            if(wait_map) memcpy(wait_map, data, length);
             break;
         case NETWORK_MSG_SNAPSHOT:
             client_snapshot_arrived(data, length);
@@ -970,8 +1078,8 @@ static void show_character(int character, const unsigned int* from, const unsign
     int i, j, frame;
     float x, y, z;
 
-    script = file_find_data(from[CHAR_SCRIPT], SDF_FILE_IS_RUN);
-    if(!NETSNAP_ALIVE(from) || script == NULL || file_find_data(from[CHAR_MODEL], SDF_FILE_IS_RDY) == NULL)
+    script = mirror_file_find(from[CHAR_SCRIPT], SDF_FILE_IS_RUN);
+    if(!NETSNAP_ALIVE(from) || script == NULL || mirror_file_find(from[CHAR_MODEL], SDF_FILE_IS_RDY) == NULL)
     {
         main_character_on[character] = FALSE;
         return;
@@ -1035,8 +1143,8 @@ static void show_character(int character, const unsigned int* from, const unsign
     repeat(i, CHAR_NUM_MODEL)
     {
         value = from[CHAR_MODEL+i];
-        if((i % 6) == 0) value = (unsigned int) file_find_address(value, SDF_FILE_IS_RDY);
-        else if((i % 6) != 5) value = (unsigned int) file_find_address(value, SDF_FILE_IS_RGB);
+        if((i % 6) == 0) value = (unsigned int) mirror_file_address(value, SDF_FILE_IS_RDY);
+        else if((i % 6) != 5) value = (unsigned int) mirror_file_address(value, SDF_FILE_IS_RGB);
         memcpy(data + 256 + (i<<2), &value, 4);
     }
 }
@@ -1075,7 +1183,7 @@ static void show_particle(int particle, const unsigned int* from, const unsigned
     memcpy(&a, &from[PART_WIDTH], 4);
     memcpy(&b, &to[PART_WIDTH], 4);
     FLOAT_AT(data, 40) = between(a, b, t);
-    address = file_find_address(from[PART_IMAGE], SDF_FILE_IS_RGB);
+    address = mirror_file_address(from[PART_IMAGE], SDF_FILE_IS_RGB);
     memcpy(data+44, &address, 4);
     memcpy(data+48, &from[PART_COLOR], 4);
     SHORT_AT(data, 56) = between_angles((unsigned short) from[PART_SPIN_FLAGS], (unsigned short) to[PART_SPIN_FLAGS], t);
@@ -1098,7 +1206,7 @@ static void play_frame_sounds(MIRROR_FRAME* frame)
     frame->heard = TRUE;
     repeat(i, frame->num_sound)
     {
-        file = file_find_data(frame->sound[i].file, SDF_FILE_IS_RAW);
+        file = mirror_file_find(frame->sound[i].file, SDF_FILE_IS_RAW);
         if(file)
         {
             xyz[X] = unpack_low(frame->sound[i].xy, POSITION_SCALE);

@@ -63,7 +63,8 @@ Refresh()
 
 
 
-    // Draw the fade effect, based on current mode...
+    // Draw the fade effect, based on current mode...  For everyone in a network game.
+    SystemSet(SYS_WINDOWEVERYONE, 0, 0, TRUE)
     if(mode == 3)
       // Fade back in...
       alpha = 255 - timer
@@ -102,6 +103,9 @@ Refresh()
         timer = timer + skip
       DrawBlack(alpha)
 
+
+
+    SystemSet(SYS_WINDOWEVERYONE, 0, 0, FALSE)
 
 
     // Reset the scaling to whatever the user wants...

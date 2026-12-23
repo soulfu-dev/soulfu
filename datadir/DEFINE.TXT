@@ -471,6 +471,8 @@
 #define SYS_LOAD                    228
 #define SYS_SCREENPARAMS            229
 #define SYS_PAUSE                   230
+#define SYS_WINDOWPLAYER            231 // For a window's Spawn()...  Says which player (0-3) it's for
+#define SYS_WINDOWEVERYONE          232 // TRUE...  Everyone in a network game sees what's drawn, until it's FALSE
 #define SYS_MODELCHECKHACK          255
 
 

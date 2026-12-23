@@ -286,6 +286,8 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_LOAD                    228
 #define SYS_SCREENPARAMS            229
 #define SYS_PAUSE                   230
+#define SYS_WINDOWPLAYER            231
+#define SYS_WINDOWEVERYONE          232
 #define SYS_MODELCHECKHACK          255
 
 
@@ -409,7 +411,6 @@ unsigned short global_luck_timer = 0;
 
 #define ALPHA_NONE 0
 #define ALPHA_TRANS 256
-#define ALPHA_LIGHT 512
 
 // For FileOpen
 #define FILE_NORMAL                 0
@@ -1040,6 +1041,205 @@ void script_matrix_from_bone(unsigned char bone_name)
 }
 
 //-----------------------------------------------------------------------------------------------
+// The 3D window drawing functions, see winshare.h...
+//-----------------------------------------------------------------------------------------------
+void window3d_start(float x, float y, float w, float h)
+{
+    // <ZZ> Starts drawing in 3D in a part of the window...
+    float e, ratio;
+
+    // Setup default lighting...
+    global_render_light_color_rgb[0] = 255;
+    global_render_light_color_rgb[1] = 255;
+    global_render_light_color_rgb[2] = 255;
+    global_render_light_offset_xy[X] = 0.75f;  // 0.25f;
+    global_render_light_offset_xy[Y] = 0.60f;  // 0.38f;
+
+
+// global_render_light_offset_xy[X] = ((screen_x - mouse_x) * 0.00125f);
+// global_render_light_offset_xy[Y] = ((screen_y - mouse_y) * 0.0016666f);
+// sprintf(DEBUG_STRING, "%f, %f", global_render_light_offset_xy[X], global_render_light_offset_xy[Y]);
+
+
+    // Remember the position of the new viewport...
+    window3d_x = x;
+    window3d_y = y;
+    window3d_w = w;
+    window3d_h = h;
+
+
+    // 400x300 notation to true screen coordinates
+    ratio = screen_x / virtual_x;
+    x = x * ratio;
+    w = w * ratio;
+    ratio = screen_y / virtual_y;
+    y = y * ratio;
+    h = h * ratio;
+
+
+    // GL Likes lower left corner...  Cartesian coordinates
+    y = screen_y - y - h;
+
+
+    // Set viewport
+    display_viewport((int) x, (int) y, (int) w, (int) h);
+    display_zbuffer_on();
+
+
+    // Make depth work...
+    e = window3d_order*(0.5f/((float)MAX_WINDOW));
+    display_depth_overlay(e);
+}
+
+void window3d_end(void)
+{
+    gfx_load_matrix(window_camera_matrix);
+    display_viewport(0,0,screen_x,screen_y);
+    display_zbuffer_off();
+    display_depth_scene();
+    display_blend_trans();
+}
+
+void window3d_position(int type, float x, float y, float z)
+{
+    // <ZZ> Sets up the camera...
+    if(type == WIN_CAMERA)
+    {
+        window3d_camera_xyz[X] = x;
+        window3d_camera_xyz[Y] = y;
+        window3d_camera_xyz[Z] = z;
+        display_look_at(window3d_camera_xyz, window3d_target_xyz);
+    }
+    else if(type == WIN_TARGET)
+    {
+        window3d_target_xyz[X] = x;
+        window3d_target_xyz[Y] = y;
+        window3d_target_xyz[Z] = z;
+    }
+    else if(type == WIN_LIGHT)
+    {
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+    }
+    else if(type == WIN_ORTHO)
+    {
+        // Special for modeler...
+        gfx_matrix_mode(GFX_PROJECTION);
+        gfx_load_identity();
+        gfx_ortho(-x, x, -y, y, ZNEAR, z);
+        gfx_matrix_mode(GFX_MODELVIEW);
+    }
+    else if(type == WIN_FRUSTUM)
+    {
+        // Special for modeler...
+        gfx_matrix_mode(GFX_PROJECTION);
+        gfx_load_identity();
+        gfx_frustum(-x, x, -y, y, ZNEAR, z);
+        screen_frustum_x = x;
+        screen_frustum_y = y;
+        gfx_matrix_mode(GFX_MODELVIEW);
+    }
+    #ifdef DEVTOOL
+        else
+        {
+            // Special for modeler...
+            gfx_scale(x, y, z);
+        }
+    #endif
+}
+
+void window3d_model(unsigned char* block, int offset, int frame, int alpha, int mode)
+{
+    // <ZZ> Draws one part of a model...  Block is its RDY file, textures and color, offset says
+    //      which part it is (MODEL_BASE_FILE and so on).
+    unsigned char* bone_data;
+    unsigned short num_bone;
+    unsigned char* _rdy_ptr = model_slot_get_ptr(block);
+    if(_rdy_ptr == NULL) return;
+    unsigned char* _tex_block[5];
+    model_slot_resolve_textures(block, _tex_block);
+    switch(mode & 240)
+    {
+        case WIN_3D_SHADOW:
+            display_blend_trans();
+            display_cull_off();
+            render_rdy_shadow(_rdy_ptr, (unsigned short) frame, 0.0f, 0.0f, 0.0f, mode);
+            display_cull_on();
+            break;
+        case WIN_3D_MODEL:
+            // Figure out the matrix to use...
+            if(offset == MODEL_BASE_FILE)
+            {
+                // Clear the base matrix...
+                script_matrix_clear();
+                render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, mainbuffer, 0, 0);
+            }
+            else if(offset == MODEL_RIDER_FILE)
+            {
+                // Set the base matrix to attach to the saddle bone...
+                script_matrix_clear();
+                script_matrix_from_bone(SADDLE_BONE);  // Uses data in mainbuffer from last base...
+                render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, mainbuffer, 0, 0);
+            }
+            else if(offset >= MODEL_LEFT_FILE)
+            {
+                // Use a temporary matrix to attach to the desired weapon bone...
+                script_matrix_clear();
+                script_matrix_from_bone((unsigned char) (1 + ((offset - MODEL_LEFT_FILE)/24)));  // Uses data in mainbuffer from last base...
+                render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, subbuffer);  // Generate new bone frame in subbuffer
+                num_bone = global_num_bone;
+                bone_data = global_bone_data;
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, subbuffer, 0, 0);
+                global_bone_data = bone_data;
+                global_num_bone = num_bone;
+            }
+            else
+            {
+                // Overlaps base bones...
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, mainbuffer, 0, 0);
+            }
+            break;
+#ifdef DEVTOOL
+        case WIN_3D_AXIS:
+            display_texture_off();
+            render_axis();
+            render_bounding_box();
+            display_texture_on();
+            break;
+        case WIN_3D_BONE:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_VERTEX:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_BONE_UPDATE:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_TEXVERTEX:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_SKIN_FROM_CAMERA:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_MODEL_EDIT:
+            script_matrix_clear();
+            render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer (so others attach correctly)
+            render_rdy(_rdy_ptr, (unsigned short) frame, WIN_3D_MODEL, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+#endif
+        default:
+            break;
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
 float script_temp_e;
 float script_temp_f;
 float script_temp_y;
@@ -1419,7 +1619,10 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                 // Spits a string into the message buffer...
                 pop_int_stack_ptr(call_address);  // Message string
                 pop_int_stack_ptr(arg_address);  // Speaker name string
-                message_add(call_address, arg_address, FALSE);  // No sanitize...
+                if(!winshare_message(arg_address, call_address))
+                {
+                    message_add(call_address, arg_address, FALSE);  // No sanitize...
+                }
                 push_int_stack(TRUE);
                 break;
             case OPCODE_LOGMESSAGE:
@@ -2089,6 +2292,14 @@ log_message("INFO:   Starting game");
                     case SYS_PAUSE:
                         pause_active = (unsigned char) m;
                         break;
+                    case SYS_WINDOWPLAYER:
+                        // Called by a window's Spawn()...  m is the local player number (0-3) whose window it is
+                        winshare_set_player(m);
+                        break;
+                    case SYS_WINDOWEVERYONE:
+                        // m is TRUE if what this window draws from now on is for everyone in a network game...
+                        winshare_everyone((unsigned char) m);
+                        break;
                     case SYS_LOCALPLAYER:
                         // j is the local player number (0-3), m is the character controlled by that player...
                         j&=(MAX_LOCAL_PLAYER-1);
@@ -2419,6 +2630,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         color_temp[1] = (m>>8)&255;
                         color_temp[2] = (m)&255;
                         color_temp[3] = 255;
+                        winshare_fade((unsigned char) k, color_temp);
                         if(k == 255)
                         {
                             // Special for camera...
@@ -2868,6 +3080,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 if(i < MAX_CHARACTER)
                                 {
                                     // The given pointer is a reference to a local player's character data...
+                                    // (A player on another computer has a cursor of its own)
+                                    unsigned char entered = winshare_enter_for_character(i);
                                     if(enchant_cursor_active && (enchant_cursor_character == (unsigned short) i) && enchant_cursor_itemindex == global_item_index)
                                     {
                                         // Enchant mode was active and same player tried to do it again...  That means they changed
@@ -2881,6 +3095,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                         enchant_cursor_character = (unsigned short) i;
                                         enchant_cursor_itemindex = global_item_index;
                                     }
+                                    if(entered) winshare_leave();
                                 }
                                 else
                                 {
@@ -5331,6 +5546,12 @@ float_stack_head-=num_float_args;
                     // No .RUN file given, assume duplicate of current...  Makes spawning particles easier...
                     call_address = file_start;
                 }
+                if(mirror_active && opcode == WINDOW && !(arg_address >= main_window_data[0] && arg_address <= main_window_data[MAX_WINDOW-1]))
+                {
+                    // In someone else's network game, what characters open is up to the host...
+                    push_int_stack(0);
+                    break;
+                }
                 i = smem_addr(obj_spawn(opcode, e, f, script_temp_e, call_address, 65535));
                 if(opcode == CHARACTER)
                 {
@@ -5532,7 +5753,7 @@ float_stack_head-=num_float_args;
                     play_sound_at(call_address, j, (unsigned short) i, (float*) current_object_data);
                     mirror_sound(call_address, j, (unsigned short) i, (float*) current_object_data);
                 }
-                else
+                else if(!winshare_play_sound(call_address, j, 128, (unsigned short) i))
                 {
                     play_sound(0, call_address, (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), 128, (unsigned short) i, NULL);
                 }
@@ -5548,7 +5769,11 @@ float_stack_head-=num_float_args;
 
                 m = music_tempo;
                 music_tempo = 1378;                                     // Duration in 16th seconds...
-                play_sound(0, call_address,  (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, arg_address);
+                if(arg_address || !winshare_play_sound(call_address, j, opcode, (unsigned short) i))
+                {
+                    play_sound(0, call_address,  (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, arg_address);
+                    if(arg_address == NULL && play_game_active) winshare_sound_for_all(call_address, j, opcode, (unsigned short) i);
+                }
                 music_tempo = m;
                 push_int_stack(TRUE);
                 break;
@@ -5986,7 +6211,7 @@ float_stack_head-=num_float_args;
 
 
                 // Draw the window
-                display_window(script_window_x, script_window_y, (float) i, (float) j, script_window_scale, (unsigned short) k);
+                winshare_draw_border(script_window_x, script_window_y, i, j, script_window_scale, k);
                 break;
             case OPCODE_WINDOWSTRING:
                 // Draws a string within a window border...
@@ -5994,24 +6219,9 @@ float_stack_head-=num_float_args;
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
                 pop_int_stack(i);                                       // color
-                color_temp[0] = (i>>16);
-                color_temp[1] = ((i>>8)&255);
-                color_temp[2] = (i&255);
-                display_color(color_temp);
-                if(i == 0)
-                {
-                    // Black text should use the book texture (the copy with letters
-                    // where =BOOKFNT has picture tiles)...
-                    display_pick_texture(texture_booktxt);
-                }
-                else
-                {
-                    // Normal text
-                    display_pick_texture(texture_ascii);
-                }
                 e = (e*script_window_scale)+script_window_x;
                 f = (f*script_window_scale)+script_window_y;
-                display_string(arg_address, e, f, script_window_scale);
+                winshare_draw_string(arg_address, e, f, script_window_scale, i);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOWMINILIST:
@@ -6029,7 +6239,7 @@ float_stack_head-=num_float_args;
                 {
                     e = (e*script_window_scale)+script_window_x;
                     f = (f*script_window_scale)+script_window_y;
-                    display_mini_list(arg_address, e, f, (unsigned char) i, (unsigned char) j, script_window_scale, (unsigned short) k);
+                    winshare_draw_mini_list(arg_address, e, f, i, j, script_window_scale, k);
 
 
                     // Input handling...
@@ -6069,7 +6279,7 @@ float_stack_head-=num_float_args;
                                             script_temp_e = e + (script_window_scale*i);
                                             script_temp_f = script_temp_f + (script_window_scale*opcode);
                                             script_temp_y = script_temp_f + script_window_scale;
-                                            display_highlight(e, script_temp_f, script_temp_e, script_temp_y);
+                                            winshare_draw_highlight(e, script_temp_f, script_temp_e, script_temp_y);
                                         }
                                     }
                                     if(mouse_pressed[BUTTON0] || mouse_unpressed[BUTTON0])
@@ -6180,7 +6390,7 @@ float_stack_head-=num_float_args;
                 pop_float_stack(e);                                     // x
                 e = (e*script_window_scale)+script_window_x;
                 f = (f*script_window_scale)+script_window_y;
-                display_slider(e, f, (unsigned char) i, (unsigned char) j, script_window_scale, ((float) k)/255.0f);
+                winshare_draw_slider(e, f, i, j, script_window_scale, k);
 
 
                 // Input handling...
@@ -6287,24 +6497,14 @@ float_stack_head-=num_float_args;
                     if(((uintptr_t) call_address) == 1)
                     {
                         // Kanji image...
-                        if(arg_address)
-                        {
-                            display_color(black);
-                        }
-                        else
-                        {
-                            display_color(white);
-                        }
-                        display_kanji((unsigned short) k, e, f, script_temp_e-e, script_temp_f-f);
+                        winshare_draw_kanji(k, e, f, script_temp_e-e, script_temp_f-f, (arg_address != NULL));
                         k = 0;
                         arg_address = 0;
                     }
                     else
                     {
                         // Normal image...
-                        display_color(white);
-                        call_address+=2;
-                        display_image(e, f, script_temp_e, script_temp_f, *((unsigned int*) call_address));
+                        winshare_draw_image(e, f, script_temp_e, script_temp_f, call_address);
                     }
                 }
 
@@ -6420,28 +6620,28 @@ float_stack_head-=num_float_args;
                 if(m != 0)
                 {
                     // Left page
-                    if(opcode != 0 && (opcode-1) < k) display_book_page(call_address+(script_temp_i*(opcode-1)), e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
-                    else                              display_book_page(NULL, e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    if(opcode != 0 && (opcode-1) < k) winshare_draw_book_page(call_address+(script_temp_i*(opcode-1)), e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    else                              winshare_draw_book_page(NULL, e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
 
                     // Right page
-                    if((opcode+2) < k)  display_book_page(call_address+(script_temp_i*(opcode+2)), e, f, page_xy[0], script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
-                    else                display_book_page(NULL, e, f, page_xy[0], script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
+                    if((opcode+2) < k)  winshare_draw_book_page(call_address+(script_temp_i*(opcode+2)), e, f, 0, script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
+                    else                winshare_draw_book_page(NULL, e, f, 0, script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
 
                     // Turning page
-                    if(opcode < k)      display_book_page(call_address+(script_temp_i*opcode), e, f, page_xy[m], script_temp_e, i, j, FALSE, opcode);
-                    else                display_book_page(NULL, e, f, page_xy[m], script_temp_e, i, j, FALSE, opcode);
-                    if((opcode+1) < k)  display_book_page(call_address+(script_temp_i*(opcode+1)), e, f, page_xy[m], script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
-                    else                display_book_page(NULL, e, f, page_xy[m], script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
+                    if(opcode < k)      winshare_draw_book_page(call_address+(script_temp_i*opcode), e, f, m, script_temp_e, i, j, FALSE, opcode);
+                    else                winshare_draw_book_page(NULL, e, f, m, script_temp_e, i, j, FALSE, opcode);
+                    if((opcode+1) < k)  winshare_draw_book_page(call_address+(script_temp_i*(opcode+1)), e, f, m, script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
+                    else                winshare_draw_book_page(NULL, e, f, m, script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
                 }
                 else
                 {
                     // Left page
-                    if(opcode != 0 && (opcode-1) < k) display_book_page(call_address+(script_temp_i*(opcode-1)), e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
-                    else                              display_book_page(NULL, e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    if(opcode != 0 && (opcode-1) < k) winshare_draw_book_page(call_address+(script_temp_i*(opcode-1)), e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    else                              winshare_draw_book_page(NULL, e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
 
                     // Right page
-                    if(opcode < k)  display_book_page(call_address+(script_temp_i*opcode), e, f, page_xy[0], script_temp_e, i, j, FALSE, opcode);
-                    else            display_book_page(NULL, e, f, page_xy[0], script_temp_e, i, j, FALSE, opcode);
+                    if(opcode < k)  winshare_draw_book_page(call_address+(script_temp_i*opcode), e, f, 0, script_temp_e, i, j, FALSE, opcode);
+                    else            winshare_draw_book_page(NULL, e, f, 0, script_temp_e, i, j, FALSE, opcode);
                 }
                 push_int_stack(TRUE);
                 break;
@@ -6463,7 +6663,7 @@ float_stack_head-=num_float_args;
                 {
                     // Yup...  Draw cursor and check keyboard...
                     input_active = 3;
-                    display_input(call_address, e, f, (signed char) i, script_window_scale, (signed char) last_input_cursor_pos);
+                    winshare_draw_input(call_address, e, f, i, script_window_scale, last_input_cursor_pos);
                     if(last_input_cursor_pos >= 0 && last_input_cursor_pos < i)
                     {
                         opcode = input_read_key_buffer();
@@ -6503,7 +6703,7 @@ float_stack_head-=num_float_args;
                 else
                 {
                     // Nope... Don't draw cursor
-                    display_input(call_address, e, f, (signed char) i, script_window_scale, (signed char) -1);
+                    winshare_draw_input(call_address, e, f, i, script_window_scale, -1);
                     push_int_stack(-1);
                 }
 
@@ -6892,52 +7092,7 @@ float_stack_head-=num_float_args;
                 script_point[0][Y] = (f*script_window_scale)+script_window_y;
                 script_point[0][X] = (e*script_window_scale)+script_window_x;
 
-
-
-                color_temp[0] = (i>>16);
-                color_temp[1] = ((i>>8)&255);
-                color_temp[2] = (i&255);
-                if(k)
-                {
-                    color_temp[3] = (unsigned char) k;
-                    display_color_alpha(color_temp);
-                    if(k & ALPHA_LIGHT)
-                    {
-                        display_blend_light();
-                    }
-                }
-                else
-                {
-                    display_color(color_temp);
-                }
-                if(call_address == NULL)
-                {
-                    display_texture_off();
-                    // Draw the image
-                    display_start_fan();
-                        display_vertex_xy(script_point[0][X], script_point[0][Y]);
-                        display_vertex_xy(script_point[1][X], script_point[1][Y]);
-                        display_vertex_xy(script_point[2][X], script_point[2][Y]);
-                        display_vertex_xy(script_point[3][X], script_point[3][Y]);
-                    display_end();
-                    display_texture_on();
-                }
-                else
-                {
-                    call_address+=2;
-                    display_pick_texture(*((unsigned int*) call_address))
-                    // Draw the image
-                    display_start_fan();
-                        display_texpos_xy(script_texpoint[0][X], script_texpoint[0][Y]);  display_vertex_xy(script_point[0][X], script_point[0][Y]);
-                        display_texpos_xy(script_texpoint[1][X], script_texpoint[1][Y]);  display_vertex_xy(script_point[1][X], script_point[1][Y]);
-                        display_texpos_xy(script_texpoint[2][X], script_texpoint[2][Y]);  display_vertex_xy(script_point[2][X], script_point[2][Y]);
-                        display_texpos_xy(script_texpoint[3][X], script_texpoint[3][Y]);  display_vertex_xy(script_point[3][X], script_point[3][Y]);
-                    display_end();
-                }
-                if(k & ALPHA_LIGHT)
-                {
-                    display_blend_trans();
-                }
+                winshare_draw_mega_image(script_point, script_texpoint, i, k, call_address);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DSTART:
@@ -6951,57 +7106,11 @@ float_stack_head-=num_float_args;
                 f = (f*script_window_scale)+script_window_y;            // Top left y (0 - 300)
                 script_temp_e = script_temp_e * script_window_scale;    // W (0 - 400)
                 script_temp_f = script_temp_f * script_window_scale;    // H (0 - 300)
-
-
-                // Setup default lighting...
-                global_render_light_color_rgb[0] = 255;
-                global_render_light_color_rgb[1] = 255;
-                global_render_light_color_rgb[2] = 255;
-                global_render_light_offset_xy[X] = 0.75f;  // 0.25f;
-                global_render_light_offset_xy[Y] = 0.60f;  // 0.38f;
-
-
-// global_render_light_offset_xy[X] = ((screen_x - mouse_x) * 0.00125f);
-// global_render_light_offset_xy[Y] = ((screen_y - mouse_y) * 0.0016666f);
-// sprintf(DEBUG_STRING, "%f, %f", global_render_light_offset_xy[X], global_render_light_offset_xy[Y]);
-
-
-                // Remember the position of the new viewport...
-                window3d_x = e;
-                window3d_y = f;
-                window3d_w = script_temp_e;
-                window3d_h = script_temp_f;
-
-
-                // 400x300 notation to true screen coordinates
-                return_float = screen_x / virtual_x;
-                e = e * return_float;
-                script_temp_e = script_temp_e * return_float;
-                return_float = screen_y / virtual_y;
-                f = f * return_float;
-                script_temp_f = script_temp_f * return_float;
-
-
-                // GL Likes lower left corner...  Cartesian coordinates
-                f = screen_y - f - script_temp_f;
-
-
-                // Set viewport
-                display_viewport((int) e, (int) f, (int) script_temp_e, (int) script_temp_f);
-                display_zbuffer_on();
-
-
-                // Make depth work...
-                e = window3d_order*(0.5f/((float)MAX_WINDOW));
-                display_depth_overlay(e);
+                winshare_draw_3d_start(e, f, script_temp_e, script_temp_f);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DEND:
-                gfx_load_matrix(window_camera_matrix);
-                display_viewport(0,0,screen_x,screen_y);
-                display_zbuffer_off();
-                display_depth_scene();
-                display_blend_trans();
+                winshare_draw_3d_end();
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DPOSITION:
@@ -7009,54 +7118,7 @@ float_stack_head-=num_float_args;
                 pop_float_stack(script_temp_e);                 // Z
                 pop_float_stack(f);                             // Y
                 pop_float_stack(e);                             // X
-                if(opcode == WIN_CAMERA)
-                {
-                    window3d_camera_xyz[X] = e;
-                    window3d_camera_xyz[Y] = f;
-                    window3d_camera_xyz[Z] = script_temp_e;
-                    display_look_at(window3d_camera_xyz, window3d_target_xyz);
-                }
-                else if(opcode == WIN_TARGET)
-                {
-                    window3d_target_xyz[X] = e;
-                    window3d_target_xyz[Y] = f;
-                    window3d_target_xyz[Z] = script_temp_e;
-                }
-                else if(opcode == WIN_LIGHT)
-                {
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-                }
-                else if(opcode == WIN_ORTHO)
-                {
-                    // Special for modeler...
-                    gfx_matrix_mode(GFX_PROJECTION);
-                    gfx_load_identity();
-                    gfx_ortho(-e, e, -f, f, ZNEAR, script_temp_e);
-                    gfx_matrix_mode(GFX_MODELVIEW);
-                }
-                else if(opcode == WIN_FRUSTUM)
-                {
-                    // Special for modeler...
-                    gfx_matrix_mode(GFX_PROJECTION);
-                    gfx_load_identity();
-                    gfx_frustum(-e, e, -f, f, ZNEAR, script_temp_e);
-                    screen_frustum_x = e;
-                    screen_frustum_y = f;
-                    gfx_matrix_mode(GFX_MODELVIEW);
-                }
-                #ifdef DEVTOOL
-                    else
-                    {
-                        // Special for modeler...
-                        gfx_scale(e, f, script_temp_e);
-                    }
-                #endif
+                winshare_draw_3d_position(opcode, e, f, script_temp_e);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DMODEL:
@@ -7065,86 +7127,8 @@ float_stack_head-=num_float_args;
                 pop_int_stack(i);                                                           // Character model data block offset...  First entry is RDY filestart...
                 call_address = current_object_data + i;                                     // Actual position of model data block...
                 pop_int_stack_cast(opcode, unsigned char);                                  // Mode
-                {
-                unsigned char* _rdy_ptr = model_slot_get_ptr(call_address);
-                if(_rdy_ptr == NULL) break;
-                unsigned char* _tex_block[5];
-                model_slot_resolve_textures(call_address, _tex_block);
-                switch(opcode & 240)
-                {
-                    case WIN_3D_SHADOW:
-                        display_blend_trans();
-                        display_cull_off();
-                        render_rdy_shadow(_rdy_ptr, (unsigned short) j, 0.0f, 0.0f, 0.0f, opcode);
-                        display_cull_on();
-                        break;
-                    case WIN_3D_MODEL:
-                        // Figure out the matrix to use...
-                        if(i == MODEL_BASE_FILE)
-                        {
-                            // Clear the base matrix...
-                            script_matrix_clear();
-                            render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, mainbuffer, 0, 0);
-                        }
-                        else if(i == MODEL_RIDER_FILE)
-                        {
-                            // Set the base matrix to attach to the saddle bone...
-                            script_matrix_clear();
-                            script_matrix_from_bone(SADDLE_BONE);  // Uses data in mainbuffer from last base...
-                            render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, mainbuffer, 0, 0);
-                        }
-                        else if(i >= MODEL_LEFT_FILE)
-                        {
-                            // Use a temporary matrix to attach to the desired weapon bone...
-                            script_matrix_clear();
-                            script_matrix_from_bone((unsigned char) (1 + ((i - MODEL_LEFT_FILE)/24)));  // Uses data in mainbuffer from last base...
-                            render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, subbuffer);  // Generate new bone frame in subbuffer
-                            i = global_num_bone;
-                            arg_address = global_bone_data;
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, subbuffer, 0, 0);
-                            global_bone_data = arg_address;
-                            global_num_bone = i;
-                        }
-                        else
-                        {
-                            // Overlaps base bones...
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, mainbuffer, 0, 0);
-                        }
-                        break;
-#ifdef DEVTOOL
-                    case WIN_3D_AXIS:
-                        display_texture_off();
-                        render_axis();
-                        render_bounding_box();
-                        display_texture_on();
-                        break;
-                    case WIN_3D_BONE:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_VERTEX:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_BONE_UPDATE:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_TEXVERTEX:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_SKIN_FROM_CAMERA:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_MODEL_EDIT:
-                        script_matrix_clear();
-                        render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer (so others attach correctly)
-                        render_rdy(_rdy_ptr, (unsigned short) j, WIN_3D_MODEL, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-#endif
-                    default:
-                        break;
-                }
-                }
+                if(model_slot_get_ptr(call_address) == NULL) break;
+                winshare_draw_3d_model(call_address, i, j, k, opcode);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_MODELASSIGN:
@@ -7338,7 +7322,7 @@ push_int_stack(TRUE);
                 {
                     j = main_window_order[script_temp_i];
 //log_message("INFO:     Checking window %d (binding == %d, script == %d)", j, (*((unsigned short*) (main_window_data[j]+220))), (int) main_window_script_start[j]);
-                    if(call_address == main_window_script_start[j] || call_address == NULL)
+                    if((call_address == main_window_script_start[j] || call_address == NULL) && (k < MAX_CHARACTER || winshare_same_player(j)))
                     {
 //log_message("INFO:     Passed script");
                         if(k == (*((unsigned short*) (main_window_data[j]+220))) || k >= MAX_CHARACTER)

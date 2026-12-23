@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Two copies of the game on one machine, one hosting a network game on a
 # loopback port and one joining it (source/network.c). Each says something in
-# chat; the host starts a game with the client as player 2, the client's
+# chat; the host starts a game with the client as player 2, which names its
+# character and uses its inventory in windows of its own; the client's
 # keyboard walks that player, then takes the party through the town's gate;
 # the client shows all of it; then the client quits, then the host
 # (tests/net/host.txt and client.txt).
@@ -30,11 +31,16 @@ host_out="$TEST_OUTPUT/net-host"
 client_out="$TEST_OUTPUT/net-client"
 
 echo "Network game on 127.0.0.1:$port"
+rm -f "$host_out/LOGFILE.TXT"
 SOULFU_NET_HOST=$port SOULFU_NET_NAME=Hosty \
     "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/host.txt" "$host_out" &
 host_pid=$!
-# Let the host get to its main loop first; the client keeps trying for 8 s anyway.
-sleep 3
+# Let the host get to its main loop first; the client only keeps trying for 8 s.
+# From when it has joined, both scripts count ticks together (await).
+for _ in $(seq 60); do
+    grep -qs "Starting main loop" "$host_out/LOGFILE.TXT" && break
+    sleep 1
+done
 SOULFU_NET_JOIN=127.0.0.1:$port SOULFU_NET_NAME=Clienty \
     "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/client.txt" "$client_out"
 client_status=$?
@@ -82,10 +88,30 @@ expect_log host "$host_out" "Clienty joined as player 2"
 expect_log host "$host_out" "Chat from Clienty: Hello from the client"
 expect_log client "$client_out" "Chat from Hosty: Hello from the host"
 expect_log host "$host_out" "Clienty plays as player 2"
+expect_log client "$client_out" "Showing the host's windows"
 expect_log client "$client_out" "In the host's room 1 (The Town)"
 expect_log client "$client_out" "In the host's room 2"
 expect_log client "$client_out" "snapshots, "
 expect_log host "$host_out" "Clienty (player 2) left: left"
+
+# The client typed the end of its character's name into a window that runs on
+# the host. Its own CONFIG.DAT remembers the name (player 1's), the host's
+# keeps what it had for player 2.
+saved_name() {
+    dd if="$1/home/.soulfu/CONFIG.DAT" bs=1 skip="$2" count=16 2> /dev/null | tr '\0' '\n' | head -1
+}
+name=$(saved_name "$client_out" 112)
+if [[ "$name" == *zap ]]; then
+    pass "the client named its character $name"
+else
+    fail "the client's CONFIG.DAT has the name '$name' (want one ending with zap)"
+fi
+name=$(saved_name "$host_out" 144)
+if [[ "$name" == *zap ]]; then
+    fail "the client's character name is in the host's CONFIG.DAT"
+else
+    pass "the host's CONFIG.DAT was left alone"
+fi
 
 # "Player N at x y z" lines from the two "players" commands
 position() {

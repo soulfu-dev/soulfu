@@ -1,7 +1,29 @@
-# The client side of tests/test_net_game.sh: joins at start, says hello, then
-# its player 1 keyboard walks player 2 in the host's game and swings, takes the
+# The client side of tests/test_net_game.sh: joins at start, says hello, names
+# its character in the window the host shows it, uses its inventory, then its
+# player 1 keyboard walks player 2 in the host's game and swings, takes the
 # party through the town's gate, and leaves.
+10 await 2                 # see host.txt
 600 say Hello from the client
+870 click 375 42           # the name in the character creation window
+890 key Backspace
+900 key Backspace
+910 key Backspace
+920 key Backspace
+930 key Z                  # the name ends with "zap" now
+940 key A
+950 key P
+970 click 471 42           # the padlock: remember it
+1000 shot lobby.ppm
+1650 key O                 # open the inventory
+1700 press 366 238         # drag the potion...
+1730 move 435 255
+1750 shot drag.ppm
+1760 release 435 262       # ...to another place
+1790 rclick 412 238        # read the book
+1850 shot book.ppm
+1860 rclick 412 238        # put it away
+1900 key O
+1950 shot town.ppm
 2000 key D 400             # walk right for about 6 s, to the fence
 2300 shot walking.ppm
 2450 key U                 # attack
@@ -10,6 +32,7 @@
 2650 players               # where the client sees everyone
 2660 key S 40              # around the end of the fence...
 2700 key D 300             # ...and through the gate
-3100 shot room2.ppm
-3110 players
+3080 click 523 13          # the map
+3120 shot room2.ppm
+3130 players
 3150 quit

@@ -17,7 +17,7 @@ ctest --preset release -L net     # only the network tests
 | `tools.scriptmem` | `tests/test_scriptmem.c`: the script memory map gives 64 KB aligned 32-bit addresses, turns addresses into pointers and back (block ends included), logs small numbers, negative numbers and unknown pointers, and forgets removed blocks. |
 | `net.transport` | `tests/test_net.c`: the network transport (`source/net.c`) with a host and clients in one process over 127.0.0.1: joining and peer numbers, names, 500 reliable messages in order, a 64 KB message, unreliable messages (never out of order) and one bigger than a UDP packet, what can't be sent, a full game, leaving, a kick, refused joins (other datafile, other protocol, wrong connect data, garbled or missing hello), bad addresses, the host quitting, and the 8 s timeout when nobody answers. Cross builds run it under the emulator too. |
 | `net.snapshots` | `tests/test_netsnap.c`: the delta-compressed snapshots (`source/netsnap.c`): random changes to a table of objects sent to three clients over a link that loses up to 60% of the snapshots and 90% of the confirmations, with a client joining late and one replaced; every snapshot that arrives must leave the client with exactly what the host had. Also message sizes, cut-off messages and random bytes. |
-| `net.game` | `tests/test_net_game.sh`: two copies of the game, one hosting on a loopback port (`SOULFU_NET_HOST`) and one joining it (`SOULFU_NET_JOIN`); each sends a chat message with the `say` test command (`tests/net/*.txt`), the host starts a game with the client as player 2 and the client's keyboard walks that player. The test checks both got the other's chat, the client joined as player 2, player 2 walked in the host's game (from the `players` test command's positions) while the host's player 1 stood still, the client showed both where the host had them and followed the party through the town's gate into the next room, and the host saw the client leave. The client's screenshots are in `test-output/net-client`. Needs `xvfb-run` like the smoke tests. |
+| `net.game` | `tests/test_net_game.sh`: two copies of the game, one hosting on a loopback port (`SOULFU_NET_HOST`) and one joining it (`SOULFU_NET_JOIN`); each sends a chat message with the `say` test command (`tests/net/*.txt`), the host starts a game with the client as player 2, the client names its character, drags an item in its inventory and opens a book in windows that run on the host, and its keyboard walks that player. The test checks both got the other's chat, the client joined as player 2, the name the client typed is in its own `CONFIG.DAT` and not in the host's, player 2 walked in the host's game (from the `players` test command's positions) while the host's player 1 stood still, the client showed both where the host had them and followed the party through the town's gate into the next room, and the host saw the client leave. The client's screenshots are in `test-output/net-client`. Needs `xvfb-run` like the smoke tests. |
 | `smoke.recompile` | DEVTOOL builds only (`dev`, `asan`): recompiles and relinks every script inside the game, as the in-game script editor does, and checks that every RUN file comes out exactly as ssc built it. Scripts with a `#requires devtool` line are only added for DEVTOOL builds. |
 | `smoke.touch` | Plays with the touch controls (`source/touch.c`): forces the touch joystick on, taps through the menus, walks with the stick, presses a button and drags the camera. |
 | `smoke.<script>` | `tests/test_smoke.sh`: runs the game under Xvfb with `tests/smoke/<script>.txt`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |
@@ -64,12 +64,15 @@ Each line starts with a tick (16 ms game ticks since the main loop started), fol
 1300 click 258 103           # left click (the cursor moves there first)
 1350 rclick 224 230          # right click (uses an inventory item, such as a book)
 1400 move 100 100            # move the cursor
+1420 press 100 100           # hold the left button, to drag something...
+1450 release 140 100         # ...and drop it here
 1500 key W 120               # hold W for 120 ticks (default: one frame)
 1510 key Keypad_6            # SDL key names; _ stands for a space
 1600 shot town.ppm           # screenshot of the next frame
 1620 touch 0 down 70 230     # touch screen: finger 0-9, down/move/up, x, y
 1630 touch 0 up 70 230
 1650 recompile               # recompile all scripts and check nothing changed (DEVTOOL builds)
+1660 await 2                 # stop counting ticks until 2 players are in the network game
 1700 quit
 ```
 
