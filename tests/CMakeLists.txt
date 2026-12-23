@@ -45,7 +45,7 @@ if(NOT CMAKE_CROSSCOMPILING)
 
 add_test(NAME tools.scripts COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_scripts.sh")
 add_test(NAME tools.data COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_datatools.sh")
-add_executable(test_scriptmem test_scriptmem.c)
+add_executable(test_scriptmem test_scriptmem.c "${PROJECT_SOURCE_DIR}/source/scriptmem.c")
 add_test(NAME tools.scriptmem COMMAND test_scriptmem)
 set_tests_properties(tools.scripts tools.data tools.scriptmem PROPERTIES
     LABELS tools

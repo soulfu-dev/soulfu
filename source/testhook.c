@@ -29,6 +29,8 @@
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
+#include "soulfu.h"
+
 #define TESTHOOK_MAX_COMMAND 512
 #define TESTHOOK_MAX_ARG     256
 #define TESTHOOK_MAX_HELD    16

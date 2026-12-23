@@ -20,6 +20,33 @@
 // <ZZ> This file contains functions to handle networking
 //      network_blah			- Blah
 
+// SDL2_net not available on all systems; stub it out for now
+// #include <SDL2/SDL_net.h>
+#include "soulfu.h"
+
+#ifndef _SDL_NET_H
+#define _SDL_NET_H
+typedef struct { unsigned int host; unsigned short port; } IPaddress;
+typedef void* TCPsocket;
+typedef void* UDPsocket;
+typedef struct { int channel; unsigned char* data; int len; int maxlen; int status; IPaddress address; } UDPpacket;
+static inline int SDLNet_Init(void) { return -1; }
+static inline void SDLNet_Quit(void) {}
+static inline UDPsocket SDLNet_UDP_Open(unsigned short port) { (void)port; return NULL; }
+static inline void SDLNet_UDP_Close(UDPsocket sock) { (void)sock; }
+static inline int SDLNet_UDP_Send(UDPsocket sock, int ch, UDPpacket* p) { (void)sock; (void)ch; (void)p; return 0; }
+static inline int SDLNet_UDP_Recv(UDPsocket sock, UDPpacket* p) { (void)sock; (void)p; return 0; }
+static inline UDPpacket* SDLNet_AllocPacket(int size) { (void)size; return NULL; }
+static inline void SDLNet_FreePacket(UDPpacket* p) { (void)p; }
+static inline int SDLNet_ResolveHost(IPaddress* addr, const char* host, unsigned short port) { (void)addr; (void)host; (void)port; return -1; }
+static inline const char* SDLNet_ResolveIP(IPaddress* addr) { (void)addr; return ""; }
+static inline TCPsocket SDLNet_TCP_Open(IPaddress* addr) { (void)addr; return NULL; }
+static inline void SDLNet_TCP_Close(TCPsocket sock) { (void)sock; }
+static inline int SDLNet_TCP_Send(TCPsocket sock, const void* data, int len) { (void)sock; (void)data; (void)len; return 0; }
+static inline int SDLNet_TCP_Recv(TCPsocket sock, void* data, int maxlen) { (void)sock; (void)data; (void)maxlen; return 0; }
+static inline const char* SDLNet_GetError(void) { return "SDL_net not available"; }
+#endif
+
 // !!!BAD!!!
 // !!!BAD!!!
 // !!!BAD!!!

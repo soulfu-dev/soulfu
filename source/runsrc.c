@@ -22,6 +22,8 @@
 
 
 // For WindowEmacs
+#include "soulfu.h"
+
 #define EMACS_SIZE 2048
 char emacs_buffer[EMACS_SIZE];
 #define EMACS_HORIZ_SIZE 74

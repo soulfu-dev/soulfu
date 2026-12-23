@@ -21,37 +21,26 @@
 //      setup_shadow            - Reads shadow names from SHADOW.TXT
 //      render_rdy              - Renders a model
 
+#include "soulfu.h"
+
 #ifdef DEVTOOL
 unsigned char global_billboard_active = TRUE;
 #endif
 
 
 // For modeler...
-#define MOVE_MODE_MOVE      0
-#define MOVE_MODE_SCALE     1
-#define MOVE_MODE_ROTATE    2
 
 // For room editor...
-#define MOVE_MODE_BRIDGE_PLOP 3
 
 
 // For modeler/border tools
 #define BORDER_SIMPLE       0
-#define BORDER_DRAG         1
-#define BORDER_SELECT       2
-#define BORDER_POINT_PICK   3
-#define BORDER_CROSS_HAIRS  4
-#define BORDER_MOVE         5
-#define BORDER_SPECIAL_SELECT_ALL  20
-#define BORDER_SPECIAL_SELECT_INVERT  21
-#define BORDER_SPECIAL_SELECT_CONNECTED  22
 
 
 #define MAX_SHADOW_TEXTURE 256
 unsigned int shadow_texture[MAX_SHADOW_TEXTURE];
 #define MAX_JOINT 256
 #define MAX_BONE 256
-#define MAX_VERTEX 16384
 #define MAX_TEX_VERTEX 16384
 #define MAX_TRIANGLE 16384
 
@@ -722,14 +711,12 @@ void render_crunch_all(unsigned char mask)
 
 //-----------------------------------------------------------------------------------------------
 #ifdef DEVTOOL
-#define MAX_SELECT 8192
 unsigned short select_num = 0;
 unsigned short select_list[MAX_SELECT];
 unsigned short select_index = 0;
 float select_xyz[MAX_SELECT][3];
 float* select_data[MAX_SELECT];
 unsigned short select_flag[MAX_SELECT];
-#define select_clear() { select_num = 0; }
 void select_add(unsigned short item, float* item_xyz)
 {
     // <ZZ> Adds an item to the selection list...

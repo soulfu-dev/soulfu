@@ -44,6 +44,8 @@
 //      touch_owns_joystick         - TRUE for the touch joystick's SDL instance id
 //      touch_draw                  - Draws the overlay
 
+#include "soulfu.h"
+
 #define TOUCH_MAX_FINGER      10
 #define TOUCH_NUM_BUTTON      5
 #define TOUCH_ZONE_NONE       0

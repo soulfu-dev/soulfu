@@ -24,6 +24,8 @@
 //  **  count_indentation       - Returns the number of spaces at the start of a string
 //  **  datadump                - Spits out some data into a file on disk (for debuggin')
 
+#include "soulfu.h"
+
 #define MAINBUFFERSIZE (32*MEG)         // 16 Meg for temporary buffers, 4 Meg for map, 12 Meg for room...
 unsigned char* mainbuffer = NULL;       // A General purpose buffer
 unsigned char* subbuffer = NULL;        // A subset of the mainbuffer
@@ -33,7 +35,6 @@ unsigned char* mapbuffer = NULL;        // A subset of the mainbuffer
 unsigned char* roombuffer = NULL;       // A subset of the mainbuffer
 
 
-#define NUM_SINE_ENTRIES  4096
 float sine_table[NUM_SINE_ENTRIES];
 float cosine_table[NUM_SINE_ENTRIES];
 
@@ -204,7 +205,6 @@ void cross_product(float* A_xyz, float* B_xyz, float* C_xyz)
 }
 
 //-----------------------------------------------------------------------------------------------
-#define dot_product(A, B) (A[X]*B[X] + A[Y]*B[Y] + A[Z]*B[Z])
 //float dot_product(float* A_xyz, float* B_xyz)
 //{
 //  // <ZZ> This function dots two vectors, A and B, and gives the result.

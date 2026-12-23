@@ -26,8 +26,8 @@
 
 
 
-#define LEFT 0
-#define RIGHT 1
+
+#include "soulfu.h"
 
 #define INFI_LOOP_FADE 3                // How fast insect buzzing can go away (to make it not choppy)
 
@@ -47,7 +47,6 @@ unsigned char master_music_volume;      // User option
 
 
 
-#define MAX_CHANNEL 64                  // Maximum number of simultaneous sounds
 signed char    channel_active[MAX_CHANNEL];
 signed short*  channel_data[MAX_CHANNEL];
 signed int     channel_start_delay[MAX_CHANNEL];
@@ -67,7 +66,6 @@ unsigned char  unused_channel[MAX_CHANNEL];
 unsigned char  unused_channel_count;
 
 
-#define MUSIC_STOP 0
 #define MUSIC_ONCE 1
 #define MUSIC_PLAY 2
 unsigned char* music_file_instrument = NULL;

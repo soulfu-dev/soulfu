@@ -21,6 +21,8 @@
 //  **  decode_ogg            - The main function to do an OGG conversion
 
 
+#include "soulfu.h"
+
 ogg_int16_t convbuffer[4096];
 int convsize=4096;
 

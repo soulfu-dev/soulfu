@@ -65,17 +65,16 @@
 
 
 //#define ZNEAR 1.25f                     // The near frustum plane
-#define ZNEAR 0.625f                     // The near frustum plane
+#include "soulfu.h"
+
 #define ALPHA_TOLERANCE 64              // Tolerance for color key transparency
 #define ALPHA_BLUR 75                   // Amount to fade neighbors in '=' prefixed files
 #define ALPHA_MIN  0                    // Minimum alpha allowed for neighbors
 
 #define FADE_IN             -4          //
-#define FADE_OUT            4           //
 #define FADE_TYPE_NONE      0           // No fade
 #define FADE_TYPE_CIRCLE    1           // Circle fade
 #define FADE_TYPE_WARNING   2           // Warning flash
-#define FADE_TYPE_FULL      3           // Fullscreen fade
 #define CIRCLE_QUARTER 8                // Points in a quarter circle
 #define CIRCLE_POINTS (CIRCLE_QUARTER*4)// Number of points in the circle fade effect
 #define CIRCLE_TOTAL_POINTS (CIRCLE_POINTS + 5)  // 4 for corners, 1 redundant
@@ -164,54 +163,22 @@ unsigned int max_texture_size = 256;
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Some macros to do simple stuff...
-#define ONE_OVER_255 0.003921568627450980392156862745098f
 #define display_clear_zbuffer()         { glClear(GL_DEPTH_BUFFER_BIT); }
-#define display_clear_buffers()         { glClearColor(color_temp[0]*ONE_OVER_255, color_temp[1]*ONE_OVER_255, color_temp[2]*ONE_OVER_255, 1.0);  if(volumetric_shadows_on) { glClearStencil(8);  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); } else { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); } }
-#define display_swap()                  { SDL_GL_SwapWindow(main_window); }
-#define display_viewport(x, y, w, h)    { glViewport(x, y, w, h); }
 float global_depth_min = 0.066f;
-#define display_zbuffer_on()            { glEnable(GL_DEPTH_TEST);  glDepthMask(TRUE);  glDepthFunc(GL_LEQUAL); }
 #define display_zbuffer_shadow()        { glEnable(GL_DEPTH_TEST);  glDepthMask(FALSE); glDepthFunc(GL_GEQUAL); }
-#define display_zbuffer_off()           { glDisable(GL_DEPTH_TEST); glDepthMask(FALSE); }
-#define display_zbuffer_write_on()      { glDepthMask(TRUE); }
-#define display_zbuffer_write_off()     { glDepthMask(FALSE); }
-#define display_cull_on()               { glEnable(GL_CULL_FACE); glFrontFace(GL_CW); }
-#define display_cull_off()              { glDisable(GL_CULL_FACE); }
-#define display_cull_frontface()        { glEnable(GL_CULL_FACE); glFrontFace(GL_CCW); }
-#define display_shade_on()              { glShadeModel(GL_SMOOTH); }
-#define display_shade_off()             { glShadeModel(GL_FLAT); }
-#define display_paperdoll_on()          { glEnable(GL_ALPHA_TEST); }
 #define display_paperdoll_func(ALPHA)   { glAlphaFunc(GL_GREATER, ALPHA*0.00390625f); }
-#define display_paperdoll_off()         { glDisable(GL_ALPHA_TEST); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_COLOR); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ZERO); }
 //#define display_blend_supermult()       { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_ALPHA); }
-#define display_blend_trans()           { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
 #define display_blend_double()          { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ONE); }
-#define display_blend_light()           { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); }
-#define display_blend_off()             { glDisable(GL_BLEND); }
-#define display_depth_scene()           { glDepthRange(0.5005f, 1.0f); }
 //#define display_depth_shadow()          { glDepthRange(0.5f, 0.9995f); }
 //#define display_depth_backface()        { glDepthRange(0.5010f, 1.0f); }
 #ifdef DEVTOOL
-    #define display_depth_layer(LAYER)  { };
 #else
-    #define display_depth_layer(LAYER)  { glDepthRange(0.5006f - (LAYER*0.0002f), 1.0f); }
 #endif
-#define display_depth_overlay(DEPTH)    { glDepthRange(e, e+(0.5/((float)MAX_WINDOW))); }
-#define display_texture_on()            { glEnable(GL_TEXTURE_2D); }
-#define display_texture_off()           { glDisable(GL_TEXTURE_2D); }
-#define display_pick_texture(X)         { glBindTexture(GL_TEXTURE_2D, X); }
-#define display_start_strip()           { glBegin(GL_TRIANGLE_STRIP); }
-#define display_start_fan()             { glBegin(GL_TRIANGLE_FAN); }
 #define display_start_points()          { glBegin(GL_POINTS); }
-#define display_color(PTR)              { glColor3ubv(PTR); }
-#define display_texpos(PTR)             { glTexCoord2fv(PTR); } 
-#define display_vertex(PTR)             { glVertex3fv(PTR); }
-#define display_point(PTR)              { glVertex2fv(PTR); }
 #define display_perspective_off()       { glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST); }
 #define display_perspective_on()        { glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); }
-#define display_end()                   { glEnd(); }
 #define display_line_size(S)            { glLineWidth((float) S); }
 #define display_point_size(S)           { glPointSize((float) S); }
 float fog_color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
@@ -221,25 +188,12 @@ double clip_equation[4] = { 0.0, 0.0, 1.0, 0.0};
 #define display_clip_on()               { glClipPlane(GL_CLIP_PLANE0, clip_equation); glEnable(GL_CLIP_PLANE0); }
 #define display_clip_off()              { glDisable(GL_CLIP_PLANE0); }
 #define display_flip_z()                { glScalef(1.0, 1.0, -1.0); }
-#define display_draw_on()               { glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); }
-#define display_draw_off()              { glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); }
 
 
 
-#define display_stencilbuffer_on()      { glEnable(GL_STENCIL_TEST); glStencilMask(255); } // glEnable(GL_STENCIL);}
-#define display_stencilbuffer_off()     { glDisable(GL_STENCIL_TEST); } // glDisable(GL_STENCIL); }
-#define display_stencilbuffer_back()    { glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); glStencilFunc(GL_ALWAYS, 0, 255); }  // For drawing backfaces of volumetric shadows...  Increment stencil buffer...
-#define display_stencilbuffer_front()   { glStencilOp(GL_KEEP, GL_KEEP, GL_DECR); glStencilFunc(GL_ALWAYS, 0, 255);  } // For drawing frontfaces of volumetric shadows...  Decrement stencil buffer...
-#define display_stencilbuffer_shadow(BIAS)  { glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP); glStencilFunc(GL_NOTEQUAL,  BIAS, 255);  } // For drawing final shadow over entire screen...  Only passes if stencil buffer equals BIAS...
 
 
 
-#define display_start_line()            { glBegin(GL_LINES); }
-#define display_start_line_loop()       { glBegin(GL_LINE_LOOP); }
-#define display_vertex_xy(X, Y)         { glVertex2f(X, Y); }
-#define display_vertex_xyz(X, Y, Z)     { glVertex3f(X, Y, Z); }
-#define display_texpos_xy(X, Y)         { glTexCoord2f(X, Y); }
-#define display_color_alpha(PTR)        { glColor4ubv(PTR); }
 
 
 //-----------------------------------------------------------------------------------------------
@@ -538,18 +492,6 @@ void display_slider(float x, float y, unsigned char w, unsigned char h, float sc
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> This macro draws a partially transparent rectangle from the given coordinates.
-#define display_highlight(x, y, xr, yb)                                     \
-{                                                                           \
-    display_texture_off();                                                  \
-    display_color_alpha(white);                                             \
-    display_start_fan();                                                    \
-        display_vertex_xy(x, y);                                            \
-        display_vertex_xy(xr, y);                                           \
-        display_vertex_xy(xr, yb);                                          \
-        display_vertex_xy(x, yb);                                           \
-    display_end();                                                          \
-    display_texture_on();                                                   \
-}
 
 //-----------------------------------------------------------------------------------------------
 void display_window(float x, float y, float w, float h, float scale, unsigned short side_mask)
@@ -783,16 +725,6 @@ void display_window(float x, float y, float w, float h, float scale, unsigned sh
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> This macro draws a 2D image...
-#define display_image(tlx, tly, brx, bry, image_number)             \
-{                                                                   \
-    display_pick_texture(image_number);                             \
-    display_start_fan();                                            \
-      display_texpos_xy(0, 0);  display_vertex_xy(tlx, tly);        \
-      display_texpos_xy(1, 0);  display_vertex_xy(brx, tly);        \
-      display_texpos_xy(1, 1);  display_vertex_xy(brx, bry);        \
-      display_texpos_xy(0, 1);  display_vertex_xy(tlx, bry);        \
-    display_end();                                                  \
-}
 
 
 //-----------------------------------------------------------------------------------------------

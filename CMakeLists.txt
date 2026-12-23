@@ -82,13 +82,8 @@ endif()
 
 include(cmake/Dependencies.cmake)
 
-# The whole game is one translation unit: soulfu.c includes the other .c files.
-file(GLOB SOULFU_SOURCES CONFIGURE_DEPENDS
-    "${PROJECT_SOURCE_DIR}/source/*.c"
-    "${PROJECT_SOURCE_DIR}/source/*.h")
-set_source_files_properties(${SOULFU_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
-add_executable(soulfu "${PROJECT_SOURCE_DIR}/source/soulfu.c" ${SOULFU_SOURCES})
-set_source_files_properties("${PROJECT_SOURCE_DIR}/source/soulfu.c" PROPERTIES HEADER_FILE_ONLY FALSE)
+include("${PROJECT_SOURCE_DIR}/source/sources.cmake")
+add_executable(soulfu ${SOULFU_GAME_SOURCES})
 target_include_directories(soulfu PRIVATE "${PROJECT_SOURCE_DIR}/source")
 add_subdirectory(script)
 target_link_libraries(soulfu PRIVATE soulfu_script soulfu_deps)

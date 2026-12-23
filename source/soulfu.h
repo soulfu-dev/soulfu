@@ -18,6 +18,8 @@
 //    email: aaron@aaronbishopgames.com
 
 // <ZZ> This file contains lots of global variables and defines and other fun stuff.
+//      Every source file includes it.  It ends by including the header of each source file
+//      (<name>.h, what <name>.c shares with the others), so one include gives everything.
 
 // !!!BAD!!!
 // !!!BAD!!!
@@ -31,7 +33,25 @@
 // !!!BAD!!! Get rid of all of those extra libraries!!!
 // !!!BAD!!!
 
+#ifndef SOULFU_SOULFU_H
+#define SOULFU_SOULFU_H
+
 //-Includes--------------------------------------------------------------------------------------
+// Stuff for SDL
+
+
+#ifdef __ANDROID__
+    #include <GL/gl.h>
+    #include <SDL.h>
+    #include <unistd.h>
+    #include <GLES/gl.h>
+    #include <GLES/glext.h>
+    #include <stdbool.h>
+#else
+    #include <SDL.h>
+    #include <SDL_opengl.h>
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -749,10 +769,7 @@ int sdf_find_index_by_data(unsigned char* file_start);
 
 // Script memory (scriptmem.c): script values are 32-bit, so scripts see memory at
 // 32-bit script addresses.
-unsigned int smem_add(void* base, size_t size);
-void smem_remove(void* base);
-unsigned char* smem_ptr(int address);
-int smem_addr(const void* pointer);
+#include "scriptmem.h"
 
 // Model slots and other 4-byte object entries that hold memory (files, mostly)
 // hold its script address, so scripts and the engine read them alike.
@@ -811,4 +828,44 @@ signed char src_recompile_check(void);
 SF_EXTERN int backtrace_level;
 SF_EXTERN char backtrace_stack[MAX_BACKTRACE_LEVEL][256];
 SF_EXTERN const char ff_map[MAX_FAST_FUNCTION][32];
+#endif
+
+//-Module headers--------------------------------------------------------------------------------
+// What each source file shares with the others, in the order the files used to be included in
+// soulfu.c (each header can use what the ones before it declare).
+#include "logfile.h"
+#include "scriptmem.h"
+#include "gameseed.h"
+#include "common.h"
+#include "datafile.h"
+#include "random.h"
+#include "object.h"
+#include "dcodejpg.h"
+#include "dcodepcx.h"
+#include "dcodeogg.h"
+#include "dcodeddd.h"
+#include "skybox.h"
+#include "display.h"
+#include "sound.h"
+#include "input.h"
+#include "touch.h"
+#include "testhook.h"
+#include "tool.h"
+#include "dcodesrc.h"
+#include "page.h"
+#include "message.h"
+#include "render.h"
+#include "volume.h"
+#include "room.h"
+#include "map.h"
+#include "water.h"
+#include "damage.h"
+#include "experi.h"
+#include "item.h"
+#include "particle.h"
+#include "charact.h"
+#include "network.h"
+#include "runsrc.h"
+#include "main.h"
+
 #endif

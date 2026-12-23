@@ -4,14 +4,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../source/logfile.h"
+#include "../source/scriptmem.h"
+
+// scriptmem.c logs bad addresses; count them instead
 static int logged = 0;
-static void log_message(const char* format, ...)
+void log_message(char* format, ...)
 {
     (void) format;
     logged++;
 }
-
-#include "../source/scriptmem.c"
 
 static int failures = 0;
 #define CHECK(what, condition) do { \

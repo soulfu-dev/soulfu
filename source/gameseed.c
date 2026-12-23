@@ -17,6 +17,8 @@
 //    web:   http://www.aaronbishopgames.com
 //    email: aaron@aaronbishopgames.com
 
+#include "soulfu.h"
+
 unsigned int game_seed;
 
 //-----------------------------------------------------------------------------------------------

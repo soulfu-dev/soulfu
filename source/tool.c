@@ -21,6 +21,8 @@
 //      tool_tracker        - A music making tool...
 //      tool_kanjiedit      - A font making tool...
 
+#include "soulfu.h"
+
 #define KANJI_ADD_VERTEX    0
 #define KANJI_ADD_TRIANGLE  1
 #define KANJI_MOV_VERTEX    2

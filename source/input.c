@@ -23,10 +23,11 @@
 // !!!BAD!!!
 // !!!BAD!!!
 
+#include "soulfu.h"
+
 #define JOY_TOLERANCE 5000                      // Joystick must move so much before it activates...
 
 
-#define MAX_KEY SDL_NUM_SCANCODES                       // The number of keys
 #define MAX_KEY_BUFFER 256                      // Must be 256
 #define MAX_ASCII 128                           // Must be 128
 unsigned char key_down[MAX_KEY];                // TRUE if key is held down
@@ -41,9 +42,6 @@ unsigned short last_key_pressed = 0;            // The sdlk value of the last ke
 unsigned short last_btn_pressed = 0;
 
 
-#define MOUSE_TEXT_TIME 10                      // Number of ticks mouse text should show after taking off of character...
-#define MAX_MOUSE_BUTTON 4
-#define BUTTON0    0
 #define BUTTON1    1
 #define BUTTON2    2
 #define BUTTON3    3
@@ -72,8 +70,6 @@ unsigned char mouse_draw = TRUE;                //
 unsigned char mouse_camera_active = FALSE;      //
 
 
-#define MAX_JOYSTICK 8
-#define MAX_JOYSTICK_BUTTON 30
 int num_joystick;
 void* joystick_structure[MAX_JOYSTICK];         // Used for closing the joysticks...
 int joystick_instance_id_mapping[MAX_JOYSTICK]; // used to map instance id to 0..MAX_JOYSTICK-1 range
@@ -84,7 +80,6 @@ float joystick_position_xy[MAX_JOYSTICK][5];    // -1.0 to 1.0...
 
 
 //-------------------------------------------------------------------------------------------
-#define input_quick_reset_key_buffer() { key_buffer_read = 0;  key_buffer_write = 0; }
 
 //-----------------------------------------------------------------------------------------------
 void input_setup_key_buffer(void)
@@ -467,8 +462,6 @@ void input_reset_window_key_pressed(void)
 
 
 #ifndef X
-#define X 0
-#define Y 1
 #endif
 
 //-----------------------------------------------------------------------------------------------

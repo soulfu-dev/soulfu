@@ -20,6 +20,8 @@
 // <ZZ> This file contains functions to convert DDD files to RDY
 //      decode_ddd              - The main function to do a DDD conversion
 
+#include "soulfu.h"
+
 #define NO_LINE_FLAG  64
 
 //-----------------------------------------------------------------------------------------------
@@ -551,7 +553,6 @@ void remove_cartoon_lines(unsigned short* cartoon_data)
 
 //-----------------------------------------------------------------------------------------------
 #define USED_TEMPORARY 2
-#define USED_PERMANENT 1
 
 //-----------------------------------------------------------------------------------------------
 unsigned char* ddd_create_strip(unsigned char* helper_data, unsigned char* new_data, unsigned short main_triangle, unsigned short num_triangle)

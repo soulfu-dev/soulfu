@@ -14,6 +14,11 @@
 //  **  smem_ptr      - The pointer for a script address
 //  **  smem_addr     - The script address of a pointer
 
+// Only what it needs, so the unit test (tests/test_scriptmem.c) builds it alone.
+#include <string.h>
+#include "logfile.h"
+#include "scriptmem.h"
+
 #define SMEM_PAGE_SHIFT  16
 #define SMEM_PAGE_COUNT  (1 << (31 - SMEM_PAGE_SHIFT))   // 2 GB of addresses
 #define SMEM_MAX_REGION  8192

@@ -21,6 +21,8 @@
 //  **  decode_pcx              - The main function to do a PCX conversion
 
 
+#include "soulfu.h"
+
 unsigned char pcx_palette[256*3];   // Palette data in 24-bit format
 //unsigned char pcx_palette[256*2];   // Palette data in 555 format
 //-----------------------------------------------------------------------------------------------

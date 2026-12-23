@@ -18,6 +18,8 @@
 //    email: aaron@aaronbishopgames.com
 
 // <ZZ> This file contains functions for particles...
+#include "soulfu.h"
+
 float texpos_corner_xy[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
 float texpos_number_xy[4][2] = {{0.0f, 0.1875f}, {1.0f, 0.1875f}, {1.0f, 0.25f}, {0.0f, 0.25f}};
 

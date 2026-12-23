@@ -25,16 +25,11 @@
 //      obj_recompile_end   - Gets the new script address for each object
 
 
-#define CHARACTER 0         // Object types...
-#define PARTICLE 1          //
-#define WINDOW 2            //
 
-#define CHARACTER_SIZE 616  // The number of bytes for a character's data
-#define PARTICLE_SIZE 88    // The number of bytes for a particle's data
-#define MAX_WINDOW 16       // The maximum number of windows a machine can have open
-#define WINDOW_SIZE 616     // The number of bytes for a window's data
 
 // Spawn stuff...
+#include "soulfu.h"
+
 unsigned short global_spawn_owner = MAX_CHARACTER;
 unsigned short global_spawn_target = MAX_CHARACTER;
 unsigned char global_spawn_team = 0;

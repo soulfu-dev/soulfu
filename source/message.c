@@ -23,8 +23,8 @@
 //      message_sanitize    - Replaces "bad" words with #@$% style text
 //      message_add         - Adds a message to the message buffer
 
-#define MESSAGE_MAX 16                  // Maximum number of messages
-#define MAX_MESSAGE_SIZE 128            // Maximum length of the messages
+#include "soulfu.h"
+
 #define MAX_SANITIZE 256                // Maximum number of bad words
 
 unsigned char message_read = 0;         // The most recent message
@@ -37,7 +37,6 @@ unsigned short message_size = 42;
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Macro for getting a message, 0 is most recent...
-#define message_get(VAL) message_buffer[(message_read-VAL) & (MESSAGE_MAX-1)]
 
 
 //-----------------------------------------------------------------------------------------------

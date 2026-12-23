@@ -18,13 +18,13 @@
 //    email: aaron@aaronbishopgames.com
 
 // <ZZ> This file has stuff related to damage...
+#include "soulfu.h"
+
 unsigned char* pnumber_file = NULL;
 
 signed short global_damage_amount;
-#define MAX_DAMAGE_TYPE 7
 #define DAMAGE_EDGE      0
 #define DAMAGE_BASH      1
-#define DAMAGE_ACID      2
 #define DAMAGE_FIRE      3
 #define DAMAGE_ICE       4
 #define DAMAGE_VOLT      5

@@ -18,6 +18,8 @@
 //    email: aaron@aaronbishopgames.com
 
 // <ZZ> This file has stuff for moving characters and stuff.  Stuff.
+#include "soulfu.h"
+
 #define CLIMB_HEIGHT 1.75f
 #define WALL_COLLISION_DELAY 20
 #define BOUNCE_SCALE -0.35f

@@ -67,9 +67,9 @@ endif()
 # ==============================================================================
 # The repository root (this file is in android/app/src/main/cpp).
 get_filename_component(SOULFU_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
-set(SRC_FILES ${SOULFU_ROOT}/source/soulfu.c)
+include(${SOULFU_ROOT}/source/sources.cmake)
 
-add_library(soulfu SHARED ${SRC_FILES})
+add_library(soulfu SHARED ${SOULFU_GAME_SOURCES})
 
 # The shared script compiler (script/), also used by ssc.
 add_subdirectory(${SOULFU_ROOT}/script ${CMAKE_CURRENT_BINARY_DIR}/soulfu-script)

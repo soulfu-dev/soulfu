@@ -25,6 +25,8 @@
 //      src_stage_compile           - Wrapper for headerize, compilerize, and functionize
 
 //-----------------------------------------------------------------------------------------------
+#include "soulfu.h"
+
 static void src_host_log(const char* line)
 {
     log_message("%s", line);

@@ -44,6 +44,8 @@
 //  **  sdf_find_index_by_data  - Looks for a file index, given a pointer to the file's data start...
 
 //-----------------------------------------------------------------------------------------------
+#include "soulfu.h"
+
 #define SDF_INSTRUMENT      '-' // .OGG files prefixed with this are treated as instruments
 #define SDF_NO_ECHO         '=' // .OGG files prefixed with this are not given an echo
 #define SDF_ECHO_LOOP       '+' // .OGG files prefixed with this are echoed for loop playback
@@ -52,27 +54,15 @@
 
 #define SDF_HEADER_SIZE     64  // Size of the datafile.sdf header
 #define SDF_EXTRA_INDEX  32768  // Allow up to (##/16) files to be sdf_add_file()'d to the index
-#define SDF_ALL            255  // For decompressing all files...
-#define SDF_FLAG_WAS_UPDATED 128  // Upper 4 bits...
-#define SDF_FLAG_NO_UPDATE  64  // Upper 4 bits...
 #define SDF_FLAG_C          32  // Upper 4 bits...
 #define SDF_FLAG_D          16  // Upper 4 bits...
 #define SDF_FILETYPE_COUNT  16  // The number of defined extensions
-  #define SDF_FILE_IS_UNUSED 0  // Lower 4 bits...  File was deleted (don't save index to disk)
-  #define SDF_FILE_IS_TXT    1  // Lower 4 bits...  File is a text or random naming file
   #define SDF_FILE_IS_JPG    2  // Lower 4 bits...  File is a JPEG texture
   #define SDF_FILE_IS_OGG    3  // Lower 4 bits...  File is an Ogg Vorbis sound
-  #define SDF_FILE_IS_RGB    4  // Lower 4 bits...  File is a decompressed texture (don't save)
-  #define SDF_FILE_IS_RAW    5  // Lower 4 bits...  File is a decompressed sound (don't save)
   #define SDF_FILE_IS_SRF    6  // Lower 4 bits...  File is a Supercool Room Format File
   #define SDF_FILE_IS_MUS    7  // Lower 4 bits...  File is a Music file (my format)
-  #define SDF_FILE_IS_DAT    8  // Lower 4 bits...  File is a Data file (raw data)
-  #define SDF_FILE_IS_SRC    9  // Lower 4 bits...  File is a script source file
-  #define SDF_FILE_IS_RUN   10  // Lower 4 bits...  File is a compiled script file
   #define SDF_FILE_IS_PCX   11  // Lower 4 bits...  File is a PCX texture
   #define SDF_FILE_IS_LAN   12  // Lower 4 bits...  File is a Language text file
-  #define SDF_FILE_IS_DDD   13  // Lower 4 bits...  File is a 3D model file
-  #define SDF_FILE_IS_RDY   14  // Lower 4 bits...  File is a 3D model file, ready for use
 //  #define SDF_FILE_IS_TIL   15  // Lower 4 bits...  File is a 3D model file, used for tiles
 
 
@@ -127,7 +117,6 @@ char sdf_extension[16][4] =     // The extension strings that the program recogn
     "DAT", "SRC", "RUN", "PCX",
     "LAN", "DDD", "RDY", "TIL" };
 
-#define TEXT_SIZE 131072
 int sdf_dev_size[16] =          // The minimum file size in DEVTOOL mode...
   { 0, TEXT_SIZE, 0, 0,
     0, 0, 65536, 65536,
