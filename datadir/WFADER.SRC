@@ -49,6 +49,11 @@ Refresh()
           timer = 0
 
 
+    // Somebody may join in the middle of a game...
+    if(mode == 0 || mode == 3)
+      NETSLOT.Update()
+
+
     // Set the scaling to large...
     SystemSet(SYS_WINDOWSCALE, 0, 0, 2048)
 

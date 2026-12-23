@@ -473,7 +473,15 @@
 #define SYS_PAUSE                   230
 #define SYS_WINDOWPLAYER            231 // For a window's Spawn()...  Says which player (0-3) it's for
 #define SYS_WINDOWEVERYONE          232 // TRUE...  Everyone in a network game sees what's drawn, until it's FALSE
+#define SYS_NETWORKSLOT             233 // What a player (1-3) of a network game we host needs, see below
+#define SYS_NETWORKNOTICE           234 // Text about why we're not in a network game (any more), or NULL
 #define SYS_MODELCHECKHACK          255
+
+// For SYS_NETWORKSLOT
+#define NETWORK_SLOT_OK             0   // Nothing
+#define NETWORK_SLOT_NEW            1   // Joined, has no character
+#define NETWORK_SLOT_RETURN         2   // Joined, has a character but no status window
+#define NETWORK_SLOT_LEFT           3   // Nobody's there
 
 
 

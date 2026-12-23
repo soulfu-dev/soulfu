@@ -5,6 +5,11 @@
 
 extern unsigned char network_on;
 extern unsigned short num_remote;
+#define NETWORK_NOTICE_SIZE 64
+extern char network_notice[NETWORK_NOTICE_SIZE];    // Why we're not in a network game, for the main menu ("" for nothing)
+void network_save_names(FILE* file);                // At the end of a saved game:  whose characters they are
+void network_load_names(FILE* file);
+int network_slot_state(int player);                 // For SYS_NETWORKSLOT
 extern unsigned char global_version_error;
 extern unsigned short required_executable_version;
 extern unsigned short required_data_version;

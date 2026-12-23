@@ -23,6 +23,9 @@
 //      network_update        - Handles what arrived; once per frame
 //      network_send_chat     - Sends a chat message to everyone in the game
 //      network_leave         - Leaves the host's game, when a script goes back to the menu
+//      network_slot_state    - What a player who joined or left needs, for the scripts
+//      network_save_names    - Adds the names of the players to a saved game
+//      network_load_names    - Reads them again
 //      network_player_number - Which player we are on the host (0 for player 1), or -1
 //      network_player_side   - Which way is right for a player on another computer
 //
@@ -34,6 +37,11 @@
 //      slot the PLAYER_DEVICE_REMOTE device while the client is there, and the client
 //      sends what its player 1 device does every frame (NETWORK_MSG_INPUT). A local
 //      player the host had in that slot gets it back when the client leaves.
+//
+//      Joining and leaving is possible at any time.  The slot keeps the character of a
+//      client that left (NETSLOT.SRC puts it away), and remembers the client's name, so
+//      that it gets both back when it returns.  Saved games have the characters and the
+//      names too.  Characters of a save without names go to whoever joins first.
 //
 //      What clients see: while the host plays, mirror.c shows its game on the clients
 //      instead of their own, and winshare.c their windows.
@@ -47,12 +55,18 @@
 #include "net.h"
 
 #define NETWORK_INPUT_SIZE  (19 + WINSHARE_INPUT_SIZE)
+#define NETWORK_NOTICE_TICKS 20000               // How long the main menu shows a notice
+#define NETWORK_NAMES_MAGIC "NETN"
 #define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
 unsigned char network_on = FALSE;               // TRUE when networking can be used at all (menus check it)
 unsigned short num_remote = 0;                  // Players in the network game besides us
 static NET* network_game = NULL;                // The game we host or joined, if any
+char network_notice[NETWORK_NOTICE_SIZE];
+static Uint32 network_notice_time;
+static unsigned char network_welcomed = FALSE;  // Client: the host let us in
+static char network_slot_name[NET_MAX_PEERS][NET_NAME_SIZE];    // Who has, or last had, each slot
 
 // Client: what player 1's device has done so far.  Presses and releases are counted
 // rather than flagged, so the host can't miss one when an input message is lost...
@@ -120,6 +134,97 @@ static void network_clear_slot(int slot)
     }
     player_device_inventory_toggle[slot] = FALSE;
     player_device_inventory_down[slot] = FALSE;
+}
+
+static unsigned char network_slot_has_character(int slot)
+{
+    int character = local_player_character[slot];
+    return (character < MAX_CHARACTER && (main_character_on[character] || main_character_reserve_on[character]));
+}
+
+static int network_pick_slot(const char* name, const int* active)
+{
+    // <ZZ> Host: which player somebody who joins will be, or -1 if there's no place for them...
+    int slot;
+    unsigned char free_slot[MAX_LOCAL_PLAYER];
+
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        // Players at our own computer who're in the game stay in it...  (A remote player who
+        // isn't active has just left, and we'll hear about it in a moment.)
+        free_slot[slot] = (slot > 0 && !active[slot] && (player_device_type[slot] == PLAYER_DEVICE_NONE ||
+                           player_device_type[slot] == PLAYER_DEVICE_REMOTE || !network_slot_has_character(slot)));
+    }
+    // The one they had before...
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && strcmp(network_slot_name[slot], name) == 0) return slot;
+    }
+    // ...or a character from a saved game, if it doesn't say whose it is...
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && network_slot_name[slot][0] == 0 && network_slot_has_character(slot)) return slot;
+    }
+    // ...or one nobody uses...
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && player_device_type[slot] == PLAYER_DEVICE_NONE && !network_slot_has_character(slot)) return slot;
+    }
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && !network_slot_has_character(slot)) return slot;
+    }
+    // ...or else the character of somebody who left
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot]) return slot;
+    }
+    return -1;
+}
+
+int network_slot_state(int player)
+{
+    // <ZZ> Host: tells the scripts what to do about players who join and leave (the
+    //      NETWORK_SLOT_ values in DEFINE.TXT)...
+    if(!net_is_host(network_game) || player <= 0 || player >= MAX_LOCAL_PLAYER) return 0;
+    if(player_device_type[player] == PLAYER_DEVICE_NONE) return 3;
+    if(player_device_type[player] != PLAYER_DEVICE_REMOTE || !network_have_input[player]) return 0;
+    if(!network_slot_has_character(player)) return winshare_has_window(player, "WSPAWN") ? 0 : 1;
+    return (!play_game_active || winshare_has_window(player, "WSTATUS")) ? 0 : 2;
+}
+
+void network_save_names(FILE* file)
+{
+    // <ZZ> Old versions of the game don't read this far, so they can still load the game...
+    fwrite(NETWORK_NAMES_MAGIC, 1, 4, file);
+    fwrite(network_slot_name, NET_NAME_SIZE, NET_MAX_PEERS, file);
+}
+
+void network_load_names(FILE* file)
+{
+    // <ZZ> Older saved games end before the names...
+    char magic[4];
+    int slot;
+
+    memset(network_slot_name, 0, sizeof(network_slot_name));
+    if(fread(magic, 1, 4, file) == 4 && memcmp(magic, NETWORK_NAMES_MAGIC, 4) == 0 &&
+       fread(network_slot_name, NET_NAME_SIZE, NET_MAX_PEERS, file) != NET_MAX_PEERS)
+    {
+        memset(network_slot_name, 0, sizeof(network_slot_name));
+    }
+    repeat(slot, NET_MAX_PEERS)
+    {
+        network_slot_name[slot][NET_NAME_SIZE-1] = 0;
+        // Whoever is here already keeps their number...
+        if(net_peer_active(network_game, slot)) strcpy(network_slot_name[slot], net_peer_name(network_game, slot));
+    }
+}
+
+static void network_set_notice(const char* what, int reason)
+{
+    // <ZZ> Tells the player at the main menu...
+    snprintf(network_notice, sizeof(network_notice), "%s: %s", what, net_reason_text(reason));
+    network_notice_time = SDL_GetTicks();
 }
 
 static void network_remote_joined(int slot)
@@ -326,6 +431,7 @@ void network_setup(void)
             if(port > 65535) port = NET_DEFAULT_PORT;
         }
         network_game = net_host((unsigned short) port, name, sdf_hash);
+        net_set_picker(network_game, network_pick_slot);
     }
     else if(join && *join)
     {
@@ -341,7 +447,10 @@ void network_setup(void)
     }
     else
     {
-        message_add("Couldn't start the network game (see LOGFILE.TXT)", "NETWORK", FALSE);
+        if(host) strcpy(network_notice, "Couldn't host a network game (see LOGFILE.TXT)");
+        else strcpy(network_notice, "Couldn't join: bad address");
+        network_notice_time = SDL_GetTicks();
+        message_add(network_notice, "NETWORK", FALSE);
     }
 }
 
@@ -385,6 +494,7 @@ void network_update(void)
     NET_EVENT event;
     char text[MAX_MESSAGE_SIZE];
 
+    if(network_notice[0] && SDL_GetTicks() - network_notice_time > NETWORK_NOTICE_TICKS) network_notice[0] = 0;
     if(!network_game) return;
     while(net_service(network_game, &event))
     {
@@ -393,9 +503,11 @@ void network_update(void)
             case NET_EVENT_CONNECTED:
                 snprintf(text, sizeof(text), "Joined %s's game", net_peer_name(network_game, NET_HOST));
                 message_add(text, "NETWORK", FALSE);
+                network_welcomed = TRUE;
                 winshare_client_connected(network_game);
                 break;
             case NET_EVENT_PEER_JOINED:
+                strcpy(network_slot_name[event.peer], net_peer_name(network_game, event.peer));
                 if(event.peer != NET_HOST)
                 {
                     snprintf(text, sizeof(text), "%s joined as player %d", net_peer_name(network_game, event.peer), event.peer+1);
@@ -405,12 +517,12 @@ void network_update(void)
                 break;
             case NET_EVENT_PEER_LEFT:
                 if(net_is_host(network_game)) network_remote_left(event.peer);
-                snprintf(text, sizeof(text), "Player %d left (%s)", event.peer+1, net_reason_text(event.reason));
+                snprintf(text, sizeof(text), "%s left (%s)", network_slot_name[event.peer], net_reason_text(event.reason));
                 message_add(text, "NETWORK", FALSE);
                 break;
             case NET_EVENT_DISCONNECTED:
-                snprintf(text, sizeof(text), "Network game over: %s", net_reason_text(event.reason));
-                message_add(text, "NETWORK", FALSE);
+                network_set_notice(network_welcomed ? "Network game over" : "Couldn't join", event.reason);
+                message_add(network_notice, "NETWORK", FALSE);
                 break;
             case NET_EVENT_MESSAGE:
                 if(event.message_type == NETWORK_MSG_CHAT && event.channel == NET_RELIABLE)

@@ -1288,6 +1288,11 @@ Refresh()
   // Make sure our binding is valid
   self = FindSelf()
   self.binding = SystemGet(SYS_LOCALPLAYER, player, 0)
+  if(SystemGet(SYS_NETWORKSLOT, player, 0) == NETWORK_SLOT_LEFT)
+    // The player left our network game...
+    NETSLOT.Leave(self.binding)
+    GoPoof(POOF_SELF)
+    return 0
   binding = FindBinding()
   if(!binding)
     // Player is no longer active...  That means the character

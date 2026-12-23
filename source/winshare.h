@@ -12,6 +12,7 @@ extern unsigned char main_window_player[MAX_WINDOW];    // The player slot a win
 int  winshare_window_spawned(int window);               // Before its Spawn() runs: it belongs to whoever opens it...
 void winshare_window_ready(int before);                 // ...and after it, with what that returned
 void winshare_set_player(int player);                   // ...unless its script says otherwise
+unsigned char winshare_has_window(int player, char* script);    // Does a player have a window with this script open?
 unsigned char winshare_same_player(int window);         // Could the running script mean this window?
 
 // The host's side

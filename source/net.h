@@ -71,6 +71,9 @@ NET* net_host(unsigned short port, const char* name, unsigned int data_hash);
 // Starts joining the host at address ("name", "1.2.3.4", either with ":port"; the
 // default port otherwise). Watch for NET_EVENT_CONNECTED or DISCONNECTED. NULL on error.
 NET* net_join(const char* address, const char* name, unsigned int data_hash);
+// Host: pick chooses the peer number for somebody who joins, one that isn't active, or -1
+// to refuse them (the game is full).  Without it they get the first free one.
+void net_set_picker(NET* net, int (*pick)(const char* name, const int* active));
 // Leaves (a client) or ends the game for everyone (the host), waiting up to
 // linger_ms for the others to hear it, then frees everything. NULL is fine.
 void net_close(NET* net, int linger_ms);

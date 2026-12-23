@@ -34,7 +34,8 @@
 //          <tick> say <text>       Send a chat message, as the chat bar does (network.c);
 //                                  the speaker is SOULFU_NET_NAME
 //          <tick> await <n>        Stop counting ticks until there are n players in the network
-//                                  game, so that all of their scripts go on together
+//                                  game, so that all of their scripts go on together.  With
+//                                  -n:  until there are no more than n
 //          <tick> players          Log where each player's character is ("Player 2 at x y z"), as
 //                                  the host has it, or as a client of a network game shows it
 //
@@ -357,12 +358,12 @@ void testhook_update(unsigned int tick)
     unsigned int real_tick = tick;
     int i;
 
-    if(testhook_await > 0 && num_remote + 1 >= testhook_await)
+    if((testhook_await > 0 && num_remote + 1 >= testhook_await) || (testhook_await < 0 && num_remote + 1 <= -testhook_await))
     {
         testhook_waited = real_tick - testhook_await_tick;      // (With earlier waits, as that's a script tick)
         testhook_await = 0;
     }
-    tick = (testhook_await > 0) ? testhook_await_tick : real_tick - testhook_waited;
+    tick = (testhook_await != 0) ? testhook_await_tick : real_tick - testhook_waited;
 
     i = 0;
     while(i < testhook_num_held)
@@ -459,7 +460,7 @@ void testhook_update(unsigned int tick)
                     repeat(i, MAX_LOCAL_PLAYER)
                     {
                         unsigned short character = mirror_active ? mirror_player_character[i] : local_player_character[i];
-                        if((player_device_type[i] || mirror_active) && character < MAX_CHARACTER && main_character_on[character])
+                        if(character < MAX_CHARACTER && main_character_on[character])
                         {
                             float* xyz = (float*) main_character_data[character];
                             log_message("INFO:   Player %d at %.2f %.2f %.2f", i+1, xyz[X], xyz[Y], xyz[Z]);

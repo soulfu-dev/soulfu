@@ -20,6 +20,7 @@
 #define NET_TIMEOUT_LIMIT       32             // ENet peer timeouts: give up after 3 s of silence if
 #define NET_TIMEOUT_MINIMUM     3000           // packets keep getting lost, 10 s at most
 #define NET_TIMEOUT_MAXIMUM     10000
+#define NET_SILENT              2000           // Somebody who hasn't answered for this long may be replaced by a new client with the same name
 #define NET_QUEUE_SIZE          16
 
 // The transport's own messages (types below NET_MSG_GAME)
@@ -45,6 +46,7 @@ struct NET
     ENetPacket* held;                       // The packet the last MESSAGE event points into
     NET_EVENT queue[NET_QUEUE_SIZE];        // Events waiting to be reported
     int queue_first, queue_count;
+    int (*pick)(const char*, const int*);   // Host: see net_set_picker
 };
 
 
@@ -252,6 +254,11 @@ NET* net_join(const char* address_text, const char* name, unsigned int data_hash
     return net;
 }
 
+void net_set_picker(NET* net, int (*pick)(const char* name, const int* active))
+{
+    if(net) net->pick = pick;
+}
+
 void net_close(NET* net, int linger_ms)
 {
     // <ZZ> Says goodbye to everyone, waits a little for it to arrive, and frees it all...
@@ -306,6 +313,28 @@ static void net_host_refuse(NET* net, ENetPeer* peer, int reason)
     enet_peer_disconnect(peer, reason);
 }
 
+static void net_host_peer_gone(NET* net, ENetPeer* peer, int reason);
+
+static void net_host_replace(NET* net, ENetPeer* peer, const char* name)
+{
+    // <ZZ> Somebody whose game crashed, or who lost the connection, may be back before we
+    //      noticed.  Lets go of the old connection if it's the same player's...
+    ENetPeer* old;
+    int i;
+    for(i = 1; i < NET_MAX_PEERS; i++)
+    {
+        old = net->peers[i];
+        if(net->active[i] && old && strcmp(net->names[i], name) == 0 && old->address.host == peer->address.host &&
+           ENET_TIME_DIFFERENCE(net->host->serviceTime, old->lastReceiveTime) >= NET_SILENT)
+        {
+            log_message("INFO:   %s is back before the old connection timed out", name);
+            net_host_peer_gone(net, old, NET_REASON_LOST);
+            enet_peer_reset(old);
+            return;
+        }
+    }
+}
+
 static void net_host_hello(NET* net, ENetPeer* peer, const unsigned char* data, int length)
 {
     // <ZZ> Checks a new client's HELLO and lets it in or refuses it...
@@ -336,12 +365,20 @@ static void net_host_hello(NET* net, ENetPeer* peer, const unsigned char* data, 
         net_host_refuse(net, peer, NET_REASON_DATA);
         return;
     }
+    net_host_replace(net, peer, name);
     slot = -1;
-    for(i = 1; i < NET_MAX_PEERS && slot < 0; i++)
+    if(net->pick)
     {
-        if(!net->active[i]) slot = i;
+        slot = net->pick(name, net->active);
     }
-    if(slot < 0)
+    else
+    {
+        for(i = 1; i < NET_MAX_PEERS && slot < 0; i++)
+        {
+            if(!net->active[i]) slot = i;
+        }
+    }
+    if(slot < 1 || slot >= NET_MAX_PEERS || net->active[slot])
     {
         net_host_refuse(net, peer, NET_REASON_FULL);
         return;

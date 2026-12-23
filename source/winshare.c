@@ -298,6 +298,19 @@ void winshare_set_player(int player)
     window_give(window, player);
 }
 
+unsigned char winshare_has_window(int player, char* script)
+{
+    int i, window;
+    unsigned char* index = sdf_find_filetype(script, SDF_FILE_IS_RUN);
+    if(index == NULL) return FALSE;
+    repeat(i, main_used_window_count)
+    {
+        window = main_window_order[i];
+        if(main_window_player[window] == player && main_window_script_start[window] == sdf_index_get_data(index)) return TRUE;
+    }
+    return FALSE;
+}
+
 unsigned char winshare_same_player(int window)
 {
     // <ZZ> Scripts look for open windows to close them.  One player's shouldn't close another's...

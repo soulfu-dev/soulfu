@@ -43,6 +43,40 @@ require_file() {
     fi
 }
 
+# For the scripts that run two copies of the game (test_net_*.sh)
+check_run() {
+    local who="$1" status="$2" out="$3"
+    if [ "$status" -eq 0 ]; then
+        pass "$who exited normally"
+    else
+        fail "$who exited with status $status"
+        tail -5 "$out/stderr.txt" 2> /dev/null | sed 's/^/        /'
+    fi
+    if [ ! -f "$out/LOGFILE.TXT" ]; then
+        fail "$who wrote no LOGFILE.TXT"
+        return
+    fi
+    if grep -q "ERROR" "$out/LOGFILE.TXT"; then
+        fail "$who's log has errors:"
+        grep "ERROR" "$out/LOGFILE.TXT" | head -10 | sed 's/^/        /'
+    else
+        pass "no errors in $who's log"
+    fi
+    if grep -q "runtime error\|AddressSanitizer\|LeakSanitizer" "$out/stderr.txt" 2> /dev/null; then
+        fail "sanitizer reports in $who's stderr.txt:"
+        grep -m5 "runtime error\|SUMMARY" "$out/stderr.txt" | sed 's/^/        /'
+    fi
+}
+
+expect_log() {
+    local who="$1" out="$2" text="$3"
+    if grep -qF -- "$text" "$out/LOGFILE.TXT" 2> /dev/null; then
+        pass "$who's log: \"$text\""
+    else
+        fail "$who's log lacks \"$text\""
+    fi
+}
+
 finish() {
     if [ "$FAILURES" -ne 0 ]; then
         echo "$FAILURES check(s) failed."

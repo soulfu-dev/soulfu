@@ -1,0 +1,11 @@
+# Joins a game that's going on, makes a character with the Start Game button
+# under its window, walks and leaves.
+10 await 2
+100 shot create.ppm
+160 click 266 210
+260 shot started.ppm
+300 key S 60
+400 key O
+450 shot inventory.ppm
+460 key O
+700 quit

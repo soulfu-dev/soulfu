@@ -69,6 +69,7 @@ Refresh()
       // Load the game
       MAPGEN.SetCurrentRoom(room)
       SystemSet(SYS_LOAD, slot_load+1, 0, 0)
+      NETSLOT.Loaded()
 
       // Make a message window...
       Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMESSAGE.RUN")

@@ -1,0 +1,117 @@
+// Players of a network game who come and go (see source/network.c).  Every
+// player keeps a slot (0-3) and its character.  When somebody leaves, the
+// character is put away, but stays in the game (and in saved games) until
+// the player is back...
+
+//-----------------------------------------------------------------------
+Place(int index)
+  // Puts a character next to another player who's alive, or in the
+  // middle of the room...
+  int target, other, i, other_index
+
+  target = FindByIndex(index)
+  if(target)
+    target.x = 0.0
+    target.y = 0.0
+    target.z = RoomHeightXY(target.x, target.y)
+    i = 0
+    while(i < 4)
+      other_index = SystemGet(SYS_LOCALPLAYER, i, 0)
+      if(other_index != index)
+        other = FindByIndex(other_index)
+        if(other)
+          if(other.hits > 0)
+            target.x = other.x
+            target.y = other.y
+            target.z = other.z
+            i = 4
+      i++
+    target.vx = 0.0
+    target.vy = 0.0
+    target.vz = 0.0
+    target.rider = 65535
+    target.mount = 65535
+    target.bflags = 0
+    target.baxis = 0
+    target.action = ACTION_STAND
+    target.daction = ACTION_STAND
+    PFLASH.FocusEffect(target.x, target.y, target.z+(target.height*0.5), (target.boxsize+target.height), "FILE:LITESPRK.RGB", 25)
+    PlaySound("FILE:-GONG0.RAW", 256, 255)
+
+//-----------------------------------------------------------------------
+int TakeOut(int index)
+  // Takes out a character that was put away.  Dead ones stay dead, their
+  // status window knows what to do...
+  int self, target
+
+  self = FindSelf()
+  target = FindByIndex(index)
+  if(target)
+    return TRUE
+  SystemSet(SYS_RESPAWNCHARACTER, 0, 0, index)
+  target = FindByIndex(index)
+  if(target)
+    if(target.hits > 0)
+      Place(index)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_MODELSETUP)
+      SystemSet(SYS_CHARFASTFUNCTION, index, 0, FAST_FUNCTION_DEFENSERATING)
+      return TRUE
+    self.target = index
+    GoPoof(POOF_TARGET)
+  return FALSE
+
+//-----------------------------------------------------------------------
+Leave(int index)
+  // Puts away the character of a player who left...
+  int self, target, other
+
+  self = FindSelf()
+  target = FindByIndex(index)
+  if(target)
+    other = FindByIndex(target.mount)
+    if(other)
+      other.rider = 65535
+    other = FindByIndex(target.rider)
+    if(other)
+      other.mount = 65535
+    PFLASH.FocusEffect(target.x, target.y, target.z+(target.height*0.5), (target.boxsize+target.height), "FILE:LITESPRK.RGB", 25)
+    SystemSet(SYS_RESERVECHARACTER, TRUE, 0, index)
+    self.target = index
+    GoPoof(POOF_TARGET_STUCK_PARTICLES)
+    GoPoof(POOF_TARGET)
+
+//-----------------------------------------------------------------------
+Loaded()
+  // A game was loaded.  Takes out everyone who was away when it was saved...
+  int i, index
+
+  i = 0
+  while(i < 4)
+    index = SystemGet(SYS_LOCALPLAYER, i, 0)
+    if(index < MAX_CHARACTER)
+      TakeOut(index)
+    i++
+
+//-----------------------------------------------------------------------
+Update()
+  // Gives players who joined the window they need:  one to make a character,
+  // or if there's one waiting for them, its status...
+  int slot, state, index, child
+  float screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  slot = 1
+  while(slot < 4)
+    state = SystemGet(SYS_NETWORKSLOT, slot, 0)
+    if(state == NETWORK_SLOT_NEW)
+      Spawn(WINDOW, screenx / 2, 150.0, slot, "FILE:WSPAWN.RUN")
+    if(state == NETWORK_SLOT_RETURN)
+      index = SystemGet(SYS_LOCALPLAYER, slot, 0)
+      TakeOut(index)
+      child = Spawn(WINDOW, screenx / 2, 280.0, slot, "FILE:WSTATUS.RUN")
+      if(child)
+        // Not the start of the game, so if the character dies, ask first...
+        child.stat19h = FALSE
+    slot++
+
+//-----------------------------------------------------------------------

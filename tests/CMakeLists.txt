@@ -103,14 +103,16 @@ foreach(script IN LISTS _smoke_scripts)
         set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
     endif()
 endforeach()
-add_test(NAME net.game COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_net_game.sh")
-set_tests_properties(net.game PROPERTIES
-    LABELS net
-    ENVIRONMENT "${_env}"
-    TIMEOUT 900)
-if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
-    set_tests_properties(net.game PROPERTIES DISABLED TRUE)
-endif()
+foreach(name game join)
+    add_test(NAME net.${name} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_net_${name}.sh")
+    set_tests_properties(net.${name} PROPERTIES
+        LABELS net
+        ENVIRONMENT "${_env}"
+        TIMEOUT 900)
+    if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
+        set_tests_properties(net.${name} PROPERTIES DISABLED TRUE)
+    endif()
+endforeach()
 if(NOT XVFB_RUN)
     message(STATUS "xvfb-run not found: smoke tests are disabled (install xvfb)")
 endif()

@@ -44,7 +44,7 @@ typedef struct
     unsigned char* payload[MAX_RECORDED];
 } NODE;
 
-static NODE nodes[8];
+static NODE nodes[16];
 static int node_count = 0;
 
 static NODE* node_add(NET* net)
@@ -198,9 +198,17 @@ static void sleep_ms(int ms)
 #endif
 
 //-----------------------------------------------------------------------------------------------
+// The host's own idea of who gets which number: Zoe is 3, nobody else gets that
+static int pick_slot(const char* name, const int* active)
+{
+    if(strcmp(name, "Zoe") == 0) return active[3] ? -1 : 3;
+    return !active[1] ? 1 : !active[2] ? 2 : -1;
+}
+
 int main(int argc, char** argv)
 {
     NODE *host, *a, *b, *c, *d;
+    NET* crashed;
     unsigned short port;
     char address[64];
     unsigned char buffer[70000];
@@ -362,6 +370,32 @@ int main(int argc, char** argv)
         wait_for(b, NET_EVENT_DISCONNECTED, -1, 3000) && b->events[find_event(b, NET_EVENT_DISCONNECTED, -1)].reason == NET_REASON_HOST_QUIT);
     node_close(a, 0);
     node_close(b, 0);
+
+    printf("Coming back after a crash, and choosing who gets which number\n");
+    host = node_add(net_host(0, "Hosty", DATA_HASH));
+    net_set_picker(host->net, pick_slot);
+    snprintf(address, sizeof(address), "127.0.0.1:%u", net_port(host->net));
+    a = node_add(net_join(address, "Zoe", DATA_HASH));
+    CHECK("the host gives a client the number it wants", wait_for(a, NET_EVENT_CONNECTED, -1, 3000) && net_self(a->net) == 3);
+    b = node_add(net_join(address, "Zoe", DATA_HASH));
+    CHECK("somebody with the same name can't push it out", wait_for(b, NET_EVENT_DISCONNECTED, -1, 3000) &&
+        b->events[find_event(b, NET_EVENT_DISCONNECTED, -1)].reason == NET_REASON_FULL && net_peer_active(host->net, 3));
+    node_close(b, 0);
+    crashed = a->net;
+    a->net = NULL;          // Not serviced any more, so it's silent
+    pump_for(2300);
+    CHECK("the host hasn't given up on a client that crashed 2 seconds ago", net_peer_active(host->net, 3));
+    node_forget(host);
+    b = node_add(net_join(address, "Zoe", DATA_HASH));
+    CHECK("but it gets its number back at once", wait_for(b, NET_EVENT_CONNECTED, -1, 1500) && net_self(b->net) == 3);
+    CHECK("and the host saw it leave, then join", find_event(host, NET_EVENT_PEER_LEFT, 3) >= 0 &&
+        find_event(host, NET_EVENT_PEER_JOINED, 3) > find_event(host, NET_EVENT_PEER_LEFT, 3) &&
+        host->events[find_event(host, NET_EVENT_PEER_LEFT, 3)].reason == NET_REASON_LOST);
+    net_close(crashed, 0);
+    pump_for(200);
+    CHECK("the old connection's end doesn't disturb it", net_peer_active(host->net, 3) && net_is_connected(b->net));
+    node_close(b, 0);
+    node_close(host, 0);
 
     printf("Nobody there\n");
     a = node_add(net_join(address, "Lonely", DATA_HASH));

@@ -12,6 +12,8 @@
 #   SOULFU_EMULATOR      command that runs the binary, such as "wine" for a
 #                        Windows build (split on spaces)
 #   SOULFU_TEST_DISPLAY  "host" to use the current display instead of Xvfb
+#   SOULFU_SAVE          saved game to put in slot 1 (the game writes
+#                        its own to <output dir>/home/.soulfu/SAVE1.DAT)
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
 #
 # The script may also set up the run with header lines:
@@ -39,6 +41,9 @@ ln -s "$datafile" "$out/datafile.sdf"
 # is no joystick in CI.
 config="$out/home/.soulfu/CONFIG.DAT"
 cp "$REPO_ROOT/datadir/CONFIG.DAT" "$config"
+if [ -n "${SOULFU_SAVE:-}" ]; then
+    cp "$SOULFU_SAVE" "$out/home/.soulfu/SAVE1.DAT"
+fi
 patch_byte() { printf "\\x$2" | dd of="$config" bs=1 seek="$1" conv=notrunc status=none; }
 patch_byte 68 06    # screen size
 patch_byte 72 00    # fullscreen off

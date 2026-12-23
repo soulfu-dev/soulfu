@@ -255,6 +255,14 @@ Refresh()
   TitleBar(FALSE, 0.0, -7.0, StringLanguage(LANG_MAIN_MENU))
 
 
+  // Why we're not in a network game...
+  i = SystemGet(SYS_NETWORKNOTICE, 0, 0)
+  if(i)
+    y = StringLength(i) + 2
+    WindowBorder(FALSE, y*-0.5, -12.0, StringLength(i)+2, 1, BORDER_LOW_TITLE)
+    WindowString(WHITE, 1.0, 0.1, i)
+
+
   // Webpage address...
   WindowBorder(FALSE, -12.0, 14.3, 24, 1, BORDER_LOW_TITLE)
   WindowString(WHITE, 0.0, 0.1, "www.AaronBishopGames.com")

@@ -23,6 +23,10 @@ Refresh()
   self = FindSelf()
 
 
+  // Somebody may join while we wait...
+  NETSLOT.Update()
+
+
   // Button actions
   if(button_one == 250)
     ButtonSound()

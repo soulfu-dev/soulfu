@@ -1,0 +1,20 @@
+# The host of tests/test_net_join.sh: starts a game alone; a client joins
+# (join_first.txt), leaves, and comes back (join_again.txt).
+700 click 258 103
+950 click 335 279
+1300 await 2
+1800 shot joined.ppm
+1810 players
+1820 await -1
+1880 players
+1890 shot left.ppm
+1900 await 2
+2100 players
+2110 shot back.ppm
+# The escape menu, Save Game, Save Game, Continue
+2200 key Escape
+2240 click 307 158
+2300 click 274 212
+2360 click 274 227
+2420 shot saved.ppm
+2450 quit
