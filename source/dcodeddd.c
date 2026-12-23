@@ -1919,7 +1919,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
         index = sdf_get_new_index();
 
         // Write the index...
-        sdf_index_set_data(index, newdata);
+        sdf_index_set_data(index, newdata, actualsize);
 //global_rdy_file_start = newdata;
         sdf_write_unsigned_int(index+4, newsize);
         *(index+4) = SDF_FILE_IS_RDY | SDF_FLAG_WAS_UPDATED;

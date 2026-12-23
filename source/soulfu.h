@@ -694,7 +694,7 @@ signed char decode_jpg(unsigned char* index, unsigned char* filename);
 signed char decode_pcx(unsigned char* index, unsigned char* filename);
 signed char decode_ogg(unsigned char* index, unsigned char* filename);
 signed char decode_ddd(unsigned char* index, unsigned char* filename);
-signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, intptr_t* int_arg_stack, unsigned char num_float_args, float* float_arg_stack);
+signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, int* int_arg_stack, unsigned char num_float_args, float* float_arg_stack);
 
 // Automated test hooks (testhook.c)
 unsigned char testhook_seed(unsigned int* seed);
@@ -742,27 +742,28 @@ extern unsigned char* sdf_index;
 
 // 64-bit SDF helpers: separate pointer storage (index still uses 4-byte entries)
 unsigned char* sdf_index_get_data(unsigned char* index);
-void sdf_index_set_data(unsigned char* index, unsigned char* data);
+void sdf_index_set_data(unsigned char* index, unsigned char* data, size_t size);
 unsigned char* sdf_get_file_data(int num);
-void sdf_set_file_data(int num, unsigned char* data);
+void sdf_set_file_data(int num, unsigned char* data, size_t size);
 int sdf_find_index_by_data(unsigned char* file_start);
 
-// 64-bit model slot helpers: character model data stores SDF file numbers
-// instead of raw pointers (which don't fit in 4-byte slots on 64-bit).
-// Read a file data pointer from a 4-byte model slot entry (stored as file_num+1, 0=NULL)
+// Script memory (scriptmem.c): script values are 32-bit, so scripts see memory at
+// 32-bit script addresses.
+unsigned int smem_add(void* base, size_t size);
+void smem_remove(void* base);
+unsigned char* smem_ptr(int address);
+int smem_addr(const void* pointer);
+
+// Model slots and other 4-byte object entries that hold memory (files, mostly)
+// hold its script address, so scripts and the engine read them alike.
 static inline unsigned char* model_slot_get_ptr(unsigned char* slot_entry) {
-    unsigned int val = *((unsigned int*) slot_entry);
-    if (val == 0) return NULL;
-    return sdf_get_file_data((int)(val - 1));
+    int address;
+    memcpy(&address, slot_entry, sizeof(address));
+    return smem_ptr(address);
 }
-// Write a file data pointer to a 4-byte model slot entry
 static inline void model_slot_set_ptr(unsigned char* slot_entry, unsigned char* ptr) {
-    if (ptr == NULL) {
-        *((unsigned int*) slot_entry) = 0;
-    } else {
-        int num = sdf_find_index_by_data(ptr);
-        *((unsigned int*) slot_entry) = (num == 65535) ? 0 : ((unsigned int)num + 1);
-    }
+    int address = smem_addr(ptr);
+    memcpy(slot_entry, &address, sizeof(address));
 }
 // Resolve texture entries from a model slot into a pointer array for render_rdy
 // slot_base points to byte 0 of the 24-byte model slot

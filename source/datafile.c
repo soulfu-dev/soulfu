@@ -95,10 +95,9 @@ unsigned char* sdf_index_get_data(unsigned char* index) {
     return NULL;
 }
 
-// Set file data pointer via index pointer
-void sdf_index_set_data(unsigned char* index, unsigned char* data) {
-    int num = sdf_index_to_num(index);
-    if (num >= 0 && num < SDF_MAX_FILES) sdf_file_data_ptrs[num] = data;
+// Set file data pointer via index pointer; size is the memory's size, for scripts
+void sdf_index_set_data(unsigned char* index, unsigned char* data, size_t size) {
+    sdf_set_file_data(sdf_index_to_num(index), data, size);
 }
 
 // Get/set by file number
@@ -107,8 +106,12 @@ unsigned char* sdf_get_file_data(int num) {
     return NULL;
 }
 
-void sdf_set_file_data(int num, unsigned char* data) {
-    if (num >= 0 && num < SDF_MAX_FILES) sdf_file_data_ptrs[num] = data;
+void sdf_set_file_data(int num, unsigned char* data, size_t size) {
+    if (num >= 0 && num < SDF_MAX_FILES) {
+        if (sdf_file_data_ptrs[num] != data) smem_remove(sdf_file_data_ptrs[num]);
+        sdf_file_data_ptrs[num] = data;
+        smem_add(data, size);
+    }
 }
 char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
 int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
@@ -280,7 +283,7 @@ void sdf_unload(void)
             if((flags & 15) != SDF_FILE_IS_UNUSED)
             {
                 memory = sdf_file_data_ptrs[i];
-                sdf_file_data_ptrs[i] = NULL;
+                sdf_set_file_data(i, NULL, 0);
                 free(memory);
             }
         }
@@ -521,7 +524,7 @@ signed char sdf_load(const char *datafile)
 
 
                   // Store the pointer in our separate array (64-bit safe)
-                  sdf_file_data_ptrs[i] = filedata;
+                  sdf_set_file_data(i, filedata, allocsize);
                 }
                 else
                 {
@@ -757,7 +760,7 @@ signed char sdf_delete_file(char* filename)
     {
         // Free up the file's memory block
         memory = sdf_index_get_data(index);
-        sdf_index_set_data(index, NULL);
+        sdf_index_set_data(index, NULL, 0);
         free(memory);
 
 
@@ -902,7 +905,7 @@ signed char sdf_add_file(char* sdf_filename, char* input_filename)
                         index = sdf_get_new_index();
 
                         // Fill in the data
-                        sdf_index_set_data(index, memory);
+                        sdf_index_set_data(index, memory, allocsize);
                         sdf_write_unsigned_int(index+4, filesize);
                         *(index+4) = filetype | SDF_FLAG_WAS_UPDATED;
                         repeat(j, 8) { *(index+8+j) = 0; }

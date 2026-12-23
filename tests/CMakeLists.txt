@@ -1,5 +1,5 @@
 # Tests, run with ctest from the build directory (see tests/README.md).
-#   ctest -L tools    script compiler and data tool tests
+#   ctest -L tools    script compiler, data tool and script memory tests
 #   ctest -L smoke    headless game smoke tests (need xvfb-run)
 #
 # Cross builds get only the smoke tests, and only when CMAKE_CROSSCOMPILING_EMULATOR
@@ -45,7 +45,9 @@ if(NOT CMAKE_CROSSCOMPILING)
 
 add_test(NAME tools.scripts COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_scripts.sh")
 add_test(NAME tools.data COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_datatools.sh")
-set_tests_properties(tools.scripts tools.data PROPERTIES
+add_executable(test_scriptmem test_scriptmem.c)
+add_test(NAME tools.scriptmem COMMAND test_scriptmem)
+set_tests_properties(tools.scripts tools.data tools.scriptmem PROPERTIES
     LABELS tools
     ENVIRONMENT "${_env}"
     TIMEOUT 300)

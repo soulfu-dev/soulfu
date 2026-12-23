@@ -119,7 +119,7 @@ signed char decode_pcx(unsigned char* index, unsigned char* filename)
 
 
         // Write the index...
-        sdf_index_set_data(index, newdata);
+        sdf_index_set_data(index, newdata, newsize);
         sdf_write_unsigned_int(index+4, newsize);
         *(index+4) = SDF_FILE_IS_RGB;
         repeat(j, 8) { *(index+8+j) = 0; }

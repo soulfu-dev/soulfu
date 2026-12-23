@@ -125,6 +125,7 @@ void free_mainbuffer(void)
     //      called automatically atexit().
     if(mainbuffer)
     {
+        smem_remove(mainbuffer);
         free(mainbuffer);
     }
 }
@@ -140,6 +141,7 @@ signed char get_mainbuffer(void)
     if(mainbuffer)
     {
         log_message("INFO:   Allocated %d bytes (%d Meg) for the mainbuffer", MAINBUFFERSIZE, (MAINBUFFERSIZE/MEG));
+        smem_add(mainbuffer, MAINBUFFERSIZE);
         subbuffer = mainbuffer + (4*MEG);
         thirdbuffer = subbuffer + (4*MEG);
         fourthbuffer = thirdbuffer + (4*MEG);

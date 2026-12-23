@@ -104,7 +104,7 @@ static signed char src_store_run(unsigned char* filename, const unsigned char* r
     {
         free(sdf_index_get_data(index));
     }
-    sdf_index_set_data(index, newdata);
+    sdf_index_set_data(index, newdata, run_size);
     sdf_write_unsigned_int(index+4, run_size);
     *(index+4) = SDF_FILE_IS_RUN;
     repeat(j, 8) { *(index+8+j) = 0; }
@@ -119,7 +119,9 @@ static void src_delete_run(unsigned char* filename)
     unsigned char* index = sdf_find_filetype(filename, SDF_FILE_IS_RUN);
     if(index != NULL)
     {
-        free(sdf_index_get_data(index));
+        unsigned char* data = sdf_index_get_data(index);
+        sdf_index_set_data(index, NULL, 0);
+        free(data);
         *(index+4) = SDF_FILE_IS_UNUSED;
     }
 }
@@ -162,6 +164,7 @@ signed char src_compilerize_file(unsigned char* index, unsigned char* filename)
 //-----------------------------------------------------------------------------------------------
 signed char src_functionize_file(unsigned char* index, char* filename)
 {
+    unsigned char* data;
     // <ZZ> This function links a RUN file in the datafile with the shared linker.  If it finds
     //      an error, the file is deleted...  Returns FALSE if it had trouble, TRUE if not.
     #ifdef DEVTOOL
@@ -171,7 +174,9 @@ signed char src_functionize_file(unsigned char* index, char* filename)
     {
         return TRUE;
     }
-    free(sdf_index_get_data(index));
+    data = sdf_index_get_data(index);
+    sdf_index_set_data(index, NULL, 0);
+    free(data);
     *(index+4) = SDF_FILE_IS_UNUSED;
     return FALSE;
 }

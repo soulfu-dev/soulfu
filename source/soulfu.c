@@ -63,6 +63,7 @@ unsigned short onscreen_draw_count;
 #include "soulfu.h"
 
 #include "logfile.c"
+#include "scriptmem.c"
 #include "gameseed.c"
 #include "common.c"
 #include "datafile.c"
@@ -732,6 +733,7 @@ int main(int argc, char *argv[])
   open_logfile();
   log_message("INFO:   ------------------------------------------");
   if(!get_mainbuffer()) { log_message("ERROR:  get_mainbuffer() failed");  exit(1); }
+  script_memory_setup();
   if(!sdf_load(SDF_PATH)) {
     log_message("ERROR:  sdf_load() failed");
     exit(1);
