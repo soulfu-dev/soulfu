@@ -1,0 +1,10 @@
+# Each of the clients of tests/test_net_three.sh: makes a character, waits for the
+# others, and walks
+10 await 2
+160 click 266 210
+260 shot started.ppm
+300 await 4
+650 players
+660 key S 60
+900 shot four.ppm
+1200 quit

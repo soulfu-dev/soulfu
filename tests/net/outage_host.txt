@@ -1,0 +1,53 @@
+# The host of tests/test_net_outage.sh. Logs where everyone is three times a second
+# while the client (outage_client.txt) walks and its connection goes away; then the
+# client loses it for good, and comes back (join_again.txt).
+10 await 2
+620 click 258 103         # Main menu: Local Game
+1210 click 335 279         # Start Game
+1700 players
+1720 players
+1740 players
+1760 players
+1780 players
+1800 players
+1820 players
+1840 players
+1860 players
+1880 players
+1900 players
+1920 players
+1940 players
+1960 players
+1980 players
+2000 players
+2020 players
+2040 players
+2060 players
+2080 players
+2100 players
+2120 players
+2140 players
+2160 players
+2180 players
+2200 players
+2220 players
+2240 players
+2260 players
+2280 players
+2300 players
+2320 players
+2340 players
+2360 players
+2380 players
+2400 players
+2420 players
+2440 players
+2460 players
+2480 players
+2500 await -1             # The client lost its connection
+2560 players
+2570 shot alone.ppm
+2580 await 2              # The client is back
+2900 players
+2910 shot back.ppm
+3000 quit

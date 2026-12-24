@@ -1,0 +1,7 @@
+# The host of tests/test_net_three.sh: plays alone, then with three clients
+700 click 258 103
+950 click 335 279
+1300 await 4
+2000 players
+2010 shot four.ppm
+2900 quit              # After the clients

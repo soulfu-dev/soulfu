@@ -12,8 +12,8 @@
 930 key Z                  # the name ends with "zap" now
 940 key A
 950 key P
-970 click 471 42           # the padlock: remember it
-1000 shot lobby.ppm
+1150 click 471 42          # the padlock: remember it (well after the letters, which a bad connection delays)
+1180 shot lobby.ppm
 1650 key O                 # open the inventory
 1700 press 366 238         # drag the potion...
 1730 move 435 255

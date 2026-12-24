@@ -1,0 +1,8 @@
+# The client of tests/test_net_outage.sh, which cuts the connection for 2 seconds after
+# "key D", and for good after "move".
+10 await 2
+1800 key D 400
+2300 move 100 100
+2310 await -1             # Until we're thrown out
+2350 shot menu.ppm
+2380 quit

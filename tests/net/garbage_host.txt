@@ -1,0 +1,14 @@
+# The host of tests/test_net_garbage.sh. A "client" that sends nonsense is there
+# when it starts a game; it plays on, walks, and a real client joins it.
+700 await 2
+720 click 258 103         # Main menu: Local Game
+970 click 335 279         # Start Game
+1300 players
+1310 key S 60
+1500 players
+1510 shot played.ppm
+2300 await -1             # The nonsense stops...
+2310 await 2              # ...and the real client is there
+2600 players
+2610 shot joined.ppm
+2900 quit

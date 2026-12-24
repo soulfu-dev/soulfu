@@ -7,28 +7,34 @@
 # the client shows all of it; then the client quits, then the host
 # (tests/net/host.txt and client.txt).
 #
-#     tests/test_net_game.sh
+#     tests/test_net_game.sh [<name> "<delay> <jitter> <loss>" <times> <ms>]
+#
+# With arguments, the connection is bad (see lib.sh, start_link), and the client's
+# picture may stand still at most that many times and that many ms in all.
 #
 # Passes when both exit normally without ERROR lines in their logs, the client
 # joined as player 2, each one got the other's chat message, player 2 walked
 # in the host's game while player 1 stood still, the client showed everyone
 # where the host had them and went along to the next room, and the host saw the
 # client leave. Logs and screenshots go to <build dir>/test-output/net-host and
-# net-client.
+# net-client (net-<name>-host... with arguments).
 
 . "$(dirname "$0")/lib.sh"
 
-require_file "$GAME"
-require_file "$DATAFILE"
-if [ "${SOULFU_TEST_DISPLAY:-}" != "host" ] && ! command -v xvfb-run > /dev/null; then
-    echo "xvfb-run is needed (package xvfb), or set SOULFU_TEST_DISPLAY=host." >&2
-    exit 2
-fi
+require_game_pair
 
 # A port that's unlikely to be in use; both copies use the loopback address.
 port=$((20000 + RANDOM % 20000))
-host_out="$TEST_OUTPUT/net-host"
-client_out="$TEST_OUTPUT/net-client"
+name="${1:-}"
+host_out="$TEST_OUTPUT/net${name:+-$name}-host"
+client_out="$TEST_OUTPUT/net${name:+-$name}-client"
+join_port=$port
+if [ -n "$name" ]; then
+    require_file "$BADLINK"
+    join_port=$((port + 20000))
+    start_link $join_port $port "$2" "$TEST_OUTPUT/net-$name-link.txt"
+    echo "Delay, jitter (ms) and loss (%) each way: $2"
+fi
 
 echo "Network game on 127.0.0.1:$port"
 rm -f "$host_out/LOGFILE.TXT"
@@ -41,7 +47,7 @@ for _ in $(seq 60); do
     grep -qs "Starting main loop" "$host_out/LOGFILE.TXT" && break
     sleep 1
 done
-SOULFU_NET_JOIN=127.0.0.1:$port SOULFU_NET_NAME=Clienty \
+SOULFU_NET_JOIN=127.0.0.1:$join_port SOULFU_NET_NAME=Clienty \
     "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/client.txt" "$client_out"
 client_status=$?
 wait $host_pid
@@ -67,14 +73,14 @@ expect_log host "$host_out" "Clienty (player 2) left: left"
 saved_name() {
     dd if="$1/home/.soulfu/CONFIG.DAT" bs=1 skip="$2" count=16 2> /dev/null | tr '\0' '\n' | head -1
 }
-name=$(saved_name "$client_out" 112)
-if [[ "$name" == *zap ]]; then
-    pass "the client named its character $name"
+character=$(saved_name "$client_out" 112)
+if [[ "$character" == *zap ]]; then
+    pass "the client named its character $character"
 else
-    fail "the client's CONFIG.DAT has the name '$name' (want one ending with zap)"
+    fail "the client's CONFIG.DAT has the name '$character' (want one ending with zap)"
 fi
-name=$(saved_name "$host_out" 144)
-if [[ "$name" == *zap ]]; then
+character=$(saved_name "$host_out" 144)
+if [[ "$character" == *zap ]]; then
     fail "the client's character name is in the host's CONFIG.DAT"
 else
     pass "the host's CONFIG.DAT was left alone"
@@ -116,5 +122,7 @@ for player in 1 2; do
         fail "the client shows player $player at '$here', the host has it at '$there'"
     fi
 done
+
+if [ -n "$name" ]; then expect_still client "$client_out" "$3" "$4"; fi
 
 finish

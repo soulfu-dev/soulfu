@@ -17,6 +17,8 @@ DATAFILE="${SOULFU_DATAFILE:-$BUILD_DIR/datafile.sdf}"
 DATA_STAGE="${SOULFU_DATA_STAGE:-$BUILD_DIR/data}"
 GAME="${SOULFU_BINARY:-$BUILD_DIR/soulfu}"
 TEST_OUTPUT="${SOULFU_TEST_OUTPUT:-$BUILD_DIR/test-output}"
+BADLINK="${SOULFU_BADLINK:-$BUILD_DIR/tests/test_badlink}"
+EMULATE="${SOULFU_EMULATOR:-}"
 export SOULFU_DATAFILE="$DATAFILE" SOULFU_BINARY="$GAME"
 
 FAILURES=0
@@ -44,6 +46,31 @@ require_file() {
 }
 
 # For the scripts that run two copies of the game (test_net_*.sh)
+require_game_pair() {
+    require_file "$GAME"
+    require_file "$DATAFILE"
+    if [ "${SOULFU_TEST_DISPLAY:-}" != "host" ] && ! command -v xvfb-run > /dev/null; then
+        echo "xvfb-run is needed (package xvfb), or set SOULFU_TEST_DISPLAY=host." >&2
+        exit 2
+    fi
+}
+
+# A bad connection between two games (tests/test_badlink.c)
+start_link() {      # port, host port, "delay jitter loss", output file; cut while <output file>.cut exists
+    rm -f "$4.cut"
+    mkdir -p "$(dirname "$4")"
+    # (Wine programs want relative paths)
+    ( cd "$(dirname "$4")" && exec $EMULATE "$BADLINK" relay "$1" "$2" $3 280 "$(basename "$4").cut" ) > "$4" 2> /dev/null &
+    link_pids="${link_pids:-} $!"
+    trap 'kill $link_pids 2> /dev/null' EXIT
+    local _
+    for _ in $(seq 100); do
+        grep -qs ready "$4" && return
+        sleep 0.1
+    done
+    fail "the relay didn't start"
+}
+
 check_run() {
     local who="$1" status="$2" out="$3"
     if [ "$status" -eq 0 ]; then
@@ -98,6 +125,17 @@ expect_players() {  # who, output dir, n, wanted, what for
     local got
     got=$(players "$2" "$3")
     if [ "$got" = "$4" ]; then pass "$5 ($1 has players $got)"; else fail "$5 ($1 has players '$got', want '$4')"; fi
+}
+
+# How often and how long (ms) a client's picture stood still for want of snapshots
+expect_still() {    # who, output dir, most times, most ms
+    local times ms
+    read -r times ms < <(sed -n 's/.*Stood still \([0-9]*\) times, \([0-9]*\) ms.*/\1 \2/p' "$2/LOGFILE.TXT" | head -1)
+    if [ -n "${times:-}" ] && [ "$times" -le "$3" ] && [ "$ms" -le "$4" ]; then
+        pass "$1's picture stood still $times times, $ms ms in all"
+    else
+        fail "$1's picture stood still ${times:-?} times, ${ms:-?} ms in all (want at most $3 and $4)"
+    fi
 }
 
 finish() {

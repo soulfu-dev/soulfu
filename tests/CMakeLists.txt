@@ -70,6 +70,24 @@ set_tests_properties(net.transport PROPERTIES
     ENVIRONMENT "${_env}"
     TIMEOUT 120)
 
+# The transport over a bad connection: a relay (badlink.c) loses, delays and reorders
+# packets.  The scripts below use the program as a relay between two games too, and to
+# send garbage to one.
+add_executable(test_badlink test_badlink.c badlink.c "${PROJECT_SOURCE_DIR}/source/net.c")
+target_link_libraries(test_badlink PRIVATE soulfu_enet)
+if(MINGW)
+    target_link_options(test_badlink PRIVATE -static-libgcc)
+endif()
+if(SOULFU_SANITIZE)
+    target_compile_options(test_badlink PRIVATE ${_sanitize})
+    target_link_options(test_badlink PRIVATE ${_sanitize})
+endif()
+add_test(NAME net.badlink COMMAND test_badlink)
+set_tests_properties(net.badlink PROPERTIES
+    LABELS net
+    ENVIRONMENT "${_env}"
+    TIMEOUT 180)
+
 # Opening the router's port (source/portmap.c), with a fake router.  net.menu uses
 # the program as a router too.
 add_executable(test_portmap test_portmap.c "${PROJECT_SOURCE_DIR}/source/portmap.c")
@@ -123,14 +141,28 @@ foreach(script IN LISTS _smoke_scripts)
         set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
     endif()
 endforeach()
-foreach(name game join menu)
-    add_test(NAME net.${name} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_net_${name}.sh")
+# The scripts with two or more copies of the game.  net.poor and net.awful are net.game
+# over a bad connection, with how often and for how many ms the client may stand still.
+set(_net_game_args "")
+set(_net_poor_args poor "100 40 5" 100 3000)
+set(_net_awful_args awful "100 40 15" 200 9000)
+set(_net_scripts game poor awful join menu outage three garbage)
+if(_emulator)
+    # Three or four games at once crash each other under Wine (X errors: BadWindow).
+    list(REMOVE_ITEM _net_scripts three)
+endif()
+foreach(name IN LISTS _net_scripts)
+    set(_script "${name}")
+    if(name MATCHES "^(poor|awful)$")
+        set(_script game)
+    endif()
+    add_test(NAME net.${name} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_net_${_script}.sh" ${_net_${name}_args})
     set_tests_properties(net.${name} PROPERTIES
         LABELS net
         ENVIRONMENT "${_env}"
         TIMEOUT 900)
     set_property(TEST net.${name} APPEND PROPERTY
-        ENVIRONMENT "SOULFU_FAKE_ROUTER=$<TARGET_FILE:test_portmap>")
+        ENVIRONMENT "SOULFU_FAKE_ROUTER=$<TARGET_FILE:test_portmap>;SOULFU_BADLINK=$<TARGET_FILE:test_badlink>")
     if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
         set_tests_properties(net.${name} PROPERTIES DISABLED TRUE)
     endif()
