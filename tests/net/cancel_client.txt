@@ -1,0 +1,10 @@
+# A client of tests/test_net_giveup.sh whose connection goes away after "move" and stays
+# away: the player doesn't want to wait.
+10 await 2
+600 move 100 100
+610 await -1
+650 key Escape
+680 shot escape.ppm
+700 click 266 157         # Quit
+800 shot menu.ppm
+820 quit

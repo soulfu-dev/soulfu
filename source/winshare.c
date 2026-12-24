@@ -1045,6 +1045,7 @@ void winshare_client_connected(NET* net)
     // <ZZ> Tells the host what our player 1 looked like last time...
     unsigned char data[WINSHARE_CONFIG_SIZE];
     unsigned char* config = config_data();
+    client_busy_time = SDL_GetTicks();
     if(config == NULL) return;
     memcpy(data, config + CONFIG_CHARACTER, 32);
     data[32] = config[CONFIG_MOUSE_SHOP];

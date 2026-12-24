@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A network game whose connection goes away (tests/net/outage_*.txt): for 2 seconds
-# while the client walks, when its character must stop, and go on afterwards; then for
-# good, when both sides must notice. The client comes back and gets its character.
+# while the client walks, when its character must stop, and go on afterwards; then for so
+# long that both sides give up on it. When the connection is back, the client joins again
+# by itself and gets its character, in the room where the host is by then.
 #
 #     tests/test_net_outage.sh
 #
@@ -16,15 +17,6 @@ host_port=$((20000 + RANDOM % 20000))
 port=$((host_port + 20000))         # The relay's, which run_client joins
 out="$TEST_OUTPUT/net-outage"
 
-wait_command() {    # until the client has run a command
-    local _
-    for _ in $(seq 1200); do
-        grep -qs "tick [0-9]*: $1" "$out-client/LOGFILE.TXT" && return
-        kill -0 "$client_pid" 2> /dev/null || return
-        sleep 0.1
-    done
-}
-
 echo "Network game on 127.0.0.1:$host_port, through $port"
 start_link $port $host_port "30 5 0" "$out-link.txt"
 rm -f "$out-host/LOGFILE.TXT" "$out-client/LOGFILE.TXT"
@@ -33,25 +25,23 @@ host_pid=$!
 wait_await "$out-host" 1
 run_client outage_client.txt "$out-client" &
 client_pid=$!
-wait_command key
+wait_command "$out-client" key $client_pid
 sleep 1
 touch "$out-link.txt.cut"
 sleep 2
 rm -f "$out-link.txt.cut"
-wait_command move
+wait_command "$out-client" move $client_pid
 touch "$out-link.txt.cut"
+wait_await "$out-host" 3             # The host has noticed...
+wait_await "$out-client" 3           # ...and so has the client
+rm -f "$out-link.txt.cut"
 wait $client_pid
 client_status=$?
-wait_await "$out-host" 3
-rm -f "$out-link.txt.cut"
-run_client join_again.txt "$out-again"
-again_status=$?
 wait $host_pid
 host_status=$?
 
 check_run host "$host_status" "$out-host"
 check_run client "$client_status" "$out-client"
-check_run "returning client" "$again_status" "$out-again"
 
 # How player 2 got on: walked, stood for so many looks (320 ms each), walked
 walk=$(awk '/tick [0-9]+: await/ { n++ } n == 1 && /Player 2 at/ { sub(/.* at /, ""); print }' "$out-host/LOGFILE.TXT" | awk '
@@ -70,10 +60,21 @@ else
 fi
 expect_log host "$out-host" "Clienty (player 2) left: connection lost"
 expect_log client "$out-client" "Disconnected from the network game: connection lost"
-expect_log client "$out-client" "No longer showing the host's game"
+expect_log client "$out-client" "Trying to join again"
+if grep -q "No longer showing the host's game" <(sed '/Test script asked to quit/,$d' "$out-client/LOGFILE.TXT"); then
+    fail "the client went back to its menu"
+else
+    pass "the client went on showing the game"
+fi
+joins=$(grep -c "Joined the network game as player 2" "$out-client/LOGFILE.TXT")
+if [ "$joins" -eq 2 ]; then pass "it joined again, as the same player"; else fail "it joined $joins times as player 2 (want 2)"; fi
 nth=$(awk '/tick [0-9]+: players/ { n++ } /tick [0-9]+: await/ && ++waits == 2 { print n+1; exit }' "$out-host/LOGFILE.TXT")
 expect_players host "$out-host" "${nth:-0}" "1" "the character was put away"
 expect_players host "$out-host" $((${nth:-0} + 1)) "1 2" "and is back when the client is"
-expect_players "returning client" "$out-again" 1 "1 2" "the client sees both"
+expect_players client "$out-client" 1 "1 2" "the client sees both"
+expect_log client "$out-client" "In the host's room 2"
+moved=$(awk '/tick [0-9]+: players/ { n++ } /Player 2 at/ { x[n] = $(NF-2); y[n] = $(NF-1) }
+    END { printf "%d", sqrt((x[2]-x[1])^2 + (y[2]-y[1])^2) }' "$out-client/LOGFILE.TXT")
+if [ "$moved" -ge 2 ]; then pass "and can walk again ($moved units)"; else fail "it only moved $moved units afterwards"; fi
 
 finish

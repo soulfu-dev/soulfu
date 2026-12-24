@@ -113,6 +113,14 @@ wait_await() {      # output dir, n: until the host has reached its nth "await"
         sleep 0.5
     done
 }
+wait_command() {    # output dir, command, process: until a game's script has run a command
+    local _
+    for _ in $(seq 1200); do
+        grep -qs "tick [0-9]*: $2" "$1/LOGFILE.TXT" && return
+        kill -0 "$3" 2> /dev/null || return
+        sleep 0.1
+    done
+}
 run_client() {      # script, output dir
     SOULFU_NET_JOIN=127.0.0.1:$port SOULFU_NET_NAME=Clienty "$TESTS_DIR/run_game.sh" "$TESTS_DIR/net/$1" "$2"
 }

@@ -64,6 +64,8 @@
 #define NETWORK_SETTINGS_FILE "NETWORK.TXT"      // Next to CONFIG.DAT
 #define NETWORK_NAMES_MAGIC "NETN"
 #define NETWORK_GOODBYE     1500                // ms at most until the others know that we leave: time to say it again if it's lost
+#define NETWORK_AGAIN_TIME  60                  // Seconds a client that lost the connection tries to get back in
+#define NETWORK_AGAIN_PAUSE (NET_SILENT + 500)  // ms before each try:  the host must see that our old connection is dead, or we'd be a new player
 #define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
@@ -80,6 +82,11 @@ static int network_notice = NETWORK_NOTICE_NONE;
 static int network_notice_reason = 0;
 static Uint32 network_notice_time;
 static unsigned char network_welcomed = FALSE;  // Client: the host let us in
+static unsigned char network_again = FALSE;     // Client: lost the connection, and tries to join again
+static Uint32 network_again_start;              // Since when
+static Uint32 network_again_pause;              // When the last try ended
+static char network_again_address[64];
+static char network_joined_name[NET_NAME_SIZE]; // The name we joined with
 static char network_slot_name[NET_MAX_PEERS][NET_NAME_SIZE];    // Who has, or last had, each slot
 
 // Client: what player 1's device has done so far.  Presses and releases are counted
@@ -519,9 +526,45 @@ int network_internet_state(void)
     return internet_state;
 }
 
+static int network_again_time(void)
+{
+    // <ZZ> How many ms to try for...
+    const char* text = getenv("SOULFU_NET_RETRY");
+    return ((text && *text) ? atoi(text) : NETWORK_AGAIN_TIME) * 1000;
+}
+
+static unsigned char network_lost(int reason)
+{
+    // <ZZ> Client: the connection is gone, or a try to get it back failed.  Returns TRUE if
+    //      we (still) try...
+    if(!network_again)
+    {
+        if(!network_welcomed || reason != NET_REASON_LOST || network_again_time() <= 0) return FALSE;
+        if(!net_host_address(network_game, network_again_address, sizeof(network_again_address))) return FALSE;
+        network_again = TRUE;
+        network_again_start = SDL_GetTicks();
+        log_message("INFO:   Trying to join again");
+        message_add("Connection lost, joining again...", "NETWORK", FALSE);
+        mirror_client_restart();
+        winshare_client_forget();
+    }
+    else if(reason != NET_REASON_UNREACHABLE && reason != NET_REASON_LOST) return FALSE;    // The host doesn't want us
+    else if(SDL_GetTicks() - network_again_start >= (Uint32) network_again_time())
+    {
+        log_message("INFO:   Gave up joining again");
+        return FALSE;
+    }
+    net_close(network_game, 0);
+    network_game = NULL;
+    num_remote = 0;
+    network_again_pause = SDL_GetTicks();
+    return TRUE;
+}
+
 static void network_close(void)
 {
     // <ZZ> Leaves the network game, or ends it if we host it...
+    network_again = FALSE;
     if(network_game)
     {
         SDL_AtomicSet(&internet_stop, TRUE);
@@ -616,6 +659,7 @@ static void network_start(const char* address, unsigned short port, const char* 
     if(address)
     {
         network_game = net_join(address, name, sdf_hash);
+        snprintf(network_joined_name, sizeof(network_joined_name), "%s", name);
         if(!network_game) network_set_notice(NETWORK_NOTICE_NO_JOIN, NET_REASON_UNREACHABLE);
     }
     else
@@ -640,7 +684,7 @@ void network_menu(int what)
         internet_open();
         return;
     }
-    if(network_game)
+    if(network_game || network_again)
     {
         log_message("INFO:   Leaving the network game");
         if(!net_is_host(network_game)) mirror_client_leave(FALSE);
@@ -656,6 +700,7 @@ void network_menu(int what)
 
 int network_menu_state(void)
 {
+    if(network_again) return NETWORK_GAME_JOINING;
     if(!network_game) return NETWORK_GAME_NONE;
     if(net_is_host(network_game)) return NETWORK_GAME_HOSTING;
     return net_is_connected(network_game) ? NETWORK_GAME_JOINED : NETWORK_GAME_JOINING;
@@ -736,6 +781,17 @@ void network_update(void)
     char text[MAX_MESSAGE_SIZE];
 
     if(network_notice && SDL_GetTicks() - network_notice_time > NETWORK_NOTICE_TICKS) network_notice = NETWORK_NOTICE_NONE;
+    if(network_again && !network_game && SDL_GetTicks() - network_again_pause >= NETWORK_AGAIN_PAUSE)
+    {
+        network_game = net_join(network_again_address, network_joined_name, sdf_hash);
+        if(!network_game) network_again_pause = SDL_GetTicks();
+        if(!network_game && !network_lost(NET_REASON_UNREACHABLE))
+        {
+            network_set_notice(NETWORK_NOTICE_OVER, NET_REASON_LOST);
+            mirror_client_leave(TRUE);
+            network_close();
+        }
+    }
     if(!network_game) return;
     internet_update();
     while(net_service(network_game, &event))
@@ -746,6 +802,7 @@ void network_update(void)
                 snprintf(text, sizeof(text), "Joined %s's game", net_peer_name(network_game, NET_HOST));
                 message_add(text, "NETWORK", FALSE);
                 network_welcomed = TRUE;
+                network_again = FALSE;
                 winshare_client_connected(network_game);
                 break;
             case NET_EVENT_PEER_JOINED:
@@ -763,6 +820,8 @@ void network_update(void)
                 message_add(text, "NETWORK", FALSE);
                 break;
             case NET_EVENT_DISCONNECTED:
+                if(network_lost(event.reason)) return;
+                if(network_again && event.reason == NET_REASON_UNREACHABLE) event.reason = NET_REASON_LOST;
                 network_set_notice(network_welcomed ? NETWORK_NOTICE_OVER : NETWORK_NOTICE_NO_JOIN, event.reason);
                 break;
             case NET_EVENT_MESSAGE:

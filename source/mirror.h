@@ -40,6 +40,7 @@ void mirror_client_message(int type, const unsigned char* data, int length);
 void mirror_client_frame(void);                             // Moves everything to where it should be drawn now
 void mirror_client_leave(unsigned char open_menu);          // Back to our own (or to the main menu)
 void mirror_client_forget(void);                            // After leaving the network game
+void mirror_client_restart(void);                           // Lost the connection, but trying to get it back
 unsigned int mirror_client_snapshot(void);                  // The newest snapshot we have
 unsigned char mirror_client_room(void);
 

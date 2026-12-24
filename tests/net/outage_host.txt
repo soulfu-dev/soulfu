@@ -1,6 +1,6 @@
 # The host of tests/test_net_outage.sh. Logs where everyone is three times a second
 # while the client (outage_client.txt) walks and its connection goes away; then the
-# client loses it for good, and comes back (join_again.txt).
+# client loses it for longer, and comes back when the host is in another room.
 10 await 2
 620 click 258 103         # Main menu: Local Game
 1210 click 335 279         # Start Game
@@ -47,7 +47,10 @@
 2500 await -1             # The client lost its connection
 2560 players
 2570 shot alone.ppm
-2580 await 2              # The client is back
-2900 players
-2910 shot back.ppm
-3000 quit
+2580 key D 400            # Through the town's gate meanwhile, as client.txt does
+2990 key S 40
+3030 key D 300
+3380 await 2              # The client is back
+3600 players
+3610 shot back.ppm
+4000 quit

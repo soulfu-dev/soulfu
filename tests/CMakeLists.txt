@@ -146,9 +146,9 @@ endforeach()
 set(_net_game_args "")
 set(_net_poor_args poor "100 40 5" 100 3000)
 set(_net_awful_args awful "100 40 15" 200 9000)
-set(_net_scripts game poor awful join menu outage three garbage)
+set(_net_scripts game poor awful join menu outage giveup three garbage)
 if(_emulator)
-    # Three or four games at once crash each other under Wine (X errors: BadWindow).
+    # Under Wine the games may be drawn by the processor, and four at once are too slow then.
     list(REMOVE_ITEM _net_scripts three)
 endif()
 foreach(name IN LISTS _net_scripts)

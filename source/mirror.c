@@ -687,6 +687,7 @@ static void client_forget_map(void)
 }
 
 static unsigned char view_room = 0;             // The number of the room we built
+static unsigned char left_room = 0;             // ...before we lost the connection
 static unsigned char camera_must_jump = FALSE;  // First frame in a room
 static double clock_offset = 0.0;               // The host's game frame - our clock
 
@@ -784,6 +785,7 @@ void mirror_client_leave(unsigned char open_menu)
     int i;
     wait_room_length = 0;
     view_room = 0;
+    left_room = 0;
     frame_count = 0;
     repeat(i, MAX_LOCAL_PLAYER)
     {
@@ -824,6 +826,17 @@ void mirror_client_forget(void)
     still_count = 0;
     still_time = 0.0;
     still_now = FALSE;
+}
+
+void mirror_client_restart(void)
+{
+    // <ZZ> We lost the connection, but try to get back in.  Everything stays as we last saw it,
+    //      until the host tells us all of it again...
+    mirror_client_forget();
+    frame_count = 0;
+    wait_room_length = 0;
+    if(view_room) left_room = view_room;
+    view_room = 0;
 }
 
 static void client_build_map(void)
@@ -918,7 +931,8 @@ static unsigned char client_build_room(void)
     client_build_map();
     client_forget_map();        // (The next room may come without one)
     if(!mirror_active) client_enter();
-    else camera_rotation_xy[X] += turn;
+    else if(number != left_room) camera_rotation_xy[X] += turn;
+    left_room = 0;
     camera_must_jump = TRUE;
     view_room = number;
     frame_count = 0;

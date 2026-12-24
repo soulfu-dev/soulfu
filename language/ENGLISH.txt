@@ -626,3 +626,6 @@ ROUTER_ASKING[32] = Asking the router...
 ROUTER_NONE[32] = No answer from the router
 ROUTER_REFUSED[32] = The router didn't open the port
 ROUTER_SHARED[32] = The router has no public address
+
+# While a client that lost the connection tries to get back in (datadir/WREMOTE.SRC)
+NETWORK_AGAIN[32] = Connection lost. Reconnecting...

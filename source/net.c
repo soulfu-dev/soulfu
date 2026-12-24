@@ -20,7 +20,6 @@
 #define NET_TIMEOUT_LIMIT       512            // ENet peer timeouts: give up after 8 s of silence if a
 #define NET_TIMEOUT_MINIMUM     8000           // packet got lost 10 times, 10 s at most.  (With 15% loss,
 #define NET_TIMEOUT_MAXIMUM     10000          // 6 times happened to one game in ten every minute)
-#define NET_SILENT              2000           // Somebody who hasn't answered for this long may be replaced by a new client with the same name
 #define NET_QUEUE_SIZE          16
 
 // The transport's own messages (types below NET_MSG_GAME)
@@ -41,6 +40,7 @@ struct NET
     char name[NET_NAME_SIZE];               // Ours
     int active[NET_MAX_PEERS];
     char names[NET_MAX_PEERS][NET_NAME_SIZE];
+    ENetAddress host_address;               // Client: where the host is
     ENetPeer* peers[NET_MAX_PEERS];         // Host: each client's; client: [NET_HOST] is the host
     enet_uint32* hello_deadline;            // Host: per ENet peer, when it must have said HELLO (0: not waiting)
     ENetPacket* held;                       // The packet the last MESSAGE event points into
@@ -265,6 +265,7 @@ NET* net_join(const char* address_text, const char* name, unsigned int data_hash
         return NULL;
     }
     address.port = (enet_uint16) port;
+    net->host_address = address;
     net->host = enet_host_create(NULL, 1, NET_CHANNELS, 0, 0);
     if(net->host)
     {
@@ -764,6 +765,14 @@ int net_peer_ping(NET* net, int peer)
     if(!net_peer_active(net, peer) || peer == net->self) return -1;
     if(net->is_host) return (int) net->peers[peer]->roundTripTime;
     return net->peers[NET_HOST] ? (int) net->peers[NET_HOST]->roundTripTime : -1;
+}
+
+int net_host_address(NET* net, char* text, int size)
+{
+    char ip[64];
+    if(!net || net->is_host || enet_address_get_host_ip(&net->host_address, ip, sizeof(ip)) != 0) return 0;
+    snprintf(text, (size_t) size, "%s:%u", ip, net->host_address.port);
+    return 1;
 }
 
 int net_peer_count(NET* net)

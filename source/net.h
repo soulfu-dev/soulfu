@@ -24,6 +24,7 @@
 #define NET_DEFAULT_PORT    17859   // The old SoulFu UDP port
 #define NET_MAX_PEERS       4       // The host and three clients: MAX_LOCAL_PLAYER players
 #define NET_HOST            0       // The host's peer number
+#define NET_SILENT          2000    // ms: somebody silent for this long may be replaced by a new client with the same name
 #define NET_ALL             255     // net_send: every peer that has joined (host: all clients)
 #define NET_NAME_SIZE       32      // A player name, with its terminating 0
 #define NET_PROTOCOL_VERSION 4      // Bump when messages change (the game's too); peers must match
@@ -96,6 +97,7 @@ const char* net_peer_name(NET* net, int peer);  // "" for an empty slot
 int net_peer_ping(NET* net, int peer);          // Round trip in ms (to the host: from a client; to a client: from the host), -1 if unknown
 int net_peer_count(NET* net);                   // Joined peers, ourselves included
 const char* net_reason_text(int reason);
+int net_host_address(NET* net, char* text, int size);   // Client: the host's address as numbers ("1.2.3.4:17859"), to join again without looking it up; 0 if there's none
 int net_local_address(char* text, int size);    // This computer's address on its network ("192.168.1.5"); 0 and "" if it has none
 
 #endif

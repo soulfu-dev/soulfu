@@ -1,8 +1,13 @@
 # The client of tests/test_net_outage.sh, which cuts the connection for 2 seconds after
-# "key D", and for good after "move".
+# "key D", and after "move" until both sides have noticed.
 10 await 2
 1800 key D 400
 2300 move 100 100
-2310 await -1             # Until we're thrown out
-2350 shot menu.ppm
-2380 quit
+2310 await -1             # Until we notice
+2350 shot reconnecting.ppm
+2360 await 2              # Back in
+2600 players
+2610 shot back.ppm
+2620 key A 40             # Our controls work again
+2700 players
+2750 quit

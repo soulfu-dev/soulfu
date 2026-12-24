@@ -1,0 +1,9 @@
+# A client of tests/test_net_giveup.sh whose connection goes away after "move" and stays
+# away: it goes back to the menu by itself.
+#env SOULFU_NET_RETRY=4
+10 await 2
+1400 move 100 100
+1410 await -1
+1430 shot reconnecting.ppm
+2800 shot menu.ppm        # 20 seconds later
+2820 quit

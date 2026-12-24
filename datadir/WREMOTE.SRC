@@ -1,6 +1,7 @@
 // The question whether to quit when escape is pressed, for clients of
 // a network game.  Their other windows run on the host (see
-// source/winshare.c)...
+// source/winshare.c)...  Also says so while we've lost the connection and
+// try to get it back.
 
 #define escape_mode   self.stat02l
 #define button_one    self.stat02h
@@ -23,6 +24,12 @@ Refresh()
   screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
   midx = screenx / 2
   self = FindSelf()
+
+
+  // Trying to join again?  (Escape works then too)
+  if(SystemGet(SYS_NETWORKGAME, 0, 0) == NETWORK_GAME_JOINING)
+    WindowBorder(FALSE, -17.0, -8.0, 34, 1, BORDER_LOW_TITLE)
+    CenterString(WHITE, 17.0, 0.1, StringLanguage(LANG_NETWORK_AGAIN))
 
 
   // Quit?

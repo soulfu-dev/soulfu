@@ -436,3 +436,6 @@ ROUTER_ASKING = Frage den Router...
 ROUTER_NONE = Der Router antwortet nicht
 ROUTER_REFUSED = Router hat Port nicht geöffnet
 ROUTER_SHARED = Router ohne öffentliche Adresse
+
+# While a client that lost the connection tries to get back in (datadir/WREMOTE.SRC)
+NETWORK_AGAIN = Verbindung weg. Neuer Versuch...
