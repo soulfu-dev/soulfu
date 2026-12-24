@@ -1,0 +1,243 @@
+# title: Ferramentas: Kanji Tool
+# devtool
+seed 12345
+610 move 521 463
+615 button 0 1
+619 button 0 0
+640 move 513 526
+643 button 0 1
+646 button 0 0
+671 key 34 1 53
+673 key 34 0 0
+678 key 32 1 51
+680 key 32 0 0
+684 move 152 445
+686 button 0 1
+689 button 0 0
+699 move 417 66
+701 button 0 1
+705 button 0 0
+712 move 278 237
+714 button 2 1
+717 button 2 0
+720 move 469 598
+721 button 0 1
+724 move 501 616
+729 button 0 0
+737 key 74 1 0
+739 key 74 0 0
+743 move 875 320
+745 button 0 1
+748 button 0 0
+757 key 31 1 50
+759 key 31 0 0
+763 move 759 18
+765 button 0 1
+768 button 0 0
+777 move 185 131
+779 button 0 1
+783 button 0 0
+790 key 37 1 56
+792 key 37 0 0
+796 move 874 255
+798 button 0 1
+802 button 0 0
+807 move 796 763
+808 button 0 1
+811 move 732 852
+816 button 0 0
+820 move 730 547
+822 button 0 1
+824 button 0 0
+833 key 224 1 0
+834 key 90 1 0
+836 key 90 0 0
+838 key 224 0 0
+840 move 891 344
+842 button 0 1
+845 button 0 0
+848 move 212 132
+850 button 0 1
+852 button 0 0
+858 move 50 86
+860 button 0 1
+862 button 0 0
+866 move 757 470
+868 button 0 1
+872 button 0 0
+877 move 703 114
+879 button 0 1
+881 button 0 0
+885 move 470 122
+887 button 0 1
+890 button 0 0
+894 move 314 421
+896 button 0 1
+899 button 0 0
+908 move 327 253
+909 button 0 1
+912 move 297 213
+917 button 0 0
+921 move 687 193
+923 button 0 1
+926 button 0 0
+936 move 198 596
+938 button 0 1
+942 button 0 0
+946 move 157 140
+948 button 0 1
+951 button 0 0
+961 move 972 27
+963 button 0 1
+967 button 0 0
+976 move 176 145
+978 button 1 1
+981 button 1 0
+991 move 450 446
+993 button 0 1
+997 button 0 0
+1006 key 86 1 0
+1008 key 86 0 0
+1012 key 224 1 0
+1013 key 76 1 127
+1015 key 76 0 0
+1017 key 224 0 0
+1019 key 224 1 0
+1020 key 45 1 45
+1022 key 45 0 0
+1024 key 224 0 0
+1026 move 509 312
+1028 button 0 1
+1032 button 0 0
+1035 move 655 449
+1037 button 0 1
+1040 button 0 0
+1043 move 493 273
+1044 button 2 1
+1047 move 587 196
+1052 button 2 0
+1055 move 136 582
+1057 button 0 1
+1061 button 0 0
+1069 move 214 288
+1070 button 0 1
+1073 move 198 362
+1078 button 0 0
+1086 key 81 1 0
+1088 key 81 0 0
+1092 move 66 609
+1094 button 0 1
+1098 button 0 0
+1100 move 684 411
+1102 button 0 1
+1105 button 0 0
+1112 move 248 95
+1113 button 0 1
+1116 move 180 11
+1121 button 0 0
+1125 move 585 649
+1127 button 0 1
+1130 button 0 0
+1141 key 33 1 52
+1143 key 33 0 0
+1147 move 102 383
+1149 button 0 1
+1153 button 0 0
+1160 move 869 106
+1162 button 0 1
+1165 button 0 0
+1168 move 58 300
+1170 button 0 1
+1173 button 0 0
+1182 move 521 741
+1183 button 0 1
+1186 move 614 732
+1191 button 0 0
+1195 move 486 123
+1196 button 0 1
+1199 move 456 204
+1204 button 0 0
+1209 move 648 340
+1211 button 0 1
+1213 button 0 0
+1222 move 698 379
+1224 button 0 1
+1227 button 0 0
+1236 move 342 429
+1238 button 1 1
+1242 button 1 0
+1246 key 80 1 0
+1248 key 80 0 0
+1252 key 225 1 0
+1253 key 86 1 0
+1255 key 86 0 0
+1257 key 225 0 0
+1259 move 34 474
+1261 button 0 1
+1263 button 0 0
+1275 key 14 1 107
+1277 key 14 0 0
+1282 key 21 1 114
+1284 key 21 0 0
+1288 move 605 79
+1290 button 0 1
+1292 button 0 0
+1299 key 224 1 0
+1300 key 94 1 0
+1302 key 94 0 0
+1304 key 224 0 0
+1306 move 359 511
+1308 button 0 1
+1311 button 0 0
+1318 move 461 0
+1319 button 2 1
+1322 move 512 -20
+1327 button 2 0
+1331 move 505 484
+1333 button 0 1
+1336 button 0 0
+1346 move 594 498
+1348 button 0 1
+1351 button 0 0
+1360 move 618 735
+1362 button 0 1
+1365 button 0 0
+1375 move 575 146
+1377 button 0 1
+1380 button 0 0
+1390 move 461 92
+1392 button 0 1
+1394 button 0 0
+1403 move 171 306
+1405 button 0 1
+1409 button 0 0
+1417 move 913 575
+1419 button 0 1
+1423 button 0 0
+1429 move 419 334
+1431 button 2 1
+1433 button 2 0
+1437 key 225 1 0
+1438 key 10 1 103
+1440 key 10 0 0
+1442 key 225 0 0
+1444 move 415 766
+1445 button 0 1
+1448 move 380 706
+1453 button 0 0
+1456 move 409 276
+1458 button 0 1
+1461 button 0 0
+1469 move 432 189
+1471 button 0 1
+1473 button 0 0
+1478 key 11 1 104
+1480 key 11 0 0
+1485 key 42 1 8
+1487 key 42 0 0
+1492 key 46 1 61
+1494 key 46 0 0
+1498 move 37 390
+1500 button 0 1
+1503 button 0 0
+1500 end

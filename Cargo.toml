@@ -1,0 +1,40 @@
+[package]
+name = "soulfu"
+version = "1.0.0"
+edition = "2021"
+description = "SoulFu: Back From The Dead - a 3D action role-playing dungeon crawler"
+license = "GPL-3.0-or-later"
+default-run = "soulfu"
+
+[features]
+# In-game development tools (script editor, modeler, room editor, profiling keys).
+devtool = []
+
+[[test]]
+name = "playtest"
+harness = false
+
+[dependencies]
+lewton = "0.10.2"
+zune-jpeg = "0.5.19"
+
+# The game relies on wrapping arithmetic for counters, angles and addresses, just like the
+# original did, so overflow checks stay off in every profile.
+[profile.dev]
+opt-level = 1
+overflow-checks = false
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+overflow-checks = false
+
+[lints.clippy]
+# The original's own rounded constants are kept, so that everything behaves the same.
+approx_constant = "allow"
+excessive_precision = "allow"
+erasing_op = "allow"
+too_many_arguments = "allow"
+explicit_counter_loop = "allow"
+manual_clamp = "allow"

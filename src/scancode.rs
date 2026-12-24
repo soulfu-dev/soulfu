@@ -1,0 +1,63 @@
+// SoulFu - 3D Rogue-like dungeon crawler
+// Copyright (C) 2007 Aaron Bishop
+// Free software under the GNU General Public License, version 3 or later.  See main.rs.
+
+//! Key numbers.  These are USB HID usage codes, which is what the scripts and CONFIG.DAT use.
+
+#![allow(dead_code)]
+
+macro_rules! scancodes {
+    ($($name:ident = $code:literal, $key:literal;)*) => {
+        $(pub const $name: usize = $code;)*
+
+        /// Key number of a PC keyboard scan code, where extended keys have 0x100 added.
+        pub fn scancode_from(code: u32) -> Option<usize> {
+            match code {
+                $($key => Some($name),)*
+                _ => None,
+            }
+        }
+    };
+}
+
+/// The number keypad, whose keys don't type characters into the game.
+pub const SCANCODE_KP_FIRST: usize = 84;
+pub const SCANCODE_KP_LAST: usize = 99;
+
+scancodes! {
+    SCANCODE_A = 4, 0x1E; SCANCODE_B = 5, 0x30; SCANCODE_C = 6, 0x2E; SCANCODE_D = 7, 0x20;
+    SCANCODE_E = 8, 0x12; SCANCODE_F = 9, 0x21; SCANCODE_G = 10, 0x22; SCANCODE_H = 11, 0x23;
+    SCANCODE_I = 12, 0x17; SCANCODE_J = 13, 0x24; SCANCODE_K = 14, 0x25; SCANCODE_L = 15, 0x26;
+    SCANCODE_M = 16, 0x32; SCANCODE_N = 17, 0x31; SCANCODE_O = 18, 0x18; SCANCODE_P = 19, 0x19;
+    SCANCODE_Q = 20, 0x10; SCANCODE_R = 21, 0x13; SCANCODE_S = 22, 0x1F; SCANCODE_T = 23, 0x14;
+    SCANCODE_U = 24, 0x16; SCANCODE_V = 25, 0x2F; SCANCODE_W = 26, 0x11; SCANCODE_X = 27, 0x2D;
+    SCANCODE_Y = 28, 0x15; SCANCODE_Z = 29, 0x2C;
+    SCANCODE_1 = 30, 0x02; SCANCODE_2 = 31, 0x03; SCANCODE_3 = 32, 0x04; SCANCODE_4 = 33, 0x05;
+    SCANCODE_5 = 34, 0x06; SCANCODE_6 = 35, 0x07; SCANCODE_7 = 36, 0x08; SCANCODE_8 = 37, 0x09;
+    SCANCODE_9 = 38, 0x0A; SCANCODE_0 = 39, 0x0B;
+    SCANCODE_RETURN = 40, 0x1C; SCANCODE_ESCAPE = 41, 0x01; SCANCODE_BACKSPACE = 42, 0x0E;
+    SCANCODE_TAB = 43, 0x0F; SCANCODE_SPACE = 44, 0x39; SCANCODE_MINUS = 45, 0x0C;
+    SCANCODE_EQUALS = 46, 0x0D; SCANCODE_LEFTBRACKET = 47, 0x1A; SCANCODE_RIGHTBRACKET = 48, 0x1B;
+    SCANCODE_BACKSLASH = 49, 0x2B; SCANCODE_SEMICOLON = 51, 0x27; SCANCODE_APOSTROPHE = 52, 0x28;
+    SCANCODE_GRAVE = 53, 0x29; SCANCODE_COMMA = 54, 0x33; SCANCODE_PERIOD = 55, 0x34;
+    SCANCODE_SLASH = 56, 0x35; SCANCODE_CAPSLOCK = 57, 0x3A;
+    SCANCODE_F1 = 58, 0x3B; SCANCODE_F2 = 59, 0x3C; SCANCODE_F3 = 60, 0x3D; SCANCODE_F4 = 61, 0x3E;
+    SCANCODE_F5 = 62, 0x3F; SCANCODE_F6 = 63, 0x40; SCANCODE_F7 = 64, 0x41; SCANCODE_F8 = 65, 0x42;
+    SCANCODE_F9 = 66, 0x43; SCANCODE_F10 = 67, 0x44; SCANCODE_F11 = 68, 0x57; SCANCODE_F12 = 69, 0x58;
+    SCANCODE_PRINTSCREEN = 70, 0x137; SCANCODE_SCROLLLOCK = 71, 0x46; SCANCODE_PAUSE = 72, 0x45;
+    SCANCODE_INSERT = 73, 0x152; SCANCODE_HOME = 74, 0x147; SCANCODE_PAGEUP = 75, 0x149;
+    SCANCODE_DELETE = 76, 0x153; SCANCODE_END = 77, 0x14F; SCANCODE_PAGEDOWN = 78, 0x151;
+    SCANCODE_RIGHT = 79, 0x14D; SCANCODE_LEFT = 80, 0x14B; SCANCODE_DOWN = 81, 0x150;
+    SCANCODE_UP = 82, 0x148; SCANCODE_NUMLOCK = 83, 0x145;
+    SCANCODE_KP_DIVIDE = 84, 0x135; SCANCODE_KP_MULTIPLY = 85, 0x37;
+    SCANCODE_KP_MINUS = 86, 0x4A; SCANCODE_KP_PLUS = 87, 0x4E; SCANCODE_KP_ENTER = 88, 0x11C;
+    SCANCODE_KP_1 = 89, 0x4F; SCANCODE_KP_2 = 90, 0x50; SCANCODE_KP_3 = 91, 0x51;
+    SCANCODE_KP_4 = 92, 0x4B; SCANCODE_KP_5 = 93, 0x4C; SCANCODE_KP_6 = 94, 0x4D;
+    SCANCODE_KP_7 = 95, 0x47; SCANCODE_KP_8 = 96, 0x48; SCANCODE_KP_9 = 97, 0x49;
+    SCANCODE_KP_0 = 98, 0x52; SCANCODE_KP_PERIOD = 99, 0x53;
+    SCANCODE_NONUSBACKSLASH = 100, 0x56; SCANCODE_APPLICATION = 101, 0x15D;
+    SCANCODE_KP_COMMA = 133, 0x7E; SCANCODE_INTERNATIONAL1 = 135, 0x73;
+    SCANCODE_LCTRL = 224, 0x1D; SCANCODE_LSHIFT = 225, 0x2A; SCANCODE_LALT = 226, 0x38;
+    SCANCODE_LGUI = 227, 0x15B; SCANCODE_RCTRL = 228, 0x11D; SCANCODE_RSHIFT = 229, 0x36;
+    SCANCODE_RALT = 230, 0x138; SCANCODE_RGUI = 231, 0x15C;
+}

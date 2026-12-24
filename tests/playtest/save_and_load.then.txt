@@ -1,0 +1,25 @@
+# title: Salvar, fechar, abrir e carregar
+seed 61
+610 move 521 304
+615 button 0 1
+619 button 0 0
+690 move 690 716
+695 button 0 1
+699 button 0 0
+800 key 26 1 119
+880 key 26 0 0
+890 key 13 1 106
+900 key 13 0 0
+920 key 7 1 100
+990 key 7 0 0
+1000 key 60 1 0
+1003 key 60 0 0
+1020 key 14 1 107
+1035 key 14 0 0
+1060 key 18 1 111
+1064 key 18 0 0
+1120 key 18 1 111
+1124 key 18 0 0
+1150 key 22 1 115
+1220 key 22 0 0
+1300 end
