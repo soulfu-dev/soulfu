@@ -30,175 +30,34 @@ Having said that, I need to say that any help is really appreciated. Programmers
 > **Non-compliance** to the rule above may lead to **REJECTION of the pull request**!
 
 ## Building the game
-Clone the repository:
+The game is written in Rust and runs on Windows. The original C version, with the ports to Linux and Android, is in the history of this repository, up to commit `ac68403`.
+
+Install [Rust](https://rustup.rs) with the Visual Studio C++ build tools it asks for, and run this in the project directory:
 ```
-git clone --recurse-submodules <repolink> soulfu
+cargo run --release
 ```
-
-Install the following tools and libraries:
-
-+ gcc,
-+ make,
-+ SDL 2.0,
-+ SDL2_net,
-+ libogg,
-+ libjpeg,
-+ vorbis,
-+ OpenGL development files.
-
-### Examples
-
-<details>
-<summary>Arch Linux</summary>
-
-For Arch Linux there exists a package in AUR: [link](https://aur.archlinux.org/packages/soulfu-git).
-
-</details>
-
-<details>
-<summary>Debian / Ubuntu</summary>
-
-1. Update package lists and install the required libraries:
-```sh
-sudo apt update
-sudo apt install \
-    build-essential \
-    libsdl2-dev \
-    libsdl2-net-dev \
-    libogg-dev \
-    libvorbis-dev \
-    libjpeg-dev \
-    libgl-dev
+There are no DLLs or submodules to get: windows, input, sound and OpenGL come straight from the system. The first start also makes `datafile.sdf` from the `datadir` and `language` folders. After changing something in those, make it again with:
 ```
-2. Navigate to the project directory and build **soulfu**.
-```sh
-cd soulfu
-make
+cargo run --release -- --pack
 ```
 
-`make` compiles the game binary and builds `datafile.sdf` (the game data archive) in one step. The data tools (`sdp`, `slc`, `ssc`) are compiled automatically as needed.
++ To play it somewhere else, copy `target/release/soulfu.exe` and `datafile.sdf` to the same folder.
++ The settings are kept in `.soulfu/CONFIG.DAT`, in your user folder. By default, player 1 uses a gamepad: without one, choose the keyboard in the Controls menu.
++ Add `--features devtool` to have the development tools (hold down the C key in the main menu to see the button).
 
-To build with in-game development tools enabled:
-```sh
-make debug
+### Testing the game
 ```
-</details>
-
-<details>
-<summary>Fedora (outdated, for SDL 1.2 version)</summary>
-
-Run the following:
-```sh
-sudo dnf install gcc make glibc-devel.i686 sdl12-compat-devel.i686 SDL_net-devel.i686 libogg-devel.i686 libjpeg-turbo-devel.i686 libvorbis-devel.i686 mesa-libGL-devel.i686
+cargo test
 ```
+This checks the parts of the engine, and then plays whole games by itself, without opening a window: menus, one and four players, fighting, saving and loading. Every frame has to be the same as in the recorded games: what's drawn, where everybody is, the dice and the sound. In the end there's a list of what passed, which also goes to `target/playtest/relatorio.md` (both are in Portuguese).
 
-Navigate to the project directory and build soulfu
-```sh
-cd soulfu
-make
-```
++ `cargo test -- --include-ignored` also opens the real game for a moment, to see if the window, the sound card and closing it work.
++ `cargo test --features devtool` tests the development tools instead.
++ `cargo test --test playtest -- four_players` only plays the games with that in their name.
++ If you change how the game works on purpose, or something in `datadir`, the recorded games won't match anymore. Check that the differences are what you wanted, and then `cargo test --test playtest -- --record` makes them the right ones (do it with `--features devtool` too).
++ To add a game, put its keys and clicks in a new `.txt` file in `tests/playtest`, and use `--record`. The format is explained in `src/playtest/mod.rs`.
 
-**Note:** If pkg-config doesn't find the libraries, you can tell it to look in a different folder like this: 
-```sh
-PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
-```
-
-</details>
-
-<details>
-<summary>Windows with MSYS2 (outdated, for 32 bit)</summary>
-
-1. Install MSYS2 from the [official homepage](https://www.msys2.org/) or use a package manager like [scoop](https://scoop.sh/) `scoop install msys2`.
-
-2. Open MSYS2 and install git and make.
-
-```
-pacman -S git make
-```
-
-3. It is recommended to clone the repo within MSYS2, because SRC files need EOLs in Unix style.
-```
-git clone --recurse-submodules https://github.com/szymor/soulfu soulfu
-cd soulfu
-```
-
-4. Update package lists and install the required libraries:
-```
-pacman -Su
-pacman -F mingw-w64-i686-binutils
-pacman -S mingw-w64-i686-gcc mingw-w64-i686-pkgconf mingw-w64-i686-SDL2 mingw-w64-i686-SDL2_net mingw-w64-i686-libjpeg-turbo mingw-w64-i686-libvorbis mingw-w64-i686-libogg
-```
-
-5. Export $PATH with binaries. In this case the directory is in `C:\Users\user\scoop\apps\msys2\current\mingw32\bin\`
-```
-export PATH=/c/Users/user/scoop/apps/msys2/current/mingw32/bin:$PATH
-```
-
-6. Check Makefile.mingw if the variable WINDRES is set correctly and build:
-```
-make -f Makefile.mingw
-```
-
-7. To play the game you might need DLLs. You can find them in their official repositories: [SDL2.dll](https://github.com/libsdl-org/SDL "Repo of SDL"), [SDL_net.dll](https://github.com/libsdl-org/SDL_net "Repo of SDL_net") 
-
-</details>
-
-<details>
-<summary>Cross-compiling for Windows (MinGW-w64)</summary>
-
-Cross-compilation is done on Linux using MinGW-w64. You will need:
-
-- `mingw-w64`
-- `cmake`
-- `wget`
-
-Set up the sysroot by running `packaging/setup_win64_sysroot.sh` from the repository root. This downloads SDL2 and SDL2_net from their official releases and cross-compiles libogg, libvorbis, and libjpeg-turbo from source into `/tmp/mingw64-sysroot`.
-
-Once the sysroot is in place, build with:
-
-```sh
-make -f Makefile.mingw64
-```
-</details>
-
-<details>
-<summary>Haiku (outdated, for 32 bit)</summary>
-
-```
-setarch x86
-pkgman install libsdl2_devel sdl2_net_devel libogg_devel libvorbis_devel libsdl2_x86 sdl2_net_x86
-cd soulfu
-make
-```
-
-</details>
-
-<details>
-<summary>Nix / NixOS</summary>
-
-To build and run SoulFu under Nix, run
-
-```sh
-cd soulfu
-nix-shell -p pkg-config gcc gnumake SDL2 SDL2_net libogg libjpeg libvorbis libGL libGLU
-make
-./soulfu
-```
-
-This repository also provides a Nix flake with a development shell. If you have
-flakes enabled in your Nix configuration
-(`experimental-features = nix-command flakes` in `nix.conf`),
-you can instead use that to build and run SoulFu in a reproductible and isolated
-environment:
-
-```sh
-cd soulfu
-nix develop
-make
-./soulfu
-```
-
-</details>
+They don't test real gamepads, how it sounds, or the final picture on the screen.
 
 
 ## What has been done till now?
@@ -244,7 +103,7 @@ But it's easier said than done.
 Take a look at **notes/Master To Do List.txt** for even more ideas by Aaron himself.
 
 ## Trivia
-+ Build with DEVTOOL flag to enable development tools inside the game. Hold down the C key to make a relevant button appear.
++ Build with `--features devtool` to enable development tools inside the game. Hold down the C key to make a relevant button appear.
 + Luck gives you bonus to money and damage. You can find better stuff in chests, too.
 + Fortune cookies bring you luck.
 + Soldier can have one extra companion.
