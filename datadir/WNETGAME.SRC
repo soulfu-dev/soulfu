@@ -28,19 +28,19 @@ Spawn()
 
 //-----------------------------------------------------------------------
 DrawNotice(float y)
-  // Tells why joining or hosting failed, or why the game ended...
-  int kind, length
+  // Tells why joining or hosting failed, or why the game ended...  y is the
+  // bottom of the box.
+  int kind
 
   kind = SystemGet(SYS_NETWORKNOTICE, 0, 0)
-  if(kind != NETWORK_NOTICE_NONE)
-    StringClear(String(0))
-    StringAppend(String(0), StringLanguage(LANG_NETWORK_NO_HOST + kind - 1), 256)
-    if(kind != NETWORK_NOTICE_NO_HOST)
-      StringAppend(String(0), ": ", 256)
-      StringAppend(String(0), StringLanguage(LANG_NETWORK_LOST + SystemGet(SYS_NETWORKNOTICE, 1, 0)), 256)
-    length = StringLength(String(0))
-    WindowBorder(FALSE, length*-0.5 - 1.0, y, length+2, 1, BORDER_LOW_TITLE)
-    WindowString(WHITE, 1.0, 0.1, String(0))
+  if(kind == NETWORK_NOTICE_NONE)
+    return 0
+  if(kind == NETWORK_NOTICE_NO_HOST)
+    WindowBorder(FALSE, -17.0, y - 2.0, 34, 2, BORDER_FULL)
+  else
+    WindowBorder(FALSE, -17.0, y - 3.0, 34, 3, BORDER_FULL)
+    CenterString(YELLOW, 17.0, 1.5, StringLanguage(LANG_NETWORK_LOST + SystemGet(SYS_NETWORKNOTICE, 1, 0)))
+  CenterString(WHITE, 17.0, 0.5, StringLanguage(LANG_NETWORK_NO_HOST + kind - 1))
 
 //-----------------------------------------------------------------------
 DrawPlayers(float x, float y)
@@ -87,7 +87,7 @@ Refresh()
 
 
   TitleBar(FALSE, 0.0, -9.0, StringLanguage(LANG_NETWORK_GAME))
-  DrawNotice(-13.0)
+  DrawNotice(-12.5)
 
 
   if(state == NETWORK_GAME_NONE)

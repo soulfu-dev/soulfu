@@ -28,8 +28,8 @@ Refresh()
 
   // Trying to join again?  (Escape works then too)
   if(SystemGet(SYS_NETWORKGAME, 0, 0) == NETWORK_GAME_JOINING)
-    WindowBorder(FALSE, -17.0, -8.0, 34, 1, BORDER_LOW_TITLE)
-    CenterString(WHITE, 17.0, 0.1, StringLanguage(LANG_NETWORK_AGAIN))
+    WindowBorder(FALSE, -17.0, -8.0, 34, 2, BORDER_FULL)
+    CenterString(WHITE, 17.0, 0.5, StringLanguage(LANG_NETWORK_AGAIN))
 
 
   // Quit?
