@@ -198,7 +198,7 @@ Every push and pull request is built and tested by [GitHub Actions](.github/work
 + As noted above, AI has been improved significantly. Your helpers can now fight a bit better against bumpy enemies (like rats or slimes). Apprentices can cast spells in an intelligent manner. Some TALK commands are implemented, e.g. hold your ground, charge, follow, go to the nearest door. The work is in progress, so expect even more changes.
 + Background music has been enabled. It was already there, composed by Aaron.
 + Support for resolutions up to 1920x1080. No stretching, no black stripes.
-+ Rough translation to French, German, Italian and Spanish made with DeepL. Polish translation is much better as I speak Polish natively. Polish language-specific font characters have been added. The language files are UTF-8 with a key per phrase ([language/README.md](language/README.md)); monster, item and spell names are translated too, and so are the books the game hands out (the guide, the magic catalogue, the bestiary, the arms book and the roguelike minigame). The fonts have the accented letters, capitals included, of all six languages.
++ Translation to six languages: English, French, German, Italian, Spanish and Polish. The language files are UTF-8 with a key per phrase ([language/README.md](language/README.md)); monster, item and spell names are translated too, and so are the books the game hands out (the guide, the magic catalogue, the bestiary, the arms book and the roguelike minigame). The fonts have the accented letters, capitals included, of all six languages.
 + Elf has been rebalanced. The initial HP, strength and intelligence have been lowered. Taming, especially mountable monsters, is easier. The bow equipped initially by Elf is magical.
 + Some bug fixing has been done around G'nome Copter. Now it can be built by G'nome at intelligence of 30.
 + Port to SDL2.
@@ -207,11 +207,8 @@ Every push and pull request is built and tested by [GitHub Actions](.github/work
 
 ## What could be done?
 I do not promise anything as the project is done in my free time. I have some ideas, though:
-+ avoid recompilation of unchanged scripts by the script compiler,
 + a standalone room editor *(in progress by xmeadow)*,
 + conversion of 3D models along with skeletal animation data *(in progress by xmeadow)*,
-+ proper translation - a native speaker's review of the French, German, Italian and Spanish texts,
-+ network game - the transport, remote players' input, showing the host's game on the clients, the clients' windows, and joining and leaving in the middle of a game, and the menus are done (see Network play); as is opening the router's port for joining over the internet; next are hosting behind a shared address, which needs a server in between,
 + port to platforms other than PC *(xmeadow confirms that build is possible for RG351 handheld console)*,
 + a new spell Drain - Aaron left some notes and an image (=ODRAIN.PCX), so maybe it could be finished,
 + new areas - judging from music files Aaron left, he had in mind designing Airship, Desert, Forest and Mountain areas,
