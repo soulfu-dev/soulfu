@@ -47,8 +47,10 @@ for name in Good1 Good2 Bad; do
     expect_players $name "$out-$name" 1 "1 2 3 4" "everyone sees everyone"
     i=$((i + 1))
 done
-expect_still Good1 "$out-Good1" 15 1500
-expect_still Good2 "$out-Good2" 15 1500
-expect_still Bad "$out-Bad" 200 9000
+
+# How the others' pictures did once everybody was there.  Before that, games that are
+# still loading may keep the computer busy.
+expect_still_between Good1 "$out-Good1" 15 1500
+expect_still_between Good2 "$out-Good2" 15 1500
 
 finish

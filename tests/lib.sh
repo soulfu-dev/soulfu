@@ -146,6 +146,18 @@ expect_still() {    # who, output dir, most times, most ms
     fi
 }
 
+# The same, but only between a client's first and second "players" command
+expect_still_between() {    # who, output dir, most times, most ms
+    local times ms
+    read -r times ms < <(awk '/Until now it stood still/ { n++; times[n] = $(NF-5); ms[n] = $(NF-3) }
+        END { if(n == 2) print times[2]-times[1], ms[2]-ms[1] }' "$2/LOGFILE.TXT")
+    if [ -n "${times:-}" ] && [ "$times" -le "$3" ] && [ "$ms" -le "$4" ]; then
+        pass "$1's picture stood still $times times, $ms ms in all, while it was measured"
+    else
+        fail "$1's picture stood still ${times:-?} times, ${ms:-?} ms in all, while it was measured (want at most $3 and $4)"
+    fi
+}
+
 finish() {
     if [ "$FAILURES" -ne 0 ]; then
         echo "$FAILURES check(s) failed."

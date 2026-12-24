@@ -1,0 +1,9 @@
+# The host of tests/test_net_slow.sh: draws only some 10 pictures a second once the
+# client is there, so its game runs slower than it should
+700 click 258 103         # Main menu: Local Game
+950 click 335 279         # Start Game
+1300 await 2
+1500 slow 100
+3000 slow 0
+3010 await -1             # The client is done
+3020 quit

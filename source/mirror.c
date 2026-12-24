@@ -36,7 +36,8 @@
 //
 //      A client draws the game MIRROR_DELAY updates in the past, so that it nearly always has
 //      a snapshot from before and one from after that moment, and moves things smoothly from
-//      one to the other.  When snapshots stop coming, everything stands still.
+//      one to the other.  When snapshots stop coming, everything stands still.  The host's game
+//      runs slower than ours would if its computer is slow, so we follow its speed (clock_host).
 //
 //      Files: script addresses of files differ between computers, so files are sent as a hash
 //      of their name and type (everyone has the same datafile.sdf).
@@ -689,12 +690,20 @@ static void client_forget_map(void)
 static unsigned char view_room = 0;             // The number of the room we built
 static unsigned char left_room = 0;             // ...before we lost the connection
 static unsigned char camera_must_jump = FALSE;  // First frame in a room
-static double clock_offset = 0.0;               // The host's game frame - our clock
+static double clock_frame = 0.0;                // The host's game frame...
+static double clock_when = 0.0;                 // ...at this time of ours...
+static double clock_speed = 1.0;                // ...and how fast it goes on:  slower on a slow computer
 
 static double clock_now(void)
 {
     // <ZZ> The time in game updates...
     return (double) SDL_GetPerformanceCounter() * 62.5 / (double) SDL_GetPerformanceFrequency();
+}
+
+static double clock_host(double now)
+{
+    // <ZZ> The host's game frame at a time of ours, as far as we can tell...
+    return clock_frame + (now - clock_when) * clock_speed;
 }
 
 static MIRROR_FRAME* frame_get(int number)
@@ -947,7 +956,7 @@ static void client_snapshot_arrived(const unsigned char* data, int length)
     MIRROR_FRAME* frame;
     unsigned int snapshot;
     unsigned char room;
-    double offset;
+    double now, late;
     int i, used;
 
     snapshot = get_number(&reader, 4);
@@ -1019,7 +1028,8 @@ static void client_snapshot_arrived(const unsigned char* data, int length)
     if(length > view_most_bytes) view_most_bytes = length;
 
     // Work out what the host's clock says.  Snapshots arrive unevenly, so go by many of them...
-    offset = frame->game_frame - clock_now();
+    now = clock_now();
+    late = frame->game_frame - clock_host(now);
     if(frame_count > 0 && frame->game_frame <= frame_get(frame_count-1)->game_frame)
     {
         // The host's clock went back (it can't)...
@@ -1027,14 +1037,18 @@ static void client_snapshot_arrived(const unsigned char* data, int length)
         frame_first = 0;
         frame_count = 0;
     }
-    if(frame_count == 0 || offset - clock_offset > 30.0 || offset - clock_offset < -30.0)
+    if(frame_count == 0 || late > 30.0 || late < -30.0)
     {
-        clock_offset = offset;
+        clock_frame = frame->game_frame;
+        if(frame_count == 0) clock_speed = 1.0;
     }
     else
     {
-        clock_offset += (offset - clock_offset) * 0.1;
+        clock_frame = clock_host(now) + late * 0.1;
+        clock_speed += late * 0.003;
+        clip(0.1, clock_speed, 4.0);        // It does up to 4 updates at once to catch up
     }
+    clock_when = now;
     frame_count++;
 }
 
@@ -1234,6 +1248,12 @@ static void count_still(double when)
     still_last = now;
 }
 
+void mirror_client_log_still(void)
+{
+    // <ZZ> For the tests, to see what a part of a game was like...
+    if(mirror_active) log_message("INFO:   Until now it stood still %u times, %.0f ms in all", still_count, still_time * 16.0);
+}
+
 static void play_frame_sounds(MIRROR_FRAME* frame)
 {
     unsigned char* file;
@@ -1264,7 +1284,7 @@ void mirror_client_frame(void)
     int i, number;
 
     if(frame_count < 1) return;
-    when = clock_now() + clock_offset - MIRROR_DELAY;
+    when = clock_host(clock_now()) - MIRROR_DELAY;
     count_still(when);
     number = 0;
     while(number+1 < frame_count && frame_get(number+1)->game_frame <= when)

@@ -1,0 +1,10 @@
+# The client of tests/test_net_slow.sh: makes a character and walks, and tells how its
+# picture did while the host was slow
+10 await 2
+160 click 266 210
+600 players               # The host is slow by now, and it has been for a few seconds
+610 key S 60
+800 key W 60
+1100 players
+1110 shot walked.ppm
+1120 quit

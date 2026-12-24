@@ -36,8 +36,11 @@
 //          <tick> await <n>        Stop counting ticks until there are n players in the network
 //                                  game, so that all of their scripts go on together.  With
 //                                  -n:  until there are no more than n
+//          <tick> slow <ms>        From now on, take this much longer for each drawn frame, like a
+//                                  slow computer (0:  no longer)
 //          <tick> players          Log where each player's character is ("Player 2 at x y z"), as
-//                                  the host has it, or as a client of a network game shows it
+//                                  the host has it, or as a client of a network game shows it.
+//                                  A client also logs how long its picture stood still so far
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
@@ -60,8 +63,9 @@
 #define TESTHOOK_PRESS 10
 #define TESTHOOK_RELEASE 11
 #define TESTHOOK_AWAIT 12
+#define TESTHOOK_SLOW 13
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow" };
 
 typedef struct
 {
@@ -84,6 +88,7 @@ static int testhook_num_held = 0;
 static unsigned char testhook_mouse_down = FALSE;
 static int testhook_await = 0;                  // Players to wait for, 0 if not waiting
 static unsigned int testhook_await_tick;        // When that started
+static int testhook_slow = 0;                   // Milliseconds to waste on each drawn frame
 static unsigned int testhook_waited = 0;        // Ticks spent waiting, which don't count
 static unsigned char testhook_click_stage = 0;  // 1 = cursor moved, 2 = button down
 static int testhook_click_x, testhook_click_y;
@@ -189,6 +194,15 @@ static unsigned char testhook_parse_line(char* line, int line_number)
         if(sscanf(line+used, "%d", &command->x) != 1)
         {
             log_message("ERROR:  Test script line %d needs a number of players", line_number);
+            return FALSE;
+        }
+    }
+    else if(strcmp(name, "slow") == 0)
+    {
+        command->type = TESTHOOK_SLOW;
+        if(sscanf(line+used, "%d", &command->x) != 1 || command->x < 0)
+        {
+            log_message("ERROR:  Test script line %d needs a number of milliseconds", line_number);
             return FALSE;
         }
     }
@@ -454,6 +468,9 @@ void testhook_update(unsigned int tick)
                 testhook_await = command->x;
                 testhook_await_tick = tick;
                 return;
+            case TESTHOOK_SLOW:
+                testhook_slow = command->x;
+                break;
             case TESTHOOK_PLAYERS:
                 {
                     int i;
@@ -470,6 +487,7 @@ void testhook_update(unsigned int tick)
                             log_message("INFO:   Player %d has no character", i+1);
                         }
                     }
+                    mirror_client_log_still();
                 }
                 break;
             case TESTHOOK_RECOMPILE:
@@ -497,6 +515,7 @@ void testhook_frame_drawn(void)
     FILE* file;
     int row;
 
+    if(testhook_slow > 0) SDL_Delay(testhook_slow);
     if(testhook_shot_file[0] == 0) return;
     gfx_flush();
     pixels = malloc(screen_x * screen_y * 3);
