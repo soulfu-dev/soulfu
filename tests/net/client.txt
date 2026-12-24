@@ -12,27 +12,27 @@
 930 key Z                  # the name ends with "zap" now
 940 key A
 950 key P
-1150 click 471 42          # the padlock: remember it (well after the letters, which a bad connection delays)
-1180 shot lobby.ppm
-1650 key O                 # open the inventory
-1700 press 366 238         # drag the potion...
-1730 move 435 255
-1750 shot drag.ppm
-1760 release 435 262       # ...to another place
-1790 rclick 412 238        # read the book
-1850 shot book.ppm
-1860 rclick 412 238        # put it away
-1900 key O
-1950 shot town.ppm
-2000 key D 400             # walk right for about 6 s, to the fence
-2300 shot walking.ppm
-2450 key U                 # attack
-2470 key U
-2640 shot walked.ppm
-2650 players               # where the client sees everyone
-2660 key S 40              # around the end of the fence...
-2700 key D 300             # ...and through the gate
-3080 click 523 13          # the map
-3120 shot room2.ppm
-3130 players
-3150 quit
+1400 click 471 42          # the padlock: remember it (seconds later: a bad connection delays the letters)
+1430 shot lobby.ppm
+1900 key O                 # open the inventory
+1950 press 366 238         # drag the potion...
+1980 move 435 255
+2000 shot drag.ppm
+2010 release 435 262       # ...to another place
+2040 rclick 412 238        # read the book
+2100 shot book.ppm
+2110 rclick 412 238        # put it away
+2150 key O
+2200 shot town.ppm
+2250 key D 400             # walk right for about 6 s, to the fence
+2550 shot walking.ppm
+2700 key U                 # attack
+2720 key U
+2890 shot walked.ppm
+2900 players               # where the client sees everyone
+2910 key S 40              # around the end of the fence...
+2950 key D 300             # ...and through the gate
+3330 click 523 13          # the map
+3370 shot room2.ppm
+3380 players
+3400 quit

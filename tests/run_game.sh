@@ -60,6 +60,27 @@ while IFS= read -r assignment; do
     script_env+=("$assignment")
 done < <(sed -n 's/^#env  *\([A-Za-z_][A-Za-z0-9_]*=.*\)/\1/p' "$script")
 
+# Under Wine each game gets a copy of the prefix: games on different displays that share
+# one crash each other (X errors: BadWindow).
+if [[ "${SOULFU_EMULATOR:-}" == *wine* ]] && [ -n "${WINEPREFIX:-}" ]; then
+    (
+        flock 9
+        if [ ! -e "$WINEPREFIX/system.reg" ]; then
+            WINEDLLOVERRIDES="mscoree,mshtml=" $SOULFU_EMULATOR wineboot -i > /dev/null 2>&1
+            # It's written when Wine's server ends, a few seconds later
+            for _ in $(seq 60); do [ -e "$WINEPREFIX/system.reg" ] && break; sleep 1; done
+        fi
+    ) 9> "$WINEPREFIX.lock"
+    own_prefix="$(mktemp -d "$WINEPREFIX.XXXXXX")"
+    cp -a --reflink=auto "$WINEPREFIX/." "$own_prefix/"
+    export WINEPREFIX="$own_prefix"
+    drop_prefix() {
+        if command -v wineserver > /dev/null; then wineserver -k; wineserver -w; else sleep 5; fi
+        rm -rf "$own_prefix"
+    } 2> /dev/null
+    trap drop_prefix EXIT
+fi
+
 run() {
     (
         cd "$out" || exit 1

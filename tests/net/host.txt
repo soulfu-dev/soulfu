@@ -6,11 +6,11 @@
 550 say Hello from the host
 620 click 258 103         # Main menu: Local Game
 950 shot spawn.ppm
-1300 click 335 279         # Start Game
-1710 shot town.ppm
-1720 players
-2510 players
-2520 shot walked.ppm
-3010 shot room2.ppm
-3020 players
-3710 quit
+1550 click 335 279         # Start Game
+1960 shot town.ppm
+1970 players
+2760 players
+2770 shot walked.ppm
+3260 shot room2.ppm
+3270 players
+3960 quit
