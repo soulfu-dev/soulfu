@@ -1383,7 +1383,11 @@ enet_protocol_check_timeouts (ENetHost * host, ENetPeer * peer, ENetEvent * even
 
        ++ peer -> packetsLost;
 
-       outgoingCommand -> roundTripTimeout *= 2;
+       /* SoulFu: the original doubles this without a limit.  With 15% of the packets lost,
+          a few unlucky ones then took many seconds, and one lost 6 times in a row ended the
+          connection although everything else got through. */
+       outgoingCommand -> roundTripTimeout = ENET_MIN (outgoingCommand -> roundTripTimeout * 2,
+         ENET_MAX (peer -> roundTripTime + 4 * peer -> roundTripTimeVariance, ENET_PEER_RESEND_MAXIMUM));
 
        if (outgoingCommand -> packet != NULL)
        {

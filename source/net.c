@@ -17,9 +17,9 @@
 #define NET_HELLO_TIMEOUT       5000           // ms a new connection gets to say HELLO
 #define NET_JOIN_TIMEOUT        8000           // ms a client waits to be welcomed
 #define NET_SPARE_PEERS         2              // Host: extra ENet slots, so a full game can still say why it refuses
-#define NET_TIMEOUT_LIMIT       32             // ENet peer timeouts: give up after 3 s of silence if
-#define NET_TIMEOUT_MINIMUM     3000           // packets keep getting lost, 10 s at most
-#define NET_TIMEOUT_MAXIMUM     10000
+#define NET_TIMEOUT_LIMIT       512            // ENet peer timeouts: give up after 8 s of silence if a
+#define NET_TIMEOUT_MINIMUM     8000           // packet got lost 10 times, 10 s at most.  (With 15% loss,
+#define NET_TIMEOUT_MAXIMUM     10000          // 6 times happened to one game in ten every minute)
 #define NET_SILENT              2000           // Somebody who hasn't answered for this long may be replaced by a new client with the same name
 #define NET_QUEUE_SIZE          16
 
@@ -342,16 +342,18 @@ static void net_host_refuse(NET* net, ENetPeer* peer, int reason)
 
 static void net_host_peer_gone(NET* net, ENetPeer* peer, int reason);
 
-static void net_host_replace(NET* net, ENetPeer* peer, const char* name)
+static void net_host_replace(NET* net, const char* name)
 {
     // <ZZ> Somebody whose game crashed, or who lost the connection, may be back before we
-    //      noticed.  Lets go of the old connection if it's the same player's...
+    //      noticed, maybe from another address (a phone that left the Wi-Fi).  Lets go of the
+    //      old connection if it has the same name and is silent: one that works never is for
+    //      that long, so nobody who's playing can be pushed out...
     ENetPeer* old;
     int i;
     for(i = 1; i < NET_MAX_PEERS; i++)
     {
         old = net->peers[i];
-        if(net->active[i] && old && strcmp(net->names[i], name) == 0 && old->address.host == peer->address.host &&
+        if(net->active[i] && old && strcmp(net->names[i], name) == 0 &&
            ENET_TIME_DIFFERENCE(net->host->serviceTime, old->lastReceiveTime) >= NET_SILENT)
         {
             log_message("INFO:   %s is back before the old connection timed out", name);
@@ -392,7 +394,7 @@ static void net_host_hello(NET* net, ENetPeer* peer, const unsigned char* data, 
         net_host_refuse(net, peer, NET_REASON_DATA);
         return;
     }
-    net_host_replace(net, peer, name);
+    net_host_replace(net, name);
     slot = -1;
     if(net->pick)
     {

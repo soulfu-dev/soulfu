@@ -667,6 +667,10 @@ static unsigned int view_snapshot = 0;
 static unsigned int view_count = 0;            // How many we got, for the log
 static double view_bytes = 0.0;
 static int view_most_bytes = 0;
+static unsigned int still_count = 0;           // How often everything stood still as no snapshots came, for the log
+static double still_time = 0.0;                 // ...and for how long, in game updates
+static double still_last = 0.0;
+static unsigned char still_now = FALSE;
 static MIRROR_FRAME* frame_list = NULL;         // The last ones, oldest at frame_first
 static int frame_first = 0;
 static int frame_count = 0;
@@ -813,9 +817,13 @@ void mirror_client_forget(void)
     frame_list = NULL;
     view_snapshot = 0;
     if(view_count > 0) log_message("INFO:   Got %u snapshots, %.0f bytes on average, %d at most", view_count, view_bytes / view_count, view_most_bytes);
+    if(view_count > 0) log_message("INFO:   Stood still %u times, %.0f ms in all", still_count, still_time * 16.0);
     view_count = 0;
     view_bytes = 0.0;
     view_most_bytes = 0;
+    still_count = 0;
+    still_time = 0.0;
+    still_now = FALSE;
 }
 
 static void client_build_map(void)
@@ -1197,6 +1205,21 @@ static void show_particle(int particle, const unsigned int* from, const unsigned
     main_particle_script_start[particle] = NULL;
 }
 
+static void count_still(double when)
+{
+    // <ZZ> Keeps track of how well the connection does: when is what we'd like to show...
+    double now = clock_now();
+    MIRROR_FRAME* newest = frame_get(frame_count-1);
+    if(!newest->paused && when > newest->game_frame + 1.0)
+    {
+        if(still_now) still_time += now - still_last;
+        else still_count++;
+        still_now = TRUE;
+    }
+    else still_now = FALSE;
+    still_last = now;
+}
+
 static void play_frame_sounds(MIRROR_FRAME* frame)
 {
     unsigned char* file;
@@ -1228,6 +1251,7 @@ void mirror_client_frame(void)
 
     if(frame_count < 1) return;
     when = clock_now() + clock_offset - MIRROR_DELAY;
+    count_still(when);
     number = 0;
     while(number+1 < frame_count && frame_get(number+1)->game_frame <= when)
     {

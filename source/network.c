@@ -63,6 +63,7 @@
 #define NETWORK_NOTICE_TICKS 20000               // How long the main menu shows a notice
 #define NETWORK_SETTINGS_FILE "NETWORK.TXT"      // Next to CONFIG.DAT
 #define NETWORK_NAMES_MAGIC "NETN"
+#define NETWORK_GOODBYE     1500                // ms at most until the others know that we leave: time to say it again if it's lost
 #define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
@@ -524,7 +525,7 @@ static void network_close(void)
     if(network_game)
     {
         SDL_AtomicSet(&internet_stop, TRUE);
-        net_close(network_game, 300);
+        net_close(network_game, NETWORK_GOODBYE);
         network_game = NULL;
     }
     internet_close();

@@ -1,6 +1,6 @@
 # ENet 1.3.18 (https://github.com/lsalzman/enet, tag v1.3.18, commit 2662c0d),
-# MIT licence (LICENSE). Only the sources and headers are copied here, unchanged;
-# this file replaces ENet's own build. Used by the desktop build and the Android
+# MIT licence (LICENSE). Only the sources and headers are copied here, with one
+# change marked SoulFu (how long it waits to send a lost packet again); this file replaces ENet's own build. Used by the desktop build and the Android
 # build (android/app/src/main/cpp/CMakeLists.txt) alike.
 add_library(soulfu_enet STATIC
     callbacks.c compress.c host.c list.c packet.c peer.c protocol.c unix.c win32.c)
