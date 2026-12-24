@@ -46,6 +46,7 @@ expect_log host "$out-host" "Hosting a network game on UDP port $port as Hosty"
 expect_log host "$out-host" "Clientx joined as player 2"
 expect_players host "$out-host" 1 "1 2" "both play"
 expect_players client "$out-client" 1 "1 2" "the client sees both"
+expect_log client "$out-client" "Opening the on-screen keyboard"
 expect_log client "$out-client" "No longer showing the host's game"
 expect_log client "$out-client" "Disconnected from the network game: the host closed the game"
 

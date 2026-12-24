@@ -151,7 +151,7 @@ cmake --build --preset release
 
 ## Touch controls
 
-On a touch screen (Android, or a touch screen laptop or tablet) the screen also works as a game pad: it is listed as one more joystick in the Controls window, so pick it there like any game pad (with no game pad connected it is Joystk 1, which player 1 uses by default). In the game, a stick on the lower left moves and five buttons on the lower right act as joystick buttons 1-5 (by default left hand, right hand, special 1, special 2 and items). A tap on a window clicks it, a drag over the world turns the camera and a pinch zooms. `SOULFU_TOUCH=1` turns the touch joystick on from the start where SDL doesn't report a touch screen.
+On a touch screen (Android, or a touch screen laptop or tablet) the screen also works as a game pad: it is listed as one more joystick in the Controls window, so pick it there like any game pad (with no game pad connected it is Joystk 1, which player 1 uses by default). In the game, a stick on the lower left moves and five buttons on the lower right act as joystick buttons 1-5 (by default left hand, right hand, special 1, special 2 and items). A small button on the upper right opens the pause menu, like the Escape key (or Back on Android). A tap on a window clicks it, also where the stick is; holding a finger still on an item for half a second uses it, like a right click. A drag over the world turns the camera and a pinch zooms. A tap on a text field, such as a name or the address of a network game, opens Android's keyboard; other systems' keyboards have to be opened by hand. While the Controls window waits for a new button, the five buttons show there too. The only thing that needs a real keyboard is the roguelike minigame in one of the books (number pad). `SOULFU_TOUCH=1` turns the touch joystick on from the start where SDL doesn't report a touch screen.
 
 ## Network play (work in progress)
 
@@ -209,7 +209,7 @@ I do not promise anything as the project is done in my free time. I have some id
 + a standalone room editor *(in progress by xmeadow)*,
 + conversion of 3D models along with skeletal animation data *(in progress by xmeadow)*,
 + proper translation - a native speaker's review of the French, German, Italian and Spanish texts,
-+ network game - the transport, remote players' input, showing the host's game on the clients, the clients' windows, and joining and leaving in the middle of a game, and the menus are done (see Network play); as is opening the router's port for joining over the internet; next are hosting behind a shared address, which needs a server in between, and typing on Android,
++ network game - the transport, remote players' input, showing the host's game on the clients, the clients' windows, and joining and leaving in the middle of a game, and the menus are done (see Network play); as is opening the router's port for joining over the internet; next are hosting behind a shared address, which needs a server in between,
 + port to platforms other than PC *(xmeadow confirms that build is possible for RG351 handheld console)*,
 + a new spell Drain - Aaron left some notes and an image (=ODRAIN.PCX), so maybe it could be finished,
 + new areas - judging from music files Aaron left, he had in mind designing Airship, Desert, Forest and Mountain areas,

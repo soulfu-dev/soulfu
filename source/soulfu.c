@@ -791,6 +791,7 @@ int main(int argc, char *argv[])
 #ifdef __ANDROID__
     SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    SDL_SetHint(SDL_HINT_RETURN_KEY_HIDES_IME, "1");    // The on-screen keyboard's Return closes it
 #endif
 
     // Auto-detect resolution only for fresh/default config (screen_size 0 = 320x200)

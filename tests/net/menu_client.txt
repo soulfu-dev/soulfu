@@ -7,6 +7,10 @@
 860 click 333 150          # Join Game
 870 await 2                # the host's 960, so its ticks are 90 ahead
 940 shot waiting.ppm
+1060 touch 0 down 381 42   # the character's name, in a window of the host's
+1065 touch 0 up 381 42
+1100 key Q
+1130 shot name.ppm
 1450 players
 1460 shot game.ppm
 1680 shot back.ppm         # the host went back to its menu

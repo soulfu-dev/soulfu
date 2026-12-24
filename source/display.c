@@ -508,6 +508,9 @@ void display_window(float x, float y, float w, float h, float scale, unsigned sh
     float half;
 
 
+    touch_note_window(x-scale, y-scale, x+scale*(w+1.0f), y+scale*(h+1.0f));
+
+
     // Do some calculations...
     scale_w = scale*w;
     scale_h = scale*h;
@@ -1257,6 +1260,9 @@ void display_input(char* current_text, float x, float y, signed char w, float sc
     //      number of characters that can fit in a box (width).  Current_position is the spot where
     //      the next letter goes (-1 for not typing).
     float scale_w;
+
+
+    touch_note_input(x, y, scale*w, scale, current_position >= 0);
 
 
     // Draw the top level choice box...

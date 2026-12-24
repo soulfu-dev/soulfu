@@ -30,8 +30,16 @@
 //          button 4  top         (special 2)
 //          button 5  small, top  (items)
 //
-//      Touches anywhere else work like a mouse: a tap on a window clicks it, a drag over
-//      the world turns the camera and a pinch with two fingers zooms.
+//      and a small button on the upper right is the Escape key.
+//
+//      Touches anywhere else, and on any window, work like a mouse: a tap on a window
+//      clicks it, holding a finger still on one is a right click (it uses an item), a drag
+//      over the world turns the camera and a pinch with two fingers zooms.
+//
+//      A tap on a text field opens the system's on-screen keyboard, if it has one (Android).
+//      What's typed there arrives as key events, like from a real keyboard.
+//
+//      While the Controls window waits for a button, the buttons show there too.
 //
 //      The virtual joystick is attached at startup when SDL knows a touch device, or
 //      SOULFU_TOUCH=1 is set, so the default controls (player 1 on Joystk 1) pick it up
@@ -43,20 +51,31 @@
 //      touch_pointer_active        - TRUE while a finger acts as the mouse
 //      touch_owns_joystick         - TRUE for the touch joystick's SDL instance id
 //      touch_draw                  - Draws the overlay
+//      touch_note_window           - Remembers where a window is, called when it's drawn
+//      touch_note_input            - The same for a text field, opens the keyboard
 
 #include "soulfu.h"
+#include "touch.h"
 
 #define TOUCH_MAX_FINGER      10
 #define TOUCH_NUM_BUTTON      5
 #define TOUCH_ZONE_NONE       0
 #define TOUCH_ZONE_STICK      1
 #define TOUCH_ZONE_BUTTON     2     // + button number
+#define TOUCH_ZONE_MENU       9     // The Escape button
 #define TOUCH_ZONE_POINTER    10    // Waiting to see what's under the finger
 #define TOUCH_ZONE_CLICK      11    // Mouse button held on a window
 #define TOUCH_ZONE_CAMERA     12    // Turning the camera
+#define TOUCH_ZONE_HELD       13    // Was a click, but became a right click
 #define TOUCH_STICK_RADIUS    40.0f // In virtual screen units (the screen is 300 high)
 #define TOUCH_BUTTON_RADIUS   19.0f
 #define TOUCH_ITEMS_RADIUS    13.0f
+#define TOUCH_MENU_RADIUS     10.0f
+#define TOUCH_RIGHT_BUTTON    2     // As in mouse_down (1 is the middle one, which clears text fields)
+#define TOUCH_HOLD_TIME       500   // ms until holding still is a right click
+#define TOUCH_HOLD_MOVE       6.0f  // How still, in virtual units
+#define TOUCH_TAP_TIME        1500  // ms a text field has to become active after a tap (network games take a while)
+#define TOUCH_MAX_WINDOW      64
 #define TOUCH_CAMERA_RATE     6.0f  // Camera turn per virtual unit dragged
 #define TOUCH_ZOOM_RATE       1.5f  // Camera distance per virtual unit pinched
 
@@ -66,6 +85,8 @@ typedef struct
     unsigned char zone;
     SDL_FingerID id;
     float x, y;                     // Virtual screen position
+    float start_x, start_y;
+    Uint32 start_time;
 } TOUCH_FINGER;
 
 static TOUCH_FINGER touch_finger[TOUCH_MAX_FINGER];
@@ -77,6 +98,16 @@ static unsigned char touch_button_held[TOUCH_NUM_BUTTON];
 static unsigned char touch_click_pending = FALSE;   // Finger lifted before its click was pressed
 static float touch_pinch_distance = 0.0f;
 static unsigned char touch_stick_logged = FALSE;
+static unsigned char touch_right_click = 0;         // Steps of a right click, 0 for none
+static float touch_window[TOUCH_MAX_WINDOW][4];     // Where windows were in the last frame
+static int touch_num_window = 0;
+static float touch_new_window[TOUCH_MAX_WINDOW][4]; // And in the one that's being drawn
+static int touch_num_new_window = 0;
+static unsigned char touch_tapped = FALSE;          // A tap that may have been on a text field
+static float touch_tap_x, touch_tap_y;
+static Uint32 touch_tap_time;
+static unsigned char touch_keyboard = FALSE;        // We opened the on-screen keyboard
+static int touch_keyboard_unused = 0;               // Frames since a text field was active
 
 //-----------------------------------------------------------------------------------------------
 static void touch_attach(void)
@@ -144,6 +175,123 @@ static unsigned char touch_controls_active(void)
         if(player_device_type[i] == PLAYER_DEVICE_JOYSTICK_1 + joystick) return TRUE;
     }
     return FALSE;
+}
+
+//-----------------------------------------------------------------------------------------------
+static unsigned char touch_binding_active(void)
+{
+    // <ZZ> TRUE while the Controls window waits for a button of the touch joystick...
+    int i, j, joystick;
+
+    if(play_game_active) return FALSE;
+    joystick = touch_joystick_number();
+    if(joystick < 0) return FALSE;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        if(player_device_type[i] != PLAYER_DEVICE_JOYSTICK_1 + joystick) continue;
+        repeat(j, MAX_PLAYER_DEVICE_BUTTON) if(player_device_button[i][j] == 0) return TRUE;
+    }
+    return FALSE;
+}
+
+//-----------------------------------------------------------------------------------------------
+void touch_note_window(float x, float y, float right, float bottom)
+{
+    float* window;
+    if(touch_num_new_window >= TOUCH_MAX_WINDOW) return;
+    window = touch_new_window[touch_num_new_window++];
+    window[0] = x;
+    window[1] = y;
+    window[2] = right;
+    window[3] = bottom;
+}
+
+//-----------------------------------------------------------------------------------------------
+static unsigned char touch_window_at(float x, float y)
+{
+    int i;
+
+    repeat(i, touch_num_window)
+    {
+        if(x > touch_window[i][0] && y > touch_window[i][1] && x < touch_window[i][2] && y < touch_window[i][3]) return TRUE;
+    }
+    return FALSE;
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_open_keyboard(float x, float y, float w, float h)
+{
+    // <ZZ> The system scrolls the screen if the keyboard would cover the text field...
+    SDL_Rect rect;
+    int window_w, window_h;
+
+    if(!touch_keyboard) log_message("INFO:   Opening the on-screen keyboard");
+    touch_keyboard = TRUE;
+    touch_keyboard_unused = 0;
+    if(!SDL_HasScreenKeyboardSupport()) return;
+    SDL_GetWindowSize(main_window, &window_w, &window_h);
+    rect.x = (int) (x * window_w / virtual_x);
+    rect.y = (int) (y * window_h / virtual_y);
+    rect.w = (int) (w * window_w / virtual_x);
+    rect.h = (int) (h * window_h / virtual_y);
+    SDL_SetTextInputRect(&rect);
+    SDL_StartTextInput();
+}
+
+//-----------------------------------------------------------------------------------------------
+void touch_note_input(float x, float y, float w, float h, int active)
+{
+    // <ZZ> Tapping a text field makes it active; that's when it needs a keyboard...
+    if(!active) return;
+    touch_keyboard_unused = 0;
+    if(touch_tapped && touch_tap_x > x && touch_tap_y > y && touch_tap_x < x+w && touch_tap_y < y+h)
+    {
+        touch_tapped = FALSE;
+        touch_open_keyboard(x, y, w, h);
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_tap(TOUCH_FINGER* finger)
+{
+    touch_tapped = TRUE;
+    touch_tap_x = finger->x;
+    touch_tap_y = finger->y;
+    touch_tap_time = SDL_GetTicks();
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_menu_position(float* x, float* y)
+{
+    // <ZZ> Left of the map button...
+    *x = virtual_x - 50.0f;
+    *y = 14.0f;
+}
+
+//-----------------------------------------------------------------------------------------------
+static unsigned char touch_menu_at(float x, float y)
+{
+    float menu_x, menu_y, r = TOUCH_MENU_RADIUS * 1.25f;
+
+    if(!play_game_active) return FALSE;
+    touch_menu_position(&menu_x, &menu_y);
+    return ((x-menu_x)*(x-menu_x) + (y-menu_y)*(y-menu_y) <= r*r);
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_press_escape(void)
+{
+    SDL_Event event;
+
+    SDL_zero(event);
+    event.key.keysym.scancode = SDL_SCANCODE_ESCAPE;
+    event.key.keysym.sym = SDLK_ESCAPE;
+    event.type = SDL_KEYDOWN;
+    event.key.state = SDL_PRESSED;
+    SDL_PushEvent(&event);
+    event.type = SDL_KEYUP;
+    event.key.state = SDL_RELEASED;
+    SDL_PushEvent(&event);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -293,7 +441,7 @@ unsigned char touch_pointer_active(void)
 {
     // <ZZ> TRUE while a finger holds the mouse button, so input.c doesn't let the real
     //      mouse's state undo it...
-    return (touch_pointer_finger() != NULL || touch_click_pending);
+    return (touch_pointer_finger() != NULL || touch_click_pending || touch_right_click);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -303,6 +451,36 @@ void touch_frame(void)
     //      on the world or a window has had a frame for the windows to see the cursor under
     //      it, so now we know which it is: a click on a window, or a camera drag...
     TOUCH_FINGER* finger;
+
+    memcpy(touch_window, touch_new_window, sizeof(touch_window));
+    touch_num_window = touch_num_new_window;
+    touch_num_new_window = 0;
+
+    if(touch_tapped && SDL_GetTicks() - touch_tap_time > TOUCH_TAP_TIME) touch_tapped = FALSE;
+    if(touch_keyboard && ++touch_keyboard_unused > 10)
+    {
+        log_message("INFO:   Closing the on-screen keyboard");
+        touch_keyboard = FALSE;
+        if(SDL_HasScreenKeyboardSupport()) SDL_StopTextInput();
+    }
+
+    if(touch_right_click)
+    {
+        // The left button went up, which puts down a dragged item.  Give the windows time for that...
+        touch_right_click++;
+        if(touch_right_click == 4)
+        {
+            mouse_pressed[TOUCH_RIGHT_BUTTON] = TRUE;
+            mouse_down[TOUCH_RIGHT_BUTTON] = TRUE;
+        }
+        if(touch_right_click == 5)
+        {
+            mouse_down[TOUCH_RIGHT_BUTTON] = FALSE;
+            mouse_unpressed[TOUCH_RIGHT_BUTTON] = TRUE;
+            touch_right_click = 0;
+        }
+        return;
+    }
 
     if(touch_click_pending)
     {
@@ -336,6 +514,15 @@ void touch_frame(void)
             mouse_down[BUTTON0] = TRUE;
         }
     }
+    else if(finger && finger->zone == TOUCH_ZONE_CLICK && mouse_last_item != DRAG_ITEM && SDL_GetTicks() - finger->start_time > TOUCH_HOLD_TIME &&
+            fabsf(finger->x - finger->start_x) < TOUCH_HOLD_MOVE && fabsf(finger->y - finger->start_y) < TOUCH_HOLD_MOVE)
+    {
+        finger->zone = TOUCH_ZONE_HELD;
+        mouse_down[BUTTON0] = FALSE;
+        mouse_unpressed[BUTTON0] = TRUE;
+        touch_right_click = 1;
+        log_message("INFO:   Touch held for a right click");
+    }
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -347,6 +534,7 @@ void touch_event(SDL_Event* event)
     TOUCH_FINGER* second;
     float x, y, dx, dy, distance;
     int i, button;
+    unsigned char on_window;
 
     if(!touch_seen)
     {
@@ -374,14 +562,24 @@ void touch_event(SDL_Event* event)
         finger->id = event->tfinger.fingerId;
         finger->x = x;
         finger->y = y;
+        finger->start_x = x;
+        finger->start_y = y;
+        finger->start_time = SDL_GetTicks();
         finger->zone = TOUCH_ZONE_NONE;
-        button = touch_controls_active() ? touch_button_at(x, y) : -1;
-        if(button >= 0)
+        // Windows go first, or whatever is in them couldn't be clicked...
+        on_window = touch_window_at(x, y);
+        button = ((touch_controls_active() && !on_window) || touch_binding_active()) ? touch_button_at(x, y) : -1;
+        if(!on_window && touch_menu_at(x, y))
+        {
+            finger->zone = TOUCH_ZONE_MENU;
+            touch_press_escape();
+        }
+        else if(button >= 0)
         {
             finger->zone = TOUCH_ZONE_BUTTON + button;
             touch_update_buttons();
         }
-        else if(touch_controls_active() && touch_in_stick_area(x, y))
+        else if(touch_controls_active() && !on_window && touch_in_stick_area(x, y))
         {
             // The stick's base jumps to where the thumb lands...
             finger->zone = TOUCH_ZONE_STICK;
@@ -395,7 +593,7 @@ void touch_event(SDL_Event* event)
             finger->zone = TOUCH_ZONE_CAMERA;
             touch_pinch_distance = 0.0f;
         }
-        else if(touch_pointer_finger() == NULL && !touch_click_pending)
+        else if(touch_pointer_finger() == NULL && !touch_click_pending && !touch_right_click)
         {
             // This finger is the mouse...  Move the cursor now, decide in touch_frame()...
             finger->zone = TOUCH_ZONE_POINTER;
@@ -461,11 +659,13 @@ void touch_event(SDL_Event* event)
         mouse_x = x;
         mouse_y = y;
         touch_click_pending = TRUE;
+        touch_tap(finger);
     }
     else if(finger->zone == TOUCH_ZONE_CLICK)
     {
         mouse_x = x;
         mouse_y = y;
+        touch_tap(finger);
         if(mouse_down[BUTTON0])
         {
             mouse_down[BUTTON0] = FALSE;
@@ -499,14 +699,17 @@ static void touch_draw_circle(float cx, float cy, float r, float red, float gree
 void touch_draw(void)
 {
     // <ZZ> Draws the stick and buttons once a finger has touched the screen, while a player
-    //      in the game uses the touch joystick...
+    //      in the game uses the touch joystick, and the menu button for anybody in the game...
     static const char* labels[TOUCH_NUM_BUTTON] = { "1", "2", "3", "4", "5" };
     float stick_x, stick_y, button_xy[TOUCH_NUM_BUTTON][2], button_radius[TOUCH_NUM_BUTTON];
-    float knob_x, knob_y, scale;
+    float knob_x, knob_y, scale, menu_x, menu_y;
     int i, joystick;
+    unsigned char pad, buttons;
     TOUCH_FINGER* stick_finger = NULL;
 
-    if(!touch_seen || !touch_controls_active()) return;
+    pad = touch_controls_active();
+    buttons = (pad || touch_binding_active());
+    if(!touch_seen || (!buttons && !play_game_active)) return;
     joystick = touch_joystick_number();
     touch_layout(&stick_x, &stick_y, button_xy, button_radius);
     repeat(i, TOUCH_MAX_FINGER)
@@ -518,8 +721,13 @@ void touch_draw(void)
         stick_x = touch_stick_x;
         stick_y = touch_stick_y;
     }
-    knob_x = stick_x + joystick_position_xy[joystick][X] * TOUCH_STICK_RADIUS;
-    knob_y = stick_y + joystick_position_xy[joystick][Y] * TOUCH_STICK_RADIUS;
+    knob_x = stick_x;
+    knob_y = stick_y;
+    if(joystick >= 0)
+    {
+        knob_x += joystick_position_xy[joystick][X] * TOUCH_STICK_RADIUS;
+        knob_y += joystick_position_xy[joystick][Y] * TOUCH_STICK_RADIUS;
+    }
 
     gfx_matrix_mode(GFX_PROJECTION);
     gfx_push_matrix();
@@ -532,9 +740,28 @@ void touch_draw(void)
     display_texture_off();
     display_blend_trans();
 
-    touch_draw_circle(stick_x, stick_y, TOUCH_STICK_RADIUS, 1.0f, 1.0f, 1.0f, 0.2f);
-    touch_draw_circle(knob_x, knob_y, TOUCH_STICK_RADIUS * 0.4f, 1.0f, 1.0f, 1.0f, 0.5f);
-    repeat(i, TOUCH_NUM_BUTTON)
+    if(pad)
+    {
+        touch_draw_circle(stick_x, stick_y, TOUCH_STICK_RADIUS, 1.0f, 1.0f, 1.0f, 0.2f);
+        touch_draw_circle(knob_x, knob_y, TOUCH_STICK_RADIUS * 0.4f, 1.0f, 1.0f, 1.0f, 0.5f);
+    }
+    if(play_game_active)
+    {
+        // Three bars, like the menu button of most apps...
+        touch_menu_position(&menu_x, &menu_y);
+        touch_draw_circle(menu_x, menu_y, TOUCH_MENU_RADIUS, 0.2f, 0.7f, 1.0f, 0.3f);
+        gfx_color4f(1.0f, 1.0f, 1.0f, 0.8f);
+        for(i = -1; i <= 1; i++)
+        {
+            display_start_fan();
+                gfx_vertex2f(menu_x - 5.0f, menu_y + i*4.0f - 1.0f);
+                gfx_vertex2f(menu_x + 5.0f, menu_y + i*4.0f - 1.0f);
+                gfx_vertex2f(menu_x + 5.0f, menu_y + i*4.0f + 1.0f);
+                gfx_vertex2f(menu_x - 5.0f, menu_y + i*4.0f + 1.0f);
+            display_end();
+        }
+    }
+    repeat(i, (buttons ? TOUCH_NUM_BUTTON : 0))
     {
         touch_draw_circle(button_xy[i][X], button_xy[i][Y], button_radius[i], 0.2f, 0.7f, 1.0f, touch_button_held[i] ? 0.8f : 0.3f);
     }
@@ -543,7 +770,7 @@ void touch_draw(void)
     display_texture_on();
     display_pick_texture(texture_ascii);
     gfx_color4f(1.0f, 1.0f, 1.0f, 0.8f);
-    repeat(i, TOUCH_NUM_BUTTON)
+    repeat(i, (buttons ? TOUCH_NUM_BUTTON : 0))
     {
         scale = (i < 4) ? 10.0f : 8.0f;
         display_font(labels[i][0], button_xy[i][X] - scale*0.5f, button_xy[i][Y] - scale*0.5f, scale);
