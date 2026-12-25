@@ -108,6 +108,7 @@ int camera_rotation_add_xy[2] = {0, 0}; // Movement offsets for camera...
 //unsigned short camera_to_rotation_xy[2] = {0,  MIN_CAMERA_Y};   // The desired camera rotation...
 float camera_distance = 30.0f;          // The last distance of the camera from the players
 float camera_to_distance = 30.0f;       // The desired distance of the camera from the players
+float camera_rest_distance = 35.0f;     // ...which it goes back to by itself; a pinch changes it (touch.c)
 float camera_xyz[3];                    // The camera location
 float camera_fore_xyz[3];               // The forward vector of the camera
 float camera_side_xyz[3];               // The side vector of the camera
@@ -2573,11 +2574,11 @@ void display_camera_position(unsigned short times_to_slog, float frames, float s
 
 
     // Each step used to be distance = distance*0.95 + (to_distance+centrid_distance)*0.05,
-    // and to_distance = to_distance*0.99 + 35*0.01 (gradually back to the default zoom)...
+    // and to_distance = to_distance*0.99 + rest_distance*0.01 (gradually back to the default zoom)...
     keep_distance = (float) pow(0.95f, steps);
     keep_zoom = (float) pow(0.99f, steps);
     camera_distance = (camera_distance*keep_distance) + ((camera_to_distance+centrid_distance)*(1.0f-keep_distance));
-    camera_to_distance = (camera_to_distance*keep_zoom) + (35.0f*(1.0f-keep_zoom));
+    camera_to_distance = (camera_to_distance*keep_zoom) + (camera_rest_distance*(1.0f-keep_zoom));
 
 
     // Each step used to turn by a 16th of what's left to turn...

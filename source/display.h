@@ -21,6 +21,7 @@ extern unsigned short camera_rotation_xy[2];
 extern int camera_rotation_add_xy[2];
 extern float camera_distance;
 extern float camera_to_distance;
+extern float camera_rest_distance;
 extern float camera_xyz[3];
 extern float camera_fore_xyz[3];
 extern float camera_side_xyz[3];

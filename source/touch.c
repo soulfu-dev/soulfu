@@ -36,6 +36,11 @@
 //      clicks it, holding a finger still on one is a right click (it uses an item), a drag
 //      over the world turns the camera and a pinch with two fingers zooms.
 //
+//      What a finger does is decided where it lands, and it keeps doing that until it's
+//      lifted.  Thumbs miss, so a touch next to the buttons presses the nearest one, the
+//      camera only turns once a finger has moved a little, and only a clear change of the
+//      distance between two fingers is a pinch.
+//
 //      A tap on a text field opens the system's on-screen keyboard, if it has one (Android).
 //      What's typed there arrives as key events, like from a real keyboard.
 //
@@ -76,8 +81,12 @@
 #define TOUCH_HOLD_MOVE       6.0f  // How still, in virtual units
 #define TOUCH_TAP_TIME        1500  // ms a text field has to become active after a tap (network games take a while)
 #define TOUCH_MAX_WINDOW      64
-#define TOUCH_CAMERA_RATE     6.0f  // Camera turn per virtual unit dragged
-#define TOUCH_ZOOM_RATE       1.5f  // Camera distance per virtual unit pinched
+#define TOUCH_BUTTON_GUARD    15.0f // A touch this far from a button still presses the nearest one
+#define TOUCH_CAMERA_SWIPE    32768.0f // How far a drag across the whole screen turns the camera (180 degrees)
+#define TOUCH_CAMERA_GLIDE    8.0f  // After a flick the camera goes on as far as it turned in this many 60ths of a second
+#define TOUCH_CAMERA_MOVE     6.0f  // Virtual units a finger has to move before it turns the camera
+#define TOUCH_ZOOM_CLOSEST    20.0f // Virtual units between two fingers that count as together
+#define TOUCH_ZOOM_MOVE       12.0f // Virtual units the distance of two fingers has to change before they zoom
 
 typedef struct
 {
@@ -87,6 +96,7 @@ typedef struct
     float x, y;                     // Virtual screen position
     float start_x, start_y;
     Uint32 start_time;
+    unsigned char dragging;         // Moved far enough to turn the camera
 } TOUCH_FINGER;
 
 static TOUCH_FINGER touch_finger[TOUCH_MAX_FINGER];
@@ -96,7 +106,11 @@ static unsigned char touch_seen = FALSE;            // Any finger event so far (
 static float touch_stick_x, touch_stick_y;          // Where the stick's base is right now
 static unsigned char touch_button_held[TOUCH_NUM_BUTTON];
 static unsigned char touch_click_pending = FALSE;   // Finger lifted before its click was pressed
-static float touch_pinch_distance = 0.0f;
+static float touch_pinch_distance = 0.0f;           // Between two fingers on the world
+static unsigned char touch_pinching = FALSE;        // It changed enough to zoom
+static float touch_turn_rest[2];                    // Fractions of a turn that are still to do
+static float touch_turned[2];                       // How far fingers turned the camera since the last frame
+static float touch_turn_speed[2];                   // ...and lately, per 60th of a second
 static unsigned char touch_stick_logged = FALSE;
 static unsigned char touch_right_click = 0;         // Steps of a right click, 0 for none
 static float touch_window[TOUCH_MAX_WINDOW][4];     // Where windows were in the last frame
@@ -333,6 +347,32 @@ static int touch_button_at(float x, float y)
 }
 
 //-----------------------------------------------------------------------------------------------
+static int touch_button_near(float x, float y)
+{
+    // <ZZ> Returns the button closest to x,y, if that's between or next to the buttons, or -1...
+    float stick_x, stick_y, button_xy[TOUCH_NUM_BUTTON][2], button_radius[TOUCH_NUM_BUTTON];
+    float dx, dy, distance, best_distance = 0.0f;
+    int i, best = -1;
+
+    touch_layout(&stick_x, &stick_y, button_xy, button_radius);
+    repeat(i, TOUCH_NUM_BUTTON)
+    {
+        dx = x - button_xy[i][X];
+        dy = y - button_xy[i][Y];
+        distance = sqrtf(dx*dx + dy*dy) - button_radius[i];
+        if(best < 0 || distance < best_distance)
+        {
+            best = i;
+            best_distance = distance;
+        }
+    }
+    if(best_distance <= TOUCH_BUTTON_GUARD) return best;
+    // Nor is there room for anything else in the corner of the screen...
+    if(x > button_xy[0][X] && y > button_xy[1][Y]) return best;
+    return -1;
+}
+
+//-----------------------------------------------------------------------------------------------
 static unsigned char touch_in_stick_area(float x, float y)
 {
     // <ZZ> The stick can be grabbed anywhere in the lower left part of the screen...
@@ -437,6 +477,161 @@ static int touch_camera_fingers(TOUCH_FINGER** first, TOUCH_FINGER** second)
 }
 
 //-----------------------------------------------------------------------------------------------
+static float touch_finger_moved(TOUCH_FINGER* finger)
+{
+    float dx = finger->x - finger->start_x;
+    float dy = finger->y - finger->start_y;
+    return sqrtf(dx*dx + dy*dy);
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_camera_start(TOUCH_FINGER* finger)
+{
+    // <ZZ> A finger landed on the world...
+    TOUCH_FINGER* first;
+    TOUCH_FINGER* second;
+    int i;
+
+    finger->zone = TOUCH_ZONE_CAMERA;
+    finger->dragging = FALSE;
+    if(touch_camera_fingers(&first, &second) == 1)
+    {
+        // It catches a camera that still glides...
+        repeat(i, 2)
+        {
+            camera_rotation_add_xy[i] = 0;
+            touch_turn_rest[i] = touch_turned[i] = touch_turn_speed[i] = 0.0f;
+        }
+    }
+    else
+    {
+        touch_pinching = FALSE;
+        touch_pinch_distance = sqrtf((first->x-second->x)*(first->x-second->x) + (first->y-second->y)*(first->y-second->y));
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_camera_turn(float dx, float dy)
+{
+    // <ZZ> Turns the camera along with a finger, right away...
+    float rate = TOUCH_CAMERA_SWIPE / virtual_x;
+    float turn[2];
+    int i, whole, tilt;
+
+    turn[X] = dx * rate;
+    turn[Y] = -dy * rate;
+    repeat(i, 2)
+    {
+        touch_turned[i] += turn[i];
+        touch_turn_rest[i] += turn[i];
+        whole = (int) touch_turn_rest[i];
+        touch_turn_rest[i] -= whole;
+        if(i == X)
+        {
+            camera_rotation_xy[X] += whole;
+        }
+        else
+        {
+            tilt = camera_rotation_xy[Y] + whole;
+            clip(MIN_CAMERA_Y, tilt, MAX_CAMERA_Y);
+            camera_rotation_xy[Y] = (unsigned short) tilt;
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_camera_move(TOUCH_FINGER* finger, float dx, float dy)
+{
+    // <ZZ> A finger on the world moved...  One turns the camera, two zoom.
+    TOUCH_FINGER* first;
+    TOUCH_FINGER* second;
+    TOUCH_FINGER* late;
+    float distance;
+
+    if(touch_camera_fingers(&first, &second) >= 2)
+    {
+        distance = sqrtf((first->x-second->x)*(first->x-second->x) + (first->y-second->y)*(first->y-second->y));
+        if(!touch_pinching)
+        {
+            // While one finger turns the camera, another that just rests there isn't a pinch...
+            late = first->dragging ? second : (second->dragging ? first : NULL);
+            if(fabsf(distance - touch_pinch_distance) > TOUCH_ZOOM_MOVE && (late == NULL || touch_finger_moved(late) > TOUCH_CAMERA_MOVE))
+            {
+                touch_pinching = TRUE;
+                touch_pinch_distance = distance;
+            }
+        }
+        if(touch_pinching)
+        {
+            // Fingers twice as far apart bring everything twice as close, and it stays like that...
+            if(distance < TOUCH_ZOOM_CLOSEST) distance = TOUCH_ZOOM_CLOSEST;
+            if(touch_pinch_distance < TOUCH_ZOOM_CLOSEST) touch_pinch_distance = TOUCH_ZOOM_CLOSEST;
+            camera_to_distance *= touch_pinch_distance / distance;
+            clip(MIN_CAMERA_DISTANCE, camera_to_distance, MAX_CAMERA_DISTANCE);
+            camera_rest_distance = camera_to_distance;
+            touch_pinch_distance = distance;
+            return;
+        }
+        if(!finger->dragging) return;
+    }
+    if(finger->dragging)
+    {
+        touch_camera_turn(dx, dy);
+    }
+    else if(touch_finger_moved(finger) > TOUCH_CAMERA_MOVE)
+    {
+        // From here on, so that the camera doesn't jump...
+        finger->dragging = TRUE;
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_camera_stop(TOUCH_FINGER* finger)
+{
+    // <ZZ> A finger on the world was lifted (and isn't used any more)...
+    TOUCH_FINGER* first;
+    TOUCH_FINGER* second;
+    int i;
+
+    if(touch_pinching)
+    {
+        // The other one has to start again to turn the camera, as it's likely to be lifted too...
+        touch_pinching = FALSE;
+        if(touch_camera_fingers(&first, &second) > 0)
+        {
+            first->dragging = FALSE;
+            first->start_x = first->x;
+            first->start_y = first->y;
+        }
+    }
+    else if(finger->dragging)
+    {
+        // Let the camera glide on if the finger was still moving...
+        repeat(i, 2) { camera_rotation_add_xy[i] = (int) (touch_turn_speed[i] * TOUCH_CAMERA_GLIDE); }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+static void touch_camera_measure(void)
+{
+    // <ZZ> Works out how fast fingers turn the camera, called once per drawn frame...
+    static Uint64 last = 0;
+    Uint64 now = SDL_GetPerformanceCounter();
+    float frames = testhook_fixed_step() ? 1.0f : (float) ((double) (now - last) * 60.0 / (double) SDL_GetPerformanceFrequency());
+    float keep;
+    int i;
+
+    last = now;
+    if(frames <= 0.0f) return;
+    keep = (float) pow(0.6f, frames);
+    repeat(i, 2)
+    {
+        touch_turn_speed[i] = touch_turn_speed[i]*keep + (touch_turned[i]/frames)*(1.0f-keep);
+        touch_turned[i] = 0.0f;
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
 unsigned char touch_pointer_active(void)
 {
     // <ZZ> TRUE while a finger holds the mouse button, so input.c doesn't let the real
@@ -455,6 +650,7 @@ void touch_frame(void)
     memcpy(touch_window, touch_new_window, sizeof(touch_window));
     touch_num_window = touch_num_new_window;
     touch_num_new_window = 0;
+    touch_camera_measure();
 
     if(touch_tapped && SDL_GetTicks() - touch_tap_time > TOUCH_TAP_TIME) touch_tapped = FALSE;
     if(touch_keyboard && ++touch_keyboard_unused > 10)
@@ -504,8 +700,7 @@ void touch_frame(void)
     {
         if(mouse_last_object == NULL && play_game_active)
         {
-            finger->zone = TOUCH_ZONE_CAMERA;
-            touch_pinch_distance = 0.0f;
+            touch_camera_start(finger);
         }
         else
         {
@@ -532,7 +727,8 @@ void touch_event(SDL_Event* event)
     TOUCH_FINGER* finger = NULL;
     TOUCH_FINGER* first;
     TOUCH_FINGER* second;
-    float x, y, dx, dy, distance;
+    TOUCH_FINGER* pointer;
+    float x, y, dx, dy;
     int i, button;
     unsigned char on_window;
 
@@ -568,7 +764,9 @@ void touch_event(SDL_Event* event)
         finger->zone = TOUCH_ZONE_NONE;
         // Windows go first, or whatever is in them couldn't be clicked...
         on_window = touch_window_at(x, y);
-        button = ((touch_controls_active() && !on_window) || touch_binding_active()) ? touch_button_at(x, y) : -1;
+        button = touch_binding_active() ? touch_button_at(x, y) : -1;
+        if(touch_controls_active() && !on_window) button = touch_button_near(x, y);
+        pointer = touch_pointer_finger();
         if(!on_window && touch_menu_at(x, y))
         {
             finger->zone = TOUCH_ZONE_MENU;
@@ -587,13 +785,18 @@ void touch_event(SDL_Event* event)
             touch_stick_y = y;
             touch_set_stick(x, y);
         }
-        else if(touch_camera_fingers(&first, &second) > 0)
+        else if(!on_window && touch_camera_fingers(&first, &second) > 0)
         {
-            // A second finger on the world: pinch to zoom...
-            finger->zone = TOUCH_ZONE_CAMERA;
-            touch_pinch_distance = 0.0f;
+            // A second finger on the world, maybe a pinch to zoom...
+            touch_camera_start(finger);
         }
-        else if(touch_pointer_finger() == NULL && !touch_click_pending && !touch_right_click)
+        else if(!on_window && play_game_active && pointer && pointer->zone == TOUCH_ZONE_POINTER && !touch_window_at(pointer->x, pointer->y))
+        {
+            // Both landed since the last frame...
+            touch_camera_start(pointer);
+            touch_camera_start(finger);
+        }
+        else if(pointer == NULL && !touch_click_pending && !touch_right_click)
         {
             // This finger is the mouse...  Move the cursor now, decide in touch_frame()...
             finger->zone = TOUCH_ZONE_POINTER;
@@ -624,21 +827,7 @@ void touch_event(SDL_Event* event)
         }
         else if(finger->zone == TOUCH_ZONE_CAMERA)
         {
-            if(touch_camera_fingers(&first, &second) >= 2)
-            {
-                distance = sqrtf((first->x-second->x)*(first->x-second->x) + (first->y-second->y)*(first->y-second->y));
-                if(touch_pinch_distance > 0.0f)
-                {
-                    camera_to_distance -= (distance - touch_pinch_distance) * TOUCH_ZOOM_RATE;
-                    clip(MIN_CAMERA_DISTANCE, camera_to_distance, MAX_CAMERA_DISTANCE);
-                }
-                touch_pinch_distance = distance;
-            }
-            else
-            {
-                camera_rotation_add_xy[X] += (signed int) (dx * TOUCH_CAMERA_RATE);
-                camera_rotation_add_xy[Y] -= (signed int) (dy * TOUCH_CAMERA_RATE);
-            }
+            touch_camera_move(finger, dx, dy);
         }
         return;
     }
@@ -674,7 +863,7 @@ void touch_event(SDL_Event* event)
     }
     else if(finger->zone == TOUCH_ZONE_CAMERA)
     {
-        touch_pinch_distance = 0.0f;
+        touch_camera_stop(finger);
     }
 }
 

@@ -41,6 +41,9 @@
 //          <tick> players          Log where each player's character is ("Player 2 at x y z"), as
 //                                  the host has it, or as a client of a network game shows it.
 //                                  A client also logs how long its picture stood still so far
+//          <tick> controls         Log which way the camera looks and how far away it goes, and
+//                                  which buttons of joystick 1 are down ("Camera turn x tilt y
+//                                  distance z, buttons 1 3")
 //
 //      Commands must be listed in tick order.  Several commands may share a tick.
 
@@ -64,8 +67,9 @@
 #define TESTHOOK_RELEASE 11
 #define TESTHOOK_AWAIT 12
 #define TESTHOOK_SLOW 13
+#define TESTHOOK_CONTROLS 14
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls" };
 
 typedef struct
 {
@@ -205,6 +209,10 @@ static unsigned char testhook_parse_line(char* line, int line_number)
             log_message("ERROR:  Test script line %d needs a number of milliseconds", line_number);
             return FALSE;
         }
+    }
+    else if(strcmp(name, "controls") == 0)
+    {
+        command->type = TESTHOOK_CONTROLS;
     }
     else if(strcmp(name, "players") == 0)
     {
@@ -468,6 +476,18 @@ void testhook_update(unsigned int tick)
                 testhook_await = command->x;
                 testhook_await_tick = tick;
                 return;
+            case TESTHOOK_CONTROLS:
+                {
+                    char buttons[4*MAX_JOYSTICK_BUTTON + 1] = "";
+                    int i;
+                    repeat(i, MAX_JOYSTICK_BUTTON)
+                    {
+                        if(joystick_button_down[0][i]) sprintf(buttons + strlen(buttons), " %d", i);
+                    }
+                    log_message("INFO:   Camera turn %.2f tilt %.2f distance %.2f, buttons%s",
+                        camera_rotation_xy[X]*360.0f/65536.0f, camera_rotation_xy[Y]*360.0f/65536.0f, camera_to_distance, buttons);
+                }
+                break;
             case TESTHOOK_SLOW:
                 testhook_slow = command->x;
                 break;

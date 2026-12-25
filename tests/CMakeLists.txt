@@ -141,6 +141,14 @@ foreach(script IN LISTS _smoke_scripts)
         set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
     endif()
 endforeach()
+add_test(NAME smoke.touch-camera COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_touch_camera.sh")
+set_tests_properties(smoke.touch-camera PROPERTIES
+    LABELS smoke
+    ENVIRONMENT "${_env}"
+    TIMEOUT 900)
+if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
+    set_tests_properties(smoke.touch-camera PROPERTIES DISABLED TRUE)
+endif()
 # The scripts with two or more copies of the game.  net.poor and net.awful are net.game
 # over a bad connection, with how often and for how many ms the client may stand still.
 set(_net_game_args "")

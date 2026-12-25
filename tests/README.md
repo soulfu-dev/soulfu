@@ -30,6 +30,7 @@ ctest --preset release -L net     # only the network tests
 | `net.portmap` | `tests/test_portmap.c`: opening the router's port for internet play (`source/portmap.c`), against a fake router in the same process: UPnP and NAT-PMP, taken ports, refusals, no public address, bad answers and no answer. No real router is asked. |
 | `smoke.recompile` | DEVTOOL builds only (`dev`, `asan`): recompiles and relinks every script inside the game, as the in-game script editor does, and checks that every RUN file comes out exactly as ssc built it. Scripts with a `#requires devtool` line are only added for DEVTOOL builds. |
 | `smoke.touch` | Plays with the touch controls (`source/touch.c`): forces the touch joystick on, taps through the menus, walks with the stick, presses a button and drags the camera. |
+| `smoke.touch-camera` | `tests/test_touch_camera.sh`: how far drags, flicks and pinches turn and zoom the camera, and that near misses of the buttons, sloppy taps and stray fingers don't. |
 | `smoke.touch-windows` | Uses the windows by touch alone: a text field (which asks for the on-screen keyboard), a new button in the Controls window, an item used by holding it, and the menu button. |
 | `smoke.<script>` | `tests/test_smoke.sh`: runs the game under Xvfb with `tests/smoke/<script>.txt`. A run passes when the game quits normally at the end of the script, the log has no `ERROR` lines and contains every `#expect` line of the script. |
 
@@ -87,6 +88,7 @@ Each line starts with a tick (16 ms game ticks since the main loop started), fol
 1650 recompile               # recompile all scripts and check nothing changed (DEVTOOL builds)
 1660 await 2                 # stop counting ticks until 2 players are in the network game
 1670 await -1                # ...or until there's nobody but us
+1680 controls                # log where the camera looks and which buttons are down
 1700 quit
 ```
 
