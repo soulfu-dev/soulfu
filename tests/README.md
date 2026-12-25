@@ -23,6 +23,7 @@ ctest --preset release -L net     # only the network tests
 | `net.outage` | `tests/test_net_outage.sh`: the connection goes away for 2 seconds while the client walks (its character stops, then walks on), then until both sides have given up on it (the character is put away). The host goes to another room meanwhile. When the connection is back, the client joins again by itself, gets its character in the new room, and can walk. |
 | `net.giveup` | `tests/test_net_giveup.sh`: the connection goes away for good. One client tries to join again for a while (`SOULFU_NET_RETRY`) and goes back to its menu; another one's player presses Escape and quits meanwhile. |
 | `net.slow` | `tests/test_net_slow.sh`: a host whose computer draws only some 10 pictures a second, so that its game runs slower than it should: the client's picture must follow it smoothly. |
+| `net.respawn` | `tests/test_net_respawn.sh`: a client's action buttons in its windows: it changes what it holds in the inventory, and after the whole party was defeated, both players come back in town by pressing a button. |
 | `net.three` | `tests/test_net_three.sh`: a host and three clients, one of them with 300 ms ping and 20% lost each way: everybody sees everybody, and the other two don't notice (measured once all four play). Runs four copies of the game at once, which is too slow under Wine, so the Windows presets leave it out. |
 | `net.garbage` | `tests/test_net_garbage.sh`: a client that sends the host thousands of random messages, keys, clicks, settings and packets while it starts a game and plays; then a real client joins. Most useful in the sanitizer build. |
 | `net.join` | `tests/test_net_join.sh`: joining and leaving in the middle of a game (`tests/net/join_*.txt`). The host starts a game alone; a client joins, makes a character and leaves; it comes back and gets that character again; the host saves and quits. A second host loads the save, where the client's character is away until the client joins. Logs and screenshots are in `test-output/net-join-*`. |
@@ -88,6 +89,8 @@ Each line starts with a tick (16 ms game ticks since the main loop started), fol
 1650 recompile               # recompile all scripts and check nothing changed (DEVTOOL builds)
 1660 await 2                 # stop counting ticks until 2 players are in the network game
 1670 await -1                # ...or until there's nobody but us
+1670 items                   # log what the players' characters carry (host only)
+1675 defeat                  # take the players' characters out, as if defeated (host only)
 1680 controls                # log where the camera looks and which buttons are down
 1700 quit
 ```

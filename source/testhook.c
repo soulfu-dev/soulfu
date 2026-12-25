@@ -41,6 +41,11 @@
 //          <tick> players          Log where each player's character is ("Player 2 at x y z"), as
 //                                  the host has it, or as a client of a network game shows it.
 //                                  A client also logs how long its picture stood still so far
+//          <tick> items            Log what each player's character carries, as numbers of item
+//                                  types: the inventory, then what it wears and has in its
+//                                  hands ("Player 2 has 0 0 12...").  Only the host knows
+//          <tick> defeat           Take all of the players' characters out of the game, as if they
+//                                  were defeated.  Only on the host
 //          <tick> controls         Log which way the camera looks and how far away it goes, and
 //                                  which buttons of joystick 1 are down ("Camera turn x tilt y
 //                                  distance z, buttons 1 3")
@@ -68,8 +73,10 @@
 #define TESTHOOK_AWAIT 12
 #define TESTHOOK_SLOW 13
 #define TESTHOOK_CONTROLS 14
+#define TESTHOOK_ITEMS 15
+#define TESTHOOK_DEFEAT 16
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat" };
 
 typedef struct
 {
@@ -213,6 +220,14 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     else if(strcmp(name, "controls") == 0)
     {
         command->type = TESTHOOK_CONTROLS;
+    }
+    else if(strcmp(name, "items") == 0)
+    {
+        command->type = TESTHOOK_ITEMS;
+    }
+    else if(strcmp(name, "defeat") == 0)
+    {
+        command->type = TESTHOOK_DEFEAT;
     }
     else if(strcmp(name, "players") == 0)
     {
@@ -476,6 +491,28 @@ void testhook_update(unsigned int tick)
                 testhook_await = command->x;
                 testhook_await_tick = tick;
                 return;
+            case TESTHOOK_ITEMS:
+                {
+                    char items[24*4 + 1];
+                    int i, j;
+                    repeat(i, MAX_LOCAL_PLAYER)
+                    {
+                        if(local_player_character[i] >= MAX_CHARACTER || !main_character_on[local_player_character[i]]) continue;
+                        items[0] = 0;
+                        repeat(j, 24) sprintf(items + strlen(items), " %d", main_character_data[local_player_character[i]][224+j]);
+                        log_message("INFO:   Player %d has%s", i+1, items);
+                    }
+                }
+                break;
+            case TESTHOOK_DEFEAT:
+                {
+                    int i;
+                    repeat(i, MAX_LOCAL_PLAYER)
+                    {
+                        if(player_device_type[i] && local_player_character[i] < MAX_CHARACTER) main_character_on[local_player_character[i]] = FALSE;
+                    }
+                }
+                break;
             case TESTHOOK_CONTROLS:
                 {
                     char buttons[4*MAX_JOYSTICK_BUTTON + 1] = "";

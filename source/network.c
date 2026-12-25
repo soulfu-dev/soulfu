@@ -359,6 +359,10 @@ static void network_input_arrived(int slot, const unsigned char* data, int lengt
             {
                 player_device_button_pressed[slot][j] = TRUE;
                 player_device_button_unpressed[slot][j] = FALSE;
+                // The scripts of windows look at this one.  input_update() makes it for local
+                // players, but it runs before we get here, and characters use up the press
+                // before it runs again (when it takes this one away)...
+                player_device_button_pressed_copy[slot][j] = TRUE;
             }
             count = (unsigned char) (data[8+j] - network_last_releases[slot][j]);
             if(count > 0 && count < 128)
