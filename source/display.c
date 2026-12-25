@@ -65,17 +65,16 @@
 
 
 //#define ZNEAR 1.25f                     // The near frustum plane
-#define ZNEAR 0.625f                     // The near frustum plane
+#include "soulfu.h"
+
 #define ALPHA_TOLERANCE 64              // Tolerance for color key transparency
 #define ALPHA_BLUR 75                   // Amount to fade neighbors in '=' prefixed files
 #define ALPHA_MIN  0                    // Minimum alpha allowed for neighbors
 
 #define FADE_IN             -4          //
-#define FADE_OUT            4           //
 #define FADE_TYPE_NONE      0           // No fade
 #define FADE_TYPE_CIRCLE    1           // Circle fade
 #define FADE_TYPE_WARNING   2           // Warning flash
-#define FADE_TYPE_FULL      3           // Fullscreen fade
 #define CIRCLE_QUARTER 8                // Points in a quarter circle
 #define CIRCLE_POINTS (CIRCLE_QUARTER*4)// Number of points in the circle fade effect
 #define CIRCLE_TOTAL_POINTS (CIRCLE_POINTS + 5)  // 4 for corners, 1 redundant
@@ -109,6 +108,7 @@ int camera_rotation_add_xy[2] = {0, 0}; // Movement offsets for camera...
 //unsigned short camera_to_rotation_xy[2] = {0,  MIN_CAMERA_Y};   // The desired camera rotation...
 float camera_distance = 30.0f;          // The last distance of the camera from the players
 float camera_to_distance = 30.0f;       // The desired distance of the camera from the players
+float camera_rest_distance = 35.0f;     // ...which it goes back to by itself; a pinch changes it (touch.c)
 float camera_xyz[3];                    // The camera location
 float camera_fore_xyz[3];               // The forward vector of the camera
 float camera_side_xyz[3];               // The side vector of the camera
@@ -121,6 +121,8 @@ unsigned char temp_texture_data[512*512*4];  // Temporary memory for loading tex
 unsigned int texture_ascii   = 0;
 unsigned int texture_ascii_ptr = 0;  // Used for drawing joint number particles in modeler...
 unsigned int texture_bookfnt = 0;
+unsigned int texture_booktxt = 0;              // The book font with letters for black window text
+unsigned int texture_booklang[LANGUAGE_MAX];  // The book font of each translation (=BOOK<n>), 0 if none
 unsigned int texture_paper[2]= { 0, 0 };
 unsigned int texture_winalt  = 0;
 unsigned int texture_winside = 0;
@@ -162,82 +164,36 @@ unsigned int max_texture_size = 256;
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Some macros to do simple stuff...
-#define ONE_OVER_255 0.003921568627450980392156862745098f
-#define display_clear_zbuffer()         { glClear(GL_DEPTH_BUFFER_BIT); }
-#define display_clear_buffers()         { glClearColor(color_temp[0]*ONE_OVER_255, color_temp[1]*ONE_OVER_255, color_temp[2]*ONE_OVER_255, 1.0);  if(volumetric_shadows_on) { glClearStencil(8);  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); } else { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); } }
-#define display_swap()                  { SDL_GL_SwapWindow(main_window); }
-#define display_viewport(x, y, w, h)    { glViewport(x, y, w, h); }
+#define display_clear_zbuffer()         { gfx_flush();  glClear(GL_DEPTH_BUFFER_BIT); }
 float global_depth_min = 0.066f;
-#define display_zbuffer_on()            { glEnable(GL_DEPTH_TEST);  glDepthMask(TRUE);  glDepthFunc(GL_LEQUAL); }
-#define display_zbuffer_shadow()        { glEnable(GL_DEPTH_TEST);  glDepthMask(FALSE); glDepthFunc(GL_GEQUAL); }
-#define display_zbuffer_off()           { glDisable(GL_DEPTH_TEST); glDepthMask(FALSE); }
-#define display_zbuffer_write_on()      { glDepthMask(TRUE); }
-#define display_zbuffer_write_off()     { glDepthMask(FALSE); }
-#define display_cull_on()               { glEnable(GL_CULL_FACE); glFrontFace(GL_CW); }
-#define display_cull_off()              { glDisable(GL_CULL_FACE); }
-#define display_cull_frontface()        { glEnable(GL_CULL_FACE); glFrontFace(GL_CCW); }
-#define display_shade_on()              { glShadeModel(GL_SMOOTH); }
-#define display_shade_off()             { glShadeModel(GL_FLAT); }
-#define display_paperdoll_on()          { glEnable(GL_ALPHA_TEST); }
-#define display_paperdoll_func(ALPHA)   { glAlphaFunc(GL_GREATER, ALPHA*0.00390625f); }
-#define display_paperdoll_off()         { glDisable(GL_ALPHA_TEST); }
+#define display_zbuffer_shadow()        { gfx_depth_test(GL_GEQUAL);  gfx_depth_write(FALSE); }
+#define display_paperdoll_func(ALPHA)   { gfx_alpha_ref(ALPHA*0.00390625f); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_COLOR); }
 //#define display_blend_mult()            { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ZERO); }
 //#define display_blend_supermult()       { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_SRC_ALPHA); }
-#define display_blend_trans()           { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
-#define display_blend_double()          { glEnable(GL_BLEND); glBlendFunc(GL_DST_COLOR, GL_ONE); }
-#define display_blend_light()           { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE); }
-#define display_blend_off()             { glDisable(GL_BLEND); }
-#define display_depth_scene()           { glDepthRange(0.5005f, 1.0f); }
+#define display_blend_double()          { gfx_blend(GL_DST_COLOR, GL_ONE); }
 //#define display_depth_shadow()          { glDepthRange(0.5f, 0.9995f); }
 //#define display_depth_backface()        { glDepthRange(0.5010f, 1.0f); }
 #ifdef DEVTOOL
-    #define display_depth_layer(LAYER)  { };
 #else
-    #define display_depth_layer(LAYER)  { glDepthRange(0.5006f - (LAYER*0.0002f), 1.0f); }
 #endif
-#define display_depth_overlay(DEPTH)    { glDepthRange(e, e+(0.5/((float)MAX_WINDOW))); }
-#define display_texture_on()            { glEnable(GL_TEXTURE_2D); }
-#define display_texture_off()           { glDisable(GL_TEXTURE_2D); }
-#define display_pick_texture(X)         { glBindTexture(GL_TEXTURE_2D, X); }
-#define display_start_strip()           { glBegin(GL_TRIANGLE_STRIP); }
-#define display_start_fan()             { glBegin(GL_TRIANGLE_FAN); }
-#define display_start_points()          { glBegin(GL_POINTS); }
-#define display_color(PTR)              { glColor3ubv(PTR); }
-#define display_texpos(PTR)             { glTexCoord2fv(PTR); } 
-#define display_vertex(PTR)             { glVertex3fv(PTR); }
-#define display_point(PTR)              { glVertex2fv(PTR); }
-#define display_perspective_off()       { glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST); }
-#define display_perspective_on()        { glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); }
-#define display_end()                   { glEnd(); }
-#define display_line_size(S)            { glLineWidth((float) S); }
-#define display_point_size(S)           { glPointSize((float) S); }
+#define display_start_points()          { gfx_begin(GFX_POINTS); }
+#define display_perspective_off()       { }   // Was GL_PERSPECTIVE_CORRECTION_HINT; shaders always correct
+#define display_perspective_on()        { }
+#define display_point_size(S)           { gfx_point_size((float) S); }
 float fog_color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-#define display_fog_on()                { glEnable(GL_FOG); glFogf(GL_FOG_MODE, GL_LINEAR); glFogfv(GL_FOG_COLOR, fog_color); glFogf(GL_FOG_START, 1500.0f); glFogf(GL_FOG_END, MAX_TERRAIN_FOG_DISTANCE); }
-#define display_fog_off()               { glDisable(GL_FOG); }
+#define display_fog_on()                { gfx_fog(TRUE, fog_color, 1500.0f, MAX_TERRAIN_FOG_DISTANCE); }
+#define display_fog_off()               { gfx_fog(FALSE, NULL, 1500.0f, MAX_TERRAIN_FOG_DISTANCE); }
 double clip_equation[4] = { 0.0, 0.0, 1.0, 0.0};
-#define display_clip_on()               { glClipPlane(GL_CLIP_PLANE0, clip_equation); glEnable(GL_CLIP_PLANE0); }
-#define display_clip_off()              { glDisable(GL_CLIP_PLANE0); }
-#define display_flip_z()                { glScalef(1.0, 1.0, -1.0); }
-#define display_draw_on()               { glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); }
-#define display_draw_off()              { glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); }
+#define display_clip_on()               { gfx_clip_plane(TRUE, clip_equation); }
+#define display_clip_off()              { gfx_clip_plane(FALSE, NULL); }
+#define display_flip_z()                { gfx_scale(1.0, 1.0, -1.0); }
 
 
 
-#define display_stencilbuffer_on()      { glEnable(GL_STENCIL_TEST); glStencilMask(255); } // glEnable(GL_STENCIL);}
-#define display_stencilbuffer_off()     { glDisable(GL_STENCIL_TEST); } // glDisable(GL_STENCIL); }
-#define display_stencilbuffer_back()    { glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); glStencilFunc(GL_ALWAYS, 0, 255); }  // For drawing backfaces of volumetric shadows...  Increment stencil buffer...
-#define display_stencilbuffer_front()   { glStencilOp(GL_KEEP, GL_KEEP, GL_DECR); glStencilFunc(GL_ALWAYS, 0, 255);  } // For drawing frontfaces of volumetric shadows...  Decrement stencil buffer...
-#define display_stencilbuffer_shadow(BIAS)  { glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP); glStencilFunc(GL_NOTEQUAL,  BIAS, 255);  } // For drawing final shadow over entire screen...  Only passes if stencil buffer equals BIAS...
 
 
 
-#define display_start_line()            { glBegin(GL_LINES); }
-#define display_start_line_loop()       { glBegin(GL_LINE_LOOP); }
-#define display_vertex_xy(X, Y)         { glVertex2f(X, Y); }
-#define display_vertex_xyz(X, Y, Z)     { glVertex3f(X, Y, Z); }
-#define display_texpos_xy(X, Y)         { glTexCoord2f(X, Y); }
-#define display_color_alpha(PTR)        { glColor4ubv(PTR); }
 
 
 //-----------------------------------------------------------------------------------------------
@@ -536,18 +492,6 @@ void display_slider(float x, float y, unsigned char w, unsigned char h, float sc
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> This macro draws a partially transparent rectangle from the given coordinates.
-#define display_highlight(x, y, xr, yb)                                     \
-{                                                                           \
-    display_texture_off();                                                  \
-    display_color_alpha(white);                                             \
-    display_start_fan();                                                    \
-        display_vertex_xy(x, y);                                            \
-        display_vertex_xy(xr, y);                                           \
-        display_vertex_xy(xr, yb);                                          \
-        display_vertex_xy(x, yb);                                           \
-    display_end();                                                          \
-    display_texture_on();                                                   \
-}
 
 //-----------------------------------------------------------------------------------------------
 void display_window(float x, float y, float w, float h, float scale, unsigned short side_mask)
@@ -563,6 +507,9 @@ void display_window(float x, float y, float w, float h, float scale, unsigned sh
     float scale_w;
     float scale_h;
     float half;
+
+
+    touch_note_window(x-scale, y-scale, x+scale*(w+1.0f), y+scale*(h+1.0f));
 
 
     // Do some calculations...
@@ -781,16 +728,6 @@ void display_window(float x, float y, float w, float h, float scale, unsigned sh
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> This macro draws a 2D image...
-#define display_image(tlx, tly, brx, bry, image_number)             \
-{                                                                   \
-    display_pick_texture(image_number);                             \
-    display_start_fan();                                            \
-      display_texpos_xy(0, 0);  display_vertex_xy(tlx, tly);        \
-      display_texpos_xy(1, 0);  display_vertex_xy(brx, tly);        \
-      display_texpos_xy(1, 1);  display_vertex_xy(brx, bry);        \
-      display_texpos_xy(0, 1);  display_vertex_xy(tlx, bry);        \
-    display_end();                                                  \
-}
 
 
 //-----------------------------------------------------------------------------------------------
@@ -1117,7 +1054,8 @@ void display_book_page(unsigned char* page_start, float x_start, float y_start, 
     // Draw the text on the page...
     if(page_start != NULL)
     {
-        display_pick_texture(texture_bookfnt);
+        // A translation's books use its copy of the book font, with its letters...
+        display_pick_texture(texture_booklang[user_language] ? texture_booklang[user_language] : texture_bookfnt);
         if(draw_back_page)
         {
             page_start = page_start + num_columns - 1;
@@ -1325,6 +1263,9 @@ void display_input(char* current_text, float x, float y, signed char w, float sc
     float scale_w;
 
 
+    touch_note_input(x, y, scale*w, scale, current_position >= 0);
+
+
     // Draw the top level choice box...
     display_pick_texture(texture_wininput);
     display_color_alpha(whiter);
@@ -1490,7 +1431,7 @@ void display_unload_all_textures(void)
         if((filetype & 15) == SDF_FILE_IS_RGB)
         {
             data = sdf_index_get_data(index);
-            if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
+            if((*(data+1)) & TEXTURE_ON_CARD)  gfx_delete_texture(*((unsigned int*) (data+2)));
         }
     }
 }
@@ -1702,7 +1643,7 @@ signed char display_load_texture(unsigned char* index)
 
     // Now load the texture onto the graphics card...  We do have a graphics card, right?
     data = sdf_index_get_data(index);
-    if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
+    if((*(data+1)) & TEXTURE_ON_CARD)  gfx_delete_texture(*((unsigned int*) (data+2)));
     switch(filename[0])
     {
         case '-':
@@ -1719,21 +1660,21 @@ signed char display_load_texture(unsigned char* index)
             break;
     }
     glGenTextures(1, (unsigned int*) (data+2));
-    glBindTexture(GL_TEXTURE_2D, *((unsigned int*) (data+2)));
+    gfx_upload_texture(*((unsigned int*) (data+2)));
 
 /* changes for the skyboxing mode by MiR 2008 Block 1*/
-    char skbx[6];
-    int numsky;
-    int numtex;
+    char skbx[7];  // "SKYBOX" plus the terminating 0
+    int numsky = -1;
+    int numtex = 0;
     if(strncmp(filename, "SKYBOX",6) == 0) {
         //glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        sscanf(filename,"%6s%1d%1d",&skbx,&numsky,&numtex);
         //log_message("found skybox %d %d",numsky,numtex);
-        if (numsky>=0&&numsky<10&&numtex>0&&numtex<7) {
+        if (sscanf(filename,"%6s%1d%1d",skbx,&numsky,&numtex) == 3 &&
+            numsky>=0&&numsky<10&&numtex>0&&numtex<7) {
             g_skyTexIDs[numsky][numtex-1]=*((unsigned int*) (data+2));
         }
     } else {
@@ -1789,7 +1730,7 @@ signed char display_load_texture(unsigned char* index)
                 // Add the image to the texture...
                 if(((unsigned int) size_x) <= max_texture_size && ((unsigned int) size_y) <= max_texture_size)
                 {
-                    glTexImage2D(GL_TEXTURE_2D, level, 4, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
+                    glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA8, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
 //log_message("INFO:     Adding (alpha) mip level %d (%dx%d) to %s.RGB", level, size_x, size_y, filename);
                     level++;
                 }
@@ -1852,7 +1793,7 @@ signed char display_load_texture(unsigned char* index)
         else
         {
             // Non-mipmapped texture...
-            glTexImage2D(GL_TEXTURE_2D, 0, 4, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size_x, size_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, temp_texture_data);
         }
     }
     else
@@ -1865,7 +1806,7 @@ signed char display_load_texture(unsigned char* index)
                 // Add the image to the texture...
                 if(((unsigned int) size_x) <= max_texture_size && ((unsigned int) size_y) <= max_texture_size)
                 {
-                    glTexImage2D(GL_TEXTURE_2D, level, 3, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
+                    glTexImage2D(GL_TEXTURE_2D, level, GL_RGB8, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
 //log_message("INFO:     Adding mip level %d (%dx%d) to %s.RGB", level, size_x, size_y, filename);
 // !!!BAD!!!
 // !!!BAD!!! Mip map scaling test export...
@@ -1935,7 +1876,7 @@ signed char display_load_texture(unsigned char* index)
         else
         {
             // Non-mipmapped texture...
-            glTexImage2D(GL_TEXTURE_2D, 0, 3, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, size_x, size_y, 0, GL_RGB, GL_UNSIGNED_BYTE, temp_texture_data);
         }
     }
 
@@ -1949,8 +1890,11 @@ signed char display_load_texture(unsigned char* index)
 
     // Remember important textures that I hardcoded for windows and stuff...
     if(strcmp(filename, "=ASCII") == 0)   texture_ascii    = *((unsigned int*) (data+2));
-    if(strcmp(filename, "=ASCII") == 0)   { int _fn = sdf_find_index_by_data(data); texture_ascii_ptr = (_fn != 65535) ? (unsigned int)(_fn + 1) : 0; }
+    if(strcmp(filename, "=ASCII") == 0)   { texture_ascii_ptr = (unsigned int) smem_addr(data); }
     if(strcmp(filename, "=BOOKFNT") == 0) texture_bookfnt  = *((unsigned int*) (data+2));
+    if(strcmp(filename, "=BOOKTXT") == 0) texture_booktxt  = *((unsigned int*) (data+2));
+    if(strncmp(filename, "=BOOK", 5) == 0 && filename[5] >= '1' && filename[5] <= '9' && filename[6] == 0)
+        texture_booklang[filename[5] - '0'] = *((unsigned int*) (data+2));
     if(strcmp(filename, "=PAPER0") == 0)  texture_paper[0] = *((unsigned int*) (data+2));
     if(strcmp(filename, "=PAPER1") == 0)  texture_paper[1] = *((unsigned int*) (data+2));
     if(strcmp(filename, "WINALT") == 0)   texture_winalt   = *((unsigned int*) (data+2));
@@ -2014,47 +1958,6 @@ void display_load_all_textures(void)
 }
 
 //-----------------------------------------------------------------------------------------------
-unsigned char display_extension_supported(unsigned char* extension_name)
-{
-    // <ZZ> This function returns TRUE if the given extension is supported...
-    unsigned char* extensions;
-	unsigned char* data;
-    unsigned char perfect_match;
-    unsigned short length;
-
-    extensions = (unsigned char*) glGetString(GL_EXTENSIONS);
-    data = extensions;
-    length = strlen(extension_name);
-    while(data)
-    {
-        data = strstr(data, extension_name);
-        if(data)
-        {
-            // Found a matching substring, but make sure it doesn't have something in front
-            // of it, or at its end...
-            perfect_match = TRUE;
-            if(data != extensions)
-            {
-                if( (*(data-1)) !=' ')
-                {
-                    // Had somethin' funny in front...  Means we didn't really match it...
-                    perfect_match = FALSE;
-                }
-            }
-            if(perfect_match)
-            {
-                if( (*(data+length)) ==' ' || (*(data+length)) == 0)
-                {
-                    return TRUE;
-                }
-            }
-            data+=length;
-        }
-    }
-    return FALSE;
-}
-
-//-----------------------------------------------------------------------------------------------
 void display_handle_resize(int w, int h)
 {
     screen_x = w;
@@ -2064,19 +1967,38 @@ void display_handle_resize(int w, int h)
     display_viewport(0, 0, screen_x, screen_y);
 
     // Recalculate projection matrix
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_load_identity();
     screen_frustum_x = virtual_x / 1000;
     screen_frustum_y = virtual_y / 1000;
-    glFrustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
+    gfx_frustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
 
     // Recalculate window camera matrix
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-    glScalef(1.0, -1.0, 1.0);
-    glTranslatef(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
-    glScalef(0.004f, 0.004f, 1.0);
-    glGetFloatv(GL_MODELVIEW_MATRIX, window_camera_matrix);
+    gfx_matrix_mode(GFX_MODELVIEW);
+    gfx_load_identity();
+    gfx_scale(1.0, -1.0, 1.0);
+    gfx_translate(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
+    gfx_scale(0.004f, 0.004f, 1.0);
+    gfx_get_matrix(GFX_MODELVIEW, window_camera_matrix);
+}
+
+//-----------------------------------------------------------------------------------------------
+static void display_context_attributes(void)
+{
+    // <ZZ> This function asks SDL for the OpenGL the renderer (gfx.c) is written for: 3.3 core
+    //      on the desktop, ES 3.0 with SOULFU_GLES...
+#ifdef SOULFU_GLES
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#else
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    #ifdef __APPLE__
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+    #endif
+#endif
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -2151,6 +2073,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     {
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     }
+    display_context_attributes();
 
 
     flags = SDL_WINDOW_OPENGL;
@@ -2179,6 +2102,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
         SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, TRUE);
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
         volumetric_shadows_on = FALSE;
+        display_context_attributes();
 
         main_window = SDL_CreateWindow("SoulFu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
             size_x, size_y, flags);
@@ -2189,6 +2113,15 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
             SDL_Quit();
             return FALSE;
         }
+    }
+
+
+    // The renderer's shaders and buffers...
+    if(!gfx_setup())
+    {
+        log_message("ERROR:  The renderer couldn't start");
+        SDL_Quit();
+        return FALSE;
     }
 
 
@@ -2220,8 +2153,6 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     log_message("INFO:     Vendor        == %s", glGetString(GL_VENDOR));
     log_message("INFO:     Renderer      == %s", glGetString(GL_RENDERER));
     log_message("INFO:     Version       == %s", glGetString(GL_VERSION));
-    glGetIntegerv(GL_MAX_CLIP_PLANES, &value);
-    log_message("INFO:     Clip Planes   == %d", value);
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
     log_message("INFO:     Max Tex Size  == %d", value);
     max_texture_size = (unsigned int) value;
@@ -2256,43 +2187,34 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     display_swap();
 
 
-    // Make sure the graphics library doesn't try to do its own lighting...
-    glDisable(GL_LIGHTING);
-
-
     // Setup our camera's field of view...
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_load_identity();
     screen_frustum_x = virtual_x / 1000;
     screen_frustum_y = virtual_y / 1000;
-    glFrustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
-
-
-    // Setup the texture matrix...
-    glMatrixMode(GL_TEXTURE);
-    glLoadIdentity();
+    gfx_frustum(-screen_frustum_x, screen_frustum_x, -screen_frustum_y, screen_frustum_y, ZNEAR, MAX_TERRAIN_DISTANCE);
 
 
     // Setup our initial camera matrix
     // This fixes rotation so it makes sense...  x,y checkerboard...  z height off ground
     // It also scoots the camera back a tad, so the near clipping plane is where it should be...
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-    glGetFloatv(GL_MODELVIEW_MATRIX, rotate_camera_matrix);
-    glTranslatef(0.0, 0.0, -(ZNEAR+1));
-    glRotatef(90.0, 1.0, 0.0, 0.0);
-    glRotatef(180.0, 0.0, 1.0, 0.0);
-    glScalef(-1.0, 1.0, 1.0);
-    glGetFloatv(GL_MODELVIEW_MATRIX, initial_camera_matrix);
+    gfx_matrix_mode(GFX_MODELVIEW);
+    gfx_load_identity();
+    gfx_get_matrix(GFX_MODELVIEW, rotate_camera_matrix);
+    gfx_translate(0.0, 0.0, -(ZNEAR+1));
+    gfx_rotate(90.0, 1.0, 0.0, 0.0);
+    gfx_rotate(180.0, 0.0, 1.0, 0.0);
+    gfx_scale(-1.0, 1.0, 1.0);
+    gfx_get_matrix(GFX_MODELVIEW, initial_camera_matrix);
 
 
     // Setup the window matrix...  Don't worry about projection...  Just turn off z...
     // Top left corner is 0, 0...  Bottom right is 400, 300...
-    glLoadIdentity();
-    glScalef(1.0, -1.0, 1.0);
-    glTranslatef(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
-    glScalef(0.004f, 0.004f, 1.0);
-    glGetFloatv(GL_MODELVIEW_MATRIX, window_camera_matrix);
+    gfx_load_identity();
+    gfx_scale(1.0, -1.0, 1.0);
+    gfx_translate(-2*screen_frustum_x, -2*screen_frustum_y, -2*ZNEAR);
+    gfx_scale(0.004f, 0.004f, 1.0);
+    gfx_get_matrix(GFX_MODELVIEW, window_camera_matrix);
     log_message("INFO:   ------------------------------------------");
 
 
@@ -2331,7 +2253,7 @@ void display_loadin(float amount_done)
     display_zbuffer_off();
     display_cull_on();
     display_clear_buffers();
-    glLoadMatrixf(window_camera_matrix);
+    gfx_load_matrix(window_camera_matrix);
     x_add = 15.0f;
     x = (virtual_x - (x_add*7.0f))*0.5f;
     repeat(i, 7)
@@ -2488,9 +2410,29 @@ void display_fade(void)
 }
 
 //-----------------------------------------------------------------------------------------------
-void display_camera_position(unsigned short times_to_slog, float slog_weight, float slog_z_weight)
+static unsigned char display_camera_follows(int player, unsigned char others_too)
+{
+    // <ZZ> Returns TRUE if the camera should keep a player in view...
+    if(mirror_active)
+    {
+        // In someone else's network game mirror.c puts whoever we should see first...
+        return (player == 0);
+    }
+    if(player_device_type[player] == PLAYER_DEVICE_REMOTE)
+    {
+        return others_too;
+    }
+    return (player_device_type[player] != PLAYER_DEVICE_NONE);
+}
+
+//-----------------------------------------------------------------------------------------------
+void display_camera_position(unsigned short times_to_slog, float frames, float slog_weight, float slog_z_weight)
 {
     // <ZZ> This function generates the camera's xyz position, based on its rotation...
+    //      times_to_slog is the number of game updates since the last call, frames the
+    //      time since then in 60ths of a second.  The camera eases toward its target as it
+    //      did at 60 frames per second (two easing steps a frame), however fast the game
+    //      draws, and the screen shake kicks once per game update.
     float angle_xy[2];
     unsigned short i;
     unsigned short num_local_player;
@@ -2503,6 +2445,22 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
     float offset_xyz[3];
     float shake_modifier;
     float centrid_distance;
+    float steps;
+    float keep, keep_z, keep_distance, keep_zoom, keep_rotation;
+    int turn;
+    unsigned char others_too;
+
+
+    // Players on other computers have their own cameras, so ours only follows them when
+    // there's nobody left here...
+    others_too = TRUE;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        if(display_camera_follows(i, FALSE) && local_player_character[i] < MAX_CHARACTER && main_character_on[local_player_character[i]])
+        {
+            others_too = FALSE;
+        }
+    }
 
 
     // Track local player characters...  Centrid of local players is the camera target...
@@ -2513,7 +2471,7 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
     repeat(i, MAX_LOCAL_PLAYER)
     {
         // Is this player active?
-        if(player_device_type[i])
+        if(display_camera_follows(i, others_too))
         {
             // Find this player's character
             character = local_player_character[i];
@@ -2551,7 +2509,7 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
         repeat(i, MAX_LOCAL_PLAYER)
         {
             // Is this player active?
-            if(player_device_type[i])
+            if(display_camera_follows(i, others_too))
             {
                 // Find this player's character
                 character = local_player_character[i];
@@ -2577,7 +2535,7 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
     repeat(i, MAX_LOCAL_PLAYER)
     {
         // Is this player active?
-        if(player_device_type[i])
+        if(display_camera_follows(i, others_too))
         {
             // Find this player's character
             character = local_player_character[i];
@@ -2600,24 +2558,36 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
     }
 
 
-    // Slog the target so it's more squishy...
-    inverse_weight = 1.0f - slog_weight;
-    inverse_z_weight = 1.0f - slog_z_weight;
-    times_to_slog++;
-    repeat(i, times_to_slog)
+    // Slog the target so it's more squishy...  The game used to ease once per game update
+    // plus once per drawn frame, so how tightly the camera followed depended on the frame
+    // rate.  Now it eases by the time that passed, as much as it did at 60 frames per
+    // second: each easing step keeps slog_weight of the old value, so n steps keep
+    // slog_weight to the power of n.
+    steps = times_to_slog + frames;
+    keep = (float) pow(slog_weight, steps);
+    keep_z = (float) pow(slog_z_weight, steps);
+    inverse_weight = 1.0f - keep;
+    inverse_z_weight = 1.0f - keep_z;
+    target_xyz[X] = (target_xyz[X]*keep) + (target_temp_xyz[X]*inverse_weight);
+    target_xyz[Y] = (target_xyz[Y]*keep) + (target_temp_xyz[Y]*inverse_weight);
+    target_xyz[Z] = (target_xyz[Z]*keep_z) + (target_temp_xyz[Z]*inverse_z_weight);
+
+
+    // Each step used to be distance = distance*0.95 + (to_distance+centrid_distance)*0.05,
+    // and to_distance = to_distance*0.99 + rest_distance*0.01 (gradually back to the default zoom)...
+    keep_distance = (float) pow(0.95f, steps);
+    keep_zoom = (float) pow(0.99f, steps);
+    camera_distance = (camera_distance*keep_distance) + ((camera_to_distance+centrid_distance)*(1.0f-keep_distance));
+    camera_to_distance = (camera_to_distance*keep_zoom) + (camera_rest_distance*(1.0f-keep_zoom));
+
+
+    // Each step used to turn by a 16th of what's left to turn...
+    keep_rotation = (float) pow(15.0f/16.0f, steps);
+    repeat(i, 2)
     {
-        target_xyz[X] = (target_xyz[X]*slog_weight) + (target_temp_xyz[X]*inverse_weight);
-        target_xyz[Y] = (target_xyz[Y]*slog_weight) + (target_temp_xyz[Y]*inverse_weight);
-        target_xyz[Z] = (target_xyz[Z]*slog_z_weight) + (target_temp_xyz[Z]*inverse_z_weight);
-
-//        camera_distance = (camera_distance*0.95f) + (camera_to_distance*0.05f);
-        camera_distance = (camera_distance*0.90f) + (camera_to_distance*0.05f) + ((camera_distance+centrid_distance)*0.05f);
-        camera_to_distance = (camera_to_distance*0.99f) + (35.0f*0.01f);  // Gradually return camera to default zoom...
-
-        camera_rotation_xy[X] += camera_rotation_add_xy[X]>>4;
-        camera_rotation_add_xy[X] -= camera_rotation_add_xy[X]>>4;
-        camera_rotation_xy[Y] += camera_rotation_add_xy[Y]>>4;
-        camera_rotation_add_xy[Y] -= camera_rotation_add_xy[Y]>>4;
+        turn = (int) (camera_rotation_add_xy[i] * (1.0f-keep_rotation));
+        camera_rotation_xy[i] += turn;
+        camera_rotation_add_xy[i] -= turn;
     }
 
 
@@ -2644,9 +2614,11 @@ void display_camera_position(unsigned short times_to_slog, float slog_weight, fl
         offset_xyz[Y] *= shake_modifier;
         offset_xyz[Z] *= shake_modifier;
 
-        target_xyz[X] += offset_xyz[X];
-        target_xyz[Y] += offset_xyz[Y];
-        target_xyz[Z] += offset_xyz[Z];
+        // One kick per game update (it used to be one per drawn frame, so the faster the
+        // game drew, the harder the screen shook)...
+        target_xyz[X] += offset_xyz[X] * times_to_slog;
+        target_xyz[Y] += offset_xyz[Y] * times_to_slog;
+        target_xyz[Z] += offset_xyz[Z] * times_to_slog;
 
         screen_shake_timer -= main_frame_skip;
     }
@@ -2689,7 +2661,7 @@ void display_look_at(float* lilcam_xyz, float* liltarg_xyz)
 
 
     // Front
-    glLoadMatrixf(initial_camera_matrix);
+    gfx_load_matrix(initial_camera_matrix);
     x = lilcam_xyz[X]-liltarg_xyz[X];
     y = lilcam_xyz[Y]-liltarg_xyz[Y];
     z = lilcam_xyz[Z]-liltarg_xyz[Z];
@@ -2712,8 +2684,8 @@ void display_look_at(float* lilcam_xyz, float* liltarg_xyz)
     rotate_camera_matrix[2] = rotate_camera_matrix[4]*rotate_camera_matrix[9];
     rotate_camera_matrix[6] = -rotate_camera_matrix[0]*rotate_camera_matrix[9];
     rotate_camera_matrix[10] = rotate_camera_matrix[0]*rotate_camera_matrix[5]-rotate_camera_matrix[4]*rotate_camera_matrix[1];
-    glMultMatrixf(rotate_camera_matrix);
-    glTranslatef(-lilcam_xyz[X], -lilcam_xyz[Y], -lilcam_xyz[Z]);
+    gfx_mult_matrix(rotate_camera_matrix);
+    gfx_translate(-lilcam_xyz[X], -lilcam_xyz[Y], -lilcam_xyz[Z]);
 
 
     // Stuff for cartoon lighting
@@ -2735,13 +2707,13 @@ void display_look_at(float* lilcam_xyz, float* liltarg_xyz)
 
 
     // Figure out the onscreen point matrix...
-    glGetFloatv(GL_MODELVIEW_MATRIX, modelview_matrix);
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glMultMatrixf(modelview_matrix);
-    glGetFloatv(GL_PROJECTION_MATRIX, onscreen_matrix);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
+    gfx_get_matrix(GFX_MODELVIEW, modelview_matrix);
+    gfx_matrix_mode(GFX_PROJECTION);
+    gfx_push_matrix();
+    gfx_mult_matrix(modelview_matrix);
+    gfx_get_matrix(GFX_PROJECTION, onscreen_matrix);
+    gfx_pop_matrix();
+    gfx_matrix_mode(GFX_MODELVIEW);
 }
 
 //-----------------------------------------------------------------------------------------------

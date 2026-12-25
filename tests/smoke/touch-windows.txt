@@ -1,0 +1,42 @@
+# Windows by touch alone (source/touch.c): a text field with the on-screen
+# keyboard, a new button binding, holding an item to use it, the menu button.
+#env SOULFU_TOUCH=1
+#config 279 02
+#expect Opening the on-screen keyboard
+#expect Closing the on-screen keyboard
+#expect Starting game
+#expect Touch held for a right click
+800 touch 0 down 258 134    # Network Game
+805 touch 0 up 258 134
+900 touch 0 down 200 122    # the address
+905 touch 0 up 200 122
+920 key 1
+930 key .
+940 key 2
+1000 shot address.ppm
+1010 touch 0 down 200 160   # Go Back
+1015 touch 0 up 200 160
+1150 touch 0 down 258 165   # Controls
+1155 touch 0 up 258 165
+1300 touch 0 down 146 49    # Left: waits for a button, so the buttons show
+1305 touch 0 up 146 49
+1350 shot waiting.ppm
+1360 touch 0 down 471 272   # button 1 again
+1365 touch 0 up 471 272
+1420 shot bound.ppm
+1430 touch 0 down 268 289   # Save Changes
+1435 touch 0 up 268 289
+1600 touch 0 down 258 103   # Local Game
+1605 touch 0 up 258 103
+1860 touch 0 down 335 279   # Start Game
+1865 touch 0 up 335 279
+2500 touch 1 down 505 182   # button 5: items
+2510 touch 1 up 505 182
+2600 shot items.ppm
+2610 touch 0 down 231 238   # hold the second item: uses it
+2720 touch 0 up 231 238
+2780 shot used.ppm
+2790 touch 0 down 483 14    # the menu button: Escape
+2795 touch 0 up 483 14
+2860 shot menu.ppm
+2870 quit

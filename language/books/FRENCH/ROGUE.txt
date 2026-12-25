@@ -1,0 +1,175 @@
+# The French translation of BKROGUE.DAT (language/books/ENGLISH/ROGUE.txt).
+# Keep every text in its place and the * and # of the messages; see the
+# English file for the layout.
+=== page 1
+
+
+
+
+
+
+ ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+ ▏ Le Grimoire de Rogue▕
+ └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+
+
+
+=== page 2
+▔Profil▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Vie:
+FOR:  0      INT:  0
+VIT:  0      NIV:  0
+
+▔Équipement▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+▔Messages▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+=== page 3
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Pavé num.: bouger  ▕
+  ▏U (& pavé): ouvrir,▕
+  ▏  fermer, fouiller,▕
+  ▏  prendre, utiliser▕
+  ▏D (& pavé): creuser▕
+  ▏  avec la pioche   ▕
+  ▏Espace: commencer  ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 4
+
+  Bénéfices du mois
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+                    ┌▔┐
+                ┌▔┐ ▏ ▕
+ P  ┌▔┐         ▏ ▕ ▏ ▕
+ r  ▏ ▕     ┌▔┐ ▏ ▕ ▏ ▕
+ o  ▏ ▕     ▏ ▕ ▏ ▕ ▏ ▕
+ f  ▏ ▕ ┌▔┐ ▏ ▕ ▏ ▕ ▏ ▕
+ i  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+ t  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+─────────────────────────
+    Jan Fév Mar Avr Mai
+=== page 5
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Pavé num.: bouger  ▕
+  ▏U (& pavé): ouvrir,▕
+  ▏  fermer, fouiller,▕
+  ▏  prendre, utiliser▕
+  ▏D (& pavé): creuser▕
+  ▏  avec la pioche   ▕
+  ▏Espace: commencer  ▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 6
+#########################
+###.#####.###############
+###.#####.###############
+##..........S..##########
+###.###.....###.#########
+#....⢋......###.#########
+###.###.....###.#########
+###.###.....###.#########
+###⢋#####.###....########
+###.#####.###..>.########
+###.#####.###....########
+###..S......S....########
+###.#####.###....########
+###.#####.#####.#########
+#########################
+=== page 7
+@Player⠀⠀⠃⠇⠇⠀⠉⠌⠌⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠉⠊⠁⠁⠆⠆⠅⠀⠀⠀⠀-----
+SSkulton⠀⠃⠉⠅⠅⠊⠊⠅⠁⠄[⠁-----
+SSkulton⠀⠆⠅⠅⠅⠆⠈⠅⠁⠄⠀⠁-----
+GGoblin⠀⠀⠃⠆⠄⠃⠆⠊⠇⠁⠀M⠃-----
+$Gold⠀⠀⠀⠀⠎⠉⠁⠁⠅⠉⠊⠀⠀⠀⠀-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+.Stalker⠀⠅⠊⠈⠄⠉⠞⠆⠅⠀$⠁-----
+%Blah⠀⠀⠀⠀⠋⠋⠁⠁⠊⠅⠈⠀⠀⠀⠀-----
+.Stalker⠀⠍⠉⠇⠇⠊⠞⠅⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠇⠌⠁⠀⠅⠉⠇⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠇⠊⠁⠀⠊⠆⠅⠀⠀⠀⠀-----
+.Stalker⠀⠇⠉⠆⠆⠉⠞⠇⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠂⠂⠁⠁⠅⠈⠅⠀⠀⠀⠀-----
+=== page 8
+▏  Bienvenue aux Salles ▕
+▏       du Malheur      ▕
+Vous gagnez un niveau !
+Il a lâché quelque chose.
+Vous avez été vaincu
+au niveau #, avec un
+score de # points.
+Le * frappe : # !
+Le * est vaincu !
+Vous infligez # dégâts !
+Le * vous rate !
+Vous ratez le * !
+Vous êtes encore enterré
+Vous vous dégagez !
+Repos...
+=== page 9
+La porte est bloquée...
+Vous fermez la porte...
+Vous ouvrez la porte...
+Une porte secrète !
+Vous ne trouvez rien...
+Vous descendez...
+Vous changez d'arme...
+Vous changez d'armure...
+Vous trouvez # écus...
+Cette moisissure vous a
+bien rempli le ventre...
+Cette moisissure était
+bonne, mais pas assez...
+Rien à prendre ici...
+Vous enfoncez la porte !
+=== page 10
+Vous passez au travers !
+Vous creusez le mur...
+Pierre trop dure...
+Le niveau s'effondre !
+Vous creusez le plafond
+et tout s'effondre !
+Vous vous curez le nez...
+Vous avez faim...
+Vous avez très faim...
+Vous mourez de faim !
+Torche
+Pioche
+Dague
+Masse
+Épée
+=== page 11
+Pourpoint de cuir
+Cuir clouté
+Cotte de mailles
+Armure de plaques
+# écus
+Gobelin
+Crâneur
+Porc
+Rôdeur
+Troll
+Dragon

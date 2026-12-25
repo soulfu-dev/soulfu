@@ -2,6 +2,7 @@
 #define SHOW_STAT_SUM FALSE
 
 
+#define start_button   self.stat00l
 #define rand_seed      self.stat03l
 #define hits           self.stat03h
 #define mana           self.stat04l
@@ -106,6 +107,7 @@ Spawn()
   self = FindSelf()
   file = "FILE:CONFIG.DAT"
   player = self.z
+  SystemSet(SYS_WINDOWPLAYER, 0, 0, player)
   offset = (player<<5)+112
   team = TEAM_GOOD
   petrify = 0
@@ -172,6 +174,7 @@ Spawn()
   strength = 0
   dexterity = 0
   intelligence = 0
+  start_button = 0
   roll_button = 0
   unroll_button = 0
   button1 = 0
@@ -355,7 +358,7 @@ int MonsterSetup(int class, int getscript)
 
 //-----------------------------------------------------------------------
 Event()
-  int self, child, class, index, scriptfile, temp
+  int self, child, class, index, scriptfile, temp, old_seed
   float x, y, z
 
 
@@ -363,6 +366,7 @@ Event()
   x = 0.0
   y = 0.0
   z = 0.0
+  old_seed = SystemGet(SYS_RANDOMSEED, 0, 0)
   SystemSet(SYS_RANDOMSEED, 0, 0, rand_seed)
   child = 0
   class = class_list>>8
@@ -399,6 +403,12 @@ Event()
     SystemSet(SYS_LOCALPLAYER, player, 0, FindIndex(child))
 
 
+    // Joining a network game that's already going on?
+    if(SystemGet(SYS_STARTGAME, 0, 0))
+      SystemSet(SYS_RANDOMSEED, 0, 0, old_seed)
+      NETSLOT.Place(FindIndex(child))
+
+
 
 //-----------------------------------------------------------------------
 Refresh()
@@ -414,6 +424,10 @@ Refresh()
 
   // Allow us to save data in the window's properties...
   self = FindSelf()
+  if(SystemGet(SYS_NETWORKSLOT, player, 0) == NETWORK_SLOT_LEFT)
+    // The player left our network game...
+    GoPoof(POOF_SELF)
+    return 0
 
   // screen aspect ratio
   ratio = SystemGet(SYS_SCREENPARAMS, 0, 2)
@@ -463,8 +477,8 @@ Refresh()
     i = 0
     while(i < num_class)
       if(i == 4 && class == CLASS_ELF && (self.eqcol01&128))
-        StringAppend(class_string, StringLanguage(107), 256)
-      StringAppend(class_string, StringLanguage(84+i), 256)
+        StringAppend(class_string, StringLanguage(LANG_CLASS_JIVE), 256)
+      StringAppend(class_string, StringLanguage(LANG_CLASS_SOLDIER+i), 256)
       StringAppend(class_string, ",", 256)
       i++
 
@@ -473,7 +487,7 @@ Refresh()
 
   // Title bar
   StringClear(String(0))
-  StringAppend(String(0), StringLanguage(3), 256)
+  StringAppend(String(0), StringLanguage(LANG_PLAYER), 256)
   StringAppendNumber(String(0), player+1, 256)
   TitleBar(TRUE, 0.0, -5.5, String(0))
 
@@ -662,11 +676,11 @@ Refresh()
     intelligence = child.int
     GoPoof(POOF_TARGET_STUCK_PARTICLES)
     GoPoof(POOF_TARGET)  
-  PreviewString(hits, 50, 0.0, 6.0)
-  PreviewString(mana, 51, 0.0, 7.0)
-  PreviewString(strength, 55, 0.0, 8.0)
-  PreviewString(dexterity, 56, 0.0, 9.0)
-  PreviewString(intelligence, 57, 0.0, 10.0)
+  PreviewString(hits, LANG_HITS, 0.0, 6.0)
+  PreviewString(mana, LANG_MANA, 0.0, 7.0)
+  PreviewString(strength, LANG_STR, 0.0, 8.0)
+  PreviewString(dexterity, LANG_DEX, 0.0, 9.0)
+  PreviewString(intelligence, LANG_INT, 0.0, 10.0)
   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT && SHOW_STAT_SUM)
     StringClear(String(0))
     StringAppendNumber(String(0), hits+mana+strength+dexterity+intelligence, 256)
@@ -758,6 +772,17 @@ Refresh()
     FileWriteByte(file, offset+24, 0)
 
 
+
+
+  // Joining a network game that's already going on?
+  if(SystemGet(SYS_STARTGAME, 0, 0))
+    if(start_button == 250)
+      ButtonSound()
+      Event()
+      GoPoof(POOF_SELF)
+      return 0
+    WindowBorder(FALSE, -9.0, 7.5, 18, 2, BORDER_FULL)
+    start_button = ButtonImage(start_button, 0.0, 0.0, 18.0, 2.0, StringLanguage(LANG_START_GAME))  // Start Game
 
 
   // Team select cheat & monster cheat...

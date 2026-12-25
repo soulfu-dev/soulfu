@@ -4,9 +4,9 @@ int GetName()
   int type
   type = SystemGet(SYS_ITEMINDEX, 0, 0) & 252
   if(type == ITEM_MIRROR_SHIELD)
-    STANDARD.ItemName("MIRROR SHIELD", "LEFT HAND", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_MIRROR_SHIELD), StringLanguage(LANG_ITEM_LEFT_HAND), 255, 0, 0, 0, 0)
   else
-    STANDARD.ItemName("SHIELD", "LEFT HAND", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_SHIELD), StringLanguage(LANG_ITEM_LEFT_HAND), 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // Called to put item in character's hand

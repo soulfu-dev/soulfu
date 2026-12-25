@@ -3,7 +3,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("MAGIC RING", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_MAGIC_RING), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // What this item does when used...

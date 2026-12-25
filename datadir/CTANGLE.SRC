@@ -29,7 +29,7 @@ int ModelSetup()
 //-----------------------------------------------------------------------
 int GetName()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, StringLanguage(440), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_TANGLE_VINES), 256)
 
 //-----------------------------------------------------------------------
 int Refresh()

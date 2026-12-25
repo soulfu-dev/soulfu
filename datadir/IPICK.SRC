@@ -6,7 +6,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("PICK AXE", NULL, DAMAGE_TYPE, DAMAGE_LOW, DAMAGE_HIGH, WOUND_LOW, WOUND_HIGH)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_PICK_AXE), NULL, DAMAGE_TYPE, DAMAGE_LOW, DAMAGE_HIGH, WOUND_LOW, WOUND_HIGH)
 
 //-----------------------------------------------------------------------
 // Called when attack particle is supposed to be spawned

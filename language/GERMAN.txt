@@ -1,474 +1,441 @@
-Hauptmen�
-Einstellungen
-Spieler
-Updating
-Nachricht
-Karte
-Statistik
-Techniken
-Inventar
-Ausr�stung
-Buch
-Brustkorb
-Schl�sselloch
-Falle
-Lokales Spiel
-Netzwerk-Spiel
-Steuerung
-Kauf mich
-Beenden
-Speichern
-Fortfahren
-Zur�ck
-Kaufen
-Verkaufen
-Schliessen
-Netzwerk-Fehler
-Screen :
-Farben :
-Gamma :
-Modus :
-Fenster, Vollbild
-Ton :
-Musik :
-Men�s:
-Klein,Mittel,Gross,Riesig
-Hinweis: Sie m�ssen neu starten, damit
-manche Einstellungen �bernommen werden...
-Geschwindigkeit :
-Eingabe:
-Keine,Tastatur,Joystk 1,Joystk 2,Joystk 3,Joystk 4
-Links  :
-Taste 1,Taste 2,Taste 3,Taste 4,Taste 5,Taste 6,Taste 7,Taste 8,Keine
-Rechts :
-Kamera :
-Sprechen :
-Erfinden:
-Ausr�sten :
-Langsam :
-Schnell :
-Leben:
-Mana:
-Stufe:
-Exp:
-Reittier:
-Str:
-Ges:
-Int:
-Punkte:
-St�rke:
-Geschick:
-Intelligenz:
-Alle Rechte vorbehalten
-G�rteltasche
-Kopf
-Hals
-K�rper
-R�cken
-F�sse
-H�nde
-Links
-Rechts
-Mitgef�hl:
-Fleiss:
-Ehre:
-Glaube:
-Tapferkeit:
-Kameradschaft:
-Abzeichen des Mitgef�hls
-Abzeichen des Fleisses
-Abzeichen der Ehre
-Abzeichen des Glaubens
-Abzeichen des Mutes
-Abzeichen der Kameradschaft
-Soldat
-Zauberer
-Heiler
-G'nome
-Elf
-Mystiker
-D'warf
-Hubbin
-92 Reserviert
-93 Reserviert
-94 Reserviert
-95 Reserviert
-96 Reserviert
-97 Reserviert
-98 Reserviert
-99 Reserviert
-100 Reserviert
-101 Reserviert
-102 Reserviert
-103 Reserviert
-104 Reserviert
-105 Reserviert
-106 Reserviert
-107 Reserviert
-Tastatur
-109 GANDALF besiegte JIMBOBO
-110 GANDALF wurde besiegt
-111 Gandalf hat einen Level aufgestiegen
-112 Gandalf hat sich ein Tugendabzeichen verdient
-113 Gandalf f�hlt sich schlecht, weil er das getan hat...
-114 Gandalf hat das zu sehr genossen...
-115 Gandalf schlief ein...
-116 Gandalf ist verwirrt
-117 Gandalf f�hlt sich krank
-118 Gandalf ist blind
-119 Gandalf kann sich an nichts mehr erinnern
-120 Gandalf f�hlt sich besser
-121 Gandalf f�hlt sich m�chtig
-122 Gandalf f�hlt sich m�de
-123 Das hat nicht besonders gut geschmeckt...
-124 Gandalf ist immer noch hungrig...
-125 Gandalf ist nicht mehr hungrig...
-126 Gandalf ist in Ohnmacht gefallen!
-127 Gandalf kann die seltsame Schrift nicht lesen...
-128 Gandalf hat sein Fasten beendet...
-129 Dieser Gegenstand konnte nicht ausger�stet werden...
-130 Dieser Gegenstand ist zu teuer...
-131 Dieser Gegenstand kann nicht verkauft werden...
-132 Gandalf kann kein Fleisch essen...
-133 Das Schild sagt...
-134 Aus gutem Grund versiegelt
-135 Halle der Nachahmer
-136 Halle der Schwerter
-137 Halle der Statuen
-138 Thronsaal
-139 R�tselraum
-140 Schatzkammer
-141 Bakenturm
-142 Der Hohe Hof
-143 Willkommen im Aschepalast
-144 Willkommen im Eispalast
-145 Willkommen im Schattenpalast
-146 Boss-Kammer
-147 H�te dich vor dem Drachen
-148 Gefahr:  Minenfeld
-149 Nicht nach oben schauen
-150 Lauft!
-151 Nur in eine Richtung
-152 Schutzhelme sind in diesem Bereich erforderlich
-153 Kontrolle der Fluttore
-154 Schl�sselmechanismus unter diesem Schild
-155 Fallenmechanismus unter dieser Tafel
-156 Aufbewahrungsort der Zeitkapsel
-157 Diese Tafel braucht mehr Gewicht
-158 Blick hinter die Statue
-159 Vergrabener Schatz
-160 Der Schatz liegt oben auf der S�ule
-161 Eingeklemmt
-162 Nicht gefangen
-163 Dieser Gegenstand ist verflucht
-164 Gandalf hat eine Falle ausgel�st
-165 Gandalf hat das Schloss geknackt
-166 Gandalf hat ein Geheimnis gefunden
-167 Die T�r ist verschlossen
-168 Die Truhe ist verschlossen
-169 Reserviert
-170 Reserviert
-171 Reserviert
-172 Reserviert
-173 Reserviert
-174 Reserviert
-175 Reserviert
-176 Reserviert
-177 Reserviert
-178 Reserviert
-179 Reserviert
-Spiel laden
-Werkzeuge
-Danke
-Mehr?!
-Sei nice!
-Kostet nix!
-Hightscore
-Hiebschutz
-Bashschutz
-Feuerschutz
-Eisschutz
-S�ureschutz
-Elektroschutz
-GAME OVER
-RESPAWN BEREIT
- kaufen ($10)
-Einkaufen
-Gegenst�nde
-Schummeln
-Waffen
-Spezial
-Kopf
-K�rper
-Beine
-Ausr�stung
-Tugend
-Stereo-umkehr
-Schnell & H�sslich
-H�bsche Schatten
-H�bsches Wasser
-Terrain-Linien
-Charakter-Linien
-Mip-Karte
-Z-Bit :
-Testen
-Wie ist das Video?
-Verbleibende Zeit:
-Sieht gut aus
-Speichern
-Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
-SEID NICE!
-DANKE!
-Dieses Spiel ist NICEWARE! Um die
-Vollversion zu aktivieren, MUSST du
-etwas nettes f�r jemand anderen tun.
-So geht's! Tippe einfach den Satz
-ein, und schon geht's los...
-Hier ist der Haken: Du musst
-jedes Mal, wenn du das Spiel spielst,
-eine gute Tat begehen...
-Und erz�hle Anderen von SoulFu
-wenn du schon dabei bist!
- Spieler online
-Spiel beenden
-Spiel starten
-Highscore-Tabelle
-Name
-Punkte
-Klasse
-Verduften
-Und die Hoffnung war fast verloren...  Beinahe...
-N.V.
-Wirklich aufgeben?
-Maus-Shop
-Inventar:
-ActionR:
-AktionL:
-Kamera
-Bewegen
- Helfer
-250 Reserviert
-251 Reserviert
-252 Reserviert
-253 Reserviert
-254 Reserviert
-255 Reserviert
-256 Reserviert
-257 Reserviert
-258 Reserviert
-Intro �berspringen
-"Alle Tiere sind gleich, aber manche Tiere sind gleicher als andere." -George_Orwell
-"Tricks und Verrat sind die Praxis von Narren, die nicht den Verstand haben, ehrlich zu sein." -Benjamin_Franklin
-"Die Leute, die die Stimmen abgeben, entscheiden nichts. Die Leute, die die Stimmen zaehlen, entscheiden alles." -Josef_Stalin
-"In Zeiten universeller Taeuschung ist das Aussprechen von Wahrheit ein revolutionaerer Akt." -George_Orwell
-"Ich war geistig fit, Atomwaffen zu tragen, aber ich bin nicht geistig fit, wenn ich ein UFO sehe." -Maj._George_A._Filer,_III
-"Ich habe es niedergeschrieben, bis es schliesslich in Laenge und Breite so gross wurde, wie Sie es sehen." -John_Bunyan
-"Wir sind Tassen, die staendig und leise gefuellt werden.  Der Trick ist, zu wissen, wie wir uns selbst umkippen und die schoenen Dinge herauslassen koennen." -Ray_Bradbury
-"Das Leben ist wie eine Rolle Klopapier, je naeher es dem Ende kommt, desto schneller geht es." -Andy_Rooney
-"Das beste Mittel gegen Schlaflosigkeit ist, viel zu schlafen." -W._C._Fields
-"Wenn haessliche Menschen seltsame Gesichter machen, gewinnen seltsame Menschen Rennen." -Lerry
-"Regierungen, die Bestand haben sollen, muessen gerecht sein." -Ed_Leedskalnin
-"Menschen werden oft zu dem, was sie selbst zu sein glauben." -Mahatma_Gandhi
-"Der letzte Mensch auf dem Mond zu sein, ist eine sehr zweifelhafte Ehre." -Gene_Cernan
-"Der Koerper sagt, was Worte nicht koennen." -Martha_Graham
-"Vertrau dir selbst; jedes Herz schwingt an dieser eisernen Schnur." -Ralph_Waldo_Emerson
-"Tue immer das, wovor du Angst hast." -Ralph_Waldo_Emerson
-"Es ist nicht wuenschenswert, einen Respekt vor dem Gesetz zu kultivieren, so sehr wie vor dem Recht." -Henry_David_Thoreau
-"Wenn Sie mir vor fuenfzig Jahren gesagt haetten, dass ich meine Aktivitaeten aus dem Erloes von Windglocken aufbauen wuerde, haette ich Sie fuer verrueckt erklaert." -Paolo_Soleri
-"Wir erben die Erde nicht von unseren Eltern, wir leihen sie uns von unseren Kindern." -Kenianisches_Sprichwort
-"John_Bunyan: Eine Kombination aus Flugzeug und Auto wird kommen. Du kannst laecheln. Aber es wird kommen..." -Henry_Ford
-"Du kannst dich nicht auf deine Augen verlassen, wenn deine Phantasie unscharf ist." -Mark_Twain
-"Wenn wir das Absurde nicht versuchen, koennen wir das Unmoegliche nicht erreichen." -Albert_Einstein
-"Jede Generation lacht ueber die alten Moden, aber folgt religioes den neuen." -Henry_David_Thoreau
-"Kleidung macht den Mann. Nackte Menschen haben wenig oder keinen Einfluss auf die Gesellschaft." -Mark_Twain
-"Selbsterziehung ist, davon bin ich fest ueberzeugt, die einzige Art von Erziehung, die es gibt." -Isaac_Asimov
-"Die wahre Disziplin besteht darin, zu den falschen Gelegenheiten nein zu sagen." -Peter_Drucker
-"Die echten Revolverhelden haben immer versucht, nicht ihre Waffe zu ziehen." -Michael_Crichton
-"Lebe so, wie du gelebt zu haben wuenschst, wenn du stirbst." -Christian_Gellert
-288 Reserviert
-289 Reserviert
-290 Reserviert
-291 Reserviert
-292 Reserviert
-293 Reserviert
-294 Reserviert
-295 Reserviert
-296 Reserviert
-297 Reserviert
-298 Reserviert
-299 Reserviert
-300 Reserviert
-301 Reserviert
-302 Reserviert
-303 Reserviert
-304 Reserviert
-305 Reserviert
-306 Reserviert
-307 Reserviert
-308 Reserviert
-309 Reserviert
-Ihre gesamte Basis gehoert uns!
-Fangt an zu trainieren!
-Racecar rueckwaerts buchstabiert ist Racecar!
-Versuche den Ironman-Stil zu spielen!
-Alkohol ist schlecht fuer dich!
-Bibliotheken sind lustig!
-Fernsehen ist Zeitverschwendung!
-Kredite kosten doppelt so viel!
-Halte dich von Kreditkarten fern!
-Sei netter zu Mama und Papa!
-Mach schon!  Frag sie aus!
-Veraendere dich immer zum Besseren!
-Videospiele verderben dein Gehirn!
-Du kannst deinen Ellbogen nicht lecken!
-Schnall dich an und fahr LANGSAM!
-Katzen sind besser als Hunde!
-Hunde sind besser als Katzen!
-Lerne zu LUCID DREAM!
-Iss mehr Obst!
-Laechle mehr!  Laechle JETZT!
+# SoulFu phrases in German.  KEY = text, with the keys of ENGLISH.txt;
+# a missing key falls back to the English phrase.  See language/README.md.
 
-leer
-Audience
-Barrel
-Trapped Barrel
-Giant Bat
-Cave Bat
-Dungeon Bat
-Vampire Bat
-Button
-Eagle Eye
-Carrion Mage
-Feather Knight
-Tengu
-Chair
-Chest
-Chest Mimic
-Trapped Chest
-Metal Box
-G'nomish Copter
-Crate
-Trapped Crate
-Door
-Red Dragon
-Green Dragon
-Blue Dragon
-Black Dragon
-White Dragon
-Eye Bat
-Petriff Eye
-Sentinel
-Magic Eye
-FLYING WEAPON
-Stone Golem
-Iron Golem
-Crystal Golem
-G'nomish Juggernaut
-Gremlin
-Gremf
-Papa Gremf
-Mini Divil
-Grub Bug
-Puddle Bug
-Crimson Bug
-Dusk Bug
-Grub Mum
-Puddle Mum
-Crimson Mum
-Dusk Mum
-G'nomish Kart
-G'nomish Hedgehog
-Kitten
-Puppy
-Big 
-Lizzerman
-Stalker
-Naga
-Dragonman
-Lumpkin
-Goblin
-Impkin
-Divilkin
-Stone Lurker
-Mr. Stalagums
-Frostcicle
-Iron Spike
-Kidusa
-Gorgon
-Medusa
-Jivedusa
-G'nomish MiniGonne
-Mushi
-Ogre
-Ogre Shaman
-Frost Giant
-Fire Giant
-Player
-Porc
-O'ink-Hai
-Dark Warrior
-Dark Champion
-Great Rat
-Lab Rat
-Plague Rat
-Snow King Rat
-Roachie
-Slippergoo
-Snatcher
-Grippler
-ROW BOAT
-Skulton
-Reaper
-Bone Mage
-Lich King
-Slime
-Ooze
-Blob
-Cement
-Slimette
-Oozette
-Blobette
-Cemette
-Emerald Snake
-Dust Rattler
-Twister
-Spit Viper
-Squire
-Apprentice
-Gonner
-Statue
-Tangle Vines
-Impish 
-G'nomish 
-Tanke
-Recon
-Tranch
-Blue Recluse
-Blood Widow
-Spider Queen
-Tree
-Vine Mage
-Enchanter
-Summoner
-Warlock
-Noggindorf
-Watcher
-Observer
-Red Dragon Whelp
-Green Dragon Whelp
-Blue Dragon Whelp
-Black Dragon Whelp
-White Dragon Whelp
-WISP
-Ghost
-Haunt
-Wraithe
-Spork Wraithe
-Wuff
-Dire Wuff
-Winter Wuff
-Hot Dog
-Zombi
-Ghoul
-Mummy
-Ex Pharoh
+MAIN_MENU = Hauptmenü
+SETTINGS = Einstellungen
+PLAYER = "Spieler "
+MESSAGE = Nachricht
+MAP = Karte
+LOCAL_GAME = Lokales Spiel
+NETWORK_GAME = Netzwerk-Spiel
+CONTROLS = Steuerung
+QUIT = Beenden
+SAVE_CHANGES = Speichern
+CONTINUE = Weiter
+GO_BACK = Zurück
+CLOSE = Schließen
+COLORS = Farben :
+MODE = Modus :
+SCREEN = Anzeige:
+WINDOW_MODES = Fenster, Vollbild
+SOUND = Ton :
+MUSIC = Musik :
+SCALING = Menüs:
+SCALE_SIZES = Klein,Mittel,Groß,Riesig
+RESTART_NOTE_1 = Hinweis: Sie müssen neu starten, damit
+RESTART_NOTE_2 = "         manche Änderungen wirken..."
+DEVICE = Eingabe:
+DEVICE_LIST = Keine,Tastatur,Joystk 1,Joystk 2,Joystk 3,Joystk 4
+LEFT = Links  :
+RIGHT = Rechts :
+HITS = LP:
+LEVEL = Stufe:
+DEX = Ges:
+POINTS = Punkte:
+STRENGTH = Stärke:
+DEXTERITY = Geschick:
+INTELLIGENCE = Intelligenz:
+ALL_RIGHTS_RESERVED = Alle Rechte vorbehalten
+VIRTUE_COMPASSION = Mitgefühl:
+VIRTUE_DILLIGENCE = Fleiß:
+VIRTUE_HONOR = Ehre:
+VIRTUE_FAITH = Glaube:
+VIRTUE_COURAGE = Tapferkeit:
+BADGE_COMPASSION = Abzeichen des Mitgefühls
+BADGE_DILLIGENCE = Abzeichen des Fleißes
+BADGE_HONOR = Abzeichen der Ehre
+BADGE_FAITH = Abzeichen des Glaubens
+BADGE_COURAGE = Abzeichen des Mutes
+CLASS_SOLDIER = Soldat
+CLASS_WIZARD = Zauberer
+CLASS_HEALER = Heiler
+CLASS_MYSTIC = Mystiker
+KEYBOARD = Tastatur
+LOAD_GAME = Laden
+TOOLS = Werkzeuge
+THANKS = Danke
+WANT_MORE = Mehr?!
+BE_NICE = Sei nett!
+ITS_FREE = Kostet nix!
+HIGH_SCORES = Bestenliste
+EDGE_DEFENSE = Hiebschutz
+BASH_DEFENSE = Wuchtschutz
+FIRE_DEFENSE = Feuerschutz
+ICE_DEFENSE = Eisschutz
+ACID_DEFENSE = Säureschutz
+ELECTRIC_DEFENSE = Elektroschutz
+RESPAWN_READY = RESPAWN BEREIT
+BUY_10 = \x07 kaufen ($10)
+SHOP = Einkaufen
+ITEMS = Gegenstände
+CHEAT = Mogeln
+SAVE_SLOTS = Platz 1,Platz 2,Platz 3,Platz 4,Platz 5,Platz 6,Platz 7,Platz 8,Platz 9,Platz 10,Platz 11,Platz 12
+WEAPONS = Waffen
+SPECIAL = Spezial
+HEAD = Kopf
+BODY = Körper
+LEGS = Beine
+EQUIPMENT = Ausrüstung
+VIRTUE = Tugend
+REVERSE_SPEAKERS = Stereo-umkehr
+FAST_AND_UGLY = Schnell & Hässlich
+PRETTY_SHADOWS = Hübsche Schatten
+PRETTY_WATER = Hübsches Wasser
+TERRAIN_LINES = Terrain-Linien
+CHARACTER_LINES = Charakter-Linien
+MIP_MAP = Mip-Karte
+Z_BIT = Z-Bit :
+TESTING = Testen
+HOWS_THE_VIDEO = Wie ist das Video?
+TIME_LEFT = "Restzeit: "
+LOOKS_GOOD = Sieht gut aus
+SAVE_GAME = Speichern
+NICEWARE_TITLE = SEID NETT!
+NICEWARE_THANKS = DANKE!
+NICEWARE_1 = Dieses Spiel ist NICEWARE! Um die
+NICEWARE_2 = Vollversion zu aktivieren, MUSST du
+NICEWARE_3 = etwas nettes für jemand anderen tun.
+NICEWARE_4 = So geht's! Tippe einfach den Satz
+NICEWARE_5 = ein, und schon geht's los...
+NICEWARE_6 = Hier ist der Haken: Du musst
+NICEWARE_7 = jedes Mal, wenn du spielst,
+NICEWARE_8 = eine gute Tat begehen...
+NICEWARE_9 = Und erzähle Anderen von SoulFu
+NICEWARE_10 = wenn du schon dabei bist!
+NETWORK_PLAYERS = " Spieler online"
+EXIT_GAME = Spiel beenden
+START_GAME = Spiel starten
+HIGH_SCORE_TABLE = Bestenliste
+SCORE = Punkte
+CLASS = Klasse
+GO_POOF = Verduften
+HOPE_NEARLY_LOST = Und die Hoffnung war fast verloren...  Beinahe...
+CANT_SAVE = Gesperrt
+REALLY_QUIT = Wirklich beenden?
+MOUSE_SHOP = Maus im Laden
+BIND_ITEMS = Beutel :
+BIND_ACTION_LEFT = AktionL:
+BIND_ACTION_RIGHT = AktionR:
+BIND_CAMERA = Kamera
+BIND_MOVE = "Lauf "
+HELPERS = " Helfer"
+SKIP_INTRO = Intro überspringen
+QUOTE_1 = "Alle Tiere sind gleich, aber manche Tiere sind gleicher als andere." -George_Orwell
+QUOTE_2 = "Tricks und Verrat sind die Praxis von Narren, die nicht den Verstand haben, ehrlich zu sein." -Benjamin_Franklin
+QUOTE_3 = "Die Leute, die die Stimmen abgeben, entscheiden nichts. Die Leute, die die Stimmen zählen, entscheiden alles." -Josef_Stalin
+QUOTE_4 = "In Zeiten universeller Täuschung ist das Aussprechen von Wahrheit ein revolutionärer Akt." -George_Orwell
+QUOTE_5 = "Ich war geistig fit, Atomwaffen zu tragen, aber ich bin nicht geistig fit, wenn ich ein UFO sehe." -Maj._George_A._Filer,_III
+QUOTE_6 = "Ich habe es niedergeschrieben, bis es schließlich in Länge und Breite so groß wurde, wie Sie es sehen." -John_Bunyan
+QUOTE_7 = "Wir sind Tassen, die ständig und leise gefüllt werden.  Der Trick ist, zu wissen, wie wir uns selbst umkippen und die schönen Dinge herauslassen können." -Ray_Bradbury
+QUOTE_8 = "Das Leben ist wie eine Rolle Klopapier, je näher es dem Ende kommt, desto schneller geht es." -Andy_Rooney
+QUOTE_9 = "Das beste Mittel gegen Schlaflosigkeit ist, viel zu schlafen." -W._C._Fields
+QUOTE_10 = "Wenn hässliche Menschen seltsame Gesichter machen, gewinnen seltsame Menschen Rennen." -Lerry
+QUOTE_11 = "Regierungen, die Bestand haben sollen, müssen gerecht sein." -Ed_Leedskalnin
+QUOTE_12 = "Menschen werden oft zu dem, was sie selbst zu sein glauben." -Mahatma_Gandhi
+QUOTE_13 = "Der letzte Mensch auf dem Mond zu sein, ist eine sehr zweifelhafte Ehre." -Gene_Cernan
+QUOTE_14 = "Der Körper sagt, was Worte nicht können." -Martha_Graham
+QUOTE_15 = "Vertrau dir selbst; jedes Herz schwingt an dieser eisernen Schnur." -Ralph_Waldo_Emerson
+QUOTE_16 = "Tue immer das, wovor du Angst hast." -Ralph_Waldo_Emerson
+QUOTE_17 = "Es ist nicht wünschenswert, einen Respekt vor dem Gesetz zu kultivieren, so sehr wie vor dem Recht." -Henry_David_Thoreau
+QUOTE_18 = "Wenn Sie mir vor fünfzig Jahren gesagt hätten, dass ich meine Aktivitäten aus dem Erlös von Windglocken aufbauen würde, hätte ich Sie für verrückt erklärt." -Paolo_Soleri
+QUOTE_19 = "Wir erben die Erde nicht von unseren Eltern, wir leihen sie uns von unseren Kindern." -Kenianisches_Sprichwort
+QUOTE_20 = "John_Bunyan: Eine Kombination aus Flugzeug und Auto wird kommen. Du kannst lächeln. Aber es wird kommen..." -Henry_Ford
+QUOTE_21 = "Du kannst dich nicht auf deine Augen verlassen, wenn deine Phantasie unscharf ist." -Mark_Twain
+QUOTE_22 = "Wenn wir das Absurde nicht versuchen, können wir das Unmögliche nicht erreichen." -Albert_Einstein
+QUOTE_23 = "Jede Generation lacht über die alten Moden, aber folgt religiös den neuen." -Henry_David_Thoreau
+QUOTE_24 = "Kleidung macht den Mann. Nackte Menschen haben wenig oder keinen Einfluss auf die Gesellschaft." -Mark_Twain
+QUOTE_25 = "Selbsterziehung ist, davon bin ich fest überzeugt, die einzige Art von Erziehung, die es gibt." -Isaac_Asimov
+QUOTE_26 = "Die wahre Disziplin besteht darin, zu den falschen Gelegenheiten nein zu sagen." -Peter_Drucker
+QUOTE_27 = "Die echten Revolverhelden haben immer versucht, nicht ihre Waffe zu ziehen." -Michael_Crichton
+QUOTE_28 = "Lebe so, wie du gelebt zu haben wünschst, wenn du stirbst." -Christian_Gellert
+TIP_1 = Ihre gesamte Basis gehört uns!
+TIP_2 = Fangt an zu trainieren!
+TIP_3 = Racecar rückwärts buchstabiert ist Racecar!
+TIP_4 = Versuche den Ironman-Stil zu spielen!
+TIP_5 = Alkohol ist schlecht für dich!
+TIP_6 = Bibliotheken sind lustig!
+TIP_7 = Fernsehen ist Zeitverschwendung!
+TIP_8 = Kredite kosten doppelt so viel!
+TIP_9 = Halte dich von Kreditkarten fern!
+TIP_10 = Sei netter zu Mama und Papa!
+TIP_11 = Mach schon!  Frag sie aus!
+TIP_12 = Verändere dich immer zum Besseren!
+TIP_13 = Videospiele verderben dein Gehirn!
+TIP_14 = Du kannst deinen Ellbogen nicht lecken!
+TIP_15 = Schnall dich an und fahr LANGSAM!
+TIP_16 = Katzen sind besser als Hunde!
+TIP_17 = Hunde sind besser als Katzen!
+TIP_18 = Lerne zu LUCID DREAM!
+TIP_19 = Iss mehr Obst!
+TIP_20 = Lächle mehr!  Lächle JETZT!
+EMPTY = leer
+
+# Stats the status window shows
+STR = Stä:
+
+# Monster names
+MONSTER_AUDIENCE = Publikum
+MONSTER_BARREL = Fass
+MONSTER_TRAPPED_BARREL = Fallenfass
+MONSTER_GIANT_BAT = Riesenfledermaus
+MONSTER_CAVE_BAT = Höhlenfledermaus
+MONSTER_DUNGEON_BAT = Kerkerfledermaus
+MONSTER_VAMPIRE_BAT = Vampirfledermaus
+MONSTER_BUTTON = Schalter
+MONSTER_EAGLE_EYE = Adlerauge
+MONSTER_CARRION_MAGE = Aasmagier
+MONSTER_FEATHER_KNIGHT = Federritter
+MONSTER_CHAIR = Stuhl
+MONSTER_CHEST = Truhe
+MONSTER_CHEST_MIMIC = Truhenmimik
+MONSTER_TRAPPED_CHEST = Fallentruhe
+MONSTER_METAL_BOX = Metallkiste
+MONSTER_GNOMISH_COPTER = G'nomischer Kopter
+MONSTER_CRATE = Kiste
+MONSTER_TRAPPED_CRATE = Fallenkiste
+MONSTER_DOOR = Tür
+MONSTER_RED_DRAGON = Roter Drache
+MONSTER_GREEN_DRAGON = Grüner Drache
+MONSTER_BLUE_DRAGON = Blauer Drache
+MONSTER_BLACK_DRAGON = Schwarzer Drache
+MONSTER_WHITE_DRAGON = Weißer Drache
+MONSTER_EYE_BAT = Flugauge
+MONSTER_PETRIFF_EYE = Versteinerungsauge
+MONSTER_SENTINEL = Wächter
+MONSTER_MAGIC_EYE = Magisches Auge
+MONSTER_FLYING_WEAPON = FLIEGENDE WAFFE
+MONSTER_STONE_GOLEM = Steingolem
+MONSTER_IRON_GOLEM = Eisengolem
+MONSTER_CRYSTAL_GOLEM = Kristallgolem
+MONSTER_GNOMISH_JUGGERNAUT = G'nomischer Koloss
+MONSTER_MINI_DIVIL = Miniteufel
+MONSTER_GRUB_BUG = Made
+MONSTER_PUDDLE_BUG = Pfützenmade
+MONSTER_CRIMSON_BUG = Purpurmade
+MONSTER_DUSK_BUG = Dämmermade
+MONSTER_GRUB_MUM = Madenmutter
+MONSTER_PUDDLE_MUM = Pfützenmutter
+MONSTER_CRIMSON_MUM = Purpurmutter
+MONSTER_DUSK_MUM = Dämmermutter
+MONSTER_GNOMISH_KART = G'nomisches Kart
+MONSTER_GNOMISH_HEDGEHOG = G'nomischer Igel
+MONSTER_KITTEN = Kätzchen
+MONSTER_PUPPY = Welpe
+MONSTER_BIG = "Groß-"
+MONSTER_LIZZERMAN = Echsenmann
+MONSTER_STALKER = Pirscher
+MONSTER_DRAGONMAN = Drachenmann
+MONSTER_IMPKIN = Kobold
+MONSTER_DIVILKIN = Teufelchen
+MONSTER_STONE_LURKER = Steinlauerer
+MONSTER_MR_STALAGUMS = Herr Stalagmus
+MONSTER_FROSTCICLE = Eiszapfen
+MONSTER_IRON_SPIKE = Eisenstachel
+MONSTER_GORGON = Gorgone
+MONSTER_GNOMISH_MINIGONNE = G'nomische Minikanone
+MONSTER_OGRE = Oger
+MONSTER_OGRE_SHAMAN = Ogerschamane
+MONSTER_FROST_GIANT = Frostriese
+MONSTER_FIRE_GIANT = Feuerriese
+MONSTER_PLAYER = Spieler
+MONSTER_DARK_WARRIOR = Dunkler Krieger
+MONSTER_DARK_CHAMPION = Dunkler Recke
+MONSTER_GREAT_RAT = Riesenratte
+MONSTER_LAB_RAT = Laborratte
+MONSTER_PLAGUE_RAT = Pestratte
+MONSTER_SNOW_KING_RAT = Schneerattenkönig
+MONSTER_ROACHIE = Schabe
+MONSTER_SLIPPERGOO = Rutschschleim
+MONSTER_SNATCHER = Grapscher
+MONSTER_GRIPPLER = Packer
+MONSTER_ROW_BOAT = RUDERBOOT
+MONSTER_SKULTON = Skeletton
+MONSTER_REAPER = Sensenmann
+MONSTER_BONE_MAGE = Knochenmagier
+MONSTER_LICH_KING = Lichkönig
+MONSTER_SLIME = Schleim
+MONSTER_OOZE = Schlick
+MONSTER_BLOB = Klumpen
+MONSTER_CEMENT = Zement
+MONSTER_SLIMETTE = Schleimchen
+MONSTER_OOZETTE = Schlickchen
+MONSTER_BLOBETTE = Klümpchen
+MONSTER_CEMETTE = Zementchen
+MONSTER_EMERALD_SNAKE = Smaragdschlange
+MONSTER_DUST_RATTLER = Staubklapperschlange
+MONSTER_TWISTER = Wirbelwind
+MONSTER_SPIT_VIPER = Speiviper
+MONSTER_SQUIRE = Knappe
+MONSTER_APPRENTICE = Lehrling
+MONSTER_GONNER = Kanonier
+MONSTER_STATUE = Statue
+MONSTER_TANGLE_VINES = Würgranken
+MONSTER_IMPISH = "Koboldischer "
+MONSTER_GNOMISH = "G'nomischer "
+MONSTER_BLUE_RECLUSE = Blaue Einsiedlerin
+MONSTER_BLOOD_WIDOW = Blutwitwe
+MONSTER_SPIDER_QUEEN = Spinnenkönigin
+MONSTER_TREE = Baum
+MONSTER_VINE_MAGE = Rankenmagier
+MONSTER_ENCHANTER = Verzauberer
+MONSTER_SUMMONER = Beschwörer
+MONSTER_WARLOCK = Hexer
+MONSTER_WATCHER = Späher
+MONSTER_OBSERVER = Beobachter
+MONSTER_RED_DRAGON_WHELP = Roter Jungdrache
+MONSTER_GREEN_DRAGON_WHELP = Grüner Jungdrache
+MONSTER_BLUE_DRAGON_WHELP = Blauer Jungdrache
+MONSTER_BLACK_DRAGON_WHELP = Schwarzer Jungdrache
+MONSTER_WHITE_DRAGON_WHELP = Weißer Jungdrache
+MONSTER_WISP = IRRLICHT
+MONSTER_GHOST = Geist
+MONSTER_HAUNT = Spuk
+MONSTER_WRAITHE = Gespenst
+MONSTER_SPORK_WRAITHE = Gabelgespenst
+MONSTER_WUFF = Wuff
+MONSTER_DIRE_WUFF = Schreckenswuff
+MONSTER_WINTER_WUFF = Winterwuff
+MONSTER_GHOUL = Ghul
+MONSTER_MUMMY = Mumie
+MONSTER_EX_PHAROH = Ex-Pharao
+
+# Item names
+ITEM_ANCIENT_ARMOR = URALTE RÜSTUNG
+ITEM_ANCIENT_HELM = URALTER HELM
+ITEM_ANCIENT_LEGGINGS = URALTE BEINSCHIENEN
+ITEM_BOOK = BUCH
+ITEM_BOW = BOGEN
+ITEM_BOX_OF_AMMO = MUNITIONSKISTE
+ITEM_BROAD_AXE = BREITAXT
+ITEM_CHAIN_HELM = KETTENHELM
+ITEM_CHAIN_LOWERS = KETTENBEINLINGE
+ITEM_CHAIN_SHIRT = KETTENHEMD
+ITEM_DAGGER = DOLCH
+ITEM_DRAGON_SWORD = DRACHENSCHWERT
+ITEM_EXPLOSIVES = SPRENGSTOFF
+ITEM_F1_F4_FOR_TEXT = F1-F4 FÜR TEXT
+ITEM_FISHING_POLE = ANGEL
+ITEM_FLAMER = FLAMMENWERFER
+ITEM_FOOD_RATION = PROVIANT
+ITEM_FORTUNE_COOKIE = GLÜCKSKEKS
+ITEM_GOLD_BAR = GOLDBARREN
+ITEM_GONNE = KANONE
+ITEM_GREAT_SWORD = ZWEIHÄNDER
+ITEM_GRONNADE = GRONATE
+ITEM_HAMMER = HAMMER
+ITEM_HATCHET = BEIL
+ITEM_HEALERS_KISS = KUSS DER HEILERIN
+ITEM_HEALING_POTION = HEILTRANK
+ITEM_HEAVY_HELM = SCHWERER HELM
+ITEM_HEAVY_LEGGINGS = SCHWERE BEINSCHIENEN
+ITEM_HEAVY_PLATEMAIL = SCHWERER PLATTENPANZER
+ITEM_HIDE = VERSTECKEN
+ITEM_JUMP = SPRINGEN
+ITEM_LEATHER_CUIRASS = LEDERKÜRASS
+ITEM_LEATHER_HOOD = LEDERKAPUZE
+ITEM_LEATHER_PANTS = LEDERHOSE
+ITEM_LEFT_HAND = LINKE HAND
+ITEM_LIGHT_HELM = LEICHTER HELM
+ITEM_LIGHT_LEGGINGS = LEICHTE BEINSCHIENEN
+ITEM_LIGHT_PLATEMAIL = LEICHTER PLATTENPANZER
+ITEM_LONG_BOW = LANGBOGEN
+ITEM_LOVE_LETTER = LIEBESBRIEF
+ITEM_MACE = STREITKOLBEN
+ITEM_MAGIC_RING = ZAUBERRING
+ITEM_MANA_POTION = MANATRANK
+ITEM_MIRROR_SHIELD = SPIEGELSCHILD
+ITEM_MONSTER_MEAT = MONSTERFLEISCH
+ITEM_OBSIDIAN_BLADE = OBSIDIANKLINGE
+ITEM_PICK_AXE = SPITZHACKE
+ITEM_PORC_MEAT = PORCFLEISCH
+ITEM_PRAY = BETEN
+ITEM_QUIVER = KÖCHER
+ITEM_RED_HERRING = ROTER HERING
+ITEM_ROTTEN = VERDORBEN
+ITEM_SHIELD = SCHILD
+ITEM_SHORT_SWORD = KURZSCHWERT
+ITEM_SPELL_ORB = ZAUBERKUGEL
+ITEM_SUPER_HEALING_POTION = SUPERHEILTRANK
+ITEM_SUPER_MANA_POTION = SUPERMANATRANK
+ITEM_SWORD = SCHWERT
+ITEM_TALK = REDEN
+ITEM_TINKER = BASTELN
+ITEM_TRIPE_BRAND_PET_SNACK = TRIPE\x08 TIERSNACK
+ITEM_WAR_HAMMER = KRIEGSHAMMER
+ITEM_WUNNUPS_CUP = WUNNUPS POKAL
+
+# Spell names
+SPELL_ANIMATE_DEAD = TOTE ERWECKEN
+SPELL_DEFLECT = ABLENKEN
+SPELL_DISENCHANT = ENTZAUBERN
+SPELL_ENCHANT = VERZAUBERN
+SPELL_ENTANGLE = UMSCHLINGEN
+SPELL_FIREBALL = FEUERBALL
+SPELL_FIRESTORM = FEUERSTURM
+SPELL_FLAME_BRAND = FLAMMENKLINGE
+SPELL_FLAME_WALL = FLAMMENWAND
+SPELL_HASTE = EILE
+SPELL_ICE_BALL = EISBALL
+SPELL_ICE_BRAND = EISKLINGE
+SPELL_INVISIBILITY = UNSICHTBARKEIT
+SPELL_KNOCK = ÖFFNEN
+SPELL_LEVITATE = SCHWEBEN
+SPELL_LIGHTNING_BOLT = BLITZSCHLAG
+SPELL_LUCK = GLÜCK
+SPELL_MAPPING = KARTOGRAFIE
+SPELL_MISSILE = GESCHOSS
+SPELL_MORPH = VERWANDLUNG
+SPELL_PETRIFY = VERSTEINERN
+SPELL_POISON_CLOUD = GIFTWOLKE
+SPELL_PORTAL = PORTAL
+SPELL_TELEPORT = TELEPORTATION
+
+# Item requirements and damage
+NEED = BRAUCHT
+NEED_STR = STÄ
+NEED_DEX = GES
+NEED_INT = INT
+NEED_MANA = MANA
+DAMAGE_EDGE = HIEB
+DAMAGE_BASH = WUCHT
+DAMAGE_ACID = SÄURE
+DAMAGE_FIRE = FEUER
+DAMAGE_ICE = EIS
+DAMAGE_VOLT = BLITZ
+DAMAGE_WOUND = WUNDE
+PAUSED = -Pause-
+
+# The network menu.  The reasons from NETWORK_LOST on are in the order of source/net.h's NET_REASON_
+NEW_GAME = Neues Spiel
+HOST_GAME = Spiel hosten
+JOIN_GAME = Beitreten
+LEAVE_GAME = Verlassen
+STOP_HOSTING = Hosten beenden
+NETWORK_NAME = Dein Name:
+NETWORK_ADDRESS = Adresse des Hosts:
+NETWORK_JOIN_AT = Im eigenen Netzwerk beitreten:
+NETWORK_JOINING = Verbinde...
+NETWORK_WAITING = Warte auf den Host...
+NETWORK_NO_HOST = Hosten fehlgeschlagen
+NETWORK_NO_JOIN = Beitritt fehlgeschlagen
+NETWORK_OVER = Netzwerk-Spiel beendet
+NETWORK_LOST = Verbindung verloren
+NETWORK_LEFT = gegangen
+NETWORK_HOST_QUIT = der Host hat das Spiel beendet
+NETWORK_PROTOCOL = andere Spielversion
+NETWORK_DATA = andere Spieldaten
+NETWORK_FULL = das Spiel ist voll
+NETWORK_BAD_HELLO = kein SoulFu-Client
+NETWORK_UNREACHABLE = Host nicht gefunden
+NETWORK_KICKED = rausgeworfen
+
+# Letting others join over the internet (source/portmap.c)
+INTERNET_OPEN = Für das Internet öffnen
+INTERNET_JOIN_AT = Über das Internet beitreten:
+ROUTER_ASKING = Frage den Router...
+ROUTER_NONE = Der Router antwortet nicht
+ROUTER_REFUSED = Router hat Port nicht geöffnet
+ROUTER_SHARED = Router ohne öffentliche Adresse
+
+# While a client that lost the connection tries to get back in (datadir/WREMOTE.SRC)
+NETWORK_AGAIN = Verbindung weg. Neuer Versuch...

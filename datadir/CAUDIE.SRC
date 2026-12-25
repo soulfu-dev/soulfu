@@ -350,7 +350,7 @@ int GetName()
 
 
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, StringLanguage(332), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_AUDIENCE), 256)
   STANDARD.NameAppendHits()
 
 

@@ -1,0 +1,178 @@
+# The Spanish translation of BKMAGIC1.DAT (language/books/ENGLISH/MAGIC1.txt).
+# See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏   Catálogo de Magia   ▕
+▏        Tomo I         ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏   Por Grizzlefritz    ▕
+▏          el           ▕
+▏       Poderoso        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Quemadura     ▕▏1 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Quemadura es un hechizo▕
+▏ofensivo de corto      ▕
+▏alcance que crea una   ▕
+▏llamarada justo delante▕
+▏del lanzador, causando ▕
+▏de 4 a 8 puntos de daño▕
+▏de Fuego.              ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Llama         ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Muy usado por los      ▕
+▏Magos, Llama es un     ▕
+▏sencillo hechizo a     ▕
+▏distancia que lanza un ▕
+▏rastro de fuego hacia  ▕
+▏su blanco. Si acierta, ▕
+▏causa de 4 a 8 puntos  ▕
+▏de daño de Fuego.      ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Hoguera       ▕▏3 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Hoguera brota de los   ▕
+▏dedos del Mago en un   ▕
+▏rayo estrecho, quemando▕
+▏al blanco con 8 a 12   ▕
+▏puntos de daño de      ▕
+▏Fuego.                 ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Bola de fuego ▕▏5 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Versión adulta de      ▕
+▏Llama, Bola de fuego   ▕
+▏lanza una pequeña      ▕
+▏esfera de fuego puro.  ▕
+▏La explosión causa de 8▕
+▏a 12 puntos de daño de ▕
+▏Fuego y 2 a 4 Heridas a▕
+▏toda criatura cercana. ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Levitación    ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Levitación encantará al▕
+▏Mago cansado de andar: ▕
+▏flota sin esfuerzo de  ▕
+▏un lugar a otro.       ▕
+▏También sirve para     ▕
+▏sacar a un amigo de un ▕
+▏pozo hondo, o para     ▕
+▏tirar en él a un       ▕
+▏monstruo.              ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Invisible     ▕▏5 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Invisible crea un velo ▕
+▏de invisibilidad que   ▕
+▏sigue al blanco elegido▕
+▏por el Mago. La ilusión▕
+▏no es perfecta, pues   ▕
+▏muchos monstruos tienen▕
+▏muy buen olfato y oído.▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Revelar       ▕▏1 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Revelar es un sencillo ▕
+▏contrahechizo que quita▕
+▏el Encantamiento       ▕
+▏Invisible a las        ▕
+▏criaturas, objetos y   ▕
+▏trampas cercanos. Ni un▕
+▏Invisible Acelerado se ▕
+▏le resiste.            ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Abrir         ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Hechizo muy útil, Abrir▕
+▏permite al Mago abrir  ▕
+▏casi cualquier Puerta o▕
+▏Cofre, sin mucho       ▕
+▏esfuerzo ni peligro    ▕
+▏para él.               ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Identificar   ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Identificar da al      ▕
+▏siempre curioso Mago   ▕
+▏una idea de las fuerzas▕
+▏y debilidades de un    ▕
+▏monstruo, y también    ▕
+▏informa sobre armas y  ▕
+▏objetos.               ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Curación      ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏El encantamiento       ▕
+▏Curación cose las      ▕
+▏heridas leves tan bien ▕
+▏que no se ve corte,    ▕
+▏rasguño ni quemadura.  ▕
+▏Pero si se quita, la   ▕
+▏herida reaparece, a    ▕
+▏menudo dolorosa.       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

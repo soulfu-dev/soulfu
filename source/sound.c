@@ -26,8 +26,8 @@
 
 
 
-#define LEFT 0
-#define RIGHT 1
+
+#include "soulfu.h"
 
 #define INFI_LOOP_FADE 3                // How fast insect buzzing can go away (to make it not choppy)
 
@@ -47,7 +47,6 @@ unsigned char master_music_volume;      // User option
 
 
 
-#define MAX_CHANNEL 64                  // Maximum number of simultaneous sounds
 signed char    channel_active[MAX_CHANNEL];
 signed short*  channel_data[MAX_CHANNEL];
 signed int     channel_start_delay[MAX_CHANNEL];
@@ -67,7 +66,6 @@ unsigned char  unused_channel[MAX_CHANNEL];
 unsigned char  unused_channel_count;
 
 
-#define MUSIC_STOP 0
 #define MUSIC_ONCE 1
 #define MUSIC_PLAY 2
 unsigned char* music_file_instrument = NULL;
@@ -227,6 +225,33 @@ void play_sound(unsigned int start_delay, unsigned char* sound_file_start, unsig
             }
         }
     }
+}
+
+//-----------------------------------------------------------------------------------------------
+void play_sound_at(unsigned char* sound_file_start, int volume, unsigned short pitch_skip, float* xyz)
+{
+    // <ZZ> This function plays a sound from a place in the room, as loud and as far left or
+    //      right as the camera hears it...
+    float x, y, value;
+    unsigned char pan;
+
+    // Do volume falloff with distance...
+    x = xyz[X] - target_xyz[X];
+    y = xyz[Y] - target_xyz[Y];
+    value = xyz[Z] - target_xyz[Z];
+    value = x*x + y*y + value*value;
+
+    // Should be full volume at 50 feet...
+    value = (volume*2500.0f)/value;
+    clip(0.0f, value, ((float) volume));
+    volume = (unsigned char) value;
+
+    // Now figger pan based on side dot...
+    value = 128.0f + ((camera_side_xyz[X]*x + camera_side_xyz[Y]*y)*5.0f);
+    clip(0.0f, value, 255.0f);
+    pan = (unsigned char) value;
+
+    play_sound(0, sound_file_start, (unsigned char) ((((unsigned char) volume)*master_sfx_volume)>>8), pan, pitch_skip, NULL);
 }
 
 //-----------------------------------------------------------------------------------------------

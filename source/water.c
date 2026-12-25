@@ -23,6 +23,8 @@
 
 //-----------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------
+#include "soulfu.h"
+
 #ifdef DEVTOOL
 void water_phong_texture_color_xy(unsigned char* rgb_file, unsigned char x, unsigned char y)
 {
@@ -193,7 +195,6 @@ void water_generate(unsigned short number_of_frames)
 #endif
 
 //-----------------------------------------------------------------------------------------------
-#define MAX_WATER_FRAME 32
 unsigned int texture_water[MAX_WATER_FRAME];
 unsigned int texture_shimmer[MAX_WATER_FRAME];
 unsigned int texture_sand;

@@ -1,0 +1,178 @@
+# The Italian translation of BKARMS.DAT (language/books/ENGLISH/ARMS.txt).
+# See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+   Armi convenzionali
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+Un supplemento della ESR,
+   Egopian Society of
+       Roleplayers
+=== page 3
+Questo libro
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Le regole di S&S sono
+cambiate molto nelle
+prime otto edizioni, e
+ora, con la nuovissima
+nona edizione, possono
+gestire qualsiasi mondo
+immaginabile... Persino
+il nostro! Questo libro
+fornisce ai giocatori
+armi e armature moderne
+per farlo.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 1       ▕
+▏      Prezzo armi      ▕
+├───────────────────────┤
+▏Nome                Oro▕
+├───────────────────────┤
+▏Torcia...............10▕
+▏Maglio...............10▕
+▏Mazza leggera........10▕
+▏Mazza................10▕
+▏Falce................10▕
+▏Accetta..............10▕
+▏Ascia lunga..........10▕
+▏Ascia da guerra......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 2       ▕
+▏      Danno armi       ▕
+├───────────────────────┤
+▏Danno     Tipo   Ferita▕
+├───────────────────────┤
+▏...1D2....Fuoco.......0▕
+▏...1D2....Urto....1D2-1▕
+▏...1D2....Urto........1▕
+▏...1D4....Urto......1D2▕
+▏.1D4+1....Taglio..1D2-1▕
+▏.....3....Taglio....1D2▕
+▏.1D2+2....Taglio..1D2+1▕
+▏.3D2+1....Taglio....1D4▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 3       ▕
+▏      Prezzo armi      ▕
+├───────────────────────┤
+▏Nome                Oro▕
+├───────────────────────┤
+▏Pugnale..............10▕
+▏Spada corta..........10▕
+▏Coltellaccio.........10▕
+▏Scimitarra...........10▕
+▏Spada................10▕
+▏Lancia...............10▕
+▏Frusta*..............10▕
+▏Arco e frecce*.......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 4       ▕
+▏      Danno armi       ▕
+├───────────────────────┤
+▏Danno     Tipo   Ferita▕
+├───────────────────────┤
+▏.1D2+1....Taglio..1D2-1▕
+▏...1D4....Taglio....1D2▕
+▏.1D4+2....Taglio..1D2-1▕
+▏...2D4....Taglio......1▕
+▏.1D4+2....Taglio....1D2▕
+▏...2D2....Taglio....1D2▕
+▏.....1....Taglio....1D2▕
+▏.1D2+1....Taglio..1D2-1▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 5       ▕
+▏    Prezzo armature    ▕
+├───────────────────────┤
+▏Nome                Oro▕
+├───────────────────────┤
+▏Cappuccio............10▕
+▏Cuffia di maglia.....10▕
+▏Elmo.................10▕
+▏Guanti di cuoio......10▕
+▏Manopole.............10▕
+▏Stivali di cuoio.....10▕
+▏Schinieri............10▕
+▏Rotella..............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 6       ▕
+▏      Resistenza       ▕
+├───────────────────────┤
+▏Nome        Taglio Urto▕
+├───────────────────────┤
+▏Cappuccio........1....0▕
+▏Cuffia maglia....2....0▕
+▏Elmo.............2....1▕
+▏Guanti cuoio.....1....0▕
+▏Manopole.........1....1▕
+▏Stivali cuoio....1....0▕
+▏Schinieri........1....1▕
+▏Rotella**........1....0▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 7       ▕
+▏    Prezzo armature    ▕
+├───────────────────────┤
+▏Nome                Oro▕
+├───────────────────────┤
+▏Scudo grande.........10▕
+▏Pavese...............10▕
+▏Cuoio................10▕
+▏Cuoio borchiato......10▕
+▏Camicia di maglia....10▕
+▏Usbergo..............10▕
+▏Corazza..............10▕
+▏Armatura a piastre...10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabella 8       ▕
+▏      Resistenza       ▕
+├───────────────────────┤
+▏Nome        Taglio Urto▕
+├───────────────────────┤
+▏Scudo grande**...1....1▕
+▏Pavese**.........2....1▕
+▏Cuoio............1....0▕
+▏Cuoio borch......2....0▕
+▏Camicia magl.....3....0▕
+▏Usbergo..........4....0▕
+▏Corazza..........5....1▕
+▏Arm. piastre.....6....3▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Note
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+*    Frusta e Arco non
+     ricevono il bonus di
+     FOR al danno.
+**   Uno scudo può
+     bloccare del tutto
+     un attacco.

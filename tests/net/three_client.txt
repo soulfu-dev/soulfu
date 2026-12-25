@@ -1,0 +1,12 @@
+# Each of the clients of tests/test_net_three.sh: makes a character, waits for the
+# others (and for theirs), walks, and tells how its picture did meanwhile
+#config 68 02              # 640x400: four games at once are a lot for a slow computer
+10 await 2
+160 click 240 210
+260 shot started.ppm
+300 await 4
+1100 players
+1110 key S 60
+1300 shot four.ppm
+1600 players
+1700 quit

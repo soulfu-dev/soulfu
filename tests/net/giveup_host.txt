@@ -1,0 +1,10 @@
+# The host of tests/test_net_giveup.sh: starts a game; one client loses the connection and
+# gives up, then another one
+10 await 2
+620 click 258 103         # Main menu: Local Game
+1210 click 335 279         # Start Game
+1500 await -1
+1510 await 2
+1520 await -1
+1600 players
+1610 quit

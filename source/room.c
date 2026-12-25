@@ -21,6 +21,8 @@
 // <ZZ> This file contains functions for drawing & editing & otherwise working with the new room
 //      format...
 //-----------------------------------------------------------------------------------------------
+#include "soulfu.h"
+
 #define EXTERIOR_VERTEX             0
 #define EXTERIOR_TEX_VERTEX         1
 #define EXTERIOR_TRIANGLE           2
@@ -30,22 +32,9 @@ unsigned short global_num_triangle = 0;
 unsigned short global_room_active_group = 0;
 
 #define ROOM_CEILING_Z  20.0f
-#define ROOM_CEILING_BUMP_Z 18.0f
-#define ROOM_HEIGHTMAP_Z  40.0f
-#define ROOM_HEIGHTMAP_SCALE 0.00244140625f // ROOM_HEIGHTMAP_Z / 16384...  for the heightmap return function...
-#define ROOM_HEIGHTMAP_SIZE 1024            // Heightmap is 2048x2048, 16 values per square foot
-#define ROOM_HEIGHTMAP_PRECISION 4.0f       // Each foot of room is sampled this many times (square for a square foot)
-#define ROOM_HEIGHTMAP_BIAS      0.125f     // Should be 0.5/precision...  Used to help out with rounding...
 #define ROOM_HEIGHTMAP_BORDER 64            // Size of border on any side...
-#define ROOM_PIT_HIGH_LEVEL -14.0f
-#define ROOM_PIT_HURT_LEVEL -28.0f
-#define ROOM_PIT_LOW_LEVEL -30.0f
 
-#define ONE_OVER_512 0.001953125f
-#define ONE_OVER_256 0.00390625f
-#define MAX_ROOM_TEXTURE 32
 
-#define WALL_TEXTURE_SCALE   0.050f   // Wall texture repeats every 20ft...
 //#define WALL_TEXTURE_SCALE   0.0625f   // Wall texture repeats every 16ft...
 #define MINIMUM_WALL_LENGTH  0.2500f    // Don't allow short walls...
 
@@ -89,7 +78,6 @@ float          ddd_vertex_percent[MAX_DDD_WELDABLE_VERTEX];
 
 //-----------------------------------------------------------------------------------------------
 #ifdef DEVTOOL
-#define MAX_ROOM_SELECT 8192
 unsigned char plopping_bridge = FALSE;
 unsigned short room_select_num = 0;
 unsigned short room_select_list[MAX_ROOM_SELECT];
@@ -99,7 +87,6 @@ unsigned char* room_select_data[MAX_ROOM_SELECT];
 unsigned short room_select_flag[MAX_ROOM_SELECT];
 unsigned char room_select_axes[MAX_ROOM_SELECT];
 unsigned short room_autotrim_select_count[3];
-#define room_select_clear() { room_select_num = 0; }
 void room_select_add(unsigned short item, unsigned char* item_xyz, unsigned char axes)
 {
     // <ZZ> Adds an item to the selection list...
@@ -1467,7 +1454,6 @@ unsigned char* room_exterior_wall_function(unsigned char function, unsigned char
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Macroized version of the function below...  This is straight forward enough...
-#define room_heightmap_height(DATA, FX, FY)   ((*(((signed short*) (DATA + (*((unsigned int*) (DATA+SRF_HEIGHTMAP_OFFSET)))))+((((signed short) (((FY+ROOM_HEIGHTMAP_BIAS)*ROOM_HEIGHTMAP_PRECISION) + (ROOM_HEIGHTMAP_SIZE>>1))) & (ROOM_HEIGHTMAP_SIZE-1))*ROOM_HEIGHTMAP_SIZE)+(((signed short) (((FX+ROOM_HEIGHTMAP_BIAS)*ROOM_HEIGHTMAP_PRECISION) + (ROOM_HEIGHTMAP_SIZE>>1))) & (ROOM_HEIGHTMAP_SIZE-1))))*ROOM_HEIGHTMAP_SCALE)
 
 //-----------------------------------------------------------------------------------------------
 //float room_heightmap_height(unsigned char* data, float fx, float fy)
@@ -1849,15 +1835,6 @@ void room_set_texture_data(unsigned char* texture_data, unsigned char texture, u
 // <ZZ> This macro finds the xyz values of a given vertex in an srf file...  Does all the rotation
 //      and stuff...  Assumes that vertex_data, sine, and cosine are all setup correctly...  Assumes
 //      that the vertex number is valid...
-#define room_draw_srf_vertex_helper(VERTEX)             \
-{                                                       \
-    temp_xyz[X] = (((signed short) sdf_read_unsigned_short(vertex_data+(VERTEX*6))) * ONE_OVER_256);  \
-    temp_xyz[Y] = (((signed short) sdf_read_unsigned_short(vertex_data+(VERTEX*6)+2)) * ONE_OVER_256);  \
-    temp_xyz[Z] = (((signed short) sdf_read_unsigned_short(vertex_data+(VERTEX*6)+4)) * ONE_OVER_256);  \
-    vertex_xyz[X] = (cosine*temp_xyz[X]) - (sine*temp_xyz[Y]) + x; \
-    vertex_xyz[Y] = (sine*temp_xyz[X]) + (cosine*temp_xyz[Y]) + y; \
-    vertex_xyz[Z] = temp_xyz[Z] + z; \
-}
 
 //-----------------------------------------------------------------------------------------------
 void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned char* door_wall_list, unsigned char* object_defeated_list, unsigned char difficulty, unsigned short seed, unsigned short object_group)
@@ -2309,6 +2286,7 @@ void room_restock_monsters(unsigned char* srf_file, unsigned char* object_defeat
 }
 
 //-----------------------------------------------------------------------------------------------
+unsigned char room_spawn_objects = TRUE;    // FALSE for a client in a network game: the host tells it what's in the room
 unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destination_buffer, unsigned char* ddd_wall_door_file, unsigned short rotation, unsigned char* door_wall_list, unsigned char* object_defeated_list, unsigned char difficulty, unsigned short seed, unsigned short object_group)
 {
     // <ZZ> This function converts a .SRF room file into something useable in the game...  Converts units
@@ -2931,7 +2909,10 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
     // Now spawn all of the objects...
-    room_spawn_all(srf_file, rotation, door_wall_list, object_defeated_list, difficulty, seed, object_group);
+    if(room_spawn_objects)
+    {
+        room_spawn_all(srf_file, rotation, door_wall_list, object_defeated_list, difficulty, seed, object_group);
+    }
 
 
 

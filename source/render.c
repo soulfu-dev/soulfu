@@ -21,37 +21,26 @@
 //      setup_shadow            - Reads shadow names from SHADOW.TXT
 //      render_rdy              - Renders a model
 
+#include "soulfu.h"
+
 #ifdef DEVTOOL
 unsigned char global_billboard_active = TRUE;
 #endif
 
 
 // For modeler...
-#define MOVE_MODE_MOVE      0
-#define MOVE_MODE_SCALE     1
-#define MOVE_MODE_ROTATE    2
 
 // For room editor...
-#define MOVE_MODE_BRIDGE_PLOP 3
 
 
 // For modeler/border tools
 #define BORDER_SIMPLE       0
-#define BORDER_DRAG         1
-#define BORDER_SELECT       2
-#define BORDER_POINT_PICK   3
-#define BORDER_CROSS_HAIRS  4
-#define BORDER_MOVE         5
-#define BORDER_SPECIAL_SELECT_ALL  20
-#define BORDER_SPECIAL_SELECT_INVERT  21
-#define BORDER_SPECIAL_SELECT_CONNECTED  22
 
 
 #define MAX_SHADOW_TEXTURE 256
 unsigned int shadow_texture[MAX_SHADOW_TEXTURE];
 #define MAX_JOINT 256
 #define MAX_BONE 256
-#define MAX_VERTEX 16384
 #define MAX_TEX_VERTEX 16384
 #define MAX_TRIANGLE 16384
 
@@ -722,14 +711,12 @@ void render_crunch_all(unsigned char mask)
 
 //-----------------------------------------------------------------------------------------------
 #ifdef DEVTOOL
-#define MAX_SELECT 8192
 unsigned short select_num = 0;
 unsigned short select_list[MAX_SELECT];
 unsigned short select_index = 0;
 float select_xyz[MAX_SELECT][3];
 float* select_data[MAX_SELECT];
 unsigned short select_flag[MAX_SELECT];
-#define select_clear() { select_num = 0; }
 void select_add(unsigned short item, float* item_xyz)
 {
     // <ZZ> Adds an item to the selection list...
@@ -1009,17 +996,12 @@ void render_get_point_xy(float x, float y, float z, float* x_spot, float* y_spot
     // <ZZ> This function gets the onscreen coordinates of a given point, based on the current
     //      projection and model matrices...  If it's not onscreen, it sets the values to -9999
     //      something...
-    float feedback_buffer[4];
+    float window_xyz[3];
 
-    glFeedbackBuffer(4, GL_2D, feedback_buffer);
-    glRenderMode(GL_FEEDBACK);
-    glBegin(GL_POINTS);
-        display_vertex_xyz(x, y, z);
-    display_end();
-    if(glRenderMode(GL_RENDER))
+    if(gfx_project(x, y, z, window_xyz))
     {
-        *x_spot = feedback_buffer[1]*virtual_x/((float)screen_x);
-        *y_spot = virtual_y - (feedback_buffer[2]*virtual_y/((float)screen_y));
+        *x_spot = window_xyz[0]*virtual_x/((float)screen_x);
+        *y_spot = virtual_y - (window_xyz[1]*virtual_y/((float)screen_y));
     }
     else
     {
@@ -1036,18 +1018,13 @@ void render_get_point_xyd(float x, float y, float z, float* x_spot, float* y_spo
     // <ZZ> This function gets the onscreen coordinates of a given point, based on the current
     //      projection and model matrices.  D is depth...  If it's not onscreen, it sets the
     //      values to -9999 something...
-    float feedback_buffer[4];
+    float window_xyz[3];
 
-    glFeedbackBuffer(4, GL_3D, feedback_buffer);
-    glRenderMode(GL_FEEDBACK);
-    glBegin(GL_POINTS);
-        display_vertex_xyz(x, y, z);
-    display_end();
-    if(glRenderMode(GL_RENDER))
+    if(gfx_project(x, y, z, window_xyz))
     {
-        *x_spot = feedback_buffer[1]*virtual_x/((float)screen_x);
-        *y_spot = virtual_y - (feedback_buffer[2]*virtual_y/((float)screen_y));
-        *d_spot = feedback_buffer[3];
+        *x_spot = window_xyz[0]*virtual_x/((float)screen_x);
+        *y_spot = virtual_y - (window_xyz[1]*virtual_y/((float)screen_y));
+        *d_spot = window_xyz[2];
     }
     else
     {
@@ -1073,7 +1050,7 @@ unsigned char render_get_point_xyz(float x, float y, float* x_spot, float* y_spo
     {
         if(x < (script_window_x+script_window_w) && y < (script_window_y+script_window_h))
         {
-            glGetFloatv(GL_MODELVIEW_MATRIX, temp_matrix);
+            gfx_get_matrix(GFX_MODELVIEW, temp_matrix);
             x = x - script_window_x;
             y = y - script_window_y;
             x = x / script_window_w;
@@ -1327,6 +1304,7 @@ void setup_shadow(void)
 {
     // <ZZ> This function fills in the shadow_texture table
     unsigned char* data;
+    unsigned char token[SRC_MAX_TOKEN_SIZE];
     int i;
     unsigned int value;
 
@@ -1341,21 +1319,23 @@ void setup_shadow(void)
 
     // Fill in the table
     i = 0;
-    if(sdf_open("SHADOW.TXT"))
+    data = sdf_find_index("SHADOW.TXT");
+    if(data)
     {
-        while(sdf_read_line() && i < MAX_SHADOW_TEXTURE)
+        src_text_open(sdf_index_get_data(data), sdf_read_unsigned_int(data+4) & 0x00FFFFFF);
+        while(src_text_next_line() && i < MAX_SHADOW_TEXTURE)
         {
             // Check for a file...
-            if(src_read_token(token_buffer[0]))
+            if(src_read_token(token))
             {
-                if(token_buffer[0][0] == '-' || token_buffer[0][0] == '=')
+                if(token[0] == '-' || token[0] == '=')
                 {
-                    src_read_token((token_buffer[0]+1));
+                    src_read_token((token+1));
                 }
                 #ifdef VERBOSE_COMPILE
-                    log_message("INFO:     Looking for %s", token_buffer[0]);
+                    log_message("INFO:     Looking for %s", token);
                 #endif
-                data = sdf_find_index(token_buffer[0]);
+                data = sdf_find_index(token);
                 value = 0;
                 if(data)
                 {

@@ -89,15 +89,15 @@ Refresh()
 
 
   // Title bar (no drag)
-  TitleBar(FALSE, 0.0, -8.5, StringLanguage(2))   // Settings
+  TitleBar(FALSE, 0.0, -8.5, StringLanguage(LANG_SETTINGS))   // Settings
 
 
 
   // Note window
-  i = StringLength(StringLanguage(36))
+  i = StringLength(StringLanguage(LANG_RESTART_NOTE_1))
   WindowBorder(FALSE, -0.5*i, 10.85, i, 2, BORDER_FULL)
-  WindowString(WHITE, 0.0, 0.0, StringLanguage(36))
-  WindowString(WHITE, 0.0, 1.0, StringLanguage(37))
+  WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_RESTART_NOTE_1))
+  WindowString(WHITE, 0.0, 1.0, StringLanguage(LANG_RESTART_NOTE_2))
 
 
   // Main window
@@ -105,21 +105,21 @@ Refresh()
 
 
   // Button images
-  button_one = ButtonImage(button_one, 0.0, 15.0, 20.0, 2.0, StringLanguage(20))
+  button_one = ButtonImage(button_one, 0.0, 15.0, 20.0, 2.0, StringLanguage(LANG_SAVE_CHANGES))
 
 
   // Skip intro on/off
   skip_intro_on = WindowYesBox(skip_intro_on, 0.5, 14.0)
-  WindowString(White, 2.0, 14.0, StringLanguage(259))
+  WindowString(White, 2.0, 14.0, StringLanguage(LANG_SKIP_INTRO))
 
   // Flip speaker pan...
   flip_pan_on = WindowYesBox(flip_pan_on, 0.5, 13.0)
-  WindowString(White, 2.0, 13.0, StringLanguage(206))
+  WindowString(White, 2.0, 13.0, StringLanguage(LANG_REVERSE_SPEAKERS))
   SystemSet(SYS_FLIPPAN, 0, 0, flip_pan_on)
 
 
   // Fast and Ugly mode
-  WindowString(White, 2.0, 12.0, StringLanguage(207))
+  WindowString(White, 2.0, 12.0, StringLanguage(LANG_FAST_AND_UGLY))
   if(WindowYesBox(fastandugly_on, 0.5, 12.0) != fastandugly_on)
     fastandugly_on = (fastandugly_on+1)&1
     SystemSet(SYS_FASTANDUGLY, 0, 0, fastandugly_on)
@@ -128,29 +128,29 @@ Refresh()
 
   // Pretty Shadows
   pretty_shadows_on = WindowYesBox(pretty_shadows_on, 0.5, 11.0)
-  WindowString(White, 2.0, 11.0, StringLanguage(208))
+  WindowString(White, 2.0, 11.0, StringLanguage(LANG_PRETTY_SHADOWS))
   // maybe I should add runtime switch via SystemSet...
 
   // Pretty Water
   pretty_water_on = WindowYesBox(pretty_water_on, 0.5, 10.0)
-  WindowString(White, 2.0, 10.0, StringLanguage(209))
+  WindowString(White, 2.0, 10.0, StringLanguage(LANG_PRETTY_WATER))
   SystemSet(SYS_WATERLAYERSACTIVE, 0, 0, pretty_water_on)
 
 
   // Terrain lines
   i = (WindowYesBox(cartoon_mode&2, 0.5, 9.0)<<1)
-  WindowString(White, 2.0, 9.0, StringLanguage(210))
+  WindowString(White, 2.0, 9.0, StringLanguage(LANG_TERRAIN_LINES))
 
 
   // Character Lines
   i = i | WindowYesBox(cartoon_mode&1, 0.5, 8.0)
-  WindowString(White, 2.0, 8.0, StringLanguage(211))
+  WindowString(White, 2.0, 8.0, StringLanguage(LANG_CHARACTER_LINES))
   cartoon_mode = i
   SystemSet(SYS_CARTOONMODE, 0, 0, cartoon_mode)
 
 
   // Mip mapping
-  WindowString(WHITE, 2.0, 7.0, StringLanguage(212))
+  WindowString(WHITE, 2.0, 7.0, StringLanguage(LANG_MIP_MAP))
   if(WindowYesBox(mip_on, 0.5, 7.0) != mip_on)
     mip_on = (mip_on+1)&1
     SystemSet(SYS_MIPMAPACTIVE, 0, 0, mip_on)
@@ -158,34 +158,34 @@ Refresh()
 
 
   // Window scaling...
-  WindowString(WHITE, 0.0, 6.0, StringLanguage(34))
-  scaling = WindowMiniList(8.0, 6.0, 12, 4, scaling, StringLanguage(35))
+  WindowString(WHITE, 0.0, 6.0, StringLanguage(LANG_SCALING))
+  scaling = WindowMiniList(8.0, 6.0, 12, 4, scaling, StringLanguage(LANG_SCALE_SIZES))
   SystemSet(SYS_WINDOWSCALE, 0, 0, (scaling&768)<<2)
 
 
 
   // Volume sliders
-  WindowString(WHITE, 0.0, 5.0, StringLanguage(33))
+  WindowString(WHITE, 0.0, 5.0, StringLanguage(LANG_MUSIC))
   music_volume = WindowSlider(8.0, 5.0, 12, 1, music_volume)
   SystemSet(SYS_MUSICVOLUME, 0, 0, music_volume)
 
 
-  WindowString(WHITE, 0.0, 4.0, StringLanguage(32))
+  WindowString(WHITE, 0.0, 4.0, StringLanguage(LANG_SOUND))
   sound_volume = WindowSlider(8.0, 4.0, 12, 1, sound_volume)
   SystemSet(SYS_SFXVOLUME, 0, 0, sound_volume)
 
 
   // Screen settings...
-  WindowString(WHITE, 0.0, 3.0, StringLanguage(30))
-  mode = WindowMiniList(8.0, 3.0, 12, 2, mode, StringLanguage(31))
+  WindowString(WHITE, 0.0, 3.0, StringLanguage(LANG_MODE))
+  mode = WindowMiniList(8.0, 3.0, 12, 2, mode, StringLanguage(LANG_WINDOW_MODES))
 
-  WindowString(WHITE, 0.0, 2.0, StringLanguage(213))
+  WindowString(WHITE, 0.0, 2.0, StringLanguage(LANG_Z_BIT))
   z_bit = WindowMiniList(8.0, 2.0, 12, 4, z_bit, "8 bit,16 bit,24 bit,32 bit")
 
-  WindowString(WHITE, 0.0, 1.0, StringLanguage(28))
+  WindowString(WHITE, 0.0, 1.0, StringLanguage(LANG_COLORS))
   rgb_bit = WindowMiniList(8.0, 1.0, 12, 4, rgb_bit, "8 bit,16 bit,24 bit,32 bit")
 
-  WindowString(WHITE, 0.0, 0.0, StringLanguage(27))
+  WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_SCREEN))
   screen = WindowMiniList(8.0, 0.0, 12, 11, screen, "320x200,320x240,640x400,640x480,800x600,1024x768,1280x720,1280x1024,1366x768,1600x1200,1920x1080")
 
 

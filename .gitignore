@@ -1,16 +1,21 @@
+# Build directories (CMake presets use build/<preset>)
+/build/
+/build-*/
+
+# Files the game writes next to itself
 LOGFILE.TXT
 stderr.txt
-soulfu
-soulfu.exe
-source/soulfu.o
-*.sdf
-*.RUN
 SAVELOG.TXT
 SAVE*.DAT
 CONFIG.DAT
+
+# Files left by the old in-tree Makefile build
+soulfu
+soulfu.exe
+*.sdf
+*.RUN
+datadir/*.LAN
 *.dll
 *.res
-*.deb
-datadir/*.LAN
 packaging/bin
 .aider*

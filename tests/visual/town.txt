@@ -1,0 +1,18 @@
+# Character creation (a model in a window), then the first town: walking,
+# attacking, turning the camera, the items window and the escape menu.
+1300 click 258 103         # Local Game
+1550 shot character.ppm
+1560 click 335 279         # Start Game
+2200 shot town.ppm
+2210 key W 120             # walk up
+2340 key D 80              # walk right
+2430 key U                 # attack
+2445 shot attack.ppm
+2500 key Keypad_9 20       # turn the camera
+2600 shot camera-turned.ppm
+2610 key O                 # items
+2700 shot items.ppm
+2710 key O
+2760 key Escape
+2860 shot escape-menu.ppm
+2870 quit

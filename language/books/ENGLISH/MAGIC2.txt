@@ -1,0 +1,177 @@
+# BKMAGIC2.DAT, 11 pages.  See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏  A Catalog of Magics  ▕
+▏       Volume II       ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏    By Grizzlefritz    ▕
+▏          the          ▕
+▏         Mighty        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Shock         ▕▏ 1 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏A short range combat   ▕
+▏spell, Shock creates   ▕
+▏an energy burst at     ▕
+▏arm's length from the  ▕
+▏caster, discharging 4-8▕
+▏points of Electric     ▕
+▏damage into his target.▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Lightning Bolt▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Lightning Bolt lashes  ▕
+▏out at a foe for 12-16 ▕
+▏points of Electric     ▕
+▏damage, and can strike ▕
+▏other enemies along the▕
+▏path to its target.    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Blink         ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏By and large, Wizards  ▕
+▏should not engage in   ▕
+▏hand to hand combat    ▕
+▏with monsters, but if  ▕
+▏it happens, the Blink  ▕
+▏spell will allow the   ▕
+▏Wizard quick passage to▕
+▏some nearby location.  ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Teleport      ▕▏ 4 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Teleport is a more     ▕
+▏robust version of the  ▕
+▏Blink spell, allowing  ▕
+▏the Wizard to choose   ▕
+▏both the spell's target▕
+▏and its destination.   ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Fire Brand    ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Brands are a family of ▕
+▏spells that allow the  ▕
+▏enchantment of weapons ▕
+▏with elemental powers, ▕
+▏in this case, giving   ▕
+▏the weapon an extra 1-2▕
+▏points of Fire damage. ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Ice Brand     ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Ice Brand coats the    ▕
+▏target weapon in a     ▕
+▏thick layer of magical ▕
+▏ice, providing an      ▕
+▏additional 1-2 points  ▕
+▏of Cold damage.  This  ▕
+▏spell dulls bladed     ▕
+▏weapons, however, so   ▕
+▏it only really benefits▕
+▏Hammers and Maces.     ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Magic Brand   ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Another Brand spell,   ▕
+▏Magic Brand grants a   ▕
+▏weapon an extra 1-2    ▕
+▏points of Magical      ▕
+▏damage, and is one of  ▕
+▏the most common weapon ▕
+▏enchantments.          ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Curse         ▕▏ 2 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏While it is a weapon   ▕
+▏enchantment like any of▕
+▏the Brand spells, Curse▕
+▏interferes with the    ▕
+▏weapon's proper usage. ▕
+▏Curse also magically   ▕
+▏bonds the weapon to the▕
+▏hands of its owner, so ▕
+▏the weapon can't be    ▕
+▏dropped.               ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Magic Hand    ▕▏ 5 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Aside from simply      ▕
+▏smashing opponents, the▕
+▏Magic Hand spell can   ▕
+▏also be used to carry  ▕
+▏friends and items      ▕
+▏around as the Wizard   ▕
+▏sees fit.              ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Animate       ▕▏ 7 Mana▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Animate allows a Wizard▕
+▏to pull and tug at the ▕
+▏puppet strings of most ▕
+▏any mundane object,    ▕
+▏providing the illusion ▕
+▏of Life, which is      ▕
+▏something even the     ▕
+▏greatest of Wizards    ▕
+▏cannot create.         ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

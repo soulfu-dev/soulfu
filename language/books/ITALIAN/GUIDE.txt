@@ -1,0 +1,262 @@
+# The Italian translation of BKGUIDE.DAT (language/books/ENGLISH/GUIDE.txt).
+# See language/README.md for the format.
+=== page 1
+
+
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+   La Guida Ufficiale
+   alla Sopravvivenza
+    dell'Avventuriero
+ ⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+
+
+  Un servizio gratuito
+    della Gilda degli
+Avventurieri e dell'Ente
+  del Turismo di Egopia
+=== page 2
+ Un Mondo d'Avventura!
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Pochi mestieri
+prosperano oggi come
+quello dell'Avventuriero:
+centinaia di Avventurieri
+diplomati sfidano Terre e
+Palazzi, e ogni giorno
+arrivano nuove reclute.
+Alcuni osano persino
+scendere nel Grande
+Sotterraneo, in cerca di
+ricchezza e gloria,
+d'azione e...
+d'Avventura!
+=== page 3
+    Ma attenzione...
+L'Avventura è una cosa
+seria: i mostri si
+moltiplicano e il cibo
+scarseggia ancora dal
+Lungo Inverno. Questo
+libro ti insegnerà il
+mestiere e ti preparerà
+ai pericoli che
+attendono, si aggirano e
+cacciano... In questo
+Mondo... d'Avventura!
+=== page 4
+ L'equipaggiamento
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Ogni nuovo arrivato
+porta il suo Pugnale o la
+sua Spada Corta
+preferita, ma molti
+trascurano la propria
+sopravvivenza e portano
+ben poco altro.
+Soprattutto cibo, che è
+raro. L'acqua abbonda, ma
+l'Avventuriero
+intraprendente deve
+trovare con cosa
+riempirsi la pancia.
+=== page 5
+    La via più ovvia è
+fare scorta di Razioni al
+Negozio del villaggio.
+Purtroppo la scarsità ha
+fatto salire i prezzi.
+Ogni Avventuriero saggio
+dovrebbe comunque
+comprare almeno una
+Razione, per non morire
+di fame se non trova
+altro da mangiare... In
+questo Mondo...
+d'Avventura!
+=== page 6
+    Il che ci porta al
+secondo modo, il più
+diffuso: la Caccia. Molti
+dei mostri che infestano
+le nostre terre danno
+carne nutriente
+all'Avventuriero stanco.
+Certo, la barbara usanza
+di mangiare altri
+umanoidi è vietata, come
+la carne dei mostri
+velenosi quali il Tranch.
+=== page 7
+    La carne si guasta,
+ma il popolo Hubbin ha
+inventato un astuto
+metodo di Conservazione.
+Oltre a durare di più, la
+carne diventerebbe più
+nutriente, dicono gli
+Hubbin. I Maghi ridono:
+"Impossibile!" Ma i
+veterani lo sanno, tutto
+è possibile... In questo
+Mondo... d'Avventura!
+=== page 8
+    Dopo il cibo, le cose
+più importanti sono le
+Torce, che illuminano i
+corridoi più bui, e le
+Chiavi Magiche, che
+aprono Porte e Forzieri
+prima di svanire nel
+nulla. Almeno un membro
+del gruppo deve avere
+tutto pronto prima di
+partire... In questo
+Mondo... d'Avventura!
+=== page 9
+ L'unione fa la forza
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Si può percorrere da
+soli la via
+dell'Avventuriero, ma
+quella via finisce presto
+e male. Per questo
+invitiamo gli
+Avventurieri a formare
+piccoli gruppi, per
+proteggersi a vicenda. Ma
+dato che il cibo va
+diviso, meglio evitare
+gruppi di sei o più.
+=== page 10
+    Beh, quasi sempre.
+Grandi mostri, detti
+Boss, si nascondono nel
+profondo del Sotterraneo
+e nei tanti Palazzi del
+paese. Battere un Boss
+richiede le forze di più
+gruppi, e quest'intesa è
+essenziale per chi vuole
+farsi un nome... In
+questo Mondo...
+d'Avventura!
+=== page 11
+    Un gruppo deve anche
+essere vario, perché
+ognuno conta sui talenti
+degli altri. Un Mago può
+per esempio Legare un
+Troll con la magia,
+mentre i Soldati lo
+finiscono. Le pagine
+seguenti descrivono le
+classi di Avventurieri e
+i loro talenti.
+=== page 12
+ Soldato
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Ah! Pilastro di molti
+gruppi, il Soldato sa
+usare ogni tipo di arma e
+portare le armature più
+pesanti. Con il crescere
+della sua fama, potrà
+Ingaggiare e Comandare
+chi vorrà seguirlo... In
+questo Mondo...
+d'Avventura!
+=== page 13
+ Mago
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Altro ingrediente di
+ogni buon gruppo è il
+vecchio Mago, la cui
+forza sta nella
+versatilità. La sua magia
+svela pericoli nascosti,
+Apre Porte chiuse e
+permette di attraversare
+terreni invalicabili...
+In questo Mondo...
+d'Avventura!
+=== page 14
+ Guaritore
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Pur sapendo usare
+poche armi, il Guaritore
+sa rianimare i compagni e
+può ribaltare una
+battaglia. E con un po'
+di pratica, prepara
+Pozioni bene quanto
+qualsiasi Mago... In
+questo Mondo...
+d'Avventura!
+=== page 15
+ G'nomo
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Il G'nomo (si
+pronuncia Ghe-nomo) è
+l'esperto di Trappole del
+gruppo: sa volgerle a suo
+vantaggio. Purtroppo
+adora anche costruire
+Cannoni, Gronate e ogni
+invenzione pericolosa che
+gli passi per la testa...
+In questo Mondo...
+d'Avventura!
+=== page 16
+ Elfo
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    L'Elfo dei Boschi ha
+una mira infallibile con
+l'Arco. Alcuni sanno
+persino trasformare
+Frecce in Frecce Elfiche,
+più potenti. Ma
+soprattutto, l'Elfo sa
+Sottomettere e Addestrare
+quasi ogni mostro che
+incontra... In questo
+Mondo... d'Avventura!
+=== page 17
+ Mistico
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Contando sulla Spada
+per Parare e Deviare i
+colpi, il Mistico indossa
+solo una semplice Tunica.
+Per fortuna, alcuni
+incantesimi rafforzano
+ancora i suoi talenti, e
+ne fanno uno degli
+Spadaccini più
+rispettati... In questo
+Mondo... d'Avventura!
+=== page 18
+ Centauro
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    Grazie al suo corpo
+di cavallo, la Centaura
+può portare i compagni in
+battaglia. Ma non
+scherzare sul suo peso, o
+ti darà un Calcio che ti
+spedirà fuori da questo
+Mondo... d'Avventura!
+=== page 19
+ Hubbin
+⠃⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠄⠅
+    L'Hubbin, un po' più
+basso di un G'nomo, sa
+Nascondersi ovunque, il
+che torna utile vista la
+sua abitudine di
+"prendere in prestito"
+l'oro degli altri
+Avventurieri. Ha però i
+suoi pregi: sa Conservare
+il cibo e Scassinare ogni
+Serratura... In questo
+Mondo... d'Avventura!

@@ -1,0 +1,180 @@
+# The roguelike minigame in "Ye Olde Book of Rogue" (BKROGUE.DAT).
+# See language/README.md for the format.  WBOOK.SRC draws the game over
+# these pages and writes into them, so every text stays in its place:
+# pages 1-4 are what the reader sees (page 5 is a copy of the help box on
+# page 3), pages 6-7 are the map and the monsters (data, not text).
+# Pages 8-11 hold the game's messages, one per line, at most 25 cells; in
+# them * stands for a monster's name and # for a number.  The names of the
+# monsters (page 11) fit in 7 cells.
+=== page 1
+
+
+
+
+
+
+ ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+ ▏Ye Olde Book of Rogue▕
+ └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+
+
+
+=== page 2
+▔Stats▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Hits:
+STR:  0      INT:  0
+DEX:  0      LVL:  0
+
+▔Equipment▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+▔Messages▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+
+
+
+=== page 3
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Keypad to move     ▕
+  ▏U (& Keypad) to    ▕
+  ▏  open, close,     ▕
+  ▏  search, get, use ▕
+  ▏D (& Keypad) to    ▕
+  ▏  dig with Mattock ▕
+  ▏Space to start game▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 4
+
+  Monthly Profit Report
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+                    ┌▔┐
+                ┌▔┐ ▏ ▕
+ P  ┌▔┐         ▏ ▕ ▏ ▕
+ r  ▏ ▕     ┌▔┐ ▏ ▕ ▏ ▕
+ o  ▏ ▕     ▏ ▕ ▏ ▕ ▏ ▕
+ f  ▏ ▕ ┌▔┐ ▏ ▕ ▏ ▕ ▏ ▕
+ i  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+ t  ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+    ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕ ▏ ▕
+─────────────────────────
+    Jan Feb Mar Apr May
+=== page 5
+
+
+
+  ┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+  ▏Keypad to move     ▕
+  ▏U (& Keypad) to    ▕
+  ▏  open, close,     ▕
+  ▏  search, get, use ▕
+  ▏D (& Keypad) to    ▕
+  ▏  dig with Mattock ▕
+  ▏Space to start game▕
+  └▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+
+
+
+=== page 6
+#########################
+###.#####.###############
+###.#####.###############
+##..........S..##########
+###.###.....###.#########
+#....⢋......###.#########
+###.###.....###.#########
+###.###.....###.#########
+###⢋#####.###....########
+###.#####.###..>.########
+###.#####.###....########
+###..S......S....########
+###.#####.###....########
+###.#####.#####.#########
+#########################
+=== page 7
+@Player⠀⠀⠃⠇⠇⠀⠉⠌⠌⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠉⠊⠁⠁⠆⠆⠅⠀⠀⠀⠀-----
+SSkulton⠀⠃⠉⠅⠅⠊⠊⠅⠁⠄[⠁-----
+SSkulton⠀⠆⠅⠅⠅⠆⠈⠅⠁⠄⠀⠁-----
+GGoblin⠀⠀⠃⠆⠄⠃⠆⠊⠇⠁⠀M⠃-----
+$Gold⠀⠀⠀⠀⠎⠉⠁⠁⠅⠉⠊⠀⠀⠀⠀-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+SSkulton⠀⠏⠇⠆⠆⠉⠉⠊⠁⠄[⠁-----
+.Stalker⠀⠅⠊⠈⠄⠉⠞⠆⠅⠀$⠁-----
+%Blah⠀⠀⠀⠀⠋⠋⠁⠁⠊⠅⠈⠀⠀⠀⠀-----
+.Stalker⠀⠍⠉⠇⠇⠊⠞⠅⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠇⠌⠁⠀⠅⠉⠇⠀⠀⠀⠀-----
+$Gold⠀⠀⠀⠀⠇⠊⠁⠀⠊⠆⠅⠀⠀⠀⠀-----
+.Stalker⠀⠇⠉⠆⠆⠉⠞⠇⠅⠀$⠁-----
+$Gold⠀⠀⠀⠀⠂⠂⠁⠁⠅⠈⠅⠀⠀⠀⠀-----
+=== page 8
+▏Welcome to the Halls of▕
+▏     Unhappiness       ▕
+You gained a level!
+It dropped something...
+You have been defeated
+on level #, with a
+score of # points.
+The * hits for #!
+You defeated the *!
+You hit for # damage!
+The * missed!
+You missed the *!
+You are still buried...
+You dig yourself free!
+Resting...
+=== page 9
+The door is blocked...
+You close the door...
+You open the door...
+You found a secret door!
+You find nothing...
+You descend the stairs...
+You exchange weapons...
+You swap your armor...
+You found # Gold...
+That Slime Mold filled
+your belly nicely...
+That Slime Mold was
+yummy, but not enough...
+There's nothing to get...
+You break down the door!
+=== page 10
+You break through!
+You dig into the wall...
+This stone is too hard...
+The level collapses!
+You dig into the ceiling
+and cause a cave-in!
+You pick your nose...
+You are getting hungry...
+You are very hungry...
+You are starving!
+Torch
+Mattock
+Dagger
+Mace
+Sword
+=== page 11
+Leather Jerkin
+Studded Leather
+Chainshirt
+Platemail
+# Gold
+Goblin
+Skulton
+Porc
+Stalker
+Troll
+Dragon

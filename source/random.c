@@ -22,6 +22,8 @@
 //      random_number           - Returns a random number from 0 to 255
 //      random_dice             - Simulates a dice roll
 
+#include "soulfu.h"
+
 unsigned short next_random = 0;         // The next random number to return
 unsigned short max_random = 0;          // The number of random numbers in the table
 unsigned short and_random = 0;          // For looping random table...
@@ -55,7 +57,6 @@ signed char random_setup(int seed)
 //-----------------------------------------------------------------------------------------------
 // <ZZ> This macro returns a random number...  No fancy stuff...  Usage...  x = random_number;
 //      Result should range from 0 - 255...
-#define random_number  (random_table[next_random&and_random]);  { next_random++; }
 // !!!BAD!!!
 // !!!BAD!!!  Will need a larger table...
 // !!!BAD!!!

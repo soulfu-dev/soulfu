@@ -1,0 +1,9 @@
+# Hosts the saved game of join_host.txt. Player 2 isn't there at first.
+700 click 258 118
+900 click 335 279
+1100 players
+1110 shot loaded.ppm
+1120 await 2
+1350 players
+1360 shot joined.ppm
+1700 quit

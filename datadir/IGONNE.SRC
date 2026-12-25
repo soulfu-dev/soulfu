@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("GONNE", NULL, DAMAGE_EDGE, 2, 4, 1, 3)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_GONNE), NULL, DAMAGE_EDGE, 2, 4, 1, 3)
 
 
 //-----------------------------------------------------------------------

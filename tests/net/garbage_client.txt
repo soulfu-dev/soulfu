@@ -1,0 +1,5 @@
+# A real client, after the one that sent nonsense
+10 await 2
+200 players
+210 shot joined.ppm
+300 quit

@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("FORTUNE COOKIE", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_FORTUNE_COOKIE), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // What this item does when used...

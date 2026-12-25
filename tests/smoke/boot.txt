@@ -1,0 +1,8 @@
+# Boot to the main menu and quit.
+#
+# Ticks are 16 ms game ticks.  Coordinates are virtual screen coordinates
+# (533x300 at the 1280x720 test resolution).
+#expect Starting main loop
+#expect Saved screenshot main-menu.ppm
+1300 shot main-menu.ppm
+1310 quit

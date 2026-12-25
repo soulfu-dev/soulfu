@@ -1,0 +1,16 @@
+# The host of tests/test_net_respawn.sh: the client uses its inventory, then everybody is
+# defeated and presses a button to come back in town
+700 click 258 103         # Main menu: Local Game
+950 click 335 279         # Start Game
+1300 await 2
+1600 items                # 300 ticks after the client's await
+1800 items
+1900 players
+1910 defeat
+1950 players
+2700 players              # In town, the window says RESPAWN READY
+2710 key U
+3000 players
+3010 shot respawned.ppm
+3020 await -1
+3030 quit

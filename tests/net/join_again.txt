@@ -1,0 +1,5 @@
+# The same player again. Has its character back; stays until the host quits.
+10 await 2
+150 shot again.ppm
+160 players
+1500 quit

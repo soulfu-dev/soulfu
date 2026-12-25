@@ -1,0 +1,250 @@
+# Written for tests/test_touch_camera.sh, which looks at each "controls" in turn. The screen
+# is 533x300 virtual units; the buttons are around 471 238.
+#config 279 02
+#env SOULFU_TOUCH=1
+1300 touch 0 down 258 103   # Local Game
+1305 touch 0 up 258 103
+1560 touch 0 down 335 279   # Start Game
+1565 touch 0 up 335 279
+2200 controls               # 1: before
+2205 touch 1 down 150 60
+2209 touch 1 move 157 60
+2210 touch 1 move 163 60
+2211 touch 1 move 170 60
+2212 touch 1 move 177 60
+2213 touch 1 move 183 60
+2214 touch 1 move 190 60
+2215 touch 1 move 197 60
+2216 touch 1 move 203 60
+2217 touch 1 move 210 60
+2218 touch 1 move 217 60
+2219 touch 1 move 223 60
+2220 touch 1 move 230 60
+2221 touch 1 move 237 60
+2222 touch 1 move 243 60
+2223 touch 1 move 250 60
+2224 touch 1 move 257 60
+2225 touch 1 move 263 60
+2226 touch 1 move 270 60
+2227 touch 1 move 277 60
+2228 touch 1 move 284 60
+2229 touch 1 move 290 60
+2230 touch 1 move 297 60
+2231 touch 1 move 304 60
+2232 touch 1 move 310 60
+2233 touch 1 move 317 60
+2234 touch 1 move 324 60
+2235 touch 1 move 330 60
+2236 touch 1 move 337 60
+2237 touch 1 move 344 60
+2238 touch 1 move 350 60
+2239 touch 1 move 357 60
+2240 touch 1 move 364 60
+2241 touch 1 move 370 60
+2242 touch 1 move 377 60
+2243 touch 1 move 384 60
+2244 touch 1 move 390 60
+2245 touch 1 move 397 60
+2246 touch 1 move 404 60
+2247 touch 1 move 410 60
+2248 touch 1 move 417 60
+2250 controls               # 2: half the screen dragged, right at the end
+2290 touch 1 up 417 60
+2350 controls               # 3: held still, then lifted
+2360 touch 1 down 300 100
+2364 touch 1 move 299 100
+2367 touch 1 move 298 100
+2370 touch 1 move 297 100
+2373 touch 1 move 296 100
+2376 touch 1 move 295 100
+2379 touch 1 move 294 100
+2382 touch 1 move 293 100
+2385 touch 1 move 292 100
+2388 touch 1 move 291 100
+2391 touch 1 move 290 100
+2394 touch 1 move 289 100
+2397 touch 1 move 288 100
+2400 touch 1 move 287 100
+2403 touch 1 move 286 100
+2406 touch 1 move 285 100
+2409 touch 1 move 284 100
+2412 touch 1 move 283 100
+2415 touch 1 move 282 100
+2418 touch 1 move 281 100
+2421 touch 1 move 280 100
+2424 touch 1 move 279 100
+2427 touch 1 move 278 100
+2430 touch 1 move 277 100
+2433 touch 1 move 276 100
+2436 touch 1 move 275 100
+2439 touch 1 move 274 100
+2442 touch 1 move 273 100
+2445 touch 1 move 272 100
+2448 touch 1 move 271 100
+2451 touch 1 move 270 100
+2454 touch 1 move 269 100
+2457 touch 1 move 268 100
+2460 touch 1 move 267 100
+2463 touch 1 move 266 100
+2466 touch 1 move 265 100
+2469 touch 1 move 264 100
+2472 touch 1 move 263 100
+2475 touch 1 move 262 100
+2478 touch 1 move 261 100
+2481 touch 1 move 260 100
+2484 touch 1 move 259 100
+2487 touch 1 move 258 100
+2490 touch 1 move 257 100
+2493 touch 1 move 256 100
+2496 touch 1 move 255 100
+2499 touch 1 move 254 100
+2502 touch 1 move 253 100
+2505 touch 1 move 252 100
+2508 touch 1 move 251 100
+2511 touch 1 move 250 100
+2514 touch 1 move 249 100
+2517 touch 1 move 248 100
+2520 touch 1 move 247 100
+2523 touch 1 move 246 100
+2526 touch 1 move 245 100
+2529 touch 1 move 244 100
+2532 touch 1 move 243 100
+2535 touch 1 move 242 100
+2538 touch 1 move 241 100
+2541 touch 1 move 240 100
+2564 touch 1 up 240 100
+2604 controls               # 4: back a little, slowly
+2614 touch 1 down 200 60
+2618 touch 1 move 215 60
+2619 touch 1 move 230 60
+2620 touch 1 move 245 60
+2621 touch 1 move 260 60
+2622 touch 1 move 275 60
+2623 touch 1 move 290 60
+2624 touch 1 move 305 60
+2625 touch 1 move 320 60
+2626 touch 1 up 320 60
+2627 controls               # 5: a flick, just lifted
+2687 controls               # 6: ...and gliding after it
+2697 touch 1 down 300 100   # A sloppy tap
+2700 touch 1 move 303 102
+2703 touch 1 move 304 103
+2706 touch 1 up 304 103
+2746 controls               # 7: after a sloppy tap
+2756 touch 1 down 471 238
+2762 controls               # 8: between the four buttons
+2766 touch 1 up 471 238
+2796 touch 1 down 405 238
+2802 controls               # 9: just left of button 3
+2806 touch 1 up 405 238
+2836 touch 1 down 528 295
+2842 controls               # 10: in the corner, below button 2
+2846 touch 1 up 528 295
+2876 touch 1 down 471 176
+2882 controls               # 11: just above button 4
+2886 touch 1 up 471 176
+2916 controls               # 12: after those
+2921 touch 1 down 150 60    # Drag with one finger...
+2925 touch 1 move 154 60
+2926 touch 1 move 158 60
+2927 touch 1 move 162 60
+2928 touch 1 move 166 60
+2929 touch 1 move 170 60
+2930 touch 1 move 174 60
+2931 touch 1 move 178 60
+2932 touch 1 move 182 60
+2933 touch 1 move 186 60
+2934 touch 1 move 190 60
+2935 touch 1 move 194 60
+2936 touch 1 move 198 60
+2937 touch 1 move 202 60
+2938 touch 1 move 206 60
+2939 touch 1 move 210 60
+2940 touch 2 down 330 150   # ...while another one taps the world
+2941 touch 1 move 214 60
+2942 touch 1 move 218 60
+2943 touch 1 move 222 60
+2944 touch 1 move 226 60
+2945 touch 1 move 230 60
+2946 touch 1 move 234 60
+2947 touch 1 move 238 60
+2948 touch 1 move 242 60
+2949 touch 1 move 246 60
+2950 touch 1 move 250 60
+2951 touch 2 up 331 151
+2952 touch 1 move 254 60
+2953 touch 1 move 258 60
+2954 touch 1 move 262 60
+2955 touch 1 move 266 60
+2956 touch 1 move 270 60
+2957 touch 1 move 274 60
+2958 touch 1 move 278 60
+2959 touch 1 move 282 60
+2960 touch 1 move 286 60
+2961 touch 1 move 290 60
+2962 touch 1 move 294 60
+2963 touch 1 move 298 60
+2964 touch 1 move 302 60
+2965 touch 1 move 306 60
+2966 touch 1 move 310 60
+2969 controls               # 13: dragged with a stray tap
+2999 touch 1 up 310 60
+3029 touch 1 down 400 150   # Drag onto a button
+3033 touch 1 move 403 155
+3034 touch 1 move 406 160
+3035 touch 1 move 409 165
+3036 touch 1 move 412 170
+3037 touch 1 move 415 175
+3038 touch 1 move 418 180
+3039 touch 1 move 421 185
+3040 touch 1 move 424 190
+3041 touch 1 move 427 195
+3042 touch 1 move 430 200
+3043 touch 1 move 433 205
+3044 touch 1 move 436 210
+3045 touch 1 move 439 215
+3046 touch 1 move 442 220
+3047 touch 1 move 445 225
+3048 touch 1 move 448 230
+3049 touch 1 move 451 235
+3050 controls               # 14: on button 4 to 2 now
+3070 touch 1 up 451 235
+3130 controls               # 15: before the pinch
+3135 touch 1 down 290 60    # Both fingers at once
+3135 touch 2 down 310 60
+3139 touch 1 move 288 60
+3139 touch 2 move 312 60
+3140 touch 1 move 286 60
+3140 touch 2 move 314 60
+3141 touch 1 move 284 60
+3141 touch 2 move 316 60
+3142 touch 1 move 282 60
+3142 touch 2 move 318 60
+3143 touch 1 move 280 60
+3143 touch 2 move 320 60
+3144 touch 1 move 278 60
+3144 touch 2 move 322 60
+3145 touch 1 move 276 60
+3145 touch 2 move 324 60
+3146 touch 1 move 274 60
+3146 touch 2 move 326 60
+3147 touch 1 move 272 60
+3147 touch 2 move 328 60
+3148 touch 1 move 270 60
+3148 touch 2 move 330 60
+3149 touch 1 move 268 60
+3149 touch 2 move 332 60
+3150 touch 1 move 266 60
+3150 touch 2 move 334 60
+3151 touch 1 move 264 60
+3151 touch 2 move 336 60
+3152 touch 1 move 262 60
+3152 touch 2 move 338 60
+3153 touch 1 move 260 60
+3153 touch 2 move 340 60
+3156 controls               # 16: pinched
+3161 touch 1 up 260 60
+3162 touch 2 up 340 60
+3462 controls               # 17: 5 seconds later
+3472 shot pinched.ppm
+3477 quit

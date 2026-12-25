@@ -13,9 +13,9 @@ int GetName()
   if(binding)
     strength = binding.str
   if(type == ITEM_BOW)
-    name = "BOW"
+    name = StringLanguage(LANG_ITEM_BOW)
   else
-    name = "LONG BOW"
+    name = StringLanguage(LANG_ITEM_LONG_BOW)
     damage_low++
     damage_high++
   if(enchantment == WEAPON_VARIANT_MAGIC)

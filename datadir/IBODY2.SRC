@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("CHAIN SHIRT", NULL, 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_CHAIN_SHIRT), NULL, 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // Called to get item's defense ratings

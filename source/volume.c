@@ -24,6 +24,8 @@
 // (value at [Z] should always be -1.0f) and also tells us the z value ([3]) at which to
 // cutoff the shadows...
 //float global_volumetric_shadow_vector_xyzz[4] = {0.0f, 1.0f, -1.0f, -20.0f};
+#include "soulfu.h"
+
 float global_volumetric_shadow_vector_xyzz[4] = {0.490f, -0.513f, -1.0f, -20.0f};
 // !!!BAD!!!
 // !!!BAD!!!  Should macroize this...

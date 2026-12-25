@@ -3,9 +3,9 @@ int GetName()
   int type
   type = SystemGet(SYS_ITEMINDEX, 0, 0)
   if(type == ITEM_MEAT)
-    STANDARD.ItemName("MONSTER MEAT", NULL, 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_MONSTER_MEAT), NULL, 255, 0, 0, 0, 0)
   else
-    STANDARD.ItemName("MONSTER MEAT", "ROTTEN", 255, 0, 0, 0, 0)
+    STANDARD.ItemName(StringLanguage(LANG_ITEM_MONSTER_MEAT), StringLanguage(LANG_ITEM_ROTTEN), 255, 0, 0, 0, 0)
     
 
 //-----------------------------------------------------------------------

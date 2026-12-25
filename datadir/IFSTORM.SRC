@@ -6,7 +6,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("SPELL ORB", "FIRESTORM", 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_SPELL_ORB), StringLanguage(LANG_SPELL_FIRESTORM), 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // Script to do the firestorm...  Returns TRUE if it worked...

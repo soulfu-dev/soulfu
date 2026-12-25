@@ -17,83 +17,79 @@
 //    web:   http://www.aaronbishopgames.com
 //    email: aaron@aaronbishopgames.com
 
-// Stuff for SDL
-
-
-#ifdef __ANDROID__
-    #include <GL/gl.h>
-    #include <SDL.h>
-    #include <unistd.h>
-    #include <GLES/gl.h>
-    #include <GLES/glext.h>
-    #include <stdbool.h>
-#else
-    #include <SDL2/SDL.h>
-    #include <SDL2/SDL_opengl.h>
-#endif
-// SDL2_net not available on all systems; stub it out for now
-// #include <SDL2/SDL_net.h>
-#ifndef _SDL_NET_H
-#define _SDL_NET_H
-typedef struct { unsigned int host; unsigned short port; } IPaddress;
-typedef void* TCPsocket;
-typedef void* UDPsocket;
-typedef struct { int channel; unsigned char* data; int len; int maxlen; int status; IPaddress address; } UDPpacket;
-static inline int SDLNet_Init(void) { return -1; }
-static inline void SDLNet_Quit(void) {}
-static inline UDPsocket SDLNet_UDP_Open(unsigned short port) { (void)port; return NULL; }
-static inline void SDLNet_UDP_Close(UDPsocket sock) { (void)sock; }
-static inline int SDLNet_UDP_Send(UDPsocket sock, int ch, UDPpacket* p) { (void)sock; (void)ch; (void)p; return 0; }
-static inline int SDLNet_UDP_Recv(UDPsocket sock, UDPpacket* p) { (void)sock; (void)p; return 0; }
-static inline UDPpacket* SDLNet_AllocPacket(int size) { (void)size; return NULL; }
-static inline void SDLNet_FreePacket(UDPpacket* p) { (void)p; }
-static inline int SDLNet_ResolveHost(IPaddress* addr, const char* host, unsigned short port) { (void)addr; (void)host; (void)port; return -1; }
-static inline const char* SDLNet_ResolveIP(IPaddress* addr) { (void)addr; return ""; }
-static inline TCPsocket SDLNet_TCP_Open(IPaddress* addr) { (void)addr; return NULL; }
-static inline void SDLNet_TCP_Close(TCPsocket sock) { (void)sock; }
-static inline int SDLNet_TCP_Send(TCPsocket sock, const void* data, int len) { (void)sock; (void)data; (void)len; return 0; }
-static inline int SDLNet_TCP_Recv(TCPsocket sock, void* data, int maxlen) { (void)sock; (void)data; (void)maxlen; return 0; }
-static inline const char* SDLNet_GetError(void) { return "SDL_net not available"; }
-#endif
-
 #define EXECUTABLE_VERSION   "1.x BFTD"
-
-unsigned short onscreen_draw_count;
 
 #include "soulfu.h"
 
-#include "logfile.c"
-#include "gameseed.c"
-#include "common.c"
-#include "datafile.c"
-#include "random.c"
-#include "object.c"
-#include "dcodejpg.c"
-#include "dcodepcx.c"
-#include "dcodeogg.c"
-#include "dcodeddd.c"
-#include "skybox.c"
-#include "display.c"
-#include "sound.c"
-#include "input.c"
-#include "tool.c"
-#include "dcodesrc.c"
-#include "page.c"
-#include "message.c"
-#include "render.c"
-#include "volume.c"
-#include "room.c"
-#include "map.c"
-#include "water.c"
-#include "damage.c"
-#include "experi.c"
-#include "item.c"
-#include "particle.c"
-#include "charact.c"
-#include "network.c"
-#include "runsrc.c"
+unsigned short onscreen_draw_count;
+
 
 #ifndef _LIB
+//-----------------------------------------------------------------------------------------------
+float main_frame_time(void)
+{
+    // <ZZ> This function returns the time since it was last called, in 60ths of a second
+    //      (1.0 at 60 frames per second), for things that should move at the same speed
+    //      however fast frames are drawn.  SDL_GetTicks' whole milliseconds are too coarse
+    //      when frames take a millisecond or two.
+    static Uint64 last = 0;
+    Uint64 now = SDL_GetPerformanceCounter();
+    float frames = 1.0f;
+
+    if(testhook_fixed_step())
+    {
+        return 1.0f;
+    }
+    if(last != 0)
+    {
+        frames = (float) ((double) (now - last) * 60.0 / (double) SDL_GetPerformanceFrequency());
+    }
+    last = now;
+    clip(0.0f, frames, 4.0f);   // The game catches up 4 updates at most too
+    return frames;
+}
+
+//-----------------------------------------------------------------------------------------------
+void enchant_cursor_update(void)
+{
+    // <ZZ> Picks the target of an enchantment, for whoever's mouse it is (see winshare.c)...
+    if(enchant_cursor_active)
+    {
+      // Constantly check for dead character...
+      enchant_cursor_active = FALSE;
+      if(enchant_cursor_character < MAX_CHARACTER)
+      {
+        if(main_character_on[enchant_cursor_character])
+        {
+          if(main_character_data[enchant_cursor_character][82] > 0)
+          {
+            enchant_cursor_active = TRUE;
+          }
+        }
+      }
+    }
+    if(mouse_draw && enchant_cursor_active)
+    {
+      // Is player still alive?
+      if(mouse_pressed[BUTTON0])
+      {
+        // Was it clicked on a character?
+        if(mouse_current_object==NULL && mouse_current_item < MAX_CHARACTER)
+        {
+          // Figger out who the target is...
+          enchant_cursor_target = mouse_current_item;
+          enchant_cursor_target_item = 0;  // Means character itself...
+          call_enchantment_function();
+          if(return_int)
+          {
+            // Revert to normal cursor if EnchantUsage() returns TRUE
+            enchant_cursor_active = FALSE;
+          }
+        }
+      }
+    }
+}
+
 //-----------------------------------------------------------------------------------------------
 void main_loop(void)
 {
@@ -172,7 +168,18 @@ void main_loop(void)
 
       // Move characters around...
       main_frame_skip = 0;
-      if(main_timer_length >= 16)
+      if(mirror_active)
+      {
+        // Someone else's network game...  Their computer moves everything, we only show it.
+        while(main_timer_length >= 16)
+        {
+          main_timer_length-=16;
+          main_game_frame++;
+          main_frame_skip++;
+        }
+        mirror_client_frame();
+      }
+      else if(main_timer_length >= 16)
       {
         // Only do up to 4 updates per drawn frame to ensure that the game doesn' get totally
         // hosed from being too slow to update (and constantly has more and more frames
@@ -215,7 +222,7 @@ void main_loop(void)
 
 
       // Figure out the camera position...
-      display_camera_position(main_frame_skip, 0.95f, 0.99f);
+      display_camera_position(main_frame_skip, main_frame_time(), 0.95f, 0.99f);
 
 
       // Rotate the camera...
@@ -307,7 +314,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
     // Draw window stuff...
     drawing_world = FALSE;
-    glLoadMatrixf(window_camera_matrix);
+    gfx_load_matrix(window_camera_matrix);
     display_zbuffer_off();
     display_texture_on();
     display_blend_trans();
@@ -315,6 +322,8 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
 
     promotion_count = 0;
+    winshare_client_draw();
+    winshare_frame_begin();
     repeat(i, main_used_window_count)
     {
 #ifdef DEVTOOL
@@ -331,7 +340,9 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
       j = main_window_order[i];
       main_window_poof_count = 0;
       window3d_order = MAX_WINDOW - ((unsigned char) i);
+      winshare_window_begin(j);
       fast_run_script(main_window_script_start[j], FAST_FUNCTION_REFRESH, main_window_data[j]);
+      winshare_window_end();
 #ifdef DEVTOOL
       if(current_object_data != main_window_data[j])
       {
@@ -352,41 +363,8 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
 
     // Handle funky enchantment targeting clicks...
-    if(enchant_cursor_active)
-    {
-      // Constantly check for dead character...
-      enchant_cursor_active = FALSE;
-      if(enchant_cursor_character < MAX_CHARACTER)
-      {
-        if(main_character_on[enchant_cursor_character])
-        {
-          if(main_character_data[enchant_cursor_character][82] > 0)
-          {
-            enchant_cursor_active = TRUE;
-          }
-        }
-      }
-    }
-    if(mouse_draw && enchant_cursor_active)
-    {
-      // Is player still alive?
-      if(mouse_pressed[BUTTON0])
-      {
-        // Was it clicked on a character?
-        if(mouse_current_object==NULL && mouse_current_item < MAX_CHARACTER)
-        {
-          // Figger out who the target is...
-          enchant_cursor_target = mouse_current_item;
-          enchant_cursor_target_item = 0;  // Means character itself...
-          call_enchantment_function();
-          if(return_int)
-          {
-            // Revert to normal cursor if EnchantUsage() returns TRUE
-            enchant_cursor_active = FALSE;
-          }
-        }
-      }
-    }
+    enchant_cursor_update();
+    winshare_frame_end();
 
 
 
@@ -457,7 +435,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
       y = mouse_y;
 
       // Draw the cursor
-      if(enchant_cursor_active)
+      if(enchant_cursor_active || winshare_targeting)
       {
         display_string(cursor_target, x-7.5f, y-7.5f, 15);
       }
@@ -527,16 +505,9 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
     if(pause_active && play_game_active)
     {
-      unsigned char *translated_paused[LANGUAGE_MAX] = {
-        "-Paused-",
-        "-Pause-",
-        "-Pausado-",
-        "-Percepito-",
-        "-Paused-",
-        "-Pauza-"
-      };
-      int len = strlen(translated_paused[user_language]);
-      display_string(translated_paused[user_language], (virtual_x - (len * 15.0f)) / 2, 15.0f, 15.0f);
+      unsigned char* paused = language_phrase(LANG_PAUSED, (unsigned char*) "-Paused-");
+      int len = strlen((char*) paused);
+      display_string(paused, (virtual_x - (len * 15.0f)) / 2, 15.0f, 15.0f);
     }
 
 #ifdef DEVTOOL
@@ -591,25 +562,19 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
     display_zbuffer_on();
 
 
-#ifdef __ANDROID__
-    render_mobile_touch_overlay();
-#endif
+    touch_draw();
     // Display everything once it's drawn...
+    testhook_frame_drawn();
     display_swap();
 
 
     // Reset our input...  Do once per display
     input_reset_window_key_pressed();
+    testhook_update(main_video_frame_skipped);
     input_read();
     fill_music();
     fill_sound_buffer();
-    // !!!BAD!!!
-    // !!!BAD!!!
-    // !!!BAD!!!
-    //        network_listen();
-    // !!!BAD!!!
-    // !!!BAD!!!
-    // !!!BAD!!!
+    network_update();
 
 
     // Handle camera controls...
@@ -655,8 +620,11 @@ char* get_path_from_home(const char *filename)
   static char path[1024];
   path[0] = '\0';
 
-  // Try HOME first, then XDG_CONFIG_HOME on Linux, then USERPROFILE on Windows
-  char *home = getenv("HOME");
+  // SOULFU_HOME overrides everything (tests, portable installs). Otherwise try
+  // HOME, then XDG_CONFIG_HOME on Linux, then USERPROFILE on Windows.
+  char *home = getenv("SOULFU_HOME");
+  if (home && !*home) home = NULL;
+  if (!home) home = getenv("HOME");
 #ifndef _WIN32
   if (!home) {
     home = getenv("XDG_CONFIG_HOME");
@@ -723,28 +691,22 @@ int main(int argc, char *argv[])
   char config_loaded = FALSE;
 
 #ifdef __ANDROID__
-  // Change current working directory to Android internal storage directory
+  // Run in the app's internal storage, where SoulFuActivity puts datafile.sdf, and keep
+  // the config and saves there too (in .soulfu/; Android doesn't set HOME reliably)...
   const char* internal_path = SDL_AndroidGetInternalStoragePath();
   if (internal_path && *internal_path) {
       chdir(internal_path);
+      setenv("SOULFU_HOME", internal_path, 0);
   }
 #endif
   open_logfile();
   log_message("INFO:   ------------------------------------------");
   if(!get_mainbuffer()) { log_message("ERROR:  get_mainbuffer() failed");  exit(1); }
+  script_memory_setup();
   if(!sdf_load(SDF_PATH)) {
     log_message("ERROR:  sdf_load() failed");
     exit(1);
   }
-
-
-  // !!!BAD!!!
-  // !!!BAD!!!
-  // !!!BAD!!!
-  //    network_setup();
-  // !!!BAD!!!
-  // !!!BAD!!!
-  // !!!BAD!!!
   display_kanji_setup();
   data = sdf_find_filetype("VERSION", SDF_FILE_IS_DAT);
   if(data)
@@ -752,6 +714,7 @@ int main(int argc, char *argv[])
     data = sdf_index_get_data(data);
   }
   log_message("INFO:   SoulFu version %s", EXECUTABLE_VERSION);
+  if(!testhook_setup()) { log_message("ERROR:  testhook_setup() failed");  exit(1); }
   generate_game_seed();
   log_message("INFO:   ------------------------------------------");
 
@@ -823,10 +786,12 @@ int main(int argc, char *argv[])
     fast_and_ugly_active = (*(config+101));
     log_message("INFO:   Config file read okay...");
 
+    // Touches are handled by touch.c, not as mouse clicks SDL makes up from them...
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #ifdef __ANDROID__
     SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");
-    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    SDL_SetHint(SDL_HINT_RETURN_KEY_HIDES_IME, "1");    // The on-screen keyboard's Return closes it
 #endif
 
     // Auto-detect resolution only for fresh/default config (screen_size 0 = 320x200)
@@ -874,7 +839,7 @@ int main(int argc, char *argv[])
 
   sine_table_setup();
   if(!random_setup(game_seed)) { log_message("ERROR:  random_setup() failed");  exit(1); }
-  if(!src_define_setup()) { log_message("ERROR:  src_define_setup() failed"); exit(1); }
+  if(!src_load_defines()) { log_message("ERROR:  src_load_defines() failed"); exit(1); }
 
 
 #ifdef DEVTOOL
@@ -960,6 +925,10 @@ int main(int argc, char *argv[])
   // !!!BAD!!!
   // !!!BAD!!!
 
+
+
+  // Host or join a network game, if the environment says so...
+  network_setup();
 
 
   // Do the main loop...

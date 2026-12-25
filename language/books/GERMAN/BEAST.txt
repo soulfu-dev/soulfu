@@ -1,0 +1,294 @@
+# The German translation of BKBEAST.DAT (language/books/ENGLISH/BEAST.txt).
+# See language/README.md for the format.
+=== page 1
+┌┐└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘┌┐
+└┘                     └┘
+┐                       ┌
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕  Bastian's Beastiary  ▏
+▕  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+┘                       └
+┌┐                     ┌┐
+└┘┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐└┘
+=== page 2
+  Das Wort "Monster"
+kommt vom alten
+g'nomischen "Mun", das
+"essen" bedeutet. Ein
+Monster ist also etwas,
+das (Leute) isst.
+Natürlich hat sich das
+Wort mit der Zeit
+gewandelt und meint heute
+alle Bestien, auch die,
+die einen Menschen nicht
+roh verspeisen... Sondern
+ihn schlagen,
+zerquetschen und
+verstümmeln.
+=== page 3
+  Dieses Bestiarium führt
+die Monster in diesem
+neuen Sinn auf, in drei
+Teilen: Einfache Monster,
+Humanoide Monster und
+Magische Monster. Eine
+Wertung hilft dem
+gewöhnlichen Abenteurer
+zudem, die Gefahr jedes
+Monsters einzuschätzen.
+Also, fangen wir an.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏   Einfache Monster    ▕
+▏   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+
+         Squzzle
+         ▔▔▔▔▔▔▔
+ Busch-Squzzle:        20
+ Stein-Squzzle:        40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Ein Busch oder Fels ist
+kein Monster, außer er
+spaltet sich in vier
+riesige Zangen an einem
+geflochtenen Tentakel...
+Dann ist es ein Squzzle:
+bleib außer Reichweite.
+=== page 6
+┌▔▔▔▔┐
+▏⣴  ⣴▕      Moskito
+▏  ⣴ ▕      ▔▔▔▔▔▔▔
+▏⢆⢥ ⢄▕ Moskito:         1
+▏⢅⢄⢥⣴▕ Giftfliege:      1
+▏⢕⣴⢆⢅▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▏⢥  ⢕▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+└▁▁▁▁┘ Für Abenteurer ist
+ein Moskito ein Insekt,
+so groß wie ein Welpe.
+Die Giftfliege sieht ihm
+ähnlich, spritzt aber
+eine grünliche
+Flüssigkeit, statt Blut
+zu saugen.
+=== page 7
+
+         Tranch
+         ▔▔▔▔▔▔
+ Tranch:               10
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Tranchs sind
+"Spinnentiere", sagen die
+Zauberer; für mich
+Insekten... Giftige
+Spinnen, groß genug,
+einen Goblin zu tragen
+oder zu verschlingen. Sie
+lauern in Bäumen oder an
+der Decke.
+=== page 8
+
+      Säureklumpen
+      ▔▔▔▔▔▔▔▔▔▔▔▔
+ Säureklumpen:  Unbekannt
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Viele Theorien versuchen
+zu erklären, woher
+Säureklumpen kommen.
+Trollrotz oder
+zerquetschte Pilze, sagen
+manche, doch keiner weiß
+es, auch nicht, wie man
+sie loswird.
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏   Humanoide Monster   ▕
+▏   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔   ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+
+         Goblin
+         ▔▔▔▔▔▔
+ Goblin:                5
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Unter der Oberfläche der
+Welt leben schreckliche
+Bestien. Deshalb leben
+Goblins an der
+Oberfläche... Gefährlich
+sind sie nur in großer
+Zahl oder wenn sie auf
+anderen Monstern reiten.
+=== page 11
+                  ┌▔▔▔▔▔┐
+       Porc       ▏⢀⢁⢂⢃ ▕
+       ▔▔▔▔       ▏⢐⢑⢒⢓⢔▕
+ Porc:         10 ▏⢠⢡⢢⢣⢤▕
+ Hauptmann:    20 ▏⢰⢱⢲⢳⢴▕
+ O'ink Hai:    30 ▏⣀⣁⣂⣃⣄▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣐⣑⣒⣓⣔▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣠⣡⣢⣣⣤▕
+Porcs, selten     ▏⣰⣱⣲⣳ ▕
+oben zu sehen,    └▁▁▁▁▁┘
+sind Schweinemenschen,
+die die D'warfs des
+Großen Kerkers gut
+kennen. Nicht essen!
+=== page 12
+
+       Werhamster
+       ▔▔▔▔▔▔▔▔▔▔
+ Werhamster:           20
+ Schreckmaus:          40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Jedes Schulkind kennt die
+Sagen von Schreckmäusen
+und Werhamstern. Genug
+davon ist wahr, dass die
+Mutigsten etwas Mäusegift
+dabeihaben, nur für den
+Fall.
+=== page 13
+               ┌▔▔▔▔▔▔▔▔┐
+     Troll     ▏  ⢇⢈⢉⢊  ▕
+     ▔▔▔▔▔     ▏ ⢖⢗⢘⢙⢚  ▕
+ Sumpftroll:60 ▏ ⢦⢧⢨⢩⢪⢫ ▕
+ Höhlentr.: 90 ▏⢵⢶⢷⢸⢹⢺⢻ ▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣅⣆⣇⣈⣉⣊⣋⣌▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣕⣖⣗⣘⣙⣚⣛⣜▕
+Feuer und      ▏⣥⣦⣧⣨⣩⣪⣫⣬▕
+Sonne sind die ▏⣵⣶⣷⣸⣹⣺⣻⣼▕
+besten Waffen  └▁▁▁▁▁▁▁▁┘
+gegen einen Troll. Feuer
+brennt seine Heilkraft
+weg, und die Sonne macht
+seine Haut stundenlang zu
+Stein.
+=== page 14
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏   Magische Monster    ▕
+▏   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 15
+
+          Mimik
+          ▔▔▔▔▔
+ Mimik:          Variabel
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Heute ist der Mimik eine
+ständige Gefahr, wegen
+der immer zahlreicheren
+dunklen Zauberer. Man
+kann ihn aus jedem
+Gegenstand machen, doch
+Statuen und Truhen sind
+beliebt.
+=== page 16
+┌▔▔▔▔▔┐   Cheshire-Löwe
+▏  ⢍⢎⢏▕   ▔▔▔▔▔▔▔▔▔▔▔▔▔
+▏⢛⢜⢝⢞⢟▕ Cheshire:      30
+▏ ⢬⢭⢮⢯▕ Baskerville:   50
+▏ ⢼⢽⢾⢿▕ Manchester:    80
+▏     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+└▁▁▁▁▁┘▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Seltsam ist der
+Cheshire-Löwe, ganz
+unsichtbar bis auf den
+Umriss seines Mauls. Als
+einsame Jäger überraschen
+sie selbst den
+wachsamsten Elfen.
+=== page 17
+
+        Skeletton
+        ▔▔▔▔▔▔▔▔▔
+ Skeletton:         Halb?
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Skelettons macht man wie
+Mimiks, nur aus Knochen
+statt aus Holz, Stein
+oder Stahl. Die Toten so
+zu beugen ist ein großes
+Übel, den schlimmsten
+Zauberern vorbehalten...
+Den Nekromanten.
+=== page 18
+
+         Drache
+         ▔▔▔▔▔▔
+ Drache:              Ha!
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Drachen, unter den
+gefürchtetsten Monstern,
+sind so vielfältig wie
+das Menschengeschlecht.
+Geflügelte Drachen
+herrschen am Himmel,
+Höhlendrachen schlafen
+tief in der Erde. Sie
+reichen von kleiner als
+=== page 19
+ein Pferd bis größer als
+ein Haus. Manche speien
+Feuer, andere Eis oder
+kochende Säure, andere
+weben Magie mit ihren
+Klauen.
+  Doch welcher Drache es
+auch sei, als echtes
+Monster hat er immer
+Hunger auf tapfere
+Narren... Zum Essen.
+
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔

@@ -44,12 +44,12 @@ Refresh()
 
 
   // Title window
-  TitleBar(TRUE, 0.0, -12.0, StringLanguage(220))
+  TitleBar(TRUE, 0.0, -12.0, StringLanguage(LANG_NICEWARE_TITLE))
 
 
   // Button window
   WindowBorder(FALSE, -18.5, 4.7, 15, 2, BORDER_LOW_TITLE)
-  button1 = ButtonImage(button1, 0.0, 0.2, 14.5, 2.0, StringLanguage(22))
+  button1 = ButtonImage(button1, 0.0, 0.2, 14.5, 2.0, StringLanguage(LANG_GO_BACK))
 
 
   // Main window
@@ -57,18 +57,18 @@ Refresh()
 
 
   // Main window text                                                  TOO FAR
-  WindowString(WHITE, 0.0, 0.0,  StringLanguage(222))
-  WindowString(WHITE, 0.0, 1.0,  StringLanguage(223))
-  WindowString(WHITE, 0.0, 2.0,  StringLanguage(224))
-  WindowString(WHITE, 0.0, 3.0,  StringLanguage(225))
-  WindowString(WHITE, 0.0, 4.0,  StringLanguage(226))
+  WindowString(WHITE, 0.0, 0.0,  StringLanguage(LANG_NICEWARE_1))
+  WindowString(WHITE, 0.0, 1.0,  StringLanguage(LANG_NICEWARE_2))
+  WindowString(WHITE, 0.0, 2.0,  StringLanguage(LANG_NICEWARE_3))
+  WindowString(WHITE, 0.0, 3.0,  StringLanguage(LANG_NICEWARE_4))
+  WindowString(WHITE, 0.0, 4.0,  StringLanguage(LANG_NICEWARE_5))
 
-  WindowString(WHITE, 0.0, 6.0,  StringLanguage(227))
-  WindowString(WHITE, 0.0, 7.0,  StringLanguage(228))
-  WindowString(WHITE, 0.0, 8.0,  StringLanguage(229))
+  WindowString(WHITE, 0.0, 6.0,  StringLanguage(LANG_NICEWARE_6))
+  WindowString(WHITE, 0.0, 7.0,  StringLanguage(LANG_NICEWARE_7))
+  WindowString(WHITE, 0.0, 8.0,  StringLanguage(LANG_NICEWARE_8))
 
-  WindowString(WHITE, 0.0, 10.0, StringLanguage(230))
-  WindowString(WHITE, 0.0, 11.0, StringLanguage(231))
+  WindowString(WHITE, 0.0, 10.0, StringLanguage(LANG_NICEWARE_9))
+  WindowString(WHITE, 0.0, 11.0, StringLanguage(LANG_NICEWARE_10))
   // Main window text                                                  TOO FAR
 
 
@@ -157,7 +157,7 @@ Refresh()
   if(got_match)
     SystemSet(SYS_PAYINGCUSTOMER, 0, 0, TRUE)
     WindowBorder(FALSE, -10.0, -1.5, 20, 5, BORDER_FULL)
-    CenterString(WHITE, 10.0, 2.0, StringLanguage(221))
+    CenterString(WHITE, 10.0, 2.0, StringLanguage(LANG_NICEWARE_THANKS))
 
 
 //-----------------------------------------------------------------------

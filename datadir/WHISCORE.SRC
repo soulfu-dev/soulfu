@@ -171,20 +171,20 @@ Refresh()
 
 
   // Title bar
-  TitleBar(FALSE, 0.0, -12.0, StringLanguage(235))
+  TitleBar(FALSE, 0.0, -12.0, StringLanguage(LANG_HIGH_SCORE_TABLE))
 
 
   // Headers
   WindowBorder(FALSE, -18.0, -10.0-1.7, 36, 1, BORDER_TITLE)
-  TitleBar(FALSE, -14.0, -10.0, StringLanguage(236))
-  TitleBar(FALSE, 0.0, -10.0, StringLanguage(237))
-  TitleBar(FALSE, 7.0, -10.0, StringLanguage(238))
+  TitleBar(FALSE, -14.0, -10.0, StringLanguage(LANG_NAME))
+  TitleBar(FALSE, 0.0, -10.0, StringLanguage(LANG_SCORE))
+  TitleBar(FALSE, 7.0, -10.0, StringLanguage(LANG_CLASS))
 
 
 
   // Button images
   WindowBorder(FALSE, -10.0, 10.7, 20, 2, BORDER_LOW_TITLE)
-  button_one = ButtonImage(button_one,0.0,0.2,20.0,2.0, StringLanguage(22))
+  button_one = ButtonImage(button_one,0.0,0.2,20.0,2.0, StringLanguage(LANG_GO_BACK))
 
 
   // Main window
@@ -231,7 +231,7 @@ Refresh()
           if(class < MAX_CLASS)
             if((badge & 128) && class == CLASS_ELF)
               StringAppend(String(0), "Jive ", 255)
-            StringAppend(String(0), StringLanguage(84+class), 255)
+            StringAppend(String(0), StringLanguage(LANG_CLASS_SOLDIER+class), 255)
           else
             StringAppend(String(0), "MONSTER", 255)
           CenterString(WHITE, 27.0, y, String(0))
@@ -240,27 +240,27 @@ Refresh()
           x = 31.0
           if(badge & 1)
             WindowMegaImage(x,y,  x+2.0,y,  x+2.0,y+1.0,  x,y+1.0,  0.0,0.35,  1.0,1.0,  white, ALPHA_NONE, "FILE:=BADCOMP.RGB")
-            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(78), 255)
+            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(LANG_BADGE_COMPASSION), 255)
             x = x+1.4
 
           if(badge & 2)
             WindowMegaImage(x,y,  x+2.0,y,  x+2.0,y+1.0,  x,y+1.0,  0.0,0.35,  1.0,1.0,  white, ALPHA_NONE, "FILE:=BADDILL.RGB")
-            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(79), 255)
+            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(LANG_BADGE_DILLIGENCE), 255)
             x = x+1.4
 
           if(badge & 4)
             WindowMegaImage(x,y,  x+2.0,y,  x+2.0,y+1.0,  x,y+1.0,  0.0,0.35,  1.0,1.0,  white, ALPHA_NONE, "FILE:=BADHONO.RGB")
-            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(80), 255)
+            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(LANG_BADGE_HONOR), 255)
             x = x+1.4
 
           if(badge & 8)
             WindowMegaImage(x,y,  x+2.0,y,  x+2.0,y+1.0,  x,y+1.0,  0.0,0.35,  1.0,1.0,  white, ALPHA_NONE, "FILE:=BADFAIT.RGB")
-            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(81), 255)
+            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(LANG_BADGE_FAITH), 255)
             x = x+1.4
 
           if(badge & 16)
             WindowMegaImage(x,y,  x+2.0,y,  x+2.0,y+1.0,  x,y+1.0,  0.0,0.35,  1.0,1.0,  white, ALPHA_NONE, "FILE:=BADCOUR.RGB")
-            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(82), 255)
+            WindowImage(x, y-0.5, 2.0, 2.0, NULL, StringLanguage(LANG_BADGE_COURAGE), 255)
             x = x+1.4
 
 

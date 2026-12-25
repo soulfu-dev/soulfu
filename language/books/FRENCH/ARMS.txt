@@ -1,0 +1,180 @@
+# The French translation of BKARMS.DAT (language/books/ENGLISH/ARMS.txt).
+# See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+ Armes conventionnelles
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+ Un supplément de l'ESR,
+   Egopian Society of
+       Roleplayers
+=== page 3
+Ce livre
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Les règles de S&S ont
+beaucoup changé au fil de
+leurs huit premières
+éditions, et maintenant,
+avec la toute nouvelle 9e
+édition, elles peuvent
+gérer tout monde
+imaginable... Même le
+nôtre ! Ce livre fournit
+aux joueurs les armes et
+armures modernes pour
+cela.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 1        ▕
+▏    Prix des armes     ▕
+├───────────────────────┤
+▏Nom                  Or▕
+├───────────────────────┤
+▏Torche...............10▕
+▏Maillet..............10▕
+▏Masse légère.........10▕
+▏Masse................10▕
+▏Faux.................10▕
+▏Hachette.............10▕
+▏Hache longue.........10▕
+▏Hache de guerre......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 2        ▕
+▏   Dégâts des armes    ▕
+├───────────────────────┤
+▏Dégâts    Type Blessure▕
+├───────────────────────┤
+▏...1D2....Feu.........0▕
+▏...1D2....Cont....1D2-1▕
+▏...1D2....Cont........1▕
+▏...1D4....Cont......1D2▕
+▏.1D4+1....Tranch..1D2-1▕
+▏.....3....Tranch....1D2▕
+▏.1D2+2....Tranch..1D2+1▕
+▏.3D2+1....Tranch....1D4▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 3        ▕
+▏    Prix des armes     ▕
+├───────────────────────┤
+▏Nom                  Or▕
+├───────────────────────┤
+▏Dague................10▕
+▏Épée courte..........10▕
+▏Coutelas.............10▕
+▏Cimeterre............10▕
+▏Épée.................10▕
+▏Lance................10▕
+▏Fouet*...............10▕
+▏Arc et flèches*......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 4        ▕
+▏   Dégâts des armes    ▕
+├───────────────────────┤
+▏Dégâts    Type Blessure▕
+├───────────────────────┤
+▏.1D2+1....Tranch..1D2-1▕
+▏...1D4....Tranch....1D2▕
+▏.1D4+2....Tranch..1D2-1▕
+▏...2D4....Tranch......1▕
+▏.1D4+2....Tranch....1D2▕
+▏...2D2....Tranch....1D2▕
+▏.....1....Tranch....1D2▕
+▏.1D2+1....Tranch..1D2-1▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 5        ▕
+▏   Prix des armures    ▕
+├───────────────────────┤
+▏Nom                  Or▕
+├───────────────────────┤
+▏Capuche..............10▕
+▏Coiffe de mailles....10▕
+▏Heaume...............10▕
+▏Gants de cuir........10▕
+▏Gantelets............10▕
+▏Bottes de cuir.......10▕
+▏Solerets.............10▕
+▏Rondache.............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 6        ▕
+▏      Résistance       ▕
+├───────────────────────┤
+▏Nom       Tranch. Cont.▕
+├───────────────────────┤
+▏Capuche.........1.....0▕
+▏Coiffe mailles..2.....0▕
+▏Heaume..........2.....1▕
+▏Gants de cuir...1.....0▕
+▏Gantelets.......1.....1▕
+▏Bottes cuir.....1.....0▕
+▏Solerets........1.....1▕
+▏Rondache**......1.....0▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 7        ▕
+▏   Prix des armures    ▕
+├───────────────────────┤
+▏Nom                  Or▕
+├───────────────────────┤
+▏Grand bouclier.......10▕
+▏Pavois...............10▕
+▏Cuir.................10▕
+▏Cuir clouté..........10▕
+▏Chemise de mailles...10▕
+▏Haubert..............10▕
+▏Plastron.............10▕
+▏Armure de plaques....10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 8        ▕
+▏      Résistance       ▕
+├───────────────────────┤
+▏Nom       Tranch. Cont.▕
+├───────────────────────┤
+▏Gd bouclier**...1.....1▕
+▏Pavois**........2.....1▕
+▏Cuir............1.....0▕
+▏Cuir clouté.....2.....0▕
+▏Chem. mailles...3.....0▕
+▏Haubert.........4.....0▕
+▏Plastron........5.....1▕
+▏Arm. plaques....6.....3▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Notes
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+*    Le Fouet et l'Arc ne
+     reçoivent pas le
+     bonus de FOR aux
+     dégâts.
+**   Un bouclier peut
+     bloquer entièrement
+     une attaque.

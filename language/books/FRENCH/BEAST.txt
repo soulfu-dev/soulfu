@@ -1,0 +1,299 @@
+# The French translation of BKBEAST.DAT (language/books/ENGLISH/BEAST.txt).
+# See language/README.md for the format.
+=== page 1
+┌┐└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘┌┐
+└┘                     └┘
+┐                       ┌
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕  Bastian's Beastiary  ▏
+▕  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+┘                       └
+┌┐                     ┌┐
+└┘┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐└┘
+=== page 2
+  Le mot "Monstre" vient
+de l'ancien mot g'nome
+"Mun", qui veut dire
+"manger". Un monstre est
+donc quelque chose qui
+mange (des gens). Bien
+sûr, le mot a changé avec
+le temps et couvre
+maintenant toutes les
+bêtes qui ne mangent pas
+un homme tout cru... Mais
+aussi celles qui le
+frappent, l'écrasent et
+l'estropient.
+=== page 3
+  Ce Bestiaire recense
+les monstres dans ce sens
+nouveau, en trois
+parties : les Monstres
+Simples, les Monstres
+Humanoïdes et les
+Monstres Magiques. Une
+échelle de notes aide
+aussi l'aventurier moyen
+à juger du danger relatif
+de chaque monstre. Cela
+dit, commençons.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏   Monstres Simples    ▕
+▏   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+
+         Squzzle
+         ▔▔▔▔▔▔▔
+ Squzzle-buisson:      20
+ Squzzle-pierre:       40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Un buisson ou un rocher
+n'est pas un monstre,
+sauf s'il s'ouvre en
+quatre pinces géantes au
+bout d'un tentacule
+tressé... Alors c'est un
+Squzzle : restez hors de
+sa portée.
+=== page 6
+┌▔▔▔▔┐
+▏⣴  ⣴▕      Moustique
+▏  ⣴ ▕      ▔▔▔▔▔▔▔▔▔
+▏⢆⢥ ⢄▕ Moustique:       1
+▏⢅⢄⢥⣴▕ Mouche venin:    1
+▏⢕⣴⢆⢅▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▏⢥  ⢕▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+└▁▁▁▁┘ Pour un
+Aventurier, un Moustique
+est un insecte de la
+taille d'un Chiot. La
+Mouche venimeuse lui
+ressemble, mais injecte
+un liquide verdâtre au
+lieu de sucer le sang.
+=== page 7
+
+         Tranch
+         ▔▔▔▔▔▔
+ Tranch:               10
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Les Tranchs sont des
+"Arachnides", disent les
+Sorciers ; pour moi, des
+insectes... Des araignées
+venimeuses, assez grandes
+pour porter un Gobelin ou
+l'avaler. Elles guettent
+dans les arbres ou au
+plafond.
+=== page 8
+
+       Gelée acide
+       ▔▔▔▔▔▔▔▔▔▔▔
+ Gelée acide:     Inconnu
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Bien des théories tentent
+d'expliquer d'où viennent
+les Gelées acides. Morve
+de Troll ou champignons
+écrasés, disent certains,
+mais personne ne le sait
+vraiment, ni comment s'en
+débarrasser.
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  Monstres Humanoïdes  ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+
+         Gobelin
+         ▔▔▔▔▔▔▔
+ Gobelin:               5
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Sous la surface du monde
+vivent bien des bêtes
+terribles. Voilà pourquoi
+les Gobelins vivent en
+surface... Ils ne sont
+vraiment dangereux qu'en
+très grand nombre, ou
+quand ils chevauchent
+d'autres monstres.
+=== page 11
+                  ┌▔▔▔▔▔┐
+       Porc       ▏⢀⢁⢂⢃ ▕
+       ▔▔▔▔       ▏⢐⢑⢒⢓⢔▕
+ Porc:         10 ▏⢠⢡⢢⢣⢤▕
+ Capitaine:    20 ▏⢰⢱⢲⢳⢴▕
+ O'ink Hai:    30 ▏⣀⣁⣂⣃⣄▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣐⣑⣒⣓⣔▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣠⣡⣢⣣⣤▕
+Rares en surface, ▏⣰⣱⣲⣳ ▕
+les Porcs sont    └▁▁▁▁▁┘
+des hommes-cochons que
+les D'warfes du Grand
+Donjon connaissent trop
+bien. Évitez de les
+manger.
+=== page 12
+
+      Garouhamster
+      ▔▔▔▔▔▔▔▔▔▔▔▔
+ Garouhamster:         20
+ Souris d'effroi:      40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Tout écolier connaît les
+légendes des Souris
+d'effroi et des
+Garouhamsters. Elles sont
+assez vraies pour que les
+plus hardis gardent un
+brin de Mort-aux-rats, au
+cas où.
+=== page 13
+               ┌▔▔▔▔▔▔▔▔┐
+     Troll     ▏  ⢇⢈⢉⢊  ▕
+     ▔▔▔▔▔     ▏ ⢖⢗⢘⢙⢚  ▕
+ T. marais: 60 ▏ ⢦⢧⢨⢩⢪⢫ ▕
+ T. caves:  90 ▏⢵⢶⢷⢸⢹⢺⢻ ▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣅⣆⣇⣈⣉⣊⣋⣌▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣕⣖⣗⣘⣙⣚⣛⣜▕
+Le feu et le   ▏⣥⣦⣧⣨⣩⣪⣫⣬▕
+soleil sont    ▏⣵⣶⣷⣸⣹⣺⣻⣼▕
+les meilleures └▁▁▁▁▁▁▁▁┘
+armes contre un Troll. Le
+feu brûle son pouvoir de
+guérison, et le soleil
+change sa peau en pierre
+pendant des heures.
+=== page 14
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏   Monstres Magiques   ▕
+▏   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔   ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 15
+
+         Mimique
+         ▔▔▔▔▔▔▔
+ Mimique:        Variable
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+De nos jours, la Mimique
+est une menace constante,
+à cause des Sorciers
+noirs toujours plus
+nombreux. On peut en
+faire avec tout objet
+banal, mais statues et
+coffres sont les favoris.
+=== page 16
+┌▔▔▔▔▔┐   Lion Cheshire
+▏  ⢍⢎⢏▕   ▔▔▔▔▔▔▔▔▔▔▔▔▔
+▏⢛⢜⢝⢞⢟▕ Cheshire:      30
+▏ ⢬⢭⢮⢯▕ Baskerville:   50
+▏ ⢼⢽⢾⢿▕ Manchester:    80
+▏     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+└▁▁▁▁▁┘▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Étrange bête que le Lion
+de Cheshire, tout à fait
+invisible, sauf le
+contour de sa gueule.
+Chasseurs solitaires, ils
+surprennent même l'Elfe
+le plus prudent.
+=== page 17
+
+        Squeleton
+        ▔▔▔▔▔▔▔▔▔
+ Squeleton:      Moitié ?
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Les Squeletons se font
+comme les Mimiques, mais
+en os plutôt qu'en bois,
+pierre ou acier. Plier
+ainsi les Morts est un
+acte de grand mal,
+réservé aux pires
+Sorciers... Les
+Nécromanciens.
+=== page 18
+
+         Dragon
+         ▔▔▔▔▔▔
+ Dragon:             Ha !
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Parmi les monstres les
+plus redoutés de tous,
+les Dragons sont aussi
+variés que la race des
+Hommes. Les Dragons ailés
+règnent sur le ciel, les
+Dragons des cavernes
+dorment au fond de la
+terre. Leur taille va de
+=== page 19
+plus petit qu'un Cheval à
+plus grand qu'une Maison.
+Certains crachent du feu,
+d'autres de la glace ou
+de l'acide bouillant,
+d'autres tissent la magie
+de leurs griffes.
+  Mais quel que soit le
+Dragon, en vrai monstre,
+il aura toujours faim de
+braves imbéciles... À
+manger.
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔

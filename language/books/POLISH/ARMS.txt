@@ -1,0 +1,175 @@
+# The Polish translation of BKARMS.DAT (language/books/ENGLISH/ARMS.txt).
+# See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+   Broń konwencjonalna
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+Dodatek wydany przez ESR,
+   Egopian Society of
+       Roleplayers
+=== page 3
+Ta księga
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Zasady S&S bardzo się
+zmieniły przez pierwsze
+osiem edycji, a teraz, w
+nowiutkiej 9. edycji,
+pasują do każdego
+wyobrażalnego świata...
+Nawet naszego! Ta księga
+daje graczom do tego
+nowoczesną broń i zbroje.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 1        ▕
+▏      Ceny broni       ▕
+├───────────────────────┤
+▏Nazwa             Złoto▕
+├───────────────────────┤
+▏Pochodnia............10▕
+▏Młot.................10▕
+▏Lekka buława.........10▕
+▏Buława...............10▕
+▏Kosa.................10▕
+▏Toporek..............10▕
+▏Długi topór..........10▕
+▏Topór bojowy.........10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 2        ▕
+▏    Obrażenia broni    ▕
+├───────────────────────┤
+▏Obrażenia Typ      Rana▕
+├───────────────────────┤
+▏...1D2....Ogień.......0▕
+▏...1D2....Obuch...1D2-1▕
+▏...1D2....Obuch.......1▕
+▏...1D4....Obuch.....1D2▕
+▏.1D4+1....Cięcie..1D2-1▕
+▏.....3....Cięcie....1D2▕
+▏.1D2+2....Cięcie..1D2+1▕
+▏.3D2+1....Cięcie....1D4▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 3        ▕
+▏      Ceny broni       ▕
+├───────────────────────┤
+▏Nazwa             Złoto▕
+├───────────────────────┤
+▏Sztylet..............10▕
+▏Krótki miecz.........10▕
+▏Kord.................10▕
+▏Bułat................10▕
+▏Miecz................10▕
+▏Włócznia.............10▕
+▏Bicz*................10▕
+▏Łuk i strzały*.......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 4        ▕
+▏    Obrażenia broni    ▕
+├───────────────────────┤
+▏Obrażenia Typ      Rana▕
+├───────────────────────┤
+▏.1D2+1....Cięcie..1D2-1▕
+▏...1D4....Cięcie....1D2▕
+▏.1D4+2....Cięcie..1D2-1▕
+▏...2D4....Cięcie......1▕
+▏.1D4+2....Cięcie....1D2▕
+▏...2D2....Cięcie....1D2▕
+▏.....1....Cięcie....1D2▕
+▏.1D2+1....Cięcie..1D2-1▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 5        ▕
+▏      Ceny zbroi       ▕
+├───────────────────────┤
+▏Nazwa             Złoto▕
+├───────────────────────┤
+▏Kaptur...............10▕
+▏Czepiec kolczy.......10▕
+▏Hełm.................10▕
+▏Skórzane rękawice....10▕
+▏Rękawice płytowe.....10▕
+▏Skórzane buty........10▕
+▏Trzewiki płytowe.....10▕
+▏Puklerz..............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 6        ▕
+▏     Ochrona zbroi     ▕
+├───────────────────────┤
+▏Nazwa      Cięcie Obuch▕
+├───────────────────────┤
+▏Kaptur..........1.....0▕
+▏Czepiec.........2.....0▕
+▏Hełm............2.....1▕
+▏Rękawice skór...1.....0▕
+▏Rękawice płyt...1.....1▕
+▏Buty skórzane...1.....0▕
+▏Trzewiki płyt...1.....1▕
+▏Puklerz**.......1.....0▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 7        ▕
+▏      Ceny zbroi       ▕
+├───────────────────────┤
+▏Nazwa             Złoto▕
+├───────────────────────┤
+▏Duża tarcza..........10▕
+▏Pawęż................10▕
+▏Skórznia.............10▕
+▏Skórznia nabijana....10▕
+▏Koszulka kolcza......10▕
+▏Kolczuga.............10▕
+▏Napierśnik...........10▕
+▏Zbroja płytowa.......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏       Tabela 8        ▕
+▏     Ochrona zbroi     ▕
+├───────────────────────┤
+▏Nazwa      Cięcie Obuch▕
+├───────────────────────┤
+▏Duża tarcza**...1.....1▕
+▏Pawęż**.........2.....1▕
+▏Skórznia........1.....0▕
+▏Skórznia nab....2.....0▕
+▏Koszulka kol....3.....0▕
+▏Kolczuga........4.....0▕
+▏Napierśnik......5.....1▕
+▏Zbroja płyt.....6.....3▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Uwagi
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+*    Bicz i Łuk nie
+     dostają premii z SIŁ
+     do obrażeń.
+**   Tarcza może całkiem
+     zablokować atak.

@@ -1,0 +1,11 @@
+# The client of tests/test_net_respawn.sh. Its ticks are 1290 behind the host's.
+10 await 2
+100 click 266 210          # Start (or somewhere on the ground)
+410 key O                 # The inventory, then puts something into its left hand
+450 shot inventory.ppm
+460 key U
+490 key O
+1300 shot ready.ppm
+1450 key U                # Comes back
+1700 shot respawned.ppm
+1720 quit

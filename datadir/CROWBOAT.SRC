@@ -90,7 +90,7 @@ int GetName()
   int self
   self = FindSelf()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, StringLanguage(419), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_ROW_BOAT), 256)
   STANDARD.NameAppendHits()
 
 //-----------------------------------------------------------------------

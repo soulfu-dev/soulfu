@@ -1,0 +1,195 @@
+// The network menu (see source/network.c):  host a game, join one, and wait
+// with the others for it to start.  Clients come back here when the host
+// goes back to the main menu...
+
+#define button_one    self.stat00l
+#define button_two    self.stat00h
+#define button_three  self.stat01l
+#define button_four   self.stat01h
+#define join_wait     self.stat02l
+#define button_five   self.stat02h
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self, name_text
+  self = FindSelf()
+  button_one = 0
+  button_two = 0
+  button_three = 0
+  button_four = 0
+  button_five = 0
+  join_wait = 0
+
+
+  // First time?  Think of a name...
+  name_text = SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_NAME, 0)
+  if(StringLength(name_text) == 0)
+    WSPAWN.ClassRandomName(name_text, RollDice(1, 2)-1)
+
+//-----------------------------------------------------------------------
+DrawNotice(float y)
+  // Tells why joining or hosting failed, or why the game ended...  y is the
+  // bottom of the box.
+  int kind
+
+  kind = SystemGet(SYS_NETWORKNOTICE, 0, 0)
+  if(kind == NETWORK_NOTICE_NONE)
+    return 0
+  if(kind == NETWORK_NOTICE_NO_HOST)
+    WindowBorder(FALSE, -17.0, y - 2.0, 34, 2, BORDER_FULL)
+  else
+    WindowBorder(FALSE, -17.0, y - 3.0, 34, 3, BORDER_FULL)
+    CenterString(YELLOW, 17.0, 1.5, StringLanguage(LANG_NETWORK_LOST + SystemGet(SYS_NETWORKNOTICE, 1, 0)))
+  CenterString(WHITE, 17.0, 0.5, StringLanguage(LANG_NETWORK_NO_HOST + kind - 1))
+
+//-----------------------------------------------------------------------
+DrawPlayers(float x, float y)
+  // Lists who's in the game...
+  int i, name_text
+
+  i = 0
+  while(i < 4)
+    name_text = SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_PLAYER + i, 0)
+    StringClear(String(0))
+    StringAppendNumber(String(0), i+1, 256)
+    StringAppend(String(0), ". ", 256)
+    if(name_text)
+      StringAppend(String(0), name_text, 256)
+      WindowString(WHITE, x, y+i, String(0))
+    else
+      StringAppend(String(0), "-", 256)
+      WindowString(GREY, x, y+i, String(0))
+    i++
+
+//-----------------------------------------------------------------------
+GoToMain()
+  float screenx
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WMAIN.RUN")
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+Refresh()
+  int self, state, name_text, address_text, internet
+
+  self = FindSelf()
+  state = SystemGet(SYS_NETWORKGAME, 0, 0)
+  name_text = SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_NAME, 0)
+  address_text = SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_ADDRESS, 0)
+
+
+  // Looking up the address may take a while, so show that we're at it first...
+  if(join_wait > 0)
+    join_wait--
+    if(join_wait == 0)
+      SystemSet(SYS_NETWORKGAME, NETWORK_GAME_JOIN, 0, 0)
+    state = NETWORK_GAME_JOINING
+
+
+  TitleBar(FALSE, 0.0, -9.0, StringLanguage(LANG_NETWORK_GAME))
+  DrawNotice(-12.5)
+
+
+  if(state == NETWORK_GAME_NONE)
+    // Button actions
+    if(button_one == 250 || button_two == 250)
+      if(StringLength(name_text) == 0)
+        WSPAWN.ClassRandomName(name_text, RollDice(1, 2)-1)
+    if(button_one == 250)
+      ButtonSound()
+      SystemSet(SYS_NETWORKGAME, NETWORK_GAME_HOST, 0, 0)
+    if(button_two == 250)
+      if(StringLength(address_text) > 0)
+        ButtonSound()
+        join_wait = 3
+      else
+        BuzzerSound()
+    if(button_three == 250)
+      ButtonSound()
+      GoToMain()
+      return 0
+
+
+    WindowBorder(FALSE, -17.0, -9.0, 34, 12, BORDER_FULL)
+    WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_NETWORK_NAME))
+    WindowString(WHITE, 1.0, 4.0, StringLanguage(LANG_NETWORK_ADDRESS))
+    WindowInput(1.0, 2.2, 16, name_text, 1)
+    WindowInput(1.0, 5.2, 32, address_text, -1)
+    button_one = ButtonImage(button_one, 0.0, 8.0, 17.0, 2.0, StringLanguage(LANG_HOST_GAME))
+    button_two = ButtonImage(button_two, 17.0, 8.0, 17.0, 2.0, StringLanguage(LANG_JOIN_GAME))
+    button_three = ButtonImage(button_three, 0.0, 10.0, 34.0, 2.0, StringLanguage(LANG_GO_BACK))
+    return 0
+
+
+  if(state == NETWORK_GAME_HOSTING)
+    if(button_one == 250)
+      StopMusic()
+      ButtonSound()
+      WMAIN.NewGame()
+      return 0
+    if(button_two == 250)
+      StopMusic()
+      ButtonSound()
+      WMAIN.LoadGame()
+      return 0
+    if(button_three == 250)
+      ButtonSound()
+      SystemSet(SYS_NETWORKGAME, NETWORK_GAME_LEAVE, 0, 0)
+    if(button_four == 250)
+      // Go on hosting...
+      ButtonSound()
+      GoToMain()
+      return 0
+
+
+    if(button_five == 250)
+      ButtonSound()
+      SystemSet(SYS_NETWORKGAME, NETWORK_GAME_INTERNET, 0, 0)
+
+
+    WindowBorder(FALSE, -17.0, -9.0, 34, 17, BORDER_FULL)
+    name_text = SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_OWN_ADDRESS, 0)
+    if(StringLength(name_text) > 0)
+      WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_NETWORK_JOIN_AT))
+      WindowString(YELLOW, 1.0, 2.0, name_text)
+
+
+    // Over the internet...
+    internet = SystemGet(SYS_NETWORKGAME, 1, 0)
+    if(internet == INTERNET_ASKING)
+      button_five = 0
+      WindowString(WHITE, 1.0, 3.5, StringLanguage(LANG_ROUTER_ASKING))
+    else
+      if(internet == INTERNET_OPEN)
+        button_five = 0
+        WindowString(WHITE, 1.0, 3.5, StringLanguage(LANG_INTERNET_JOIN_AT))
+        WindowString(YELLOW, 1.0, 4.5, SystemGet(SYS_NETWORKTEXT, NETWORK_TEXT_INTERNET, 0))
+      else
+        button_five = ButtonImage(button_five, 0.0, 3.5, 34.0, 2.0, StringLanguage(LANG_INTERNET_OPEN))
+        if(internet != INTERNET_OFF)
+          WindowString(YELLOW, 1.0, 6.0, StringLanguage(LANG_ROUTER_NONE + internet - INTERNET_NO_ROUTER))
+
+
+    DrawPlayers(1.0, 8.0)
+    button_one = ButtonImage(button_one, 0.0, 13.0, 17.0, 2.0, StringLanguage(LANG_NEW_GAME))
+    button_two = ButtonImage(button_two, 17.0, 13.0, 17.0, 2.0, StringLanguage(LANG_LOAD_GAME))
+    button_three = ButtonImage(button_three, 0.0, 15.0, 17.0, 2.0, StringLanguage(LANG_STOP_HOSTING))
+    button_four = ButtonImage(button_four, 17.0, 15.0, 17.0, 2.0, StringLanguage(LANG_MAIN_MENU))
+    return 0
+
+
+  // Joining, or waiting for the host to start...
+  if(button_three == 250)
+    ButtonSound()
+    join_wait = 0
+    SystemSet(SYS_NETWORKGAME, NETWORK_GAME_LEAVE, 0, 0)
+  WindowBorder(FALSE, -17.0, -9.0, 34, 11, BORDER_FULL)
+  if(state == NETWORK_GAME_JOINING)
+    WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_NETWORK_JOINING))
+    WindowString(YELLOW, 1.0, 2.0, address_text)
+  else
+    WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_NETWORK_WAITING))
+    DrawPlayers(1.0, 3.0)
+  button_three = ButtonImage(button_three, 0.0, 9.0, 34.0, 2.0, StringLanguage(LANG_LEAVE_GAME))
+
+//-----------------------------------------------------------------------

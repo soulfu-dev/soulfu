@@ -23,9 +23,9 @@
             packages = with pkgs; [
               pkg-config
               gcc
-              gnumake
+              cmake
+              ninja
               SDL2
-              SDL2_net
               libogg
               libjpeg
               libvorbis

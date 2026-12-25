@@ -20,24 +20,16 @@
 // <ZZ> This file contains functions related to characters, particles, and windows...
 //      obj_setup           - Gets ready to spawn stuff
 //      obj_spawn           - Creates a new object of the desired type
-//      obj_reset_property  - Gets ready to use properties
-//      obj_add_property    - Registers a property name...  for window.x type stuff in script
-//      obj_get_property    - Searches for a property name...  Returns index or -1 if not found
 //      obj_get_script_name - Helper for the recompile functions
 //      obj_recompile_start - Figures out which script each object is attached to
 //      obj_recompile_end   - Gets the new script address for each object
 
 
-#define CHARACTER 0         // Object types...
-#define PARTICLE 1          //
-#define WINDOW 2            //
 
-#define CHARACTER_SIZE 616  // The number of bytes for a character's data
-#define PARTICLE_SIZE 88    // The number of bytes for a particle's data
-#define MAX_WINDOW 16       // The maximum number of windows a machine can have open
-#define WINDOW_SIZE 616     // The number of bytes for a window's data
 
 // Spawn stuff...
+#include "soulfu.h"
+
 unsigned short global_spawn_owner = MAX_CHARACTER;
 unsigned short global_spawn_target = MAX_CHARACTER;
 unsigned char global_spawn_team = 0;
@@ -70,11 +62,7 @@ char main_window_script_name[MAX_WINDOW][8];
 
 
 // Property stuff...
-#define MAX_PROPERTY 256  // Must be 256...  Or else script props need to have 2 byte extensions...
-char property_token[MAX_PROPERTY][8];         // Tags for the properties...  the x of window.x...
-char property_type[MAX_PROPERTY];             // F or I or others...
-unsigned short property_offset[MAX_PROPERTY]; // Offset of data for this property
-int obj_num_property;                         // The number of registered properties
+// The property table (property_token, property_type, property_offset) is in script/src_compiler.c
 
 
 // List of object numbers...  No particular order to contents
@@ -87,6 +75,8 @@ int obj_num_property;                         // The number of registered proper
 unsigned char  main_character_on[MAX_CHARACTER];
 unsigned char  main_character_reserve_on[MAX_CHARACTER];
 unsigned char  main_particle_on[MAX_PARTICLE];
+unsigned char  main_character_spawned[MAX_CHARACTER];  // Goes up whenever another object takes the slot, so mirror.c can tell
+unsigned char  main_particle_spawned[MAX_PARTICLE];
 unsigned short main_unused_window[MAX_WINDOW];
 unsigned short main_window_order[MAX_WINDOW];
 
@@ -170,6 +160,7 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
     unsigned char new_team, new_subtype, new_class;
     unsigned short new_owner, new_target;
     float floor_z;
+    int before;     // For winshare.c
 
 
     // Stuff for setting team & owner & target on spawn...
@@ -230,6 +221,7 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
                     z = floor_z;
                 }
                 main_character_on[i] = TRUE;
+                main_character_spawned[i]++;
                 *((float*) (main_character_data[i])) = x;
                 *((float*) (main_character_data[i]+4)) = y;
                 *((float*) (main_character_data[i]+8)) = z;
@@ -394,6 +386,7 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
 
                 // At this point, i should be the correct index to use for this object...
                 main_particle_on[i] = TRUE;
+                main_particle_spawned[i]++;
                 *((float*) (main_particle_data[i])) = x;
                 *((float*) (main_particle_data[i]+4)) = y;
                 *((float*) (main_particle_data[i]+8)) = z;
@@ -460,23 +453,25 @@ unsigned char* obj_spawn(unsigned char type, float x, float y, float z, unsigned
                     j = 224;
                     while(j < 252)
                     {
-                        *((unsigned int*)(main_character_data[i]+j)) = 0;
+                        *((unsigned int*)(main_window_data[i]+j)) = 0;
                         j+=4;
                     }
 
 
-                    // Clear out model assigns...
+                    // Clear out model assigns (each 24-byte model slot stores file numbers, not pointers)
                     j = 256;
                     while(j < 616)
                     {
-                        *((unsigned char**)(main_character_data[i]+j)) = NULL;
+                        memset(main_window_data[i]+j, 0, 24);
                         j+=24;
                     }
 
 
                     main_window_script_start[i] = script_file_start;
+                    before = winshare_window_spawned(i);
                     j = main_unused_window_count;
                     fast_run_script(script_file_start, FAST_FUNCTION_SPAWN, main_window_data[i]);
+                    winshare_window_ready(before);
                     if(main_unused_window_count > j)
                     {
                         // Window poofed in its Spawn() script...
@@ -644,61 +639,6 @@ void promote_window(int window)
         main_window_order[main_used_window_count] = window;
         main_used_window_count++;
     }
-}
-
-//-----------------------------------------------------------------------------------------------
-void obj_reset_property(void)
-{
-    // <ZZ> This function clears out our properties
-    obj_num_property = 0;
-}
-
-//-----------------------------------------------------------------------------------------------
-void obj_add_property(char* tag, char type, char* offset)
-{
-    // <ZZ> This function registers a new property index...  The x in window.x for example.
-    //      Tag is the name of the property, type is F or I or something, offset is the
-    //      location of the data for this property relative to the start of the object's
-    //      data (and is stored in ASCII text... "202" not the number 202).
-    int i;
-
-    if(obj_num_property < MAX_PROPERTY)
-    {
-        // Copy the name
-        repeat(i, 8) { property_token[obj_num_property][i] = tag[i]; }
-        property_token[obj_num_property][7] = 0;
-
-        // Copy the type (auto-promote file pointer properties on 64-bit)
-        if(type == 'I' && (strcmp(tag, "IMAGE") == 0 || strcmp(tag, "IMAGE2") == 0))
-        {
-            type = 'P';
-        }
-        property_type[obj_num_property] = type;
-
-        // Copy the offset
-        sscanf(offset, "%d", &i);
-        property_offset[obj_num_property] = i;
-
-        #ifdef VERBOSE_COMPILE
-            log_message("INFO:   Added property %s as number %d...  Type %c, Offset %d", property_token[obj_num_property], obj_num_property, property_type[obj_num_property], property_offset[obj_num_property]);
-        #endif
-        obj_num_property++;
-    }
-}
-
-//-----------------------------------------------------------------------------------------------
-int obj_get_property(char* token)
-{
-    // <ZZ> This function returns the index of the first property that matches token.  If there
-    //      aren't any matches, it returns -1.
-    int i;
-
-    // Check each define...
-    repeat(i, obj_num_property)
-    {
-        if(strcmp(token, property_token[i]) == 0) return i;
-    }
-    return -1;
 }
 
 //-----------------------------------------------------------------------------------------------

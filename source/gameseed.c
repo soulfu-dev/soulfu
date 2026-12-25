@@ -17,12 +17,20 @@
 //    web:   http://www.aaronbishopgames.com
 //    email: aaron@aaronbishopgames.com
 
+#include "soulfu.h"
+
 unsigned int game_seed;
 
 //-----------------------------------------------------------------------------------------------
 void generate_game_seed(void)
 {
     // <ZZ> This function generates a new game seed...
+    if(testhook_seed(&game_seed))
+    {
+        log_message("INFO:   Set game seed to %u (from SOULFU_SEED)", game_seed);
+        srand(game_seed);
+        return;
+    }
     srand(time(0));
     game_seed = (rand()&255);  game_seed<<=8;
     game_seed |= (rand()&255);  game_seed<<=8;

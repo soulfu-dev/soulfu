@@ -83,6 +83,54 @@ int NumberOfLocalPlayers()
   return i
 
 //-----------------------------------------------------------------------
+NewGame()
+  // Goes on to making characters.  For the network menu too...
+  float  xpos, xadd, screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+  GoPoof(POOF_ALL_OTHER_WINDOWS)
+  MAPGEN.Setup()
+  MAPGEN.SetCurrentRoom(0)
+  SystemSet(SYS_JOINGAME, 255, 255, 255)
+  if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WSPAWN.RUN")
+  Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLEAVE.RUN")
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
+LoadGame()
+  float  xpos, xadd, screenx
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+  GoPoof(POOF_ALL_OTHER_WINDOWS)
+  MAPGEN.Setup()
+  SystemSet(SYS_JOINGAME, 255, 255, 255)
+  if(SystemGet(SYS_LOAD, 1, 0))
+    SystemSet(SYS_LOAD, 1, 0, 0)
+    if(SystemGet(SYS_LOCALPLAYER, 0, 0) != 65535)
+      Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WLOAD.RUN")
+    if(SystemGet(SYS_LOCALPLAYER, 1, 0) != 65535)
+      Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WLOAD.RUN")
+    if(SystemGet(SYS_LOCALPLAYER, 2, 0) != 65535)
+      Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WLOAD.RUN")
+    if(SystemGet(SYS_LOCALPLAYER, 3, 0) != 65535)
+      Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WLOAD.RUN")
+  if(!SystemGet(SYS_LOAD, 1, 0))
+    GoPoof(POOF_ALL_OTHER_WINDOWS)
+  Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLOADER.RUN")
+  GoPoof(POOF_SELF)
+
+//-----------------------------------------------------------------------
 Spawn()
   int self
 
@@ -150,20 +198,7 @@ Refresh()
     i = NumberOfLocalPlayers()
     if(i > 0)
       ButtonSound()
-      GoPoof(POOF_ALL_OTHER_WINDOWS)
-      MAPGEN.Setup()
-      MAPGEN.SetCurrentRoom(0)
-      SystemSet(SYS_JOINGAME, 255, 255, 255)
-      if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WSPAWN.RUN")
-      if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WSPAWN.RUN")
-      if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WSPAWN.RUN")
-      if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
-        Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WSPAWN.RUN")
-      Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLEAVE.RUN")
-      GoPoof(POOF_SELF)
+      NewGame()
     else
       BuzzerSound()
       no_players = TRUE
@@ -173,23 +208,7 @@ Refresh()
     i = NumberOfLocalPlayers()
     if(i > 0)
       ButtonSound()
-      GoPoof(POOF_ALL_OTHER_WINDOWS)
-      MAPGEN.Setup()
-      SystemSet(SYS_JOINGAME, 255, 255, 255)
-      if(SystemGet(SYS_LOAD, 1, 0))
-        SystemSet(SYS_LOAD, 1, 0, 0)
-        if(SystemGet(SYS_LOCALPLAYER, 0, 0) != 65535)
-          Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WLOAD.RUN")
-        if(SystemGet(SYS_LOCALPLAYER, 1, 0) != 65535)
-          Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WLOAD.RUN")
-        if(SystemGet(SYS_LOCALPLAYER, 2, 0) != 65535)
-          Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WLOAD.RUN")
-        if(SystemGet(SYS_LOCALPLAYER, 3, 0) != 65535)
-          Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WLOAD.RUN")
-      if(!SystemGet(SYS_LOAD, 1, 0))
-        GoPoof(POOF_ALL_OTHER_WINDOWS)
-      Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLOADER.RUN")
-      GoPoof(POOF_SELF)
+      LoadGame()
     else
       BuzzerSound()
       no_players = TRUE
@@ -200,7 +219,7 @@ Refresh()
     if(i > 0)
       ButtonSound()
       GoPoof(POOF_ALL_OTHER_WINDOWS)
-      Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WNETMAP.RUN")
+      Spawn(WINDOW, screenx / 2, 150.0, 1.0, "FILE:WNETGAME.RUN")
       GoPoof(POOF_SELF)
     else
       BuzzerSound()
@@ -252,7 +271,11 @@ Refresh()
 
 
   // Title bar (no drag)
-  TitleBar(FALSE, 0.0, -7.0, StringLanguage(1))
+  TitleBar(FALSE, 0.0, -7.0, StringLanguage(LANG_MAIN_MENU))
+
+
+  // Why we're not in a network game...
+  WNETGAME.DrawNotice(-12.0)
 
 
   // Webpage address...
@@ -263,7 +286,7 @@ Refresh()
   // Copyright notice
   WindowBorder(FALSE, -15.0, 11.5, 30, 2, BORDER_BOX)
   WindowString(WHITE, 0.0, 0.0, "\127 Copyright 2007, Aaron Bishop")
-  WindowString(WHITE, 15.0-(0.5*StringLength(StringLanguage(62))), 1.0, StringLanguage(62))
+  WindowString(WHITE, 15.0-(0.5*StringLength(StringLanguage(LANG_ALL_RIGHTS_RESERVED))), 1.0, StringLanguage(LANG_ALL_RIGHTS_RESERVED))
 
 
   // Main window
@@ -271,29 +294,29 @@ Refresh()
 
 
   // Button images
-  button1 = ButtonImage(button1, 0.0, 0.0, 16.0, 2.0, StringLanguage(15))   // Local Game
-  button8 = ButtonImage(button8, 0.0, 2.0, 16.0, 2.0, StringLanguage(180))  // Load Game
-  button2 = ButtonImage(button2, 0.0, 4.0, 16.0, 2.0, StringLanguage(16))   // Network Game
-  button3 = ButtonImage(button3, 0.0, 6.0, 16.0, 2.0, StringLanguage(2))    // Settings
-  button4 = ButtonImage(button4, 0.0, 8.0, 16.0, 2.0, StringLanguage(17))   // Controls
+  button1 = ButtonImage(button1, 0.0, 0.0, 16.0, 2.0, StringLanguage(LANG_LOCAL_GAME))   // Local Game
+  button8 = ButtonImage(button8, 0.0, 2.0, 16.0, 2.0, StringLanguage(LANG_LOAD_GAME))  // Load Game
+  button2 = ButtonImage(button2, 0.0, 4.0, 16.0, 2.0, StringLanguage(LANG_NETWORK_GAME))   // Network Game
+  button3 = ButtonImage(button3, 0.0, 6.0, 16.0, 2.0, StringLanguage(LANG_SETTINGS))    // Settings
+  button4 = ButtonImage(button4, 0.0, 8.0, 16.0, 2.0, StringLanguage(LANG_CONTROLS))   // Controls
   if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
-    button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(181)) // Tools
+    button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(LANG_TOOLS)) // Tools
   else
     if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
-      button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(182)) // Thanks!
+      button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(LANG_THANKS)) // Thanks!
     else
       if(timer & 128)
         if(timer & 64)
-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(183))      // Want More?
+          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(LANG_WANT_MORE))      // Want More?
         else
-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(184))          // Be Nice!
+          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(LANG_BE_NICE))          // Be Nice!
       else
         if(timer & 64)
-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(185))  // It's Free!
+          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(LANG_ITS_FREE))  // It's Free!
         else
-          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(184))        // Be Nice!
-  button6 = ButtonImage(button6, 0.0,12.0, 16.0, 2.0, StringLanguage(186))          // High Scores
-  button7 = ButtonImage(button7, 0.0,14.0, 16.0, 2.0, StringLanguage(19))   // Quit
+          button5 = ButtonImage(button5, 0.0, 10.0, 16.0, 2.0, StringLanguage(LANG_BE_NICE))        // Be Nice!
+  button6 = ButtonImage(button6, 0.0,12.0, 16.0, 2.0, StringLanguage(LANG_HIGH_SCORES))          // High Scores
+  button7 = ButtonImage(button7, 0.0,14.0, 16.0, 2.0, StringLanguage(LANG_QUIT))   // Quit
 
 
   // Language Flags

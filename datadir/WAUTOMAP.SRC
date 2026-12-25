@@ -48,7 +48,7 @@ Refresh()
 
 
   // Title bar
-  TitleBar(TRUE, 0.0, 1.5, StringLanguage(6))
+  TitleBar(TRUE, 0.0, 1.5, StringLanguage(LANG_MAP))
 
 
   // Main window

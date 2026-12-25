@@ -1,0 +1,16 @@
+# The host side of tests/test_net_game.sh. Says hello once the client is in,
+# starts a local game with the client as player 2 (two spawn windows, one Start
+# button), logs where the players are before and after the client walks, and
+# quits well after the client has left.
+10 await 2                 # both scripts count ticks from when the client joins
+550 say Hello from the host
+620 click 258 103         # Main menu: Local Game
+950 shot spawn.ppm
+1550 click 335 279         # Start Game
+1960 shot town.ppm
+1970 players
+2760 players
+2770 shot walked.ppm
+3260 shot room2.ppm
+3270 players
+3960 quit

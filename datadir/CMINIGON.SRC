@@ -129,7 +129,7 @@ int GetName()
   int self
   self = FindSelf()
   StringClear(NAME_STRING)
-  StringAppend(NAME_STRING, StringLanguage(400), 256)
+  StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_GNOMISH_MINIGONNE), 256)
 
 //-----------------------------------------------------------------------
 int Refresh()

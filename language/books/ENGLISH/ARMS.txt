@@ -1,0 +1,180 @@
+# BKARMS.DAT, 12 pages.  See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+    Conventional Arms
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+   A Sourcebook by ESR,
+  The Egopian Society of
+       Roleplayers
+=== page 3
+About this Book
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    The S&S core rules
+have changed considerably
+through their first eight
+publications, and now,
+with the all new 9th
+edition, they can handle
+any world imaginable...
+Even our own!  This book
+provides eager gamers
+with all of the modern
+weapons and armor needed
+to do just that.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 1        ▕
+▏      Weapon Cost      ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Torch................10▕
+▏Mallet...............10▕
+▏Light Mace...........10▕
+▏Mace.................10▕
+▏Scythe...............10▕
+▏Hatchet..............10▕
+▏Long Axe.............10▕
+▏Battle Axe...........10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 2        ▕
+▏     Weapon Damage     ▕
+├───────────────────────┤
+▏Damage    Type    Wound▕
+├───────────────────────┤
+▏...1D2....Fire........0▕
+▏...1D2....Bash....1D2-1▕
+▏...1D2....Bash........1▕
+▏...1D4....Bash......1D2▕
+▏.1D4+1....Edge....1D2-1▕
+▏.....3....Edge......1D2▕
+▏.1D2+2....Edge....1D2+1▕
+▏.3D2+1....Edge......1D4▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 3        ▕
+▏      Weapon Cost      ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Dagger...............10▕
+▏Shortsword...........10▕
+▏Cutlass..............10▕
+▏Scimitar.............10▕
+▏Sword................10▕
+▏Spear................10▕
+▏Bull Whip*...........10▕
+▏Bow & Arrow*.........10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 4        ▕
+▏     Weapon Damage     ▕
+├───────────────────────┤
+▏Damage    Type    Wound▕
+├───────────────────────┤
+▏.1D2+1....Edge....1D2-1▕
+▏...1D4....Edge......1D2▕
+▏.1D4+2....Edge....1D2-1▕
+▏...2D4....Edge........1▕
+▏.1D4+2....Edge......1D2▕
+▏...2D2....Edge......1D2▕
+▏.....1....Edge......1D2▕
+▏.1D2+1....Edge....1D2-1▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 5        ▕
+▏      Armor Cost       ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Hood.................10▕
+▏Chain Coif...........10▕
+▏Helm.................10▕
+▏Leather Gloves.......10▕
+▏Gauntlets............10▕
+▏Leather Boots........10▕
+▏Sabatons.............10▕
+▏Buckler..............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 6        ▕
+▏   Armor Resistance    ▕
+├───────────────────────┤
+▏Name          Edge Bash▕
+├───────────────────────┤
+▏Hood.............1....0▕
+▏Chain Coif.......2....0▕
+▏Helm.............2....1▕
+▏Leather Gloves...1....0▕
+▏Gauntlets........1....1▕
+▏Leather Boots....1....0▕
+▏Sabatons.........1....1▕
+▏Buckler**........1....0▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 7        ▕
+▏      Armor Cost       ▕
+├───────────────────────┤
+▏Name               Gold▕
+├───────────────────────┤
+▏Large Shield.........10▕
+▏Great Shield.........10▕
+▏Leather..............10▕
+▏Studded Leather......10▕
+▏Mailshirt............10▕
+▏Hauberk..............10▕
+▏Breast Plate.........10▕
+▏Platemail............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 8        ▕
+▏   Armor Resistance    ▕
+├───────────────────────┤
+▏Name          Edge Bash▕
+├───────────────────────┤
+▏Large Shield**...1....1▕
+▏Great Shield**...2....1▕
+▏Leather..........1....0▕
+▏Studded Leather..2....0▕
+▏Mailshirt........3....0▕
+▏Hauberk..........4....0▕
+▏Breast Plate.....5....1▕
+▏Platemail........6....3▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Notes
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+*  - The Bull Whip and
+     Bow & Arrow do not
+     receive the STR
+     bonus roll for
+     damage.
+** - Shields can be used
+     to block an attack
+     entirely.

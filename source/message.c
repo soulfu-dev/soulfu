@@ -23,8 +23,8 @@
 //      message_sanitize    - Replaces "bad" words with #@$% style text
 //      message_add         - Adds a message to the message buffer
 
-#define MESSAGE_MAX 16                  // Maximum number of messages
-#define MAX_MESSAGE_SIZE 128            // Maximum length of the messages
+#include "soulfu.h"
+
 #define MAX_SANITIZE 256                // Maximum number of bad words
 
 unsigned char message_read = 0;         // The most recent message
@@ -37,7 +37,6 @@ unsigned short message_size = 42;
 
 //-----------------------------------------------------------------------------------------------
 // <ZZ> Macro for getting a message, 0 is most recent...
-#define message_get(VAL) message_buffer[(message_read-VAL) & (MESSAGE_MAX-1)]
 
 
 //-----------------------------------------------------------------------------------------------
@@ -422,6 +421,19 @@ void message_add(char* message_text, char* speaker_name, unsigned char sanitize)
 }
 
 //-----------------------------------------------------------------------------------------------
+unsigned char* language_phrase(unsigned short phrase, unsigned char* fallback)
+{
+    // <ZZ> This function returns a phrase of the current language file (LANG_ numbers, as in
+    //      language/ENGLISH.txt), or fallback if the file doesn't have it.
+    unsigned char* entry;
+    unsigned int offset;
+
+    if(language_file[user_language] == NULL || phrase == 0 || phrase > user_language_phrases) return fallback;
+    entry = language_file[user_language] + (phrase<<2) + 1;
+    offset = entry[0];  offset = (offset<<8) | entry[1];  offset = (offset<<8) | entry[2];
+    return language_file[user_language] + offset;
+}
+
 void language_message_add(unsigned short message_index)
 {
     // <ZZ> This function is a toned down version of message_add for doing language file

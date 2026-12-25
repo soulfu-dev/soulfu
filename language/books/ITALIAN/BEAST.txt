@@ -1,0 +1,295 @@
+# The Italian translation of BKBEAST.DAT (language/books/ENGLISH/BEAST.txt).
+# See language/README.md for the format.
+=== page 1
+┌┐└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘┌┐
+└┘                     └┘
+┐                       ┌
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+▕  Bastian's Beastiary  ▏
+▕  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▏
+▕                       ▏
+▕                       ▏
+▕                       ▏
+┘                       └
+┌┐                     ┌┐
+└┘┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐└┘
+=== page 2
+  La parola "Mostro"
+viene dall'antico
+g'nomesco "Mun", che
+significa "mangiare". Un
+mostro è quindi qualcosa
+che mangia (la gente).
+Certo, col tempo la
+parola è cambiata e ora
+comprende tutte le bestie
+che non si mangiano un
+uomo crudo... Ma anche
+quelle che lo colpiscono,
+lo schiacciano e lo
+storpiano.
+=== page 3
+  Questo Bestiario
+raccoglie i mostri in
+questo nuovo senso, in
+tre parti: Mostri
+Semplici, Mostri Umanoidi
+e Mostri Magici. Una
+scala di valori aiuta
+inoltre l'avventuriero
+medio a giudicare il
+pericolo di ciascun
+mostro. Detto questo,
+cominciamo.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏    Mostri Semplici    ▕
+▏    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+
+         Squzzle
+         ▔▔▔▔▔▔▔
+ Squzzle-cespuglio:    20
+ Squzzle-pietra:       40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Un cespuglio o una roccia
+non sono mostri, a meno
+che non si aprano in
+quattro pinze giganti in
+cima a un tentacolo
+intrecciato... Allora è
+uno Squzzle: stagli
+lontano.
+=== page 6
+┌▔▔▔▔┐
+▏⣴  ⣴▕      Zanzara
+▏  ⣴ ▕      ▔▔▔▔▔▔▔
+▏⢆⢥ ⢄▕ Zanzara:         1
+▏⢅⢄⢥⣴▕ Mosca veleno:    1
+▏⢕⣴⢆⢅▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▏⢥  ⢕▕▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+└▁▁▁▁┘ Per un
+Avventuriero, una Zanzara
+è un insetto grande come
+un Cucciolo. La Mosca
+velenosa le somiglia, ma
+inietta un liquido
+verdastro invece di
+succhiare sangue.
+=== page 7
+
+         Tranch
+         ▔▔▔▔▔▔
+ Tranch:               10
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+I Tranch sono "Aracnidi",
+dicono i Maghi; per me,
+insetti... Ragni
+velenosi, così grandi da
+portare un Goblin o
+inghiottirlo. Tendono
+agguati dagli alberi o
+dal soffitto.
+=== page 8
+
+       Massa acida
+       ▔▔▔▔▔▔▔▔▔▔▔
+ Massa acida:      Ignoto
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Molte teorie cercano di
+spiegare da dove vengano
+le Masse acide. Moccio di
+Troll o funghi
+schiacciati, dicono
+alcuni, ma nessuno lo sa
+davvero, né come
+liberarsene.
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏    Mostri Umanoidi    ▕
+▏    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔    ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+
+         Goblin
+         ▔▔▔▔▔▔
+ Goblin:                5
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Sotto la superficie del
+mondo vivono bestie
+terribili. Ecco perché i
+Goblin vivono in
+superficie... Sono
+pericolosi solo in gran
+numero, o quando
+cavalcano altri mostri.
+=== page 11
+                  ┌▔▔▔▔▔┐
+       Porc       ▏⢀⢁⢂⢃ ▕
+       ▔▔▔▔       ▏⢐⢑⢒⢓⢔▕
+ Porc:         10 ▏⢠⢡⢢⢣⢤▕
+ Capitano:     20 ▏⢰⢱⢲⢳⢴▕
+ O'ink Hai:    30 ▏⣀⣁⣂⣃⣄▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣐⣑⣒⣓⣔▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣠⣡⣢⣣⣤▕
+Rari in           ▏⣰⣱⣲⣳ ▕
+superficie, i     └▁▁▁▁▁┘
+Porc sono uomini-maiale
+che i D'warf del Grande
+Sotterraneo conoscono fin
+troppo bene. Meglio non
+mangiarli.
+=== page 12
+
+      Mannacriceto
+      ▔▔▔▔▔▔▔▔▔▔▔▔
+ Mannacriceto:         20
+ Topo terrore:         40
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Ogni scolaro conosce le
+leggende dei Topi del
+terrore e dei
+Mannacriceti. Sono
+abbastanza vere che i più
+audaci portano un rametto
+di Topicida, non si sa
+mai.
+=== page 13
+               ┌▔▔▔▔▔▔▔▔┐
+     Troll     ▏  ⢇⢈⢉⢊  ▕
+     ▔▔▔▔▔     ▏ ⢖⢗⢘⢙⢚  ▕
+ T. palude: 60 ▏ ⢦⢧⢨⢩⢪⢫ ▕
+ T. grotta: 90 ▏⢵⢶⢷⢸⢹⢺⢻ ▕
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▏⣅⣆⣇⣈⣉⣊⣋⣌▕
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏⣕⣖⣗⣘⣙⣚⣛⣜▕
+Fuoco e sole   ▏⣥⣦⣧⣨⣩⣪⣫⣬▕
+sono le armi   ▏⣵⣶⣷⣸⣹⣺⣻⣼▕
+migliori       └▁▁▁▁▁▁▁▁┘
+contro un Troll. Il fuoco
+brucia il suo potere di
+guarigione, e il sole
+muta la sua pelle in
+pietra per ore.
+=== page 14
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏     Mostri Magici     ▕
+▏     ▔▔▔▔▔▔▔▔▔▔▔▔▔     ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 15
+
+          Mimic
+          ▔▔▔▔▔
+ Mimic:         Variabile
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Oggi il Mimic è una
+minaccia costante, per
+via dei sempre più
+numerosi Maghi oscuri. Si
+può fare con qualsiasi
+oggetto, ma statue e
+forzieri sono i
+preferiti.
+=== page 16
+┌▔▔▔▔▔┐   Leone Cheshire
+▏  ⢍⢎⢏▕   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+▏⢛⢜⢝⢞⢟▕ Cheshire:      30
+▏ ⢬⢭⢮⢯▕ Baskerville:   50
+▏ ⢼⢽⢾⢿▕ Manchester:    80
+▏     ▕▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+└▁▁▁▁▁┘▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Strana bestia il Leone
+del Cheshire, del tutto
+invisibile tranne il
+contorno della bocca.
+Cacciatori solitari,
+sorprendono anche l'Elfo
+più attento.
+=== page 17
+
+       Scheletrone
+       ▔▔▔▔▔▔▔▔▔▔▔
+ Scheletrone:       Metà?
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Gli Scheletroni si fanno
+come i Mimic, ma con ossa
+invece di legno, pietra o
+acciaio. Piegare così i
+Morti è un grande male,
+riservato ai Maghi
+peggiori... I Negromanti.
+=== page 18
+
+          Drago
+          ▔▔▔▔▔
+ Drago:               Ah!
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+Tra i mostri più temuti,
+i Draghi sono vari quanto
+la razza degli Uomini. I
+Draghi alati regnano nel
+cielo, quelli delle
+caverne dormono nel
+profondo della terra.
+Vanno da più piccoli di
+un Cavallo a più grandi
+=== page 19
+di una Casa. Alcuni
+sputano fuoco, altri
+ghiaccio o acido
+bollente, altri tessono
+magia con gli artigli.
+  Ma qualunque sia il
+Drago, da vero mostro,
+avrà sempre fame di
+coraggiosi sciocchi... Da
+mangiare.
+
+
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔

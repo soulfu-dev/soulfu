@@ -18,6 +18,8 @@
 //    email: aaron@aaronbishopgames.com
 
 // <ZZ> This file contains lots of global variables and defines and other fun stuff.
+//      Every source file includes it.  It ends by including the header of each source file
+//      (<name>.h, what <name>.c shares with the others), so one include gives everything.
 
 // !!!BAD!!!
 // !!!BAD!!!
@@ -31,7 +33,29 @@
 // !!!BAD!!! Get rid of all of those extra libraries!!!
 // !!!BAD!!!
 
+#ifndef SOULFU_SOULFU_H
+#define SOULFU_SOULFU_H
+
 //-Includes--------------------------------------------------------------------------------------
+// Stuff for SDL
+
+
+// The renderer (gfx.c) uses OpenGL 3.3 core on the desktop and OpenGL ES 3.0 on Android, or
+// anywhere SOULFU_GLES is defined...
+#if defined(__ANDROID__) && !defined(SOULFU_GLES)
+    #define SOULFU_GLES
+#endif
+#ifdef __ANDROID__
+    #include <unistd.h>
+    #include <stdbool.h>
+#endif
+#include <SDL.h>
+#ifdef SOULFU_GLES
+    #include <GLES3/gl3.h>
+#else
+    #include <SDL_opengl.h>
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -44,6 +68,7 @@
 
 #include <vorbis/codec.h>
 #include "jpeglib.h"
+#include "src_compiler.h"   // shared script compiler and RUN file format (script/)
 
 # define SF_EXTERN extern
 
@@ -112,6 +137,8 @@ SF_EXTERN unsigned char player_device_type[MAX_LOCAL_PLAYER];  // None, Keyboard
 #define PLAYER_DEVICE_JOYSTICK_2 3
 #define PLAYER_DEVICE_JOYSTICK_3 4
 #define PLAYER_DEVICE_JOYSTICK_4 5
+#define PLAYER_DEVICE_REMOTE 6      // A player in a network game we host (network.c fills its input); scripts see a keyboard
+#define PLAYER_DEVICE_IS_JOYSTICK(type) ((type) >= PLAYER_DEVICE_JOYSTICK_1 && (type) <= PLAYER_DEVICE_JOYSTICK_4)
 SF_EXTERN unsigned short player_device_button[MAX_LOCAL_PLAYER][MAX_PLAYER_DEVICE_BUTTON];  // Either keyboard scan codes or joystick button numbers...
 #define PLAYER_DEVICE_TYPE -1
 #define PLAYER_DEVICE_BUTTON_LEFT 0
@@ -230,20 +257,7 @@ SF_EXTERN unsigned char* kanji_data;
 
 
 // For direct code->script calls...
-#  define MAX_FAST_FUNCTION          16  // For predefined script functions like Spawn
-#  define FAST_FUNCTION_SPAWN        0   // Offset for the Spawn() function
-#  define FAST_FUNCTION_REFRESH      2   // Offset for the Refresh() function
-#  define FAST_FUNCTION_EVENT        4   // Offset for the Event() function
-#  define FAST_FUNCTION_AISCRIPT     6   // Offset for the AIScript() function
-#  define FAST_FUNCTION_BUTTONEVENT  8   // Offset for the ButtonEvent() function
-#  define FAST_FUNCTION_GETNAME      10  // Offset for the GetName() function
-#  define FAST_FUNCTION_UNPRESSED    12  // Offset for the Unpressed() function
-#  define FAST_FUNCTION_FRAMEEVENT   14  // Offset for the FrameEvent() function
-#  define FAST_FUNCTION_MODELSETUP   16  // Offset for the ModelSetup() function...
-#  define FAST_FUNCTION_DEFENSERATING 18 // Offset for the DefenseRating() function...
-#  define FAST_FUNCTION_SETUP        20  // Offset for the Setup() function...
-#  define FAST_FUNCTION_DIRECTUSAGE  22  // Offset for the DirectUsage() function...
-#  define FAST_FUNCTION_ENCHANTUSAGE 24  // Offset for the EnchantUsage() function...
+// MAX_FAST_FUNCTION and the FAST_FUNCTION_* offsets are in script/src_format.h
 
 
 // Level of detail stuff
@@ -706,10 +720,25 @@ signed char decode_jpg(unsigned char* index, unsigned char* filename);
 signed char decode_pcx(unsigned char* index, unsigned char* filename);
 signed char decode_ogg(unsigned char* index, unsigned char* filename);
 signed char decode_ddd(unsigned char* index, unsigned char* filename);
-signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, intptr_t* int_arg_stack, unsigned char num_float_args, float* float_arg_stack);
+signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, int* int_arg_stack, unsigned char num_float_args, float* float_arg_stack);
+
+// Automated test hooks (testhook.c)
+unsigned char testhook_seed(unsigned int* seed);
+unsigned char testhook_fixed_step(void);
+unsigned char testhook_setup(void);
+void testhook_update(unsigned int tick);
+unsigned char testhook_key_held(unsigned short scancode);
+unsigned char testhook_mouse_held(void);
+void testhook_frame_drawn(void);
+
 void language_message_add(unsigned short message_index);
+unsigned char* language_phrase(unsigned short phrase, unsigned char* fallback);
+// Phrase numbers the engine uses: the position of the key in language/ENGLISH.txt
+// (the scripts get theirs as LANG_<KEY> from DEFINE.TXT; tools.data checks these)
+#define LANG_PAUSED 575
 void message_add(char* message_text, char* speaker_name, unsigned char sanitize);
 void setup_shadow(void);
+extern unsigned char no_link[8];     // "NO LINK", returned for models without external bone frames
 unsigned char* render_get_set_external_linkage(unsigned char* data, unsigned char* link_data);
 unsigned char render_pregenerate_normals(unsigned char* data, unsigned short frame, unsigned char detail_level);
 unsigned char particle_attach_to_character(unsigned short particle, unsigned short character, unsigned char bone_type);
@@ -742,27 +771,25 @@ extern unsigned char* sdf_index;
 
 // 64-bit SDF helpers: separate pointer storage (index still uses 4-byte entries)
 unsigned char* sdf_index_get_data(unsigned char* index);
-void sdf_index_set_data(unsigned char* index, unsigned char* data);
+void sdf_index_set_data(unsigned char* index, unsigned char* data, size_t size);
 unsigned char* sdf_get_file_data(int num);
-void sdf_set_file_data(int num, unsigned char* data);
+void sdf_set_file_data(int num, unsigned char* data, size_t size);
 int sdf_find_index_by_data(unsigned char* file_start);
 
-// 64-bit model slot helpers: character model data stores SDF file numbers
-// instead of raw pointers (which don't fit in 4-byte slots on 64-bit).
-// Read a file data pointer from a 4-byte model slot entry (stored as file_num+1, 0=NULL)
+// Script memory (scriptmem.c): script values are 32-bit, so scripts see memory at
+// 32-bit script addresses.
+#include "scriptmem.h"
+
+// Model slots and other 4-byte object entries that hold memory (files, mostly)
+// hold its script address, so scripts and the engine read them alike.
 static inline unsigned char* model_slot_get_ptr(unsigned char* slot_entry) {
-    unsigned int val = *((unsigned int*) slot_entry);
-    if (val == 0) return NULL;
-    return sdf_get_file_data((int)(val - 1));
+    int address;
+    memcpy(&address, slot_entry, sizeof(address));
+    return smem_ptr(address);
 }
-// Write a file data pointer to a 4-byte model slot entry
 static inline void model_slot_set_ptr(unsigned char* slot_entry, unsigned char* ptr) {
-    if (ptr == NULL) {
-        *((unsigned int*) slot_entry) = 0;
-    } else {
-        int num = sdf_find_index_by_data(ptr);
-        *((unsigned int*) slot_entry) = (num == 65535) ? 0 : ((unsigned int)num + 1);
-    }
+    int address = smem_addr(ptr);
+    memcpy(slot_entry, &address, sizeof(address));
 }
 // Resolve texture entries from a model slot into a pointer array for render_rdy
 // slot_base points to byte 0 of the 24-byte model slot
@@ -786,6 +813,18 @@ signed char sdf_load(const char *datafile);
 void sdf_unload(void);
 
 signed char src_compile_archive(unsigned char stage);
+signed char src_load_defines(void);
+
+// Touch screen controls (touch.c)
+void touch_setup(void);
+void touch_frame(void);
+void touch_event(SDL_Event* event);
+unsigned char touch_pointer_active(void);
+unsigned char touch_owns_joystick(SDL_JoystickID instance_id);
+void touch_draw(void);
+#ifdef DEVTOOL
+signed char src_recompile_check(void);
+#endif
 
 #define SRC_HEADERIZE   1   // The first stage of compilation
 #define SRC_COMPILERIZE 2   // The second stage of compilation
@@ -798,4 +837,49 @@ signed char src_compile_archive(unsigned char stage);
 SF_EXTERN int backtrace_level;
 SF_EXTERN char backtrace_stack[MAX_BACKTRACE_LEVEL][256];
 SF_EXTERN const char ff_map[MAX_FAST_FUNCTION][32];
+#endif
+
+//-Module headers--------------------------------------------------------------------------------
+// What each source file shares with the others, in the order the files used to be included in
+// soulfu.c (each header can use what the ones before it declare).
+#include "logfile.h"
+#include "scriptmem.h"
+#include "gfx.h"
+#include "gameseed.h"
+#include "common.h"
+#include "datafile.h"
+#include "random.h"
+#include "object.h"
+#include "dcodejpg.h"
+#include "dcodepcx.h"
+#include "dcodeogg.h"
+#include "dcodeddd.h"
+#include "skybox.h"
+#include "display.h"
+#include "sound.h"
+#include "input.h"
+#include "touch.h"
+#include "testhook.h"
+#include "tool.h"
+#include "dcodesrc.h"
+#include "page.h"
+#include "message.h"
+#include "render.h"
+#include "volume.h"
+#include "room.h"
+#include "map.h"
+#include "water.h"
+#include "damage.h"
+#include "experi.h"
+#include "item.h"
+#include "particle.h"
+#include "charact.h"
+#include "network.h"
+#include "mirror.h"
+#include "winshare.h"
+#define ALPHA_LIGHT 512                         // WindowMegaImage: add to what's behind
+void enchant_cursor_update(void);
+#include "runsrc.h"
+#include "main.h"
+
 #endif

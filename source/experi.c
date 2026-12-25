@@ -19,6 +19,8 @@
 
 // <ZZ> This file has stuff for giving experience...
 
+#include "soulfu.h"
+
 #define MAX_EXPERIENCE_TYPE  8
 #define EXPERIENCE_GIVE                0
 #define EXPERIENCE_GET_NEEDED          1

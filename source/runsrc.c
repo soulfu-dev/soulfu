@@ -22,6 +22,8 @@
 
 
 // For WindowEmacs
+#include "soulfu.h"
+
 #define EMACS_SIZE 2048
 char emacs_buffer[EMACS_SIZE];
 #define EMACS_HORIZ_SIZE 74
@@ -284,6 +286,12 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_LOAD                    228
 #define SYS_SCREENPARAMS            229
 #define SYS_PAUSE                   230
+#define SYS_WINDOWPLAYER            231
+#define SYS_WINDOWEVERYONE          232
+#define SYS_NETWORKSLOT             233
+#define SYS_NETWORKNOTICE           234
+#define SYS_NETWORKGAME             235
+#define SYS_NETWORKTEXT             236
 #define SYS_MODELCHECKHACK          255
 
 
@@ -407,7 +415,6 @@ unsigned short global_luck_timer = 0;
 
 #define ALPHA_NONE 0
 #define ALPHA_TRANS 256
-#define ALPHA_LIGHT 512
 
 // For FileOpen
 #define FILE_NORMAL                 0
@@ -421,7 +428,7 @@ float script_point[4][2];
 float script_texpoint[4][2];
 
 
-intptr_t return_int;      // Set by run_script...  Only valid if return_int_is_set == TRUE
+int return_int;      // Set by run_script...  Only valid if return_int_is_set == TRUE
 float return_float;         // Set by run_script...  Only valid if return_int_is_set == FALSE
 #define word_temp color_temp
 
@@ -429,6 +436,25 @@ float return_float;         // Set by run_script...  Only valid if return_int_is
 
 char system_file_name[16];
 char unused_file_name[16] = "-UNUSED-";
+
+//-----------------------------------------------------------------------------------------------
+void script_memory_setup(void)
+{
+    // <ZZ> This function makes the engine's own memory that scripts use visible to them (the
+    //      datafile's files and the mainbuffer register themselves).
+    smem_add(main_character_data, sizeof(main_character_data));
+    smem_add(main_particle_data, sizeof(main_particle_data));
+    smem_add(main_window_data, sizeof(main_window_data));
+    smem_add(run_string, sizeof(run_string));
+    smem_add(message_buffer, sizeof(message_buffer));
+    smem_add(network_text, sizeof(network_text));
+    smem_add(system_file_name, sizeof(system_file_name));
+    smem_add(unused_file_name, sizeof(unused_file_name));
+    smem_add(bad_string, 4);  // "Bad"
+#ifdef DEVTOOL
+    smem_add(no_link, sizeof(no_link));  // "NO LINK", for the modeler's models without external bone frames
+#endif
+}
 
 
 int global_keep_item = 0;
@@ -820,6 +846,13 @@ void emacs_paste(unsigned char* call_address)
 }
 
 //-----------------------------------------------------------------------------------------------
+#define pop_int_stack_ptr(A)                                            \
+{                                                                       \
+    int_stack_head--;                                                   \
+    A = smem_ptr(int_stack[int_stack_head]);                            \
+}
+
+//-----------------------------------------------------------------------------------------------
 #define get_nopop_int_stack(A)  { A = int_stack[(unsigned char) (int_stack_head-1)]; }
 #define operate_int_stack(A, B) { int_stack[(unsigned char) (int_stack_head-1)] = int_stack[(unsigned char) (int_stack_head-1)] A B; }
 #define preoperate_int_stack(A) { int_stack[(unsigned char) (int_stack_head-1)] = A (int_stack[(unsigned char) (int_stack_head-1)]); }
@@ -862,7 +895,7 @@ void emacs_paste(unsigned char* call_address)
 
 //-----------------------------------------------------------------------------------------------
 // Macro for window promotion...
-#define delay_promote() { promotion_buffer[promotion_count&15] = (unsigned short)(((intptr_t) (current_object_data-main_window_data[0]))/WINDOW_SIZE);  promotion_count++; }
+#define delay_promote() { promotion_buffer[promotion_count&15] = (unsigned short)(((int) (current_object_data-main_window_data[0]))/WINDOW_SIZE);  promotion_count++; }
 
 
 //-----------------------------------------------------------------------------------------------
@@ -1013,80 +1046,230 @@ void script_matrix_from_bone(unsigned char bone_name)
 }
 
 //-----------------------------------------------------------------------------------------------
-// 64-bit pointer extension table for 4-byte 'I' type properties.
-// When a script stores a 64-bit value (e.g., a file pointer) into a 4-byte 'I' property,
-// the upper 32 bits are lost. This table transparently preserves the full value.
-// Keyed by the property's memory address; validated by checking the low 32 bits still match.
-#define INT_PROP_EXT_SIZE 512  // must be power of 2
-static struct { unsigned char* addr; intptr_t value; } int_prop_ext[INT_PROP_EXT_SIZE];
-
-static void int_prop_ext_store(unsigned char* addr, intptr_t value)
+// The 3D window drawing functions, see winshare.h...
+//-----------------------------------------------------------------------------------------------
+void window3d_start(float x, float y, float w, float h)
 {
-    unsigned int hash = ((uintptr_t)addr >> 2) & (INT_PROP_EXT_SIZE - 1);
-    int probe;
-    for (probe = 0; probe < 16; probe++)
-    {
-        unsigned int idx = (hash + probe) & (INT_PROP_EXT_SIZE - 1);
-        if (int_prop_ext[idx].addr == addr || int_prop_ext[idx].addr == NULL)
-        {
-            int_prop_ext[idx].addr = addr;
-            int_prop_ext[idx].value = value;
-            return;
-        }
-    }
-    // Couldn't find slot in 16 probes - overwrite first probe position
-    int_prop_ext[hash].addr = addr;
-    int_prop_ext[hash].value = value;
+    // <ZZ> Starts drawing in 3D in a part of the window...
+    float e, ratio;
+
+    // Setup default lighting...
+    global_render_light_color_rgb[0] = 255;
+    global_render_light_color_rgb[1] = 255;
+    global_render_light_color_rgb[2] = 255;
+    global_render_light_offset_xy[X] = 0.75f;  // 0.25f;
+    global_render_light_offset_xy[Y] = 0.60f;  // 0.38f;
+
+
+// global_render_light_offset_xy[X] = ((screen_x - mouse_x) * 0.00125f);
+// global_render_light_offset_xy[Y] = ((screen_y - mouse_y) * 0.0016666f);
+// sprintf(DEBUG_STRING, "%f, %f", global_render_light_offset_xy[X], global_render_light_offset_xy[Y]);
+
+
+    // Remember the position of the new viewport...
+    window3d_x = x;
+    window3d_y = y;
+    window3d_w = w;
+    window3d_h = h;
+
+
+    // 400x300 notation to true screen coordinates
+    ratio = screen_x / virtual_x;
+    x = x * ratio;
+    w = w * ratio;
+    ratio = screen_y / virtual_y;
+    y = y * ratio;
+    h = h * ratio;
+
+
+    // GL Likes lower left corner...  Cartesian coordinates
+    y = screen_y - y - h;
+
+
+    // Set viewport
+    display_viewport((int) x, (int) y, (int) w, (int) h);
+    display_zbuffer_on();
+
+
+    // Make depth work...
+    e = window3d_order*(0.5f/((float)MAX_WINDOW));
+    display_depth_overlay(e);
 }
 
-static intptr_t int_prop_ext_load(unsigned char* addr)
+void window3d_end(void)
 {
-    int low32 = *((int*) addr);
-    unsigned int hash = ((uintptr_t)addr >> 2) & (INT_PROP_EXT_SIZE - 1);
-    int probe;
-    for (probe = 0; probe < 16; probe++)
+    gfx_load_matrix(window_camera_matrix);
+    display_viewport(0,0,screen_x,screen_y);
+    display_zbuffer_off();
+    display_depth_scene();
+    display_blend_trans();
+}
+
+void window3d_position(int type, float x, float y, float z)
+{
+    // <ZZ> Sets up the camera...
+    if(type == WIN_CAMERA)
     {
-        unsigned int idx = (hash + probe) & (INT_PROP_EXT_SIZE - 1);
-        if (int_prop_ext[idx].addr == addr)
-        {
-            // Check if low 32 bits still match (not modified by C code)
-            if ((int)(int_prop_ext[idx].value) == low32)
-            {
-                return int_prop_ext[idx].value;
-            }
-            return (intptr_t) low32;
-        }
-        if (int_prop_ext[idx].addr == NULL) break;
+        window3d_camera_xyz[X] = x;
+        window3d_camera_xyz[Y] = y;
+        window3d_camera_xyz[Z] = z;
+        display_look_at(window3d_camera_xyz, window3d_target_xyz);
     }
-    return (intptr_t) low32;
+    else if(type == WIN_TARGET)
+    {
+        window3d_target_xyz[X] = x;
+        window3d_target_xyz[Y] = y;
+        window3d_target_xyz[Z] = z;
+    }
+    else if(type == WIN_LIGHT)
+    {
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+// !!!BAD!!!
+    }
+    else if(type == WIN_ORTHO)
+    {
+        // Special for modeler...
+        gfx_matrix_mode(GFX_PROJECTION);
+        gfx_load_identity();
+        gfx_ortho(-x, x, -y, y, ZNEAR, z);
+        gfx_matrix_mode(GFX_MODELVIEW);
+    }
+    else if(type == WIN_FRUSTUM)
+    {
+        // Special for modeler...
+        gfx_matrix_mode(GFX_PROJECTION);
+        gfx_load_identity();
+        gfx_frustum(-x, x, -y, y, ZNEAR, z);
+        screen_frustum_x = x;
+        screen_frustum_y = y;
+        gfx_matrix_mode(GFX_MODELVIEW);
+    }
+    #ifdef DEVTOOL
+        else
+        {
+            // Special for modeler...
+            gfx_scale(x, y, z);
+        }
+    #endif
+}
+
+void window3d_model(unsigned char* block, int offset, int frame, int alpha, int mode)
+{
+    // <ZZ> Draws one part of a model...  Block is its RDY file, textures and color, offset says
+    //      which part it is (MODEL_BASE_FILE and so on).
+    unsigned char* bone_data;
+    unsigned short num_bone;
+    unsigned char* _rdy_ptr = model_slot_get_ptr(block);
+    if(_rdy_ptr == NULL) return;
+    unsigned char* _tex_block[5];
+    model_slot_resolve_textures(block, _tex_block);
+    switch(mode & 240)
+    {
+        case WIN_3D_SHADOW:
+            display_blend_trans();
+            display_cull_off();
+            render_rdy_shadow(_rdy_ptr, (unsigned short) frame, 0.0f, 0.0f, 0.0f, mode);
+            display_cull_on();
+            break;
+        case WIN_3D_MODEL:
+            // Figure out the matrix to use...
+            if(offset == MODEL_BASE_FILE)
+            {
+                // Clear the base matrix...
+                script_matrix_clear();
+                render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, mainbuffer, 0, 0);
+            }
+            else if(offset == MODEL_RIDER_FILE)
+            {
+                // Set the base matrix to attach to the saddle bone...
+                script_matrix_clear();
+                script_matrix_from_bone(SADDLE_BONE);  // Uses data in mainbuffer from last base...
+                render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, mainbuffer, 0, 0);
+            }
+            else if(offset >= MODEL_LEFT_FILE)
+            {
+                // Use a temporary matrix to attach to the desired weapon bone...
+                script_matrix_clear();
+                script_matrix_from_bone((unsigned char) (1 + ((offset - MODEL_LEFT_FILE)/24)));  // Uses data in mainbuffer from last base...
+                render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, subbuffer);  // Generate new bone frame in subbuffer
+                num_bone = global_num_bone;
+                bone_data = global_bone_data;
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, subbuffer, 0, 0);
+                global_bone_data = bone_data;
+                global_num_bone = num_bone;
+            }
+            else
+            {
+                // Overlaps base bones...
+                render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, mainbuffer, 0, 0);
+            }
+            break;
+#ifdef DEVTOOL
+        case WIN_3D_AXIS:
+            display_texture_off();
+            render_axis();
+            render_bounding_box();
+            display_texture_on();
+            break;
+        case WIN_3D_BONE:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_VERTEX:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_BONE_UPDATE:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_TEXVERTEX:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_SKIN_FROM_CAMERA:
+            render_rdy(_rdy_ptr, (unsigned short) frame, mode, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+        case WIN_3D_MODEL_EDIT:
+            script_matrix_clear();
+            render_generate_model_world_data(_rdy_ptr, (unsigned short) frame, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer (so others attach correctly)
+            render_rdy(_rdy_ptr, (unsigned short) frame, WIN_3D_MODEL, _tex_block, (unsigned char) alpha, NULL, 0, 0);
+            break;
+#endif
+        default:
+            break;
+    }
 }
 
 //-----------------------------------------------------------------------------------------------
 float script_temp_e;
 float script_temp_f;
 float script_temp_y;
-intptr_t   script_temp_i;
-intptr_t   script_temp_j;
-intptr_t   script_temp_k;
-signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, intptr_t* int_arg_stack, unsigned char num_float_args, float* float_arg_stack)
+int   script_temp_i;
+int   script_temp_j;
+int   script_temp_k;
+signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, int* int_arg_stack, unsigned char num_float_args, float* float_arg_stack)
 {
     // <ZZ> This function runs a script, starting with whatever opcode is at address.
     unsigned char opcode;
-    intptr_t i;
-    intptr_t j;
-    intptr_t k;
-    intptr_t m;
+    int i;
+    int j;
+    int k;
+    int m;
     float f;
     float e;
-    intptr_t int_stack[MAX_STACK];
+    int int_stack[MAX_STACK];
     unsigned char int_stack_head;
     float float_stack[MAX_STACK];
     unsigned char float_stack_head;
     signed char return_int_is_set;
     signed char keepgoing;
-    intptr_t int_variable[MAX_VARIABLE];
+    int int_variable[MAX_VARIABLE];
     float float_variable[MAX_VARIABLE];
-    intptr_t int_argument[MAX_ARGUMENT];
+    int int_argument[MAX_ARGUMENT];
     float float_argument[MAX_ARGUMENT];
     unsigned char* call_address;
     unsigned char* return_address;
@@ -1129,6 +1312,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
 //show_int_stack();
 //show_float_stack();
         opcode = *address;
+        smem_opcode = opcode;
 //log_message("INFO:     Offset == %d, Opcode == 0x%02x", address-file_start, opcode);
         address++;
         // Handle what it does....
@@ -1148,7 +1332,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -1161,11 +1345,10 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                             case VAR_INT:
                                 // Change the integer value at arg_address...
                                 (*((int*) arg_address)) = i;
-                                int_prop_ext_store(arg_address, i);
                                 break;
                             case 'P':
-                                // 64-bit: store file data pointer as model_slot (file_num+1)
-                                model_slot_set_ptr(arg_address, (unsigned char*)(intptr_t) i);
+                                // A file's script address, as in a model slot
+                                (*((int*) arg_address)) = i;
                                 break;
                             case VAR_FLOAT:
                                 // Change the float value at arg_address...
@@ -1181,7 +1364,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                 break;
                             case VAR_STRING:
                                 // Copy up to 15 bytes from a string token/variable
-                                call_address = (unsigned char*) i;
+                                call_address = smem_ptr(i);
 
 
                                 // Now read the values...
@@ -1197,7 +1380,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                 break;
                             case VAR_TEXT:
                                 // Copy up to 63 bytes from a string token/variable
-                                call_address = (unsigned char*) i;
+                                call_address = smem_ptr(i);
 
                                 // Now read the values...
                                 i = 0;
@@ -1258,7 +1441,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -1316,7 +1499,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -1439,20 +1622,23 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                 break;
             case OPCODE_LOCALMESSAGE:
                 // Spits a string into the message buffer...
-                pop_int_stack_cast(call_address, unsigned char*);  // Message string
-                pop_int_stack_cast(arg_address, unsigned char*);  // Speaker name string
-                message_add(call_address, arg_address, FALSE);  // No sanitize...
+                pop_int_stack_ptr(call_address);  // Message string
+                pop_int_stack_ptr(arg_address);  // Speaker name string
+                if(!winshare_message(arg_address, call_address))
+                {
+                    message_add(call_address, arg_address, FALSE);  // No sanitize...
+                }
                 push_int_stack(TRUE);
                 break;
             case OPCODE_LOGMESSAGE:
                 // Spits a string into the log file
-                pop_int_stack_cast(call_address, unsigned char*);  // String
+                pop_int_stack_ptr(call_address);  // String
                 log_message("%s", call_address);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_FINDSELF:
                 // Returns the address of the current object...  For property addressing...
-                push_int_stack((intptr_t) current_object_data);
+                push_int_stack(smem_addr(current_object_data));
                 break;
             case OPCODE_SYSTEMSET:
                 // Write data to special system values
@@ -1470,7 +1656,12 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         // m is the new value (DEVICE_JOYSTICK_0, DEVICE_BUTTON_0, etc.)
                         // Returns FALSE if the change wasn't accepted...
                         j = j&(MAX_LOCAL_PLAYER-1);
-                        if(k == PLAYER_DEVICE_TYPE)
+                        if(k == PLAYER_DEVICE_TYPE && player_device_type[j] == PLAYER_DEVICE_REMOTE)
+                        {
+                            // A network player has the slot until it leaves (network.c)...
+                            opcode = FALSE;
+                        }
+                        else if(k == PLAYER_DEVICE_TYPE)
                         {
                             // Setting the main player device type...
                             if(m >= PLAYER_DEVICE_JOYSTICK_1)
@@ -1550,7 +1741,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         else user_language_phrases = 0;
                         break;
                     case SYS_LANGUAGEFILE:
-                        if(j < LANGUAGE_MAX) language_file[j] = (unsigned char*) m;
+                        if(j < LANGUAGE_MAX) language_file[j] = smem_ptr(m);
                         break;
                     case SYS_QUITGAME:
                         quitgame = (unsigned char) m;
@@ -1585,12 +1776,12 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                 select_center_xyz[X] = ((int) (select_center_xyz[X]*4.0f)) * 0.25f;
                                 select_center_xyz[Y] = ((int) (select_center_xyz[Y]*4.0f)) * 0.25f;
                                 select_center_xyz[Z] = ((int) (select_center_xyz[Z]*4.0f)) * 0.25f;
-                                render_insert_vertex((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
+                                render_insert_vertex(smem_ptr(j), (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
                             }
                             else
                             {
                                 // Normal plop vertex...
-                                render_insert_vertex((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
+                                render_insert_vertex(smem_ptr(j), (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
                             }
                             break;
                         case SYS_MODELSELECT:
@@ -1650,59 +1841,59 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                     i--;
                                     if(select_inlist((unsigned short) i))
                                     {
-                                        render_insert_vertex((unsigned char*) j, (unsigned short) k, NULL, (unsigned short) i, MAX_VERTEX);
+                                        render_insert_vertex(smem_ptr(j), (unsigned short) k, NULL, (unsigned short) i, MAX_VERTEX);
                                     }
                                 }
                                 select_num = 0;
                             }
                             break;
                         case SYS_MODELPLOPTRIANGLE:
-                            render_insert_triangle((unsigned char*) j, (unsigned short) k, TRUE, (unsigned char) m);
+                            render_insert_triangle(smem_ptr(j), (unsigned short) k, TRUE, (unsigned char) m);
                             break;
                         case SYS_MODELDELETETRIANGLE:
-                            render_insert_triangle((unsigned char*) j, (unsigned short) k, FALSE, (unsigned char) m);
+                            render_insert_triangle(smem_ptr(j), (unsigned short) k, FALSE, (unsigned char) m);
                             break;
                         case SYS_MODELREGENERATE:
-                            render_generate_bone_normals((unsigned char*) j, (unsigned short) k);
+                            render_generate_bone_normals(smem_ptr(j), (unsigned short) k);
                             break;
                         case SYS_MODELPLOPJOINT:
-                            render_insert_joint((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
+                            render_insert_joint(smem_ptr(j), (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
                             if(key_down[SDL_SCANCODE_X])
                             {
                                 select_center_xyz[X]=-select_center_xyz[X];
-                                render_insert_joint((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
+                                render_insert_joint(smem_ptr(j), (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
                                 select_center_xyz[X]=-select_center_xyz[X];
                             }
                             break;
                         case SYS_MODELPLOPBONE:
-                            render_insert_bone((unsigned char*) j, (unsigned short) k, select_list[0], select_list[1], TRUE, (unsigned char) m);
+                            render_insert_bone(smem_ptr(j), (unsigned short) k, select_list[0], select_list[1], TRUE, (unsigned char) m);
                             break;
                         case SYS_MODELDELETEBONE:
-                            render_insert_bone((unsigned char*) j, (unsigned short) k, select_list[0], select_list[1], FALSE, 0);
+                            render_insert_bone(smem_ptr(j), (unsigned short) k, select_list[0], select_list[1], FALSE, 0);
                             break;
                         case SYS_MODELDELETEJOINT:
-                            render_insert_joint((unsigned char*) j, (unsigned short) k, NULL, select_list[0], 0);
+                            render_insert_joint(smem_ptr(j), (unsigned short) k, NULL, select_list[0], 0);
                             break;
                         case SYS_MODELJOINTSIZE:
                             repeat(i, select_num)
                             {
-                                render_joint_size((unsigned char*) j, (unsigned short) k, select_list[i], (unsigned char) m);
+                                render_joint_size(smem_ptr(j), (unsigned short) k, select_list[i], (unsigned char) m);
                             }
                             break;
                         case SYS_MODELBONEID:
-                            render_bone_id((unsigned char*) j, (unsigned short) k, select_list[0], select_list[1], (unsigned char) m);
+                            render_bone_id(smem_ptr(j), (unsigned short) k, select_list[0], select_list[1], (unsigned char) m);
                             break;
                         case SYS_MODELCRUNCH:
-                            render_crunch_rdy((unsigned char*) j);
+                            render_crunch_rdy(smem_ptr(j));
                             break;
                         case SYS_MODELROTATEBONES:
-                            render_rotate_bones((unsigned char*) j, (unsigned short) k, (signed char) m, FALSE);
+                            render_rotate_bones(smem_ptr(j), (unsigned short) k, (signed char) m, FALSE);
                             break;
                         case SYS_MODELUNROTATEBONES:
-                            render_rotate_bones((unsigned char*) j, (unsigned short) k, (signed char) 0, TRUE);
+                            render_rotate_bones(smem_ptr(j), (unsigned short) k, (signed char) 0, TRUE);
                             break;
                         case SYS_MODELHIDE:
-                            hide_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            hide_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELTRIANGLELINES:
                             triangle_lines = (triangle_lines+1)&1;
@@ -1710,74 +1901,74 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         case SYS_MODELCOPYPASTE:
                             if(m)
                             {
-                                render_paste_selected((unsigned char*) j, (unsigned short) k, (unsigned char) (m-1));
+                                render_paste_selected(smem_ptr(j), (unsigned short) k, (unsigned char) (m-1));
                             }
                             else
                             {
-                                render_copy_selected((unsigned char*) j, (unsigned short) k);
+                                render_copy_selected(smem_ptr(j), (unsigned short) k);
                             }
                             break;
                         case SYS_MODELWELDVERTICES:
-                            weld_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            weld_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELWELDTEXVERTICES:
-                            weld_selected_tex_vertices((unsigned char*) j, (unsigned short) k);
+                            weld_selected_tex_vertices(smem_ptr(j), (unsigned short) k);
                             break;
                         case SYS_MODELFLIP:
-                            flip_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            flip_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELSCALE:
-//                            scale_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.95f);
-//                            scale_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.75f);
+//                            scale_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, 0.95f);
+//                            scale_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, 0.75f);
 
 // Temporary tools...
-//                              set_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, -1.25f);
+//                              set_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, -1.25f);
                             if(m == Z)
                             {
-//                                move_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.0625f);
-//                                move_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, -0.25f);
-//                                break_anim_selected_vertices((unsigned char*) j, (unsigned short) k);
+//                                move_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, 0.0625f);
+//                                move_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, -0.25f);
+//                                break_anim_selected_vertices(smem_ptr(j), (unsigned short) k);
 
 
-                                break_anim_joints((unsigned char*) j, (unsigned short) k);
+                                break_anim_joints(smem_ptr(j), (unsigned short) k);
 
 
-//                                scale_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.86666666666666f);
-//                                scale_selected_vertices_centrid((unsigned char*) j, (unsigned short) k, 0.86666666666666f);
+//                                scale_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, 0.86666666666666f);
+//                                scale_selected_vertices_centrid(smem_ptr(j), (unsigned short) k, 0.86666666666666f);
                             }
                             else
                             {
-//                                move_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 1.00f);
+//                                move_selected_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, 1.00f);
                                 if(m == X)
                                 {
-                                    rotate_selected_vertices((unsigned char*) j, (unsigned short) k);
+                                    rotate_selected_vertices(smem_ptr(j), (unsigned short) k);
                                 }
                                 else
                                 {
-                                    scale_all_joints_and_vertices((unsigned char*) j, 1.25f);
-//                                    scale_selected_vertices((unsigned char*) j, (unsigned short) k, X, 0.9f);
-//                                    scale_selected_vertices((unsigned char*) j, (unsigned short) k, Y, 0.9f);
-//                                    scale_selected_vertices((unsigned char*) j, (unsigned short) k, Z, 0.9f);
+                                    scale_all_joints_and_vertices(smem_ptr(j), 1.25f);
+//                                    scale_selected_vertices(smem_ptr(j), (unsigned short) k, X, 0.9f);
+//                                    scale_selected_vertices(smem_ptr(j), (unsigned short) k, Y, 0.9f);
+//                                    scale_selected_vertices(smem_ptr(j), (unsigned short) k, Z, 0.9f);
                                 }
 
 //                                if(m == X)
 //                                {
-//                                    tree_rotate_selected_vertices((unsigned char*) j, (unsigned short) k, 0.24f);
+//                                    tree_rotate_selected_vertices(smem_ptr(j), (unsigned short) k, 0.24f);
 //                                }
 //                                else
 //                                {
-//                                    tree_rotate_selected_vertices((unsigned char*) j, (unsigned short) k, -0.24f);
+//                                    tree_rotate_selected_vertices(smem_ptr(j), (unsigned short) k, -0.24f);
 //                                }
                             }
                             break;
                         case SYS_MODELTEXSCALE:
-                            scale_selected_tex_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.984375f);
+                            scale_selected_tex_vertices(smem_ptr(j), (unsigned short) k, (unsigned char) m, 0.984375f);
                             break;
                         case SYS_MODELANCHOR:
                             do_anchor_swap = TRUE;
                             break;
                         case SYS_MODELTEXFLAGSALPHA:
-                            call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) (m>>16));
+                            call_address = get_start_of_triangles(smem_ptr(j), (unsigned short) k, (unsigned char) (m>>16));
                             if(call_address)
                             {
                                 if(*call_address)
@@ -1790,40 +1981,40 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                             }
                             break;
                         case SYS_MODELADDFRAME:
-                            render_insert_frame((unsigned char*) j, (unsigned short) k, (unsigned char) m);
-                            ddd_generate_model_action_list((unsigned char*) j);
+                            render_insert_frame(smem_ptr(j), (unsigned short) k, (unsigned char) m);
+                            ddd_generate_model_action_list(smem_ptr(j));
                             break;
                         case SYS_MODELFRAMEFLAGS:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(smem_ptr(j), (unsigned short) k);
                             if(call_address)
                             {
                                 *(call_address + 1) = (unsigned char) m;
                             }
                             break;
                         case SYS_MODELFRAMEACTIONNAME:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(smem_ptr(j), (unsigned short) k);
                             if(call_address)
                             {
                                 *(call_address) = (unsigned char) m;
-                                ddd_generate_model_action_list((unsigned char*) j);
+                                ddd_generate_model_action_list(smem_ptr(j));
                             }
                             break;
                         case SYS_MODELADDBASEMODEL:
-                            render_insert_base_model((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            render_insert_base_model(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELFRAMEBASEMODEL:
-                            render_change_frame_base_model((unsigned char*) j, (unsigned short) k, (unsigned short) m);
+                            render_change_frame_base_model(smem_ptr(j), (unsigned short) k, (unsigned short) m);
                             break;
                         case SYS_MODELEXTERNALFILENAME:
-                            render_get_set_external_linkage((unsigned char*) j, (unsigned char*) k);
+                            render_get_set_external_linkage(smem_ptr(j), smem_ptr(k));
                             break;
                         case SYS_MODELSHADOWTEXTURE:
-                            call_address = (unsigned char*) j;
+                            call_address = smem_ptr(j);
                             call_address += 6 + (ACTION_MAX<<1) + (k&3);
                             *call_address = (unsigned char) m;
                             break;
                         case SYS_MODELSHADOWALPHA:
-                            call_address = get_start_of_frame_shadows((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame_shadows(smem_ptr(j), (unsigned short) k);
                             script_temp_j = j;
                             script_temp_k = k;
                             if(call_address)
@@ -1885,12 +2076,12 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                     k = script_temp_k;
                                     j = script_temp_j;
                                     k++;
-                                    call_address = get_frame_pointer((unsigned char*) j, (unsigned short) k);
+                                    call_address = get_frame_pointer(smem_ptr(j), (unsigned short) k);
                                     while(call_address)
                                     {
                                         (*((unsigned int*) call_address))=(*((unsigned int*) call_address))+script_temp_i;
                                         k++;
-                                        call_address = get_frame_pointer((unsigned char*) j, (unsigned short) k);
+                                        call_address = get_frame_pointer(smem_ptr(j), (unsigned short) k);
                                     }
                                 }
                             }
@@ -1898,18 +2089,18 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         case SYS_MODELINTERPOLATE:
                             if(m)
                             {
-                                render_shadow_reset((unsigned char*) j, (unsigned short) k);
+                                render_shadow_reset(smem_ptr(j), (unsigned short) k);
                             }
                             else
                             {
-                                render_interpolate((unsigned char*) j, (unsigned short) k);
+                                render_interpolate(smem_ptr(j), (unsigned short) k);
                             }
                             break;
                         case SYS_MODELCENTER:
-                            render_center_frame((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            render_center_frame(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELDETEXTURE:
-                            remove_all_tex_vertex((unsigned char*) j, (unsigned short) k);
+                            remove_all_tex_vertex(smem_ptr(j), (unsigned short) k);
                             break;
                         case SYS_MODELPLOPATSTRING:
                             sprintf(DEBUG_STRING, "SPACE=Plop %2.2f, %2.2f, %2.2f SHIFT=Snap", select_center_xyz[X], select_center_xyz[Y], select_center_xyz[Z]);
@@ -1918,10 +2109,10 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                             render_marked_frame = (unsigned short) k;
                             break;
                         case SYS_MODELCOPYFRAME:
-                            render_copy_frame((unsigned char*) j, (unsigned short) k);
+                            render_copy_frame(smem_ptr(j), (unsigned short) k);
                             break;
                         case SYS_MODELAUTOSHADOW:
-                            render_auto_shadow((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            render_auto_shadow(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                             break;
                     #endif
                     case SYS_WATERLAYERSACTIVE:
@@ -2094,16 +2285,29 @@ log_message("INFO:   Starting game");
                             }
                         }
                         break;
+                    case SYS_NETWORKGAME:
+                        // Host, join or leave a network game...  j is which...
+                        network_menu(j);
+                        break;
                     case SYS_LEAVEGAME:
 // !!!BAD!!!
 // !!!BAD!!!  Should probably rework for network...
 // !!!BAD!!!
+                        network_leave();
                         play_game_active = FALSE;
                         main_game_active = FALSE;
                         pause_active = FALSE;
                         break;
                     case SYS_PAUSE:
                         pause_active = (unsigned char) m;
+                        break;
+                    case SYS_WINDOWPLAYER:
+                        // Called by a window's Spawn()...  m is the local player number (0-3) whose window it is
+                        winshare_set_player(m);
+                        break;
+                    case SYS_WINDOWEVERYONE:
+                        // m is TRUE if what this window draws from now on is for everyone in a network game...
+                        winshare_everyone((unsigned char) m);
                         break;
                     case SYS_LOCALPLAYER:
                         // j is the local player number (0-3), m is the character controlled by that player...
@@ -2162,13 +2366,14 @@ log_message("INFO:   Starting game");
                         // m is the RGB file
                         if(k > -1 && k < MAX_WATER_FRAME)
                         {
+                            mirror_water_texture(j ? MIRROR_SHIMMER : MIRROR_WATER, k, smem_ptr(m));
                             if(j)
                             {
-                                texture_shimmer[k] = *((unsigned int*) (m+2));
+                                texture_shimmer[k] = *((unsigned int*) (smem_ptr(m)+2));
                             }
                             else
                             {
-                                texture_water[k] = *((unsigned int*) (m+2));
+                                texture_water[k] = *((unsigned int*) (smem_ptr(m)+2));
                             }
                         }
                         break;
@@ -2226,21 +2431,21 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         // j is the item type index number...
                         // m is the script file (.RUN)...
                         j = (j%MAX_ITEM_TYPE);
-                        item_type_script[j] = (unsigned char*) m;
+                        item_type_script[j] = smem_ptr(m);
                         break;
                     case SYS_ITEMREGISTRYICON:
                         // Registers a new item's icon...
                         // j is the item type index number...
                         // m is the image file (.RGB)...
                         j = (j%MAX_ITEM_TYPE);
-                        item_type_icon[j] = (unsigned char*) m;
+                        item_type_icon[j] = smem_ptr(m);
                         break;
                     case SYS_ITEMREGISTRYOVERLAY:
                         // Registers a new item's icon overlay...
                         // j is the item type index number...
                         // m is the image file (.RGB)...
                         j = (j%MAX_ITEM_TYPE);
-                        item_type_overlay[j] = (unsigned char*) m;
+                        item_type_overlay[j] = smem_ptr(m);
                         break;
                     case SYS_ITEMREGISTRYPRICE:
                         // Registers a new item's shop price...
@@ -2434,6 +2639,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         color_temp[1] = (m>>8)&255;
                         color_temp[2] = (m)&255;
                         color_temp[3] = 255;
+                        winshare_fade((unsigned char) k, color_temp);
                         if(k == 255)
                         {
                             // Special for camera...
@@ -2452,13 +2658,14 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         if(m > -1 && m < num_map_room)
                         {
                             // Actual room...
-                            room_uncompress((unsigned char*) j, roombuffer, (unsigned char*) k, *((unsigned short*) (map_room_data[m]+8)), (map_room_data[m]+24), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
+                            room_uncompress(smem_ptr(j), roombuffer, smem_ptr(k), *((unsigned short*) (map_room_data[m]+8)), (map_room_data[m]+24), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
                         }
                         else
                         {
                             // Test room...
-                            room_uncompress((unsigned char*) j, roombuffer, (unsigned char*) k, 0, NULL, NULL, 0, 0, global_room_active_group);
+                            room_uncompress(smem_ptr(j), roombuffer, smem_ptr(k), 0, NULL, NULL, 0, 0, global_room_active_group);
                         }
+                        mirror_room_loaded(smem_ptr(j), smem_ptr(k), m);
                         arg_address = current_object_data;                      // Backup...
                         j = current_object_item;                                // Backup...
                         character_update_all();
@@ -2494,7 +2701,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                             break;
                         case SYS_ROOMPLOPVERTEX:
                             // j is the file, m is TRUE if you want the vertex to be selected after being plop'd...
-                            room_srf_add_vertex((unsigned char*) j, select_center_xyz[X], select_center_xyz[Y], select_center_xyz[Z], (unsigned char) m);
+                            room_srf_add_vertex(smem_ptr(j), select_center_xyz[X], select_center_xyz[Y], select_center_xyz[Z], (unsigned char) m);
                             break;
                         case SYS_ROOMDELETEVERTEX:
                             if(room_select_num > 0)
@@ -2505,25 +2712,25 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                                     i--;
                                     if(room_select_inlist((unsigned short) i))
                                     {
-                                        room_srf_delete_vertex((unsigned char*) j, (unsigned short) i);
+                                        room_srf_delete_vertex(smem_ptr(j), (unsigned short) i);
                                     }
                                 }
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
+                                room_srf_autotexture(smem_ptr(j));
                             }
                             break;
                         case SYS_ROOMWELDVERTICES:
-                            room_srf_weld_selected_vertices((unsigned char*) j);
+                            room_srf_weld_selected_vertices(smem_ptr(j));
                             break;
                         case SYS_ROOMCLEAREXTERIORWALL:
-                            room_srf_clear_exterior((unsigned char*) j, 0, TRUE);
+                            room_srf_clear_exterior(smem_ptr(j), 0, TRUE);
                             break;
                         case SYS_ROOMPLOPEXTERIORWALL:
                             if(room_select_num > 0)
                             {
                                 k = room_select_list[room_select_num-1];
-                                room_srf_add_next_exterior_wall((unsigned char*) j, (unsigned short) k);
-                                room_srf_minimap_build((unsigned char*) j);
+                                room_srf_add_next_exterior_wall(smem_ptr(j), (unsigned short) k);
+                                room_srf_minimap_build(smem_ptr(j));
                             }
                             break;
                         case SYS_ROOMEXTERIORWALLFLAGS:
@@ -2532,11 +2739,11 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                             {
                                 i = room_select_list[room_select_num-2];
                                 k = room_select_list[room_select_num-1];
-                                room_srf_exterior_wall_flags((unsigned char*) j, (unsigned short) i, (unsigned short) k, TRUE, (unsigned char) m);
+                                room_srf_exterior_wall_flags(smem_ptr(j), (unsigned short) i, (unsigned short) k, TRUE, (unsigned char) m);
                             }
                             break;
                         case SYS_ROOMPLOPWAYPOINT:
-                            room_srf_add_waypoint((unsigned char*) j, select_center_xyz[X], select_center_xyz[Y]);
+                            room_srf_add_waypoint(smem_ptr(j), select_center_xyz[X], select_center_xyz[Y]);
                             break;
                         case SYS_ROOMDELETEWAYPOINT:
                             if(room_select_num > 0)
@@ -2547,7 +2754,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                                     i--;
                                     if(room_select_inlist((unsigned short) i))
                                     {
-                                        room_srf_delete_waypoint((unsigned char*) j, (unsigned char) i);
+                                        room_srf_delete_waypoint(smem_ptr(j), (unsigned char) i);
                                     }
                                 }
                                 room_select_num = 0;
@@ -2556,86 +2763,86 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         case SYS_ROOMLINKWAYPOINT:
                             if(room_select_num == 2)
                             {
-                                room_srf_link_waypoint((unsigned char*) j, (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
+                                room_srf_link_waypoint(smem_ptr(j), (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
                                 room_select_num = 0;
                             }
                             break;
                         case SYS_ROOMUNLINKWAYPOINT:
                             if(room_select_num == 2)
                             {
-                                room_srf_unlink_waypoint((unsigned char*) j, (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
+                                room_srf_unlink_waypoint(smem_ptr(j), (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
                                 room_select_num = 0;
                             }
                             break;
                         case SYS_ROOMDELETEBRIDGE:
                             if(room_select_num > 0)
                             {
-                                room_srf_delete_bridge((unsigned char*) j, (unsigned char) (room_select_list[0]>>1));
+                                room_srf_delete_bridge(smem_ptr(j), (unsigned char) (room_select_list[0]>>1));
                                 room_select_num = 0;
                             }
                             break;
                         case SYS_ROOMPLOPTRIANGLE:
                             if(room_select_num > 2)
                             {
-                                room_srf_add_texture_triangle((unsigned char*) j, (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
+                                room_srf_add_texture_triangle(smem_ptr(j), (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
+                                room_srf_autotexture(smem_ptr(j));
                             }
                             break;
                         case SYS_ROOMPLOPFAN:
                             if(room_select_num > 2)
                             {
-                                room_srf_add_texture_triangle((unsigned char*) j, (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
+                                room_srf_add_texture_triangle(smem_ptr(j), (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
                                 i = room_select_list[0];
-                                k = (intptr_t) room_select_data[0];
+                                k = smem_addr(room_select_data[0]);
 
                                 script_temp_i = room_select_list[2];
-                                script_temp_k = (intptr_t) room_select_data[2];
+                                script_temp_k = smem_addr(room_select_data[2]);
 
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
-                                room_select_add((unsigned short) i, (unsigned char*) k, 3);
-                                room_select_add((unsigned short) script_temp_i, (unsigned char*) script_temp_k, 3);
+                                room_srf_autotexture(smem_ptr(j));
+                                room_select_add((unsigned short) i, smem_ptr(k), 3);
+                                room_select_add((unsigned short) script_temp_i, smem_ptr(script_temp_k), 3);
                             }
                             break;
                         case SYS_ROOMDELETETRIANGLE:
                             if(room_select_num > 2)
                             {
-                                room_srf_delete_triangle((unsigned char*) j, room_select_list[0], room_select_list[1], room_select_list[2]);
+                                room_srf_delete_triangle(smem_ptr(j), room_select_list[0], room_select_list[1], room_select_list[2]);
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
+                                room_srf_autotexture(smem_ptr(j));
                             }
                             break;
                         case SYS_ROOMGROUP:
                             if(k == 0)
                             {
-                                room_group_set((unsigned char*) j, (unsigned short) m);
+                                room_group_set(smem_ptr(j), (unsigned short) m);
                             }
                             else if(k == 1)
                             {
-                                room_group_add((unsigned char*) j, FALSE);
+                                room_group_add(smem_ptr(j), FALSE);
                             }
                             else if(k == 2)
                             {
-                                room_group_add((unsigned char*) j, TRUE);
+                                room_group_add(smem_ptr(j), TRUE);
                             }
                             break;
                         case SYS_ROOMOBJECT:
                             if(k == 0)
                             {
-                                room_object_set((unsigned char*) j, (unsigned short) m);
+                                room_object_set(smem_ptr(j), (unsigned short) m);
                             }
                             else if(k == 1)
                             {
-                                room_object_add((unsigned char*) j, FALSE);
+                                room_object_add(smem_ptr(j), FALSE);
                             }
                             else if(k == 2)
                             {
-                                room_object_add((unsigned char*) j, TRUE);
+                                room_object_add(smem_ptr(j), TRUE);
                             }
                             break;
                         case SYS_ROOMAUTOTEXTURE:
-                            room_srf_autotexture((unsigned char*) j);
+                            room_srf_autotexture(smem_ptr(j));
                             break;
                         case SYS_ROOMAUTOTRIM:
                             if(m == 1)
@@ -2664,7 +2871,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             else if(m == 5)
                             {
                                 // 5 is used to do the autotrim...
-                                room_srf_autotrim((unsigned char*) j);
+                                room_srf_autotrim(smem_ptr(j));
                             }
                             else if(m > 1)
                             {
@@ -2674,27 +2881,27 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                         case SYS_ROOMTEXTUREFLAGS:
                             // j is the srf file, k is the texture (0-31), m is the new value for the flags...
-                            room_srf_textureflags((unsigned char*) j, (unsigned char) k, TRUE, (unsigned char) m);
+                            room_srf_textureflags(smem_ptr(j), (unsigned char) k, TRUE, (unsigned char) m);
                             break;
                         case SYS_ROOMHARDPLOPPER:
                             // j is the srf file, k is the width/normalization/other info (size in lower 8 bits) (normalization flag in bit 8 (256)) (base vertex ledge flag in bit 9 (512)) (randomize ledge flag in bit 10 (1024)) (ledge height in bits 11,12,13,14,15), m is the hard plopper type (0==fence, 1==stairs)
-                            room_srf_hardplopper((unsigned char*) j, (unsigned char) (k&255), (unsigned char) ((k>>8)&1),(unsigned char) m, (unsigned char) ((k>>9)&1), (unsigned char) ((k>>10)&1), (unsigned char) (((k>>11)&31) + 2));
+                            room_srf_hardplopper(smem_ptr(j), (unsigned char) (k&255), (unsigned char) ((k>>8)&1),(unsigned char) m, (unsigned char) ((k>>9)&1), (unsigned char) ((k>>10)&1), (unsigned char) (((k>>11)&31) + 2));
                             break;
                         case SYS_ROOMCOPYPASTE:
                             // j is the srf file, m is TRUE for paste (copy otherwise)...
                             if(m)
                             {
-                                room_srf_paste((unsigned char*) j);
+                                room_srf_paste(smem_ptr(j));
                             }
                             else
                             {
-                                room_srf_copy((unsigned char*) j);
+                                room_srf_copy(smem_ptr(j));
                             }
                             break;
                     #endif
                     case SYS_MOUSETEXT:
                         // m is a pointer to a text string...
-                        strcpy(mouse_text, (unsigned char*) m);
+                        strcpy(mouse_text, smem_ptr(m));
                         break;
                     case SYS_BUMPABORT:
                         // Stops the hard coded collision stuff after a collision event...
@@ -2762,12 +2969,12 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         fast_function_found = FALSE;
                         if(m < (MAX_FAST_FUNCTION<<1))
                         {
-                            if(((unsigned char*) j) != NULL && ((unsigned char*) k) != NULL)
+                            if((smem_ptr(j)) != NULL && (smem_ptr(k)) != NULL)
                             {
                                 call_address = current_object_data;
                                 script_temp_i = current_object_item;
                                 looking_for_fast_function = TRUE;
-                                fast_run_script(((unsigned char*) k), m, ((unsigned char*) j));
+                                fast_run_script((smem_ptr(k)), m, (smem_ptr(j)));
                                 current_object_data = call_address;
                                 current_object_item = script_temp_i;
                             }
@@ -2788,17 +2995,17 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             // Sets the g'nomify working direction between two joints on a model...  m has both joints stacked in it...
                             script_temp_i = (unsigned short) (((unsigned int)m)&65535);  // joint one (start of vector)
                             script_temp_j = (unsigned short) (((unsigned int)m)>>16);    // joint two (end of vector)
-                            render_gnomify_working_direction((unsigned char*) j, (unsigned short) k, (unsigned short) script_temp_i, (unsigned short) script_temp_j);
+                            render_gnomify_working_direction(smem_ptr(j), (unsigned short) k, (unsigned short) script_temp_i, (unsigned short) script_temp_j);
                             break;
                         case SYS_GNOMIFYJOINT:
                             // Moves a joint around by a specified amount...  m has joint number and percentage stacked in it...
                             script_temp_i = (unsigned short) (((unsigned int)m)&65535);  // joint number
                             script_temp_j = (unsigned short) (((unsigned int)m)>>16);    // percentage
-                            render_gnomify_affect_joint((unsigned char*) j, (unsigned short) k, (unsigned short) script_temp_i, (unsigned char) script_temp_j);
+                            render_gnomify_affect_joint(smem_ptr(j), (unsigned short) k, (unsigned short) script_temp_i, (unsigned char) script_temp_j);
                             break;
                         case SYS_JOINTFROMVERTEX:
                             // Moves a joint to the location of a vertex...  Assumes last joint and last vertex are used...
-                            render_joint_from_vertex_location((unsigned char*) j, (unsigned short) k);
+                            render_joint_from_vertex_location(smem_ptr(j), (unsigned short) k);
                             break;
                     #endif
                     case SYS_MESSAGESIZE:
@@ -2829,7 +3036,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_SANDTEXTURE:
                         // m is the RGB file
-                        texture_sand = *((unsigned int*) (m+2));
+                        texture_sand = *((unsigned int*) (smem_ptr(m)+2));
+                        mirror_water_texture(MIRROR_SAND, 0, smem_ptr(m));
                         break;
                     case SYS_PAYINGCUSTOMER:
                         // m is either TRUE or FALSE
@@ -2838,7 +3046,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                     case SYS_FILESETFLAG:
                         // j is the file name string (like "WROOMER.SRC" or something)
                         // m is the flag to set (like SDF_FLAG_WAS_UPDATED or something)
-                        sdf_flag_set((unsigned char*) j, (unsigned char) m);
+                        sdf_flag_set(smem_ptr(j), (unsigned char) m);
                         break;
                     case SYS_ENCHANTCURSOR:
                         // This function is called by an enchantment item script to setup the mouse
@@ -2858,9 +3066,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 {
                                     if(player_device_type[k] && local_player_character[k] < MAX_CHARACTER)
                                     {
-                                        if(main_character_data[local_player_character[k]] == ((unsigned char*) m))
+                                        if(main_character_data[local_player_character[k]] == (smem_ptr(m)))
                                         {
-                                            if(*((unsigned short*)(m+176)) == 0)
+                                            if(*((unsigned short*) (smem_ptr(m)+176)) == 0)
                                             {
                                                 i = local_player_character[k];
                                                 k = MAX_LOCAL_PLAYER;
@@ -2869,10 +3077,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                         else
                                         {
                                             // Check for local helper...
-                                            if(*((unsigned short*) (m + 76)) == local_player_character[k])
+                                            if(*((unsigned short*) (smem_ptr(m)+76)) == local_player_character[k])
                                             {
                                                 // The given character data is owned by this player (k)...
-                                                i = (((unsigned char*) m)-main_character_data[0])/CHARACTER_SIZE;
+                                                i = ((smem_ptr(m))-main_character_data[0])/CHARACTER_SIZE;
                                                 k = MAX_LOCAL_PLAYER;
                                             }
                                         }
@@ -2881,6 +3089,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 if(i < MAX_CHARACTER)
                                 {
                                     // The given pointer is a reference to a local player's character data...
+                                    // (A player on another computer has a cursor of its own)
+                                    unsigned char entered = winshare_enter_for_character(i);
                                     if(enchant_cursor_active && (enchant_cursor_character == (unsigned short) i) && enchant_cursor_itemindex == global_item_index)
                                     {
                                         // Enchant mode was active and same player tried to do it again...  That means they changed
@@ -2894,19 +3104,20 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                         enchant_cursor_character = (unsigned short) i;
                                         enchant_cursor_itemindex = global_item_index;
                                     }
+                                    if(entered) winshare_leave();
                                 }
                                 else
                                 {
                                     // The given pointer is a reference to a non-player-character's data...
                                     // Use the AI's self.target as the target and use right away...
-                                    if(((unsigned char*) m) >= main_character_data[0] && ((unsigned char*) m) <= main_character_data[MAX_CHARACTER-1])
+                                    if((smem_ptr(m)) >= main_character_data[0] && (smem_ptr(m)) <= main_character_data[MAX_CHARACTER-1])
                                     {
                                         script_temp_i = enchant_cursor_character;
                                         script_temp_j = enchant_cursor_itemindex;
-                                        enchant_cursor_character = (((unsigned char*) m)-main_character_data[0])/CHARACTER_SIZE;
+                                        enchant_cursor_character = ((smem_ptr(m))-main_character_data[0])/CHARACTER_SIZE;
                                         enchant_cursor_character = enchant_cursor_character & (MAX_CHARACTER-1);
                                         enchant_cursor_itemindex = global_item_index;
-                                        enchant_cursor_target = *((unsigned short*) (m+62));
+                                        enchant_cursor_target = *((unsigned short*) (smem_ptr(m)+62));
                                         enchant_cursor_target_item = 0;
                                         call_enchantment_function();
                                         enchant_cursor_itemindex = script_temp_j;
@@ -2946,7 +3157,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // k is the parameter to set, m is its value...
                         if(k == MAP_ROOM_SRF)
                         {
-                            map_add_srf_file = (unsigned char*) m;
+                            map_add_srf_file = smem_ptr(m);
                         }
                         if(k == MAP_ROOM_X)
                         {
@@ -3109,7 +3320,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         target_xyz[X] = 0.0f;
                         target_xyz[Y] = 0.0f;
                         target_xyz[Z] = 5.0f;
-                        display_camera_position(1, 0.0f, 0.0f);
+                        display_camera_position(1, 1.0f, 0.0f, 0.0f);
                         break;
                     case SYS_RESPAWNCHARACTER:
                         // Respawns the given character, if it was reserved...
@@ -3170,6 +3381,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             opcode = main_character_reserve_on[k];
                             main_character_reserve_on[k] = main_character_reserve_on[m];
                             main_character_reserve_on[m] = opcode;
+                            main_character_spawned[k]++;
+                            main_character_spawned[m]++;
                         }
                         break;
                     case SYS_LUCK:
@@ -3181,7 +3394,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // k is the texture to set, m is a pointer to the RGB file thing...
                         // If j is TRUE it means we're doing textures for WROOMER...  DEVTOOL stuff...
                         k = k&31;
-                        call_address = (unsigned char*) m;
+                        call_address = smem_ptr(m);
                         if(call_address != NULL)
                         {
                             call_address+=2;
@@ -3198,6 +3411,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 arg_address = roombuffer + (*((unsigned int*) (roombuffer+SRF_TEXTURE_OFFSET)));
                                 arg_address += (k<<3);
                                 *((unsigned int*) (arg_address)) = *((unsigned int*) call_address);
+                                mirror_room_texture(k, call_address-2);
                             }
                         }
                         break;
@@ -3242,6 +3456,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_CAMERASPIN:
                         // m is the new spin...
+                        mirror_camera_turned((unsigned short) (m - camera_rotation_xy[X]));
                         camera_rotation_xy[X] = (unsigned short) m;
                         break;
                     case SYS_ROOMRESTOCK:
@@ -3423,6 +3638,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             fwrite(camera_rotation_xy, sizeof(short), 1, savefile);
                             fprintf(savelog,"\nCamera Spin: %d\n", camera_rotation_xy[X]);
 
+                            network_save_names(savefile);
+
                             // The End
                             fclose(savefile);
                             fclose(savelog);
@@ -3589,6 +3806,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             fread(camera_rotation_xy, sizeof(short), 1, loadfile);
                             fprintf(savelog,"   Camera Spin: %hd\n", camera_rotation_xy[X]);
 
+                            network_load_names(loadfile);
+
                             // Finish Up
                             fclose(loadfile);
                             fclose(savelog);
@@ -3607,8 +3826,8 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         j = 256;
                         repeat(i, 15)
                         {
-                            k = (intptr_t) model_slot_get_ptr(current_object_data+j);
-                            if(sdf_find_index_by_data((unsigned char*) k) == 65535)
+                            k = *((int*) (current_object_data+j));
+                            if(sdf_find_index_by_data(smem_ptr(k)) == 65535)
                             {
                                 log_message("ERROR:    No match found for RDY slot %d (%x == %u)", i, (current_object_data+j), k);
                             }
@@ -3636,8 +3855,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         j = j&(MAX_LOCAL_PLAYER-1);
                         if(k == PLAYER_DEVICE_TYPE)
                         {
-                            // Current device...
+                            // Current device...  A network player looks like a keyboard to scripts
                             i = player_device_type[j];
+                            if(i == PLAYER_DEVICE_REMOTE) i = PLAYER_DEVICE_KEYBOARD;
                         }
                         else
                         {
@@ -3683,7 +3903,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         i = master_music_volume;
                         break;
                     case SYS_MESSAGE:
-                        i = (intptr_t) (message_get(j));
+                        i = smem_addr((message_get(j)));
                         break;
                     case SYS_USERLANGUAGE:
                         i = user_language;
@@ -3708,17 +3928,17 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                     system_file_name[i] = sdf_extension[opcode][k];
                                     i++;
                                 }
-                                i = (intptr_t) system_file_name;
+                                i = smem_addr(system_file_name);
                             }
                             else
                             {
-                                i = (intptr_t) unused_file_name;
+                                i = smem_addr(unused_file_name);
                             }
                         }
                         else
                         {
                             system_file_name[0] = 0;
-                            i = (intptr_t) system_file_name;
+                            i = smem_addr(system_file_name);
                         }
                         break;
                     case SYS_FILESIZE:
@@ -3730,18 +3950,18 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             {
                                 k = sdf_read_unsigned_int(index+4)&0x00FFFFFF;
                                 sprintf(system_file_name, "%8d", k);
-                                i = (intptr_t) system_file_name;
+                                i = smem_addr(system_file_name);
                             }
                             else
                             {
                                 sprintf(system_file_name, "%8d", 0);
-                                i = (intptr_t) system_file_name;
+                                i = smem_addr(system_file_name);
                             }
                         }
                         else
                         {
                             system_file_name[0] = 0;
-                            i = (intptr_t) system_file_name;
+                            i = smem_addr(system_file_name);
                         }
                         break;
                     case SYS_FILEFTPFLAG:
@@ -3805,7 +4025,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             i = select_num;
                             break;
                         case SYS_MODELTEXFLAGSALPHA:
-                            call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) (k>>16));
+                            call_address = get_start_of_triangles(smem_ptr(j), (unsigned short) k, (unsigned char) (k>>16));
                             i = 0;
                             if(call_address)
                             {
@@ -3821,10 +4041,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                     #endif
                     case SYS_MODELMAXFRAME:
-                        i = *((unsigned short*) (j+4));
+                        i = *((unsigned short*) (smem_ptr(j)+4));
                         break;
                     case SYS_MODELFRAMEFLAGS:
-                        call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                        call_address = get_start_of_frame(smem_ptr(j), (unsigned short) k);
                         i = 0;
                         if(call_address)
                         {
@@ -3832,7 +4052,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         }
                         break;
                     case SYS_MODELFRAMEACTIONNAME:
-                        call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                        call_address = get_start_of_frame(smem_ptr(j), (unsigned short) k);
                         i = 0;
                         if(call_address)
                         {
@@ -3844,7 +4064,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         i = 65535;
                         if(k < ACTION_MAX)
                         {
-                            call_address = (unsigned char*) j;
+                            call_address = smem_ptr(j);
                             if(call_address == NULL)
                             {
                                 call_address = model_slot_get_ptr(current_object_data+256);
@@ -3855,10 +4075,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     #ifdef DEVTOOL
                         case SYS_MODELFRAMEBASEMODEL:
-                            i = render_change_frame_base_model((unsigned char*) j, (unsigned short) k, 65535);
+                            i = render_change_frame_base_model(smem_ptr(j), (unsigned short) k, 65535);
                             break;
                         case SYS_MODELFRAMEOFFSETX:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(smem_ptr(j), (unsigned short) k);
                             i = 0;
                             if(call_address)
                             {
@@ -3866,7 +4086,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             }
                             break;
                         case SYS_MODELFRAMEOFFSETY:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(smem_ptr(j), (unsigned short) k);
                             i = 0;
                             if(call_address)
                             {
@@ -3874,15 +4094,15 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             }
                             break;
                         case SYS_MODELEXTERNALFILENAME:
-                            i = (intptr_t) render_get_set_external_linkage((unsigned char*) j, NULL);
+                            i = smem_addr(render_get_set_external_linkage(smem_ptr(j), NULL));
                             break;
                         case SYS_MODELSHADOWTEXTURE:
-                            call_address = (unsigned char*) j;
+                            call_address = smem_ptr(j);
                             call_address += 6 + (ACTION_MAX<<1) + (k&3);
                             i = *call_address;
                             break;
                         case SYS_MODELSHADOWALPHA:
-                            call_address = get_start_of_frame_shadows((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame_shadows(smem_ptr(j), (unsigned short) k);
                             i = 0;
                             if(call_address)
                             {
@@ -3904,7 +4124,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             i = 0;
                             repeat(m, 4)
                             {
-                                call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                                call_address = get_start_of_triangles(smem_ptr(j), (unsigned short) k, (unsigned char) m);
                                 if(call_address)
                                 {
                                     if(*call_address)
@@ -3917,7 +4137,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                         case SYS_MODELNUMCARTOONLINE:
                             i = 0;
-                            call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) 4);
+                            call_address = get_start_of_triangles(smem_ptr(j), (unsigned short) k, (unsigned char) 4);
                             if(call_address)
                             {
                                 i = *((unsigned short*) call_address);
@@ -3925,7 +4145,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                     #endif
                     case SYS_MODELSARELINKABLE:
-                        i = (get_number_of_bones((unsigned char*) j) == get_number_of_bones((unsigned char*) k));
+                        i = (get_number_of_bones(smem_ptr(j)) == get_number_of_bones(smem_ptr(k)));
                         break;
                     case SYS_LASTKEYPRESSED:
                         if(j == 1) {
@@ -4012,7 +4232,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_FINDDATASIZE:
                         // k is the start of a file's data...
-                        call_address = (unsigned char*) k;
+                        call_address = smem_ptr(k);
                         arg_address = sdf_index;
                         i = 0;
                         repeat(j, sdf_num_files)
@@ -4116,6 +4336,20 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
 // !!!BAD!!!
                         i = 0;
                         break;
+                    case SYS_NETWORKSLOT:
+                        // j is the player (0-3)...
+                        i = network_slot_state(j);
+                        break;
+                    case SYS_NETWORKNOTICE:
+                        i = network_get_notice(j);
+                        break;
+                    case SYS_NETWORKGAME:
+                        i = (j == 1) ? network_internet_state() : network_menu_state();
+                        break;
+                    case SYS_NETWORKTEXT:
+                        // j is which one...
+                        i = network_menu_text(j);
+                        break;
                     case SYS_NUMNETWORKPLAYER:
                         i = num_remote;
                         break;
@@ -4171,19 +4405,19 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // Returns an item's script...
                         // j is the item type index number...
                         j = (j%MAX_ITEM_TYPE);
-                        i = (intptr_t) item_type_script[j];
+                        i = smem_addr(item_type_script[j]);
                         break;
                     case SYS_ITEMREGISTRYICON:
                         // Returns an item's icon image...
                         // j is the item type index number...
                         j = (j%MAX_ITEM_TYPE);
-                        i = (intptr_t) item_type_icon[j];
+                        i = smem_addr(item_type_icon[j]);
                         break;
                     case SYS_ITEMREGISTRYOVERLAY:
                         // Returns an item's overlay image...
                         // j is the item type index number...
                         j = (j%MAX_ITEM_TYPE);
-                        i = (intptr_t) item_type_overlay[j];
+                        i = smem_addr(item_type_overlay[j]);
                         break;
                     case SYS_ITEMREGISTRYPRICE:
                         // Returns an item's shop price...
@@ -4253,19 +4487,19 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // k is the buffer number...
                         if(k < 2)
                         {
-                            i = (intptr_t) mainbuffer;
+                            i = smem_addr(mainbuffer);
                         }
                         if(k == 2)
                         {
-                            i = (intptr_t) subbuffer;
+                            i = smem_addr(subbuffer);
                         }
                         if(k == 3)
                         {
-                            i = (intptr_t) thirdbuffer;
+                            i = smem_addr(thirdbuffer);
                         }
                         if(k == 4)
                         {
-                            i = (intptr_t) fourthbuffer;
+                            i = smem_addr(fourthbuffer);
                         }
                         if(k > 4)
                         {
@@ -4290,7 +4524,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                             {
                                 i = room_select_list[room_select_num-2];
                                 k = room_select_list[room_select_num-1];
-                                i = room_srf_exterior_wall_flags((unsigned char*) j, (unsigned short) i, (unsigned short) k, FALSE, 0);
+                                i = room_srf_exterior_wall_flags(smem_ptr(j), (unsigned short) i, (unsigned short) k, FALSE, 0);
                             }
                             break;
                         case SYS_ROOMGROUP:
@@ -4303,26 +4537,26 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                             }
                             else
                             {
-                                i = (intptr_t) global_room_active_object_data;
+                                i = smem_addr(global_room_active_object_data);
                             }
                             break;
                         case SYS_ROOMTEXTUREFLAGS:
                             // j is the srf file, k is the texture (0-31)...
-                            i = room_srf_textureflags((unsigned char*) j, (unsigned char) k, FALSE, 0);
+                            i = room_srf_textureflags(smem_ptr(j), (unsigned char) k, FALSE, 0);
                             break;
                     #endif
                     case SYS_MOUSELASTOBJECT:
-                        i = (intptr_t) mouse_last_object;
+                        i = smem_addr(mouse_last_object);
                         break;
                     case SYS_MOUSELASTITEM:
-                        i = (intptr_t) mouse_last_item;
+                        i = mouse_last_item;
                         break;
                     case SYS_MOUSELASTSCRIPT:
                         i = 0;
                         if(mouse_last_object >= main_window_data[0] && mouse_last_object <= main_window_data[MAX_WINDOW-1])
                         {
                             i = (mouse_last_object-main_window_data[0])/WINDOW_SIZE;
-                            i = (intptr_t) main_window_script_start[i];
+                            i = smem_addr(main_window_script_start[i]);
                         }
                         break;
                     case SYS_ITEMINDEX:
@@ -4439,12 +4673,12 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                     case SYS_CHARACTERSCRIPTFILE:
                         // Returns a pointer to the .RUN file for the given character index...
                         // k is the character index...
-                        i = (intptr_t) main_character_script_start[k & (MAX_CHARACTER-1)];
+                        i = smem_addr(main_character_script_start[k & (MAX_CHARACTER-1)]);
                         break;
                     case SYS_PARTICLESCRIPTFILE:
                         // Returns a pointer to the .RUN file for the given particle index...
                         // k is the particle index...
-                        i = (intptr_t) main_particle_script_start[k & (MAX_PARTICLE-1)];
+                        i = smem_addr(main_particle_script_start[k & (MAX_PARTICLE-1)]);
                         break;
                     case SYS_MAPROOM:
                         // Used to get map info...  k is the parameter to read...
@@ -4456,7 +4690,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         {
                             if(k == MAP_ROOM_SRF)
                             {
-                                i = (intptr_t) model_slot_get_ptr(map_room_data[j]);
+                                i = *((int*) map_room_data[j]);
                             }
                             if(k == MAP_ROOM_X)
                             {
@@ -4663,7 +4897,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_DEBUGMESSAGE:
                 // Spits out a debug message...
-                pop_int_stack_cast(call_address, unsigned char*);  // String
+                pop_int_stack_ptr(call_address);  // String
                 message_add(call_address, "DEBUG", FALSE);
                 push_int_stack(TRUE);
                 break;
@@ -4691,7 +4925,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -4769,7 +5003,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -4827,7 +5061,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -4932,17 +5166,17 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
             case OPCODE_STRING:
                 // Returns a pointer to a string...
                 pop_int_stack_cast(opcode, unsigned char);
-                push_int_stack(((intptr_t) run_string[opcode & (MAX_STRING-1)]));
+                push_int_stack((smem_addr(run_string[opcode & (MAX_STRING-1)])));
                 break;
             case OPCODE_STRINGGETNUMBER:
                 // Returns the first decimal value found in a string...
-                pop_int_stack_cast(call_address, unsigned char*);
+                pop_int_stack_ptr(call_address);
                 sscanf(call_address, "%d", &i);
                 push_int_stack(i);
                 break;
             case OPCODE_STRINGCLEAR:
                 // Clears a given string...  Should not be used with token strings...
-                pop_int_stack_cast(call_address, unsigned char*);
+                pop_int_stack_ptr(call_address);
                 *call_address = 0;
                 push_int_stack(TRUE);
                 break;
@@ -4954,8 +5188,8 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
             case OPCODE_STRINGAPPEND:
                 // Appends some data to a string variable...
                 pop_int_stack(k);                                       // max destination size
-                pop_int_stack_cast(arg_address, unsigned char*);        // source
-                pop_int_stack_cast(call_address, unsigned char*);       // destination
+                pop_int_stack_ptr(arg_address);        // source
+                pop_int_stack_ptr(call_address);       // destination
 
 
 
@@ -4973,8 +5207,8 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_STRINGCOMPARE:
                 // Returns TRUE if the strings match
-                pop_int_stack_cast(arg_address, unsigned char*);        // String 2
-                pop_int_stack_cast(call_address, unsigned char*);       // String 1
+                pop_int_stack_ptr(arg_address);        // String 2
+                pop_int_stack_ptr(call_address);       // String 1
 
 
                 // Now compare the values...
@@ -4988,13 +5222,13 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_STRINGLENGTH:
                 // Returns the length of the string
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address);       // String
                 push_int_stack(strlen(call_address));
                 break;
             case OPCODE_STRINGCHOPLEFT:
                 // Chops some characters off the left side of a string
                 pop_int_stack(j);                                       // Amount to chop
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address);       // String
 
 
 
@@ -5019,7 +5253,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
             case OPCODE_STRINGCHOPRIGHT:
                 // Chops some characters off the right side of a string
                 pop_int_stack(j);                                       // Amount to chop
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address);       // String
 
 
                 // Stick a null terminator at the end...
@@ -5033,8 +5267,8 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_STRINGRANDOMNAME:
                 // Prints a random name from a datafile into a given string location
-                pop_int_stack_cast(arg_address, unsigned char*);        // File data
-                pop_int_stack_cast(call_address, unsigned char*);       // Place to write
+                pop_int_stack_ptr(arg_address);        // File data
+                pop_int_stack_ptr(call_address);       // Place to write
                 arg_address = random_name(arg_address);
 
                 // Copy the name into the string...  Should be safe to copy all 16 bytes...
@@ -5051,8 +5285,8 @@ log_message("ERROR:   StringSanitize()");
             case OPCODE_NETWORKMESSAGE:
                 // Spits a string into the message buffer...
                 pop_int_stack(i);  // Speaker's class
-                pop_int_stack_cast(call_address, unsigned char*);  // Message string
-                pop_int_stack_cast(arg_address, unsigned char*);  // Speaker name string
+                pop_int_stack_ptr(call_address);  // Message string
+                pop_int_stack_ptr(arg_address);  // Speaker name string
                 network_send_chat((unsigned char) i, arg_address, call_address);
                 push_int_stack(TRUE);
                 break;
@@ -5065,17 +5299,17 @@ log_message("ERROR:   StringSanitize()");
                     j = (*call_address);  j = j<<8;  call_address++;
                     j += (*call_address);  j = j<<8;  call_address++;
                     j += (*call_address);
-                    j += (intptr_t) language_file[user_language];
+                    j = smem_addr(language_file[user_language] + j);
                 }
                 else
                 {
-                    j = (intptr_t) bad_string;
+                    j = smem_addr(bad_string);
                 }
                 push_int_stack(j);
                 break;
             case OPCODE_STRINGUPPERCASE:
                 // Makes a string uppercase
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address);       // String
                 make_uppercase(call_address);
                 push_int_stack(TRUE);
                 break;
@@ -5083,7 +5317,7 @@ log_message("ERROR:   StringSanitize()");
                 // Appends a number to the end of a string...
                 pop_int_stack(k);                                       // String length
                 pop_int_stack(j);                                       // Number to append
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address);       // String
 
 
                 // Generate the number string...  Backwards...
@@ -5261,7 +5495,7 @@ float_stack_head-=num_float_args;
                 // Used for dynamic file opening (for tools)...
                 // Very slow...  Should not be used for game things...
                 pop_int_stack(i);                                  // mode
-                pop_int_stack_cast(call_address, unsigned char*);  // Filename string
+                pop_int_stack_ptr(call_address);  // Filename string
                 if(i == FILE_EXPORT)
                 {
                     sdf_export_file(call_address, NULL);
@@ -5280,23 +5514,24 @@ float_stack_head-=num_float_args;
                 }
 
                 call_address = sdf_find_index(call_address);
+                j = 0;
                 if(call_address != NULL)
                 {
                     if(i == FILE_SIZE)
                     {
-                        call_address = (unsigned char*) (uintptr_t) (sdf_read_unsigned_int(call_address+4)&0x00ffffff);
+                        j = sdf_read_unsigned_int(call_address+4)&0x00ffffff;
                     }
                     else
                     {
-                        call_address = sdf_index_get_data(call_address);
+                        j = smem_addr(sdf_index_get_data(call_address));
                     }
                 }
-                push_int_stack(((intptr_t) call_address));
+                push_int_stack(j);
                 break;
             case OPCODE_FILEREADBYTE:
                 // Returns a value from a file...  File must exist and be big enough...
                 pop_int_stack(j);                                       // Offset
-                pop_int_stack_cast(call_address, unsigned char*);       // File/String start
+                pop_int_stack_ptr(call_address);       // File/String start
 
 
                 // Figure where we're reading from...
@@ -5306,7 +5541,7 @@ float_stack_head-=num_float_args;
                 // Writes a value to a file...  File must exist and be big enough...
                 pop_int_stack_cast(opcode, unsigned char);              // Value
                 pop_int_stack(i);                                       // Offset
-                pop_int_stack_cast(call_address, unsigned char*);       // File/String start
+                pop_int_stack_ptr(call_address);       // File/String start
                 call_address+=i;
                 *call_address = opcode;
                 push_int_stack(TRUE);
@@ -5315,16 +5550,16 @@ float_stack_head-=num_float_args;
                 // Inserts or removes data from a file (not a string)
 #ifdef DEVTOOL
                 pop_int_stack(j);                                       // Bytes to insert
-                pop_int_stack_cast(arg_address, unsigned char*);        // Data to insert
+                pop_int_stack_ptr(arg_address);        // Data to insert
                 pop_int_stack(i);                                       // Offset into file
-                pop_int_stack_cast(call_address, unsigned char*);       // File data
+                pop_int_stack_ptr(call_address);       // File data
                 call_address+=i;
                 push_int_stack(sdf_insert_data(call_address, arg_address, j));
 #endif
                 break;
             case OPCODE_SPAWN:
                 // Creates a new object and returns a pointer to its data (for property access)
-                pop_int_stack_cast(call_address, unsigned char*);       // Script start
+                pop_int_stack_ptr(call_address);       // Script start
                 pop_float_stack(script_temp_e);                         // z
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
@@ -5338,11 +5573,17 @@ float_stack_head-=num_float_args;
                     // No .RUN file given, assume duplicate of current...  Makes spawning particles easier...
                     call_address = file_start;
                 }
-                i = (intptr_t) obj_spawn(opcode, e, f, script_temp_e, call_address, 65535);
+                if(mirror_active && opcode == WINDOW && !(arg_address >= main_window_data[0] && arg_address <= main_window_data[MAX_WINDOW-1]))
+                {
+                    // In someone else's network game, what characters open is up to the host...
+                    push_int_stack(0);
+                    break;
+                }
+                i = smem_addr(obj_spawn(opcode, e, f, script_temp_e, call_address, 65535));
                 if(opcode == CHARACTER)
                 {
                     // Set the current frame to be the first frame of the current action...
-                    current_object_data = (unsigned char*) i;
+                    current_object_data = smem_ptr(i);
                     if(current_object_data)
                     {
                         call_address = model_slot_get_ptr(current_object_data+256);
@@ -5531,44 +5772,35 @@ float_stack_head-=num_float_args;
                 // Plays a sound
                 pop_int_stack(j);                                    // Volume
                 pop_int_stack(i);                                    // Pitch skip
-                pop_int_stack_cast(call_address, unsigned char*);    // Raw file start
+                pop_int_stack_ptr(call_address);    // Raw file start
 
-                // Setup volume and pan...
-                opcode = 128;  // Pan
+                // Characters and particles are heard from where they are...
                 if((current_object_data >= main_character_data[0] && current_object_data <= main_character_data[MAX_CHARACTER-1]) || (current_object_data >= main_particle_data[0] && current_object_data <= main_particle_data[MAX_PARTICLE-1]))
                 {
-                    // We're dealing with a character or particle, so do volume falloff with distance...
-                    e = ((float*)current_object_data)[X] - target_xyz[X];
-                    f = ((float*)current_object_data)[Y] - target_xyz[Y];
-                    script_temp_e = ((float*)current_object_data)[Z] - target_xyz[Z];
-                    script_temp_e = e*e + f*f + script_temp_e*script_temp_e;
-
-                    // Should be full volume at 50 feet...
-                    script_temp_e = (j*2500.0f)/script_temp_e;
-                    clip(0.0f, script_temp_e, ((float) j));
-                    j = (unsigned char) script_temp_e;
-
-                    // Now figger pan based on side dot...
-                    script_temp_e = 128.0f + ((camera_side_xyz[X]*e + camera_side_xyz[Y]*f)*5.0f);
-                    clip(0.0f, script_temp_e, 255.0f);
-                    opcode = (unsigned char) script_temp_e;
+                    play_sound_at(call_address, j, (unsigned short) i, (float*) current_object_data);
+                    mirror_sound(call_address, j, (unsigned short) i, (float*) current_object_data);
                 }
-
-
-                play_sound(0, call_address, (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, NULL);
+                else if(!winshare_play_sound(call_address, j, 128, (unsigned short) i))
+                {
+                    play_sound(0, call_address, (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), 128, (unsigned short) i, NULL);
+                }
                 push_int_stack(TRUE);
                 break;
             case OPCODE_PLAYMEGASOUND:
                 // Plays a sound in a fully specified way
-                pop_int_stack_cast(arg_address, unsigned char*);        // Loop data
+                pop_int_stack_ptr(arg_address);        // Loop data
                 pop_int_stack_cast(opcode, unsigned char);              // Pan
                 pop_int_stack(j);                                       // Volume
                 pop_int_stack(i);                                       // Pitch skip
-                pop_int_stack_cast(call_address, unsigned char*);       // Raw file start
+                pop_int_stack_ptr(call_address);       // Raw file start
 
                 m = music_tempo;
                 music_tempo = 1378;                                     // Duration in 16th seconds...
-                play_sound(0, call_address,  (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, arg_address);
+                if(arg_address || !winshare_play_sound(call_address, j, opcode, (unsigned short) i))
+                {
+                    play_sound(0, call_address,  (unsigned char) ((((unsigned char) j)*master_sfx_volume)>>8), opcode, (unsigned short) i, arg_address);
+                    if(arg_address == NULL && play_game_active) winshare_sound_for_all(call_address, j, opcode, (unsigned short) i);
+                }
                 music_tempo = m;
                 push_int_stack(TRUE);
                 break;
@@ -5590,8 +5822,9 @@ float_stack_head-=num_float_args;
                 // Plays a music file
                 pop_int_stack_cast(opcode, unsigned char);              // Mode
                 pop_int_stack(i);                                       // Start time
-                pop_int_stack_cast(call_address, unsigned char*);       // Mus file start
+                pop_int_stack_ptr(call_address);       // Mus file start
                 play_music(call_address, (unsigned short) i, opcode);
+                mirror_music(call_address, (unsigned short) i, opcode);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_UPDATEFILES:
@@ -5668,7 +5901,7 @@ float_stack_head-=num_float_args;
 
                     // Recompile all of the SRC files that've been updated...
                     log_error_count = 0;
-                    src_define_setup();
+                    src_load_defines();
                     compiler_error = FALSE;
                     src_stage_compile(SRC_HEADERIZE, SDF_FLAG_WAS_UPDATED);
                     src_stage_compile(SRC_COMPILERIZE, SDF_FLAG_WAS_UPDATED);
@@ -5730,7 +5963,7 @@ float_stack_head-=num_float_args;
             case OPCODE_ACQUIRETARGET:
                 // Should only be called by particles or characters...
                 pop_float_stack(script_temp_e);                         // Radius...
-                pop_int_stack_cast(call_address, unsigned char*);       // Script File pointer...
+                pop_int_stack_ptr(call_address);       // Script File pointer...
                 pop_int_stack(j);                                       // Flags...
 
 
@@ -6005,36 +6238,22 @@ float_stack_head-=num_float_args;
 
 
                 // Draw the window
-                display_window(script_window_x, script_window_y, (float) i, (float) j, script_window_scale, (unsigned short) k);
+                winshare_draw_border(script_window_x, script_window_y, i, j, script_window_scale, k);
                 break;
             case OPCODE_WINDOWSTRING:
                 // Draws a string within a window border...
-                pop_int_stack_cast(arg_address, unsigned char*);        // string
+                pop_int_stack_ptr(arg_address);        // string
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
                 pop_int_stack(i);                                       // color
-                color_temp[0] = (i>>16);
-                color_temp[1] = ((i>>8)&255);
-                color_temp[2] = (i&255);
-                display_color(color_temp);
-                if(i == 0)
-                {
-                    // Black text should use the book texture...
-                    display_pick_texture(texture_bookfnt);
-                }
-                else
-                {
-                    // Normal text
-                    display_pick_texture(texture_ascii);
-                }
                 e = (e*script_window_scale)+script_window_x;
                 f = (f*script_window_scale)+script_window_y;
-                display_string(arg_address, e, f, script_window_scale);
+                winshare_draw_string(arg_address, e, f, script_window_scale, i);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOWMINILIST:
                 // Adds a mini list style input within a window border...
-                pop_int_stack_cast(arg_address, unsigned char*);        // option string
+                pop_int_stack_ptr(arg_address);        // option string
                 pop_int_stack(k);                                       // expansion state
                 pop_int_stack(j);                                       // h
                 pop_int_stack(i);                                       // w
@@ -6047,7 +6266,7 @@ float_stack_head-=num_float_args;
                 {
                     e = (e*script_window_scale)+script_window_x;
                     f = (f*script_window_scale)+script_window_y;
-                    display_mini_list(arg_address, e, f, (unsigned char) i, (unsigned char) j, script_window_scale, (unsigned short) k);
+                    winshare_draw_mini_list(arg_address, e, f, i, j, script_window_scale, k);
 
 
                     // Input handling...
@@ -6087,7 +6306,7 @@ float_stack_head-=num_float_args;
                                             script_temp_e = e + (script_window_scale*i);
                                             script_temp_f = script_temp_f + (script_window_scale*opcode);
                                             script_temp_y = script_temp_f + script_window_scale;
-                                            display_highlight(e, script_temp_f, script_temp_e, script_temp_y);
+                                            winshare_draw_highlight(e, script_temp_f, script_temp_e, script_temp_y);
                                         }
                                     }
                                     if(mouse_pressed[BUTTON0] || mouse_unpressed[BUTTON0])
@@ -6198,7 +6417,7 @@ float_stack_head-=num_float_args;
                 pop_float_stack(e);                                     // x
                 e = (e*script_window_scale)+script_window_x;
                 f = (f*script_window_scale)+script_window_y;
-                display_slider(e, f, (unsigned char) i, (unsigned char) j, script_window_scale, ((float) k)/255.0f);
+                winshare_draw_slider(e, f, i, j, script_window_scale, k);
 
 
                 // Input handling...
@@ -6284,8 +6503,10 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWIMAGE:
                 pop_int_stack(k);                                       // current state
-                pop_int_stack_cast(arg_address, unsigned char*);        // alt text string
-                pop_int_stack_cast(call_address, unsigned char*);       // image file
+                pop_int_stack(j);                      // alt text string (for a kanji image, black or not)
+                pop_int_stack(m);                      // image file, or 1 for a kanji image
+                call_address = (m == 1) ? (unsigned char*) 1 : smem_ptr(m);
+                arg_address = (m == 1) ? (unsigned char*) (uintptr_t) (j != 0) : smem_ptr(j);
                 pop_float_stack(script_temp_f);                         // h
                 pop_float_stack(script_temp_e);                         // w
                 pop_float_stack(f);                                     // y
@@ -6303,24 +6524,14 @@ float_stack_head-=num_float_args;
                     if(((uintptr_t) call_address) == 1)
                     {
                         // Kanji image...
-                        if(arg_address)
-                        {
-                            display_color(black);
-                        }
-                        else
-                        {
-                            display_color(white);
-                        }
-                        display_kanji((unsigned short) k, e, f, script_temp_e-e, script_temp_f-f);
+                        winshare_draw_kanji(k, e, f, script_temp_e-e, script_temp_f-f, (arg_address != NULL));
                         k = 0;
                         arg_address = 0;
                     }
                     else
                     {
                         // Normal image...
-                        display_color(white);
-                        call_address+=2;
-                        display_image(e, f, script_temp_e, script_temp_f, *((unsigned int*) call_address));
+                        winshare_draw_image(e, f, script_temp_e, script_temp_f, call_address);
                     }
                 }
 
@@ -6395,7 +6606,7 @@ float_stack_head-=num_float_args;
                 pop_int_stack(k);                                       // instrument
                 pop_int_stack(j);                                       // seconds to display
                 pop_int_stack(i);                                       // time offset
-                pop_int_stack_cast(call_address, unsigned char*);       // MUS file data
+                pop_int_stack_ptr(call_address);       // MUS file data
                 pop_float_stack(script_temp_f);                         // h
                 pop_float_stack(script_temp_e);                         // w
                 pop_float_stack(f);                                     // y
@@ -6413,7 +6624,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWBOOK:
                 // Draws the top 2/3 pages of a book and the associated text...
-                pop_int_stack_cast(call_address, unsigned char*);       // filedata
+                pop_int_stack_ptr(call_address);       // filedata
                 pop_int_stack(m);                                       // pageturn
                 pop_int_stack(k);                                       // number of pages
                 pop_int_stack(j);                                       // h (15)
@@ -6436,34 +6647,34 @@ float_stack_head-=num_float_args;
                 if(m != 0)
                 {
                     // Left page
-                    if(opcode != 0 && (opcode-1) < k) display_book_page(call_address+(script_temp_i*(opcode-1)), e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
-                    else                              display_book_page(NULL, e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    if(opcode != 0 && (opcode-1) < k) winshare_draw_book_page(call_address+(script_temp_i*(opcode-1)), e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    else                              winshare_draw_book_page(NULL, e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
 
                     // Right page
-                    if((opcode+2) < k)  display_book_page(call_address+(script_temp_i*(opcode+2)), e, f, page_xy[0], script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
-                    else                display_book_page(NULL, e, f, page_xy[0], script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
+                    if((opcode+2) < k)  winshare_draw_book_page(call_address+(script_temp_i*(opcode+2)), e, f, 0, script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
+                    else                winshare_draw_book_page(NULL, e, f, 0, script_temp_e, i, j, FALSE, (unsigned char) (opcode+2));
 
                     // Turning page
-                    if(opcode < k)      display_book_page(call_address+(script_temp_i*opcode), e, f, page_xy[m], script_temp_e, i, j, FALSE, opcode);
-                    else                display_book_page(NULL, e, f, page_xy[m], script_temp_e, i, j, FALSE, opcode);
-                    if((opcode+1) < k)  display_book_page(call_address+(script_temp_i*(opcode+1)), e, f, page_xy[m], script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
-                    else                display_book_page(NULL, e, f, page_xy[m], script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
+                    if(opcode < k)      winshare_draw_book_page(call_address+(script_temp_i*opcode), e, f, m, script_temp_e, i, j, FALSE, opcode);
+                    else                winshare_draw_book_page(NULL, e, f, m, script_temp_e, i, j, FALSE, opcode);
+                    if((opcode+1) < k)  winshare_draw_book_page(call_address+(script_temp_i*(opcode+1)), e, f, m, script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
+                    else                winshare_draw_book_page(NULL, e, f, m, script_temp_e, i, j, TRUE, (unsigned char) (opcode+1));
                 }
                 else
                 {
                     // Left page
-                    if(opcode != 0 && (opcode-1) < k) display_book_page(call_address+(script_temp_i*(opcode-1)), e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
-                    else                              display_book_page(NULL, e, f, page_xy[PAGE_FRAME-1], script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    if(opcode != 0 && (opcode-1) < k) winshare_draw_book_page(call_address+(script_temp_i*(opcode-1)), e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
+                    else                              winshare_draw_book_page(NULL, e, f, PAGE_FRAME-1, script_temp_e, i, j, TRUE, (unsigned char) (opcode-1));
 
                     // Right page
-                    if(opcode < k)  display_book_page(call_address+(script_temp_i*opcode), e, f, page_xy[0], script_temp_e, i, j, FALSE, opcode);
-                    else            display_book_page(NULL, e, f, page_xy[0], script_temp_e, i, j, FALSE, opcode);
+                    if(opcode < k)  winshare_draw_book_page(call_address+(script_temp_i*opcode), e, f, 0, script_temp_e, i, j, FALSE, opcode);
+                    else            winshare_draw_book_page(NULL, e, f, 0, script_temp_e, i, j, FALSE, opcode);
                 }
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOWINPUT:
                 pop_int_stack(k);                                       // next item offset
-                pop_int_stack_cast(call_address, unsigned char*);       // string
+                pop_int_stack_ptr(call_address);       // string
                 pop_int_stack(i);                                       // w
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
@@ -6479,7 +6690,7 @@ float_stack_head-=num_float_args;
                 {
                     // Yup...  Draw cursor and check keyboard...
                     input_active = 3;
-                    display_input(call_address, e, f, (signed char) i, script_window_scale, (signed char) last_input_cursor_pos);
+                    winshare_draw_input(call_address, e, f, i, script_window_scale, last_input_cursor_pos);
                     if(last_input_cursor_pos >= 0 && last_input_cursor_pos < i)
                     {
                         opcode = input_read_key_buffer();
@@ -6519,7 +6730,7 @@ float_stack_head-=num_float_args;
                 else
                 {
                     // Nope... Don't draw cursor
-                    display_input(call_address, e, f, (signed char) i, script_window_scale, (signed char) -1);
+                    winshare_draw_input(call_address, e, f, i, script_window_scale, -1);
                     push_int_stack(-1);
                 }
 
@@ -6568,7 +6779,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWEMACS:
 #ifdef DEVTOOL
-                pop_int_stack_cast(call_address, unsigned char*);       // file
+                pop_int_stack_ptr(call_address);       // file
                 pop_int_stack(m);                                       // cursorx,cursory,scrolldown
                 pop_int_stack(k);                                       // h
                 pop_int_stack(i);                                       // w
@@ -6872,7 +7083,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWMEGAIMAGE:
                 // Draw a deformable, blendable, colorable image...
-                pop_int_stack_cast(call_address, unsigned char*);       // Image file
+                pop_int_stack_ptr(call_address);       // Image file
                 pop_int_stack(k);                                       // Alpha + Blend mode
                 pop_int_stack(i);                                       // Color
 
@@ -6908,52 +7119,7 @@ float_stack_head-=num_float_args;
                 script_point[0][Y] = (f*script_window_scale)+script_window_y;
                 script_point[0][X] = (e*script_window_scale)+script_window_x;
 
-
-
-                color_temp[0] = (i>>16);
-                color_temp[1] = ((i>>8)&255);
-                color_temp[2] = (i&255);
-                if(k)
-                {
-                    color_temp[3] = (unsigned char) k;
-                    display_color_alpha(color_temp);
-                    if(k & ALPHA_LIGHT)
-                    {
-                        display_blend_light();
-                    }
-                }
-                else
-                {
-                    display_color(color_temp);
-                }
-                if(call_address == NULL)
-                {
-                    display_texture_off();
-                    // Draw the image
-                    display_start_fan();
-                        display_vertex_xy(script_point[0][X], script_point[0][Y]);
-                        display_vertex_xy(script_point[1][X], script_point[1][Y]);
-                        display_vertex_xy(script_point[2][X], script_point[2][Y]);
-                        display_vertex_xy(script_point[3][X], script_point[3][Y]);
-                    display_end();
-                    display_texture_on();
-                }
-                else
-                {
-                    call_address+=2;
-                    display_pick_texture(*((unsigned int*) call_address))
-                    // Draw the image
-                    display_start_fan();
-                        display_texpos_xy(script_texpoint[0][X], script_texpoint[0][Y]);  display_vertex_xy(script_point[0][X], script_point[0][Y]);
-                        display_texpos_xy(script_texpoint[1][X], script_texpoint[1][Y]);  display_vertex_xy(script_point[1][X], script_point[1][Y]);
-                        display_texpos_xy(script_texpoint[2][X], script_texpoint[2][Y]);  display_vertex_xy(script_point[2][X], script_point[2][Y]);
-                        display_texpos_xy(script_texpoint[3][X], script_texpoint[3][Y]);  display_vertex_xy(script_point[3][X], script_point[3][Y]);
-                    display_end();
-                }
-                if(k & ALPHA_LIGHT)
-                {
-                    display_blend_trans();
-                }
+                winshare_draw_mega_image(script_point, script_texpoint, i, k, call_address);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DSTART:
@@ -6967,57 +7133,11 @@ float_stack_head-=num_float_args;
                 f = (f*script_window_scale)+script_window_y;            // Top left y (0 - 300)
                 script_temp_e = script_temp_e * script_window_scale;    // W (0 - 400)
                 script_temp_f = script_temp_f * script_window_scale;    // H (0 - 300)
-
-
-                // Setup default lighting...
-                global_render_light_color_rgb[0] = 255;
-                global_render_light_color_rgb[1] = 255;
-                global_render_light_color_rgb[2] = 255;
-                global_render_light_offset_xy[X] = 0.75f;  // 0.25f;
-                global_render_light_offset_xy[Y] = 0.60f;  // 0.38f;
-
-
-// global_render_light_offset_xy[X] = ((screen_x - mouse_x) * 0.00125f);
-// global_render_light_offset_xy[Y] = ((screen_y - mouse_y) * 0.0016666f);
-// sprintf(DEBUG_STRING, "%f, %f", global_render_light_offset_xy[X], global_render_light_offset_xy[Y]);
-
-
-                // Remember the position of the new viewport...
-                window3d_x = e;
-                window3d_y = f;
-                window3d_w = script_temp_e;
-                window3d_h = script_temp_f;
-
-
-                // 400x300 notation to true screen coordinates
-                return_float = screen_x / virtual_x;
-                e = e * return_float;
-                script_temp_e = script_temp_e * return_float;
-                return_float = screen_y / virtual_y;
-                f = f * return_float;
-                script_temp_f = script_temp_f * return_float;
-
-
-                // GL Likes lower left corner...  Cartesian coordinates
-                f = screen_y - f - script_temp_f;
-
-
-                // Set viewport
-                display_viewport((int) e, (int) f, (int) script_temp_e, (int) script_temp_f);
-                display_zbuffer_on();
-
-
-                // Make depth work...
-                e = window3d_order*(0.5f/((float)MAX_WINDOW));
-                display_depth_overlay(e);
+                winshare_draw_3d_start(e, f, script_temp_e, script_temp_f);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DEND:
-                glLoadMatrixf(window_camera_matrix);
-                display_viewport(0,0,screen_x,screen_y);
-                display_zbuffer_off();
-                display_depth_scene();
-                display_blend_trans();
+                winshare_draw_3d_end();
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DPOSITION:
@@ -7025,54 +7145,7 @@ float_stack_head-=num_float_args;
                 pop_float_stack(script_temp_e);                 // Z
                 pop_float_stack(f);                             // Y
                 pop_float_stack(e);                             // X
-                if(opcode == WIN_CAMERA)
-                {
-                    window3d_camera_xyz[X] = e;
-                    window3d_camera_xyz[Y] = f;
-                    window3d_camera_xyz[Z] = script_temp_e;
-                    display_look_at(window3d_camera_xyz, window3d_target_xyz);
-                }
-                else if(opcode == WIN_TARGET)
-                {
-                    window3d_target_xyz[X] = e;
-                    window3d_target_xyz[Y] = f;
-                    window3d_target_xyz[Z] = script_temp_e;
-                }
-                else if(opcode == WIN_LIGHT)
-                {
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-                }
-                else if(opcode == WIN_ORTHO)
-                {
-                    // Special for modeler...
-                    glMatrixMode(GL_PROJECTION);
-                    glLoadIdentity();
-                    glOrtho(-e, e, -f, f, ZNEAR, script_temp_e);
-                    glMatrixMode(GL_MODELVIEW);
-                }
-                else if(opcode == WIN_FRUSTUM)
-                {
-                    // Special for modeler...
-                    glMatrixMode(GL_PROJECTION);
-                    glLoadIdentity();
-                    glFrustum(-e, e, -f, f, ZNEAR, script_temp_e);
-                    screen_frustum_x = e;
-                    screen_frustum_y = f;
-                    glMatrixMode(GL_MODELVIEW);
-                }
-                #ifdef DEVTOOL
-                    else
-                    {
-                        // Special for modeler...
-                        glScalef(e, f, script_temp_e);
-                    }
-                #endif
+                winshare_draw_3d_position(opcode, e, f, script_temp_e);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_WINDOW3DMODEL:
@@ -7081,100 +7154,19 @@ float_stack_head-=num_float_args;
                 pop_int_stack(i);                                                           // Character model data block offset...  First entry is RDY filestart...
                 call_address = current_object_data + i;                                     // Actual position of model data block...
                 pop_int_stack_cast(opcode, unsigned char);                                  // Mode
-                {
-                unsigned char* _rdy_ptr = model_slot_get_ptr(call_address);
-                if(_rdy_ptr == NULL) break;
-                unsigned char* _tex_block[5];
-                model_slot_resolve_textures(call_address, _tex_block);
-                switch(opcode & 240)
-                {
-                    case WIN_3D_SHADOW:
-                        display_blend_trans();
-                        display_cull_off();
-                        render_rdy_shadow(_rdy_ptr, (unsigned short) j, 0.0f, 0.0f, 0.0f, opcode);
-                        display_cull_on();
-                        break;
-                    case WIN_3D_MODEL:
-                        // Figure out the matrix to use...
-                        if(i == MODEL_BASE_FILE)
-                        {
-                            // Clear the base matrix...
-                            script_matrix_clear();
-                            render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, mainbuffer, 0, 0);
-                        }
-                        else if(i == MODEL_RIDER_FILE)
-                        {
-                            // Set the base matrix to attach to the saddle bone...
-                            script_matrix_clear();
-                            script_matrix_from_bone(SADDLE_BONE);  // Uses data in mainbuffer from last base...
-                            render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, mainbuffer, 0, 0);
-                        }
-                        else if(i >= MODEL_LEFT_FILE)
-                        {
-                            // Use a temporary matrix to attach to the desired weapon bone...
-                            script_matrix_clear();
-                            script_matrix_from_bone((unsigned char) (1 + ((i - MODEL_LEFT_FILE)/24)));  // Uses data in mainbuffer from last base...
-                            render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, subbuffer);  // Generate new bone frame in subbuffer
-                            i = global_num_bone;
-                            arg_address = global_bone_data;
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, subbuffer, 0, 0);
-                            global_bone_data = arg_address;
-                            global_num_bone = i;
-                        }
-                        else
-                        {
-                            // Overlaps base bones...
-                            render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, mainbuffer, 0, 0);
-                        }
-                        break;
-#ifdef DEVTOOL
-                    case WIN_3D_AXIS:
-                        display_texture_off();
-                        render_axis();
-                        render_bounding_box();
-                        display_texture_on();
-                        break;
-                    case WIN_3D_BONE:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_VERTEX:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_BONE_UPDATE:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_TEXVERTEX:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_SKIN_FROM_CAMERA:
-                        render_rdy(_rdy_ptr, (unsigned short) j, opcode, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-                    case WIN_3D_MODEL_EDIT:
-                        script_matrix_clear();
-                        render_generate_model_world_data(_rdy_ptr, (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer (so others attach correctly)
-                        render_rdy(_rdy_ptr, (unsigned short) j, WIN_3D_MODEL, _tex_block, (unsigned char) k, NULL, 0, 0);
-                        break;
-#endif
-                    default:
-                        break;
-                }
-                }
+                if(model_slot_get_ptr(call_address) == NULL) break;
+                winshare_draw_3d_model(call_address, i, j, k, opcode);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_MODELASSIGN:
                 // Set the color and textures for a given character or window...
                 pop_int_stack(j);                               // Color or Texture filestart
                 pop_int_stack(i);                               // Location to stick the color or texture...
+                arg_address = smem_ptr(i);
+                if(arg_address)
                 {
-                    unsigned char* _ptr = (unsigned char*)(uintptr_t)j;
-                    if (_ptr != NULL && sdf_find_index_by_data(_ptr) != 65535) {
-                        model_slot_set_ptr((unsigned char*)(uintptr_t)i, _ptr);
-                    } else {
-                        // Color or other non-pointer value — store raw
-                        *((unsigned int*)(uintptr_t)i) = (unsigned int)j;
-                    }
+                    // A texture's script address or a color, as the model slot holds either
+                    *((int*) arg_address) = j;
                 }
                 break;
             case OPCODE_PARTICLEBOUNCE:
@@ -7210,7 +7202,7 @@ push_int_stack(TRUE);
                 pop_int_stack(k);               // The ROOM_MODE_??? thing
                 pop_int_stack(j);               // The rotation (0-65535)
                 pop_int_stack(i);               // The RGB color
-                pop_int_stack_cast(call_address, unsigned char*);  // The start of the SRF file...
+                pop_int_stack_ptr(call_address);  // The start of the SRF file...
                 pop_float_stack(script_temp_e); // z center position
                 pop_float_stack(f);             // y center position
                 pop_float_stack(e);             // x center position
@@ -7255,7 +7247,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (intptr_t) main_character_data[i];
+                        i = smem_addr(main_character_data[i]);
                     }
                     else
                     {
@@ -7274,7 +7266,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (intptr_t) main_character_data[i];
+                        i = smem_addr(main_character_data[i]);
                     }
                     else
                     {
@@ -7293,7 +7285,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (intptr_t) main_character_data[i];
+                        i = smem_addr(main_character_data[i]);
                     }
                     else
                     {
@@ -7310,7 +7302,7 @@ push_int_stack(TRUE);
                 // Returns 0-MAX_CHARACTER, given a pointer to character data...
                 // Returns 0-MAX_PARTICLE, given a pointer to particle data...
                 // Returns 65535 if bad...
-                pop_int_stack_cast(call_address, unsigned char*);
+                pop_int_stack_ptr(call_address);
                 i = 65535;
                 if(call_address >= main_character_data[0] && call_address <= main_character_data[MAX_CHARACTER-1])
                 {
@@ -7331,7 +7323,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (intptr_t) main_character_data[i];
+                        i = smem_addr(main_character_data[i]);
                     }
                     else
                     {
@@ -7347,7 +7339,7 @@ push_int_stack(TRUE);
             case OPCODE_FINDWINDOW:
                 // Returns a pointer to a window's data, given either (or both) the window's binding character index,
                 // or the window's script data start...  Returns first match, or NULL if none was found...
-                pop_int_stack_cast(call_address, unsigned char*);   // Window script data start...
+                pop_int_stack_ptr(call_address);   // Window script data start...
                 pop_int_stack(k);                                   // Window's binding character index...
 
 
@@ -7357,13 +7349,13 @@ push_int_stack(TRUE);
                 {
                     j = main_window_order[script_temp_i];
 //log_message("INFO:     Checking window %d (binding == %d, script == %d)", j, (*((unsigned short*) (main_window_data[j]+220))), (int) main_window_script_start[j]);
-                    if(call_address == main_window_script_start[j] || call_address == NULL)
+                    if((call_address == main_window_script_start[j] || call_address == NULL) && (k < MAX_CHARACTER || winshare_same_player(j)))
                     {
 //log_message("INFO:     Passed script");
                         if(k == (*((unsigned short*) (main_window_data[j]+220))) || k >= MAX_CHARACTER)
                         {
 //log_message("INFO:     Passed binding");
-                            i = (intptr_t) main_window_data[j];
+                            i = smem_addr(main_window_data[j]);
                             script_temp_i = main_used_window_count;
                         }
                     }
@@ -7377,7 +7369,7 @@ push_int_stack(TRUE);
                 {
                     if(main_particle_on[i])
                     {
-                        i = (intptr_t) main_particle_data[i];
+                        i = smem_addr(main_particle_data[i]);
                     }
                     else
                     {
@@ -7566,7 +7558,7 @@ push_int_stack(TRUE);
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = smem_ptr(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -7578,11 +7570,11 @@ push_int_stack(TRUE);
                         {
                             case VAR_INT:
                                 // Push the integer value at arg_address...
-                                push_int_stack( int_prop_ext_load(arg_address) );
+                                push_int_stack( (*((int*) arg_address)) );
                                 break;
                             case 'P':
-                                // 64-bit: read file data pointer from model_slot (file_num+1)
-                                push_int_stack( (intptr_t) model_slot_get_ptr(arg_address) );
+                                // A file's script address, as in a model slot
+                                push_int_stack( (*((int*) arg_address)) );
                                 break;
                             case VAR_FLOAT:
                                 // Push the float value at arg_address...
@@ -7598,7 +7590,7 @@ push_int_stack(TRUE);
                                 break;
                             default:
                                 // Strings and text are put on stack as a pointer...  Can be used with FileWriteByte...
-                                push_int_stack( ((intptr_t) arg_address) );
+                                push_int_stack( (smem_addr(arg_address)) );
                                 break;
                         }
                         break;
@@ -7649,14 +7641,14 @@ push_int_stack(TRUE);
                                 // File-relative pointer offset, 4 bytes
                                 {
                                     unsigned int ptr_off = sdf_read_unsigned_int(address); address+=4;
-                                    push_int_stack(ptr_off ? (intptr_t)(file_start + ptr_off) : 0);
+                                    push_int_stack(ptr_off ? smem_addr(file_start + ptr_off) : 0);
                                 }
                                 break;
                             case 9:
                                 // File data reference by SDF file number, 4 bytes
                                 {
                                     unsigned int file_num = sdf_read_unsigned_int(address); address+=4;
-                                    push_int_stack(file_num < 65535 ? (intptr_t) sdf_get_file_data(file_num) : 0);
+                                    push_int_stack(file_num < 65535 ? smem_addr(sdf_get_file_data(file_num)) : 0);
                                 }
                                 break;
                             default:
@@ -7683,3 +7675,78 @@ push_int_stack(TRUE);
 }
 
 //-----------------------------------------------------------------------------------------------
+#ifdef DEVTOOL
+//-----------------------------------------------------------------------------------------------
+signed char src_recompile_check(void)
+{
+    // <ZZ> This function recompiles and relinks every script in the datafile the way the
+    //      development tools do (UPDATE_RECOMPILE), then checks that every RUN file came out
+    //      byte for byte as it was.  The scripts in the datafile were compiled by ssc and
+    //      linked at startup, so this checks that the game's compiler path matches ssc's.
+    //      Used by the test hook...  Returns TRUE if nothing changed.
+    unsigned char** saved_data;
+    unsigned int* saved_size;
+    unsigned char* index;
+    unsigned char filename[9];
+    unsigned char filetype;
+    int i, recompiled, differ;
+
+    // Remember every linked RUN file...
+    saved_data = calloc(sdf_num_files, sizeof(unsigned char*));
+    saved_size = calloc(sdf_num_files, sizeof(unsigned int));
+    if(saved_data == NULL || saved_size == NULL)
+    {
+        log_message("ERROR:  Recompile check is out of memory");
+        free(saved_data);
+        free(saved_size);
+        return FALSE;
+    }
+    repeat(i, sdf_num_files)
+    {
+        index = sdf_index + (i<<4);
+        if(sdf_get_filename(i, filename, &filetype) && filetype == SDF_FILE_IS_RUN)
+        {
+            saved_size[i] = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
+            saved_data[i] = malloc(saved_size[i]);
+            if(saved_data[i]) memcpy(saved_data[i], sdf_index_get_data(index), saved_size[i]);
+        }
+        else if(filetype == SDF_FILE_IS_SRC)
+        {
+            *(index+4) |= SDF_FLAG_WAS_UPDATED;
+        }
+    }
+
+    // Recompile everything, as UPDATE_RECOMPILE does for the files that were edited...
+    obj_recompile_start();
+    src_load_defines();
+    compiler_error = FALSE;
+    src_stage_compile(SRC_HEADERIZE, SDF_FLAG_WAS_UPDATED);
+    src_stage_compile(SRC_COMPILERIZE, SDF_FLAG_WAS_UPDATED);
+    while(src_stage_compile(SRC_FUNCTIONIZE, SDF_ALL) == FALSE);
+    damage_setup();
+    obj_recompile_end();
+    sdf_flag_clear(SDF_FLAG_WAS_UPDATED);
+
+    // Compare...
+    recompiled = 0;
+    differ = 0;
+    repeat(i, sdf_num_files)
+    {
+        if(saved_data[i] == NULL) continue;
+        index = sdf_index + (i<<4);
+        recompiled++;
+        if(!sdf_get_filename(i, filename, &filetype) || filetype != SDF_FILE_IS_RUN ||
+           (sdf_read_unsigned_int(index+4) & 0x00FFFFFF) != saved_size[i] ||
+           memcmp(sdf_index_get_data(index), saved_data[i], saved_size[i]) != 0)
+        {
+            log_message("ERROR:  Recompile check: %s.RUN changed", filename);
+            differ++;
+        }
+        free(saved_data[i]);
+    }
+    free(saved_data);
+    free(saved_size);
+    log_message("INFO:   Recompile check: %d scripts recompiled, %d changed", recompiled, differ);
+    return (differ == 0);
+}
+#endif

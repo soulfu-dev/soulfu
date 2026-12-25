@@ -1,0 +1,11 @@
+# The town with volumetric (stencil) shadows and mipmaps on.
+#config 71 01               # pretty shadows
+#config 98 01               # mipmaps
+1290 move 100 200          # keep the cursor in one place
+1300 click 258 103         # Local Game
+1560 click 335 279         # Start Game
+2200 shot town.ppm
+2210 key W 120             # walk up
+2340 key D 80              # walk right
+2440 shot walked.ppm
+2450 quit

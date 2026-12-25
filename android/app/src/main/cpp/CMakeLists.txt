@@ -49,7 +49,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(jpeg)
 
 # ==============================================================================
-# 3. Add Local Subdirectories (SDL2 & gl4es)
+# 3. Add Local Subdirectories (SDL2)
 # ==============================================================================
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/SDL2")
     add_subdirectory(SDL2)
@@ -57,24 +57,26 @@ elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/SDL")
     add_subdirectory(SDL)
 endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/gl4es")
-    set(STATICLIB ON CACHE BOOL "" FORCE)
-    add_subdirectory(gl4es)
-endif()
-
 # ==============================================================================
 # 4. Game Target Configuration
 # ==============================================================================
-set(SRC_FILES ../../../../../../source/soulfu.c)
+# The repository root (this file is in android/app/src/main/cpp).
+get_filename_component(SOULFU_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
+include(${SOULFU_ROOT}/source/sources.cmake)
 
-add_library(soulfu SHARED ${SRC_FILES})
+add_library(soulfu SHARED ${SOULFU_GAME_SOURCES})
+
+# The shared script compiler (script/), also used by ssc.
+add_subdirectory(${SOULFU_ROOT}/script ${CMAKE_CURRENT_BINARY_DIR}/soulfu-script)
+
+# ENet, the UDP library under the network transport (source/net.c).
+add_subdirectory(${SOULFU_ROOT}/thirdparty/enet ${CMAKE_CURRENT_BINARY_DIR}/enet)
 
 # Include header paths for all native dependencies
 target_include_directories(soulfu PRIVATE 
-    source
+    ${SOULFU_ROOT}/source
     ${CMAKE_CURRENT_SOURCE_DIR}/SDL2/include
     ${CMAKE_CURRENT_SOURCE_DIR}/SDL/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/gl4es/include
     ${ogg_SOURCE_DIR}/include
     ${ogg_BINARY_DIR}/include
     ${vorbis_SOURCE_DIR}/include
@@ -85,12 +87,13 @@ target_include_directories(soulfu PRIVATE
 # Find Android System Libraries
 find_library(log-lib log)
 find_library(android-lib android)
-find_library(gles-lib GLESv2)
+find_library(gles-lib GLESv3)    # The renderer (source/gfx.c) uses OpenGL ES 3.0
 
 # Link everything into libsoulfu.so
 target_link_libraries(soulfu PRIVATE
+    soulfu_script
+    soulfu_enet
     SDL2::SDL2
-    GL              # gl4es translation layer
     ogg
     vorbis
     vorbisfile

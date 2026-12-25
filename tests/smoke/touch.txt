@@ -1,0 +1,25 @@
+# Play with the touch controls (source/touch.c). Touch is forced on, so the
+# touch screen's virtual joystick is joystick 1, and player 1 uses it.
+#env SOULFU_TOUCH=1
+#config 279 02
+#expect Touch controls attached as joystick 1
+#expect Starting game
+#expect Touch stick moved
+1300 touch 0 down 258 103   # tap Local Game
+1305 touch 0 up 258 103
+1550 shot character.ppm
+1560 touch 0 down 335 279   # tap Start Game
+1565 touch 0 up 335 279
+2200 shot in-town.ppm
+2210 touch 1 down 70 230    # stick: thumb down, then push up
+2215 touch 1 move 70 195
+2330 shot walking.ppm
+2340 touch 2 down 471 272   # button 1 (left hand) while walking
+2350 touch 2 up 471 272
+2400 touch 1 up 70 195
+2410 touch 3 down 300 100   # drag the world to turn the camera
+2420 touch 3 move 340 100
+2430 touch 3 move 380 100
+2440 touch 3 up 380 100
+2500 shot after-drag.ppm
+2600 quit

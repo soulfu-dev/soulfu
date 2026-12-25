@@ -23,13 +23,11 @@
 //  **  put_scanline_someplace  - Fills in the RGB file with data, Runs line by line (helper)
 //  **  decode_jpg              - The main function to do a JPG conversion
 
+#include "soulfu.h"
+
 #include "jpeglib.h"
 
-#define TEXTURE_NO_ALPHA       0    // Normal texture
-#define TEXTURE_ALPHA          1    // Color keyed transparency, Prefix '-'
-#define TEXTURE_SUPER_ALPHA    2    // Color keyed with edge blur, Prefix '='
 #define TEXTURE_DONT_LOAD      3    // Not supposed to load this onto card, Prefix '+'
-#define TEXTURE_ON_CARD        4    // Has been loaded onto the card
 
 unsigned char file_is_a_heightmap;
 //-----------------------------------------------------------------------------------------------
@@ -248,7 +246,7 @@ signed char decode_jpg(unsigned char* index, unsigned char* filename)
 
 
         // Write the index...
-        sdf_index_set_data(index, newdata);
+        sdf_index_set_data(index, newdata, newsize);
         sdf_write_unsigned_int(index+4, newsize);
         *(index+4) = SDF_FILE_IS_RGB;
         repeat(j, 8) { *(index+8+j) = 0; }

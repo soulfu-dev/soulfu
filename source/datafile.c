@@ -44,6 +44,8 @@
 //  **  sdf_find_index_by_data  - Looks for a file index, given a pointer to the file's data start...
 
 //-----------------------------------------------------------------------------------------------
+#include "soulfu.h"
+
 #define SDF_INSTRUMENT      '-' // .OGG files prefixed with this are treated as instruments
 #define SDF_NO_ECHO         '=' // .OGG files prefixed with this are not given an echo
 #define SDF_ECHO_LOOP       '+' // .OGG files prefixed with this are echoed for loop playback
@@ -52,27 +54,13 @@
 
 #define SDF_HEADER_SIZE     64  // Size of the datafile.sdf header
 #define SDF_EXTRA_INDEX  32768  // Allow up to (##/16) files to be sdf_add_file()'d to the index
-#define SDF_ALL            255  // For decompressing all files...
-#define SDF_FLAG_WAS_UPDATED 128  // Upper 4 bits...
-#define SDF_FLAG_NO_UPDATE  64  // Upper 4 bits...
 #define SDF_FLAG_C          32  // Upper 4 bits...
 #define SDF_FLAG_D          16  // Upper 4 bits...
 #define SDF_FILETYPE_COUNT  16  // The number of defined extensions
-  #define SDF_FILE_IS_UNUSED 0  // Lower 4 bits...  File was deleted (don't save index to disk)
-  #define SDF_FILE_IS_TXT    1  // Lower 4 bits...  File is a text or random naming file
   #define SDF_FILE_IS_JPG    2  // Lower 4 bits...  File is a JPEG texture
   #define SDF_FILE_IS_OGG    3  // Lower 4 bits...  File is an Ogg Vorbis sound
-  #define SDF_FILE_IS_RGB    4  // Lower 4 bits...  File is a decompressed texture (don't save)
-  #define SDF_FILE_IS_RAW    5  // Lower 4 bits...  File is a decompressed sound (don't save)
-  #define SDF_FILE_IS_SRF    6  // Lower 4 bits...  File is a Supercool Room Format File
-  #define SDF_FILE_IS_MUS    7  // Lower 4 bits...  File is a Music file (my format)
-  #define SDF_FILE_IS_DAT    8  // Lower 4 bits...  File is a Data file (raw data)
-  #define SDF_FILE_IS_SRC    9  // Lower 4 bits...  File is a script source file
-  #define SDF_FILE_IS_RUN   10  // Lower 4 bits...  File is a compiled script file
   #define SDF_FILE_IS_PCX   11  // Lower 4 bits...  File is a PCX texture
   #define SDF_FILE_IS_LAN   12  // Lower 4 bits...  File is a Language text file
-  #define SDF_FILE_IS_DDD   13  // Lower 4 bits...  File is a 3D model file
-  #define SDF_FILE_IS_RDY   14  // Lower 4 bits...  File is a 3D model file, ready for use
 //  #define SDF_FILE_IS_TIL   15  // Lower 4 bits...  File is a 3D model file, used for tiles
 
 
@@ -95,10 +83,9 @@ unsigned char* sdf_index_get_data(unsigned char* index) {
     return NULL;
 }
 
-// Set file data pointer via index pointer
-void sdf_index_set_data(unsigned char* index, unsigned char* data) {
-    int num = sdf_index_to_num(index);
-    if (num >= 0 && num < SDF_MAX_FILES) sdf_file_data_ptrs[num] = data;
+// Set file data pointer via index pointer; size is the memory's size, for scripts
+void sdf_index_set_data(unsigned char* index, unsigned char* data, size_t size) {
+    sdf_set_file_data(sdf_index_to_num(index), data, size);
 }
 
 // Get/set by file number
@@ -107,8 +94,12 @@ unsigned char* sdf_get_file_data(int num) {
     return NULL;
 }
 
-void sdf_set_file_data(int num, unsigned char* data) {
-    if (num >= 0 && num < SDF_MAX_FILES) sdf_file_data_ptrs[num] = data;
+void sdf_set_file_data(int num, unsigned char* data, size_t size) {
+    if (num >= 0 && num < SDF_MAX_FILES) {
+        if (sdf_file_data_ptrs[num] != data) smem_remove(sdf_file_data_ptrs[num]);
+        sdf_file_data_ptrs[num] = data;
+        smem_add(data, size);
+    }
 }
 char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
 int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
@@ -124,7 +115,6 @@ char sdf_extension[16][4] =     // The extension strings that the program recogn
     "DAT", "SRC", "RUN", "PCX",
     "LAN", "DDD", "RDY", "TIL" };
 
-#define TEXT_SIZE 131072
 int sdf_dev_size[16] =          // The minimum file size in DEVTOOL mode...
   { 0, TEXT_SIZE, 0, 0,
     0, 0, 65536, 65536,
@@ -280,7 +270,7 @@ void sdf_unload(void)
             if((flags & 15) != SDF_FILE_IS_UNUSED)
             {
                 memory = sdf_file_data_ptrs[i];
-                sdf_file_data_ptrs[i] = NULL;
+                sdf_set_file_data(i, NULL, 0);
                 free(memory);
             }
         }
@@ -349,6 +339,65 @@ signed char sdf_create(unsigned int num_files)
 
 
 //-----------------------------------------------------------------------------------------------
+static FILE* sdf_try_open(const char* path)
+{
+  // <ZZ> Opens path for reading, logging the attempt...
+  FILE* file = fopen(path, "rb");
+  log_message("INFO:   Trying to open %s... %s", path, file ? "found" : "not found");
+  return file;
+}
+
+FILE* sdf_open_datafile(const char* installed_path)
+{
+  // <ZZ> Looks for datafile.sdf in the current directory, next to the executable, in
+  //      ../share/soulfu relative to the executable (a relocatable install, such as the
+  //      Linux tarball), and finally at the path it was installed to.  Returns the open
+  //      file, or NULL if none was found.
+  FILE* file;
+  char* base;
+  char path[1024];
+
+  file = sdf_try_open("datafile.sdf");
+  if(file) return file;
+
+  base = SDL_GetBasePath();
+  if(base)
+  {
+    snprintf(path, sizeof(path), "%sdatafile.sdf", base);
+    file = sdf_try_open(path);
+    if(!file)
+    {
+      snprintf(path, sizeof(path), "%s../share/soulfu/datafile.sdf", base);
+      file = sdf_try_open(path);
+    }
+    SDL_free(base);
+    if(file) return file;
+  }
+
+  if(installed_path && strcmp(installed_path, "datafile.sdf") != 0)
+  {
+    file = sdf_try_open(installed_path);
+  }
+  return file;
+}
+
+unsigned int sdf_hash = 0;
+
+static unsigned int sdf_hash_file(FILE* file)
+{
+  // <ZZ> Returns an FNV-1a hash of the whole file, as it is on disk.  Network games use
+  //      it to make sure everyone plays with the same data...
+  static unsigned char buffer[65536];  // Static: off the stack (Android threads have small ones)
+  unsigned int hash = 2166136261u;
+  size_t length, i;
+  fseek(file, 0, SEEK_SET);
+  while((length = fread(buffer, 1, sizeof(buffer), file)) > 0)
+  {
+    for(i = 0; i < length; i++) hash = (hash ^ buffer[i]) * 16777619u;
+  }
+  return hash;
+}
+
 signed char sdf_load(const char *datafile)
 {
   // <ZZ> This function tries to load datafile.sdf by checking its size, checking the header,
@@ -379,13 +428,7 @@ signed char sdf_load(const char *datafile)
 
 
   // Open the data file in binary mode
-  log_message("INFO:   Trying to open %s", datafile);
-  openfile = fopen(datafile, "rb");
-  if(!openfile && strcmp(datafile, "datafile.sdf") != 0)
-  {
-    log_message("INFO:   Not found, trying local datafile.sdf");
-    openfile = fopen("datafile.sdf", "rb");
-  }
+  openfile = sdf_open_datafile(datafile);
   if(openfile)
   {
     // Check how big our data file is...
@@ -485,7 +528,7 @@ signed char sdf_load(const char *datafile)
 
 
                   // Store the pointer in our separate array (64-bit safe)
-                  sdf_file_data_ptrs[i] = filedata;
+                  sdf_set_file_data(i, filedata, allocsize);
                 }
                 else
                 {
@@ -513,6 +556,8 @@ signed char sdf_load(const char *datafile)
 
                 // Everything worked okay
                 sdf_can_save = TRUE;
+                sdf_hash = sdf_hash_file(openfile);
+                log_message("INFO:   Datafile hash is %08x", sdf_hash);
                 fclose(openfile);
 
 
@@ -721,7 +766,7 @@ signed char sdf_delete_file(char* filename)
     {
         // Free up the file's memory block
         memory = sdf_index_get_data(index);
-        sdf_index_set_data(index, NULL);
+        sdf_index_set_data(index, NULL, 0);
         free(memory);
 
 
@@ -866,7 +911,7 @@ signed char sdf_add_file(char* sdf_filename, char* input_filename)
                         index = sdf_get_new_index();
 
                         // Fill in the data
-                        sdf_index_set_data(index, memory);
+                        sdf_index_set_data(index, memory, allocsize);
                         sdf_write_unsigned_int(index+4, filesize);
                         *(index+4) = filetype | SDF_FLAG_WAS_UPDATED;
                         repeat(j, 8) { *(index+8+j) = 0; }
@@ -1741,7 +1786,7 @@ signed char sdf_read_line(void)
         else
         {
             // Skip over the line until we hit a 0
-            while((*sdf_read_file) != 0 && sdf_read_remaining > 0)
+            while(sdf_read_remaining > 0 && (*sdf_read_file) != 0)
             {
                 sdf_read_remaining--;
                 sdf_read_file++;
@@ -1750,7 +1795,7 @@ signed char sdf_read_line(void)
 
 
         // Skip any 0's, so sdf_read_file starts on some good characters...
-        while((*sdf_read_file) == 0 && sdf_read_remaining > 0)
+        while(sdf_read_remaining > 0 && (*sdf_read_file) == 0)
         {
             sdf_read_remaining--;
             sdf_read_file++;

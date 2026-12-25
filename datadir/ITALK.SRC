@@ -6,7 +6,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("TALK", "F1-F4 FOR TEXT", 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_TALK), StringLanguage(LANG_ITEM_F1_F4_FOR_TEXT), 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 int ExpressionFromAxis(int axis)

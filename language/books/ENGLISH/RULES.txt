@@ -1,0 +1,314 @@
+# BKRULES.DAT, 20 pages.  See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+       9th Edition
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+    A Rulebook by ESR,
+  The Egopian Society of
+       Roleplayers
+=== page 3
+What is Roleplaying?
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Many people are at
+first put off by the term
+Roleplaying, because they
+think it refers to acting
+out the "roles" of a
+story or play.  Nothing
+could be further from the
+truth.  Roleplaying games
+are really just dice
+games in which players
+consult an endless array
+of tables to determine
+who the winner is.
+=== page 4
+    StarShips and Space-
+Mice, or S&S for short,
+is no exception.  One
+player serves as the DM,
+or DiceMaster, who rolls
+his own dice behind a
+screen and makes up
+whatever arbitrary rules
+he wants.  The other
+players are SpaceMice,
+who helplessly scurry
+about the DM's StarShip,
+waiting for him to tire
+of their wretched
+existance.
+=== page 5
+    While this may not
+sound like much fun at
+first, there is an under-
+lying dynamic in that the
+SpaceMice team physically
+outnumbers the DM.  The
+DM must, therefore, allow
+the other players to win,
+or they'll gang up and
+beat the tar out of him.
+And, though that makes
+the "rules" irrelevant,
+we still earn a fortune
+from selling them, so
+without further ado...
+=== page 6
+The Rules
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Gameplay in S&S is
+quite simple and straight
+forward.  Before the game
+starts, however, the DM
+must spend countless
+hours drawing maps of his
+StarShip, detailing a
+rich variety of alien
+monsters, and preparing
+an elaborate back story.
+To assist the average DM,
+we offer the following
+resource books for sale.
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 1        ▕
+▏   More Stuff to Buy   ▕
+├───────────────────────┤
+▏Title              Cost▕
+├───────────────────────┤
+▏DiceMaster's Guide...30▕
+▏History of the Stars.30▕
+▏The Alien Handbook...30▕
+▏Miniature Rules......30▕
+▏Advanced S&S.........30▕
+▏Equipment Catalog....30▕
+▏SpaceMice Diaries....30▕
+▏Conventional Arms...NEW▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 2        ▕
+▏Even More Stuff to Buy ▕
+├───────────────────────┤
+▏Title              Cost▕
+├───────────────────────┤
+▏S&S: Pirates.........15▕
+▏S&S: Scallywags......15▕
+▏S&S: Bandits.........15▕
+▏S&S: Smugglers.......15▕
+▏S&S: Buccaneers......15▕
+▏S&S: Brigands........15▕
+▏S&S: Corsairs........15▕
+▏S&S: Bankers.........15▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+    In addition to these
+optional (but necessary)
+books, the players will
+also need a set of...
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 3        ▕
+▏     Standard Dice     ▕
+├───────────────────────┤
+▏Type               Cost▕
+├───────────────────────┤
+▏1 Sided Die...........5▕
+▏2 Sided Die...........5▕
+▏3 Sided Die...........5▕
+▏3⠁ Sided Die..........5▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 3        ▕
+▏      (Continued)      ▕
+├───────────────────────┤
+▏Title              Cost▕
+├───────────────────────┤
+▏4 Sided Die...........5▕
+▏5 Sided Die...........5▕
+▏6 Sided Die...........5▕
+▏7 Sided Die...........5▕
+▏8 Sided Die...........5▕
+▏9 Sided Die...........5▕
+▏10 Sided Die..........5▕
+▏11 Sided Die..........5▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 3        ▕
+▏      (Continued)      ▕
+├───────────────────────┤
+▏Title              Cost▕
+├───────────────────────┤
+▏12 Sided Die..........5▕
+▏13 Sided Die..........5▕
+▏14 Sided Die..........5▕
+▏15 Sided Die..........5▕
+▏16 Sided Die..........5▕
+▏17 Sided Die..........5▕
+▏18 Sided Die..........5▕
+▏19 Sided Die..........5▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Character Creation
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    While the back story
+drivels out of the DM's
+mouth, the other players
+should work on building
+their characters.  To do
+this, fill in Table 4,
+The Character Sheet.  The
+stats (STR, INT, DEX, and
+HITS) are determined by
+rolling a 13 sided die,
+and adding 7 to the score
+(notated as 1D13+7).  The
+HITS stat is recorded by
+=== page 13
+crossing off the bubbles
+on the Character Sheet,
+and additional Character
+Sheets are available by
+purchasing The SpaceMice
+Diaries expansion book,
+or any of the S&S kits.
+    Next, each character
+is given 50 Dollars, the
+fictional currency of the
+SpaceMice world.  These
+Dollars can be used to
+buy Equipment from Table
+5, or from the Equipment
+Catalog sourcebook.
+=== page 14
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 4        ▕
+▏  The Character Sheet  ▕
+├───────────────────────┤
+▏Name:          ┌Sketch┐▕
+▏HITS:⠆⠆⠆⠆⠆⠆⠆⠆⠆⠆▏      ▕▕
+▏     ⠆⠆⠆⠆⠆⠆⠆⠆⠆⠆▏      ▕▕
+▏STR:           ▏      ▕▕
+▏DEX:           ▏      ▕▕
+▏INT:           └▁▁▁▁▁▁┘▕
+├───────Equipment───────┤
+▏1.                     ▕
+▏2.                     ▕
+▏3.                     ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 15
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Table 5        ▕
+▏       Equipment       ▕
+├───────────────────────┤
+▏Name            Dollars▕
+├───────────────────────┤
+▏Laser Sword.........130▕
+▏Photon Cannon.......200▕
+▏Antimatter Grenade..150▕
+▏Nova Gun............350▕
+▏Gravity Collapser...870▕
+▏Field Generator.....600▕
+▏Radiation Shield.....99▕
+▏Wrench................8▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 16
+Playing the Game
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    After ignoring the DM
+for some time, he'll say
+the magic word, Combat.
+At this point he'll
+introduce some alien
+monster for the SpaceMice
+to fight.  The SpaceMice
+take turns attacking the
+aliens, then the aliens
+attack them.  Damage from
+an attack is removed from
+the number of HITS the
+character has remaining,
+=== page 17
+and when a character's
+HiTS are all gone, that
+character is removed from
+the game.
+    Now, there are two
+types of damage, normal
+damage and wounds.  Mark
+normal damage by shading
+in the bubbles, and use
+large X's to record
+wounds.  The difference
+is that normal damage can
+be healed using Medical
+Spray (see Catalog),
+while wounds cannot.
+=== page 18
+    To calculate the
+amount of damage done by
+an attack, two rolls are
+made, one for the normal
+damage and one for the
+wound damage.  Resistance
+is then subtracted from
+those amounts.  If the
+character is weak against
+the attack (instead of
+resistant to it), the
+weakness is added to the
+damage amount, but is
+never allowed to do more
+than double the damage.
+=== page 19
+    The initial rolls
+that are made depend on
+the weapon used, and the
+character's stats.  For
+example, a Wrench does
+1D4 of Bash damage and
+1D2 of Wounds.  And,
+since the Wrench is a
+close range weapon, that
+1D4 of Bash damage is
+augmented by a STR bonus
+roll (1D1 for 10-19 STR,
+1D2 for 20-29, 1D3 for
+30-39, 1D4 for 40-49, 1D5
+for 50-59, etc.)
+=== page 20
+    Since all of the
+other weapons listed in
+Table 5 are well beyond
+the price range of the
+average SpaceMouse, they
+are only covered in the
+Advanced rules.  And, as
+a side note, since so
+much interest has been
+shown in using the S&S
+rules in a modern day
+setting, ESR is proud to
+announce that the ALL NEW
+Conventional Arms source
+book is now available!

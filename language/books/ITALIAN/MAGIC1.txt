@@ -1,0 +1,178 @@
+# The Italian translation of BKMAGIC1.DAT (language/books/ENGLISH/MAGIC1.txt).
+# See language/README.md for the format.
+=== page 1
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  ▕
+▏   Catalogo di Magia   ▕
+▏       Volume I        ▕
+▏  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  ▕
+▏    Di Grizzlefritz    ▕
+▏          il           ▕
+▏        Potente        ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 2
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Bruciatura    ▕▏1 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Bruciatura è un        ▕
+▏incantesimo offensivo a▕
+▏corto raggio che crea  ▕
+▏una vampata di fuoco   ▕
+▏proprio davanti a chi  ▕
+▏lo lancia, infliggendo ▕
+▏da 4 a 8 punti di danno▕
+▏da Fuoco.              ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 3
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Fiamma        ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Molto usato dai Maghi, ▕
+▏Fiamma è un semplice   ▕
+▏incantesimo a distanza ▕
+▏che lancia una scia di ▕
+▏fuoco verso il         ▕
+▏bersaglio. Se colpisce,▕
+▏infligge da 4 a 8 punti▕
+▏di danno da Fuoco.     ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Rogo          ▕▏3 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Rogo sgorga dalle dita ▕
+▏del Mago in un raggio  ▕
+▏stretto, bruciando il  ▕
+▏bersaglio per 8-12     ▕
+▏punti di danno da      ▕
+▏Fuoco.                 ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Palla di fuoco▕▏5 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Versione adulta di     ▕
+▏Fiamma, Palla di fuoco ▕
+▏lancia una piccola     ▕
+▏sfera di fuoco puro.   ▕
+▏L'esplosione infligge  ▕
+▏8-12 punti di danno da ▕
+▏Fuoco e 2-4 Ferite a   ▕
+▏ogni creatura vicina.  ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Levitazione   ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Levitazione delizierà  ▕
+▏il Mago stanco di      ▕
+▏camminare: fluttua     ▕
+▏senza fatica da un     ▕
+▏posto all'altro. Serve ▕
+▏anche a tirare fuori un▕
+▏amico da una buca      ▕
+▏profonda, o a farci    ▕
+▏cadere un mostro.      ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Invisibile    ▕▏5 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Invisibile crea un velo▕
+▏d'invisibilità che     ▕
+▏segue il bersaglio     ▕
+▏scelto dal Mago.       ▕
+▏L'illusione non è      ▕
+▏perfetta, perché molti ▕
+▏mostri hanno olfatto e ▕
+▏udito finissimi.       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Rivela        ▕▏1 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Rivela è un semplice   ▕
+▏controincantesimo che  ▕
+▏toglie l'Incantamento  ▕
+▏Invisibile a creature, ▕
+▏oggetti e trappole     ▕
+▏vicini. Neppure un     ▕
+▏Invisibile Accelerato  ▕
+▏gli resiste.           ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Apri          ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Incantesimo davvero    ▕
+▏utile, Apri permette al▕
+▏Mago di aprire quasi   ▕
+▏ogni Porta o Forziere, ▕
+▏senza grande fatica né ▕
+▏pericolo per lui.      ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Identifica    ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏Identifica offre al    ▕
+▏Mago sempre curioso    ▕
+▏un'idea dei punti di   ▕
+▏forza e delle debolezze▕
+▏di un mostro, e informa▕
+▏anche su armi e        ▕
+▏oggetti.               ▕
+▏                       ▕
+▏                       ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐┌▔▔▔▔▔▔▔┐
+▏Guarigione    ▕▏2 Magia▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘└▁▁▁▁▁▁▁┘
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏L'incantamento         ▕
+▏Guarigione ricuce le   ▕
+▏piccole ferite così    ▕
+▏bene che non si vede   ▕
+▏taglio, graffio né     ▕
+▏bruciatura. Ma se viene▕
+▏tolto, la ferita       ▕
+▏ricompare, spesso      ▕
+▏dolorosa.              ▕
+▏                       ▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘

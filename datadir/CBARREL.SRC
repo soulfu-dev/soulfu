@@ -38,9 +38,9 @@ int GetName()
   if(LocalPlayerIsClass(CLASS_HUBBIN)==FALSE)
     subtype = 0
   if(subtype == 0 || subtype == 1 || subtype == 3)
-    StringAppend(NAME_STRING, StringLanguage(333), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_BARREL), 256)
   if(subtype == 2)
-    StringAppend(NAME_STRING, StringLanguage(334), 256)
+    StringAppend(NAME_STRING, StringLanguage(LANG_MONSTER_TRAPPED_BARREL), 256)
 
 //-----------------------------------------------------------------------
 int Event()

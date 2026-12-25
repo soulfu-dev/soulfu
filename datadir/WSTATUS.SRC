@@ -392,7 +392,7 @@ NumberString(int amount, int high_amount, int index, int size, float x, float y)
   if(high_amount > -1)
     StringAppend(String(0), "/", size)
     if(high_amount == 65535)
-      StringAppend(String(0), "MAX", size)
+      StringAppend(String(0), StringLanguage(LANG_MAX), size)
     else
       StringAppendNumber(String(0), high_amount, size)
   WindowString(WHITE, x, y, String(0))
@@ -1065,6 +1065,7 @@ Spawn()
   int    self
   self = FindSelf()
   player = self.z
+  SystemSet(SYS_WINDOWPLAYER, 0, 0, player)
   gem0 = FALSE
   gem1 = FALSE
   gem2 = FALSE
@@ -1120,11 +1121,11 @@ Badge(int virtue, int type, float x, float y)
       image = "FILE:=BADFAIT.RGB"
     if(type == 4)
       image = "FILE:=BADCOUR.RGB"
-    badge_text = StringLanguage(78 + type)
+    badge_text = StringLanguage(LANG_BADGE_COMPASSION + type)
     WindowImage(9.7 + (1.4*type), 0.2, 2.0, 2.0, image, badge_text, 255)
   if(virtue > 100)
     virtue = 100
-  NumberString(virtue, -1, 72+type, 18, x, y)
+  NumberString(virtue, -1, LANG_VIRTUE_COMPASSION+type, 18, x, y)
 
 //-----------------------------------------------------------------------
 CenterVertical(int self)
@@ -1287,6 +1288,11 @@ Refresh()
   // Make sure our binding is valid
   self = FindSelf()
   self.binding = SystemGet(SYS_LOCALPLAYER, player, 0)
+  if(SystemGet(SYS_NETWORKSLOT, player, 0) == NETWORK_SLOT_LEFT)
+    // The player left our network game...
+    NETSLOT.Leave(self.binding)
+    GoPoof(POOF_SELF)
+    return 0
   binding = FindBinding()
   if(!binding)
     // Player is no longer active...  That means the character
@@ -1311,10 +1317,10 @@ Refresh()
       WindowBorder(FALSE, -8.5, 0.0, 17, 2, BORDER_BOX)
       if(mode == MODE_CANNOTRESPAWN)
         // Game over...
-        CenterString(WHITE, 8.5, 0.5, StringLanguage(193))
+        CenterString(WHITE, 8.5, 0.5, StringLanguage(LANG_GAME_OVER))
       else
         // Check for player wanting to respawn...
-        CenterString(WHITE, 8.5, 0.5, StringLanguage(194))
+        CenterString(WHITE, 8.5, 0.5, StringLanguage(LANG_RESPAWN_READY))
         temp = FALSE
         if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_LEFT))
           temp = TRUE
@@ -1685,7 +1691,7 @@ Refresh()
             BuzzerSound()
       else
         // We're selling keys, so draw the special key button...
-        button1 = ButtonImage(button1, 0.0, 5.2, 17, 2.0, StringLanguage(195))
+        button1 = ButtonImage(button1, 0.0, 5.2, 17, 2.0, StringLanguage(LANG_BUY_10))
 
 
         // We're also selling 6 items...
@@ -1712,8 +1718,8 @@ Refresh()
 
 
 
-      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(196)), 1, BORDER_FULL)
-      WindowString(WHITE, 0.0, 0.0, StringLanguage(196))
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(LANG_SHOP)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_SHOP))
 
 
     if(shop_on)
@@ -1792,11 +1798,11 @@ Refresh()
 
 
 
-      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(197)), 1, BORDER_FULL)
-      WindowString(WHITE, 0.0, 0.0, StringLanguage(197))
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(LANG_ITEMS)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_ITEMS))
       // Cheat button...
       if(SystemGet(SYS_DEVTOOL, 0, 0) && CHEAT)
-        if(ButtonImage(0, -0.5, -0.5, 6.0, 2.0, StringLanguage(198)) == 255)
+        if(ButtonImage(0, -0.5, -0.5, 6.0, 2.0, StringLanguage(LANG_CHEAT)) == 255)
           binding.money = 1000
           binding.keys = 20
           binding.item00 = CHEAT_ITEM_00
@@ -1827,12 +1833,12 @@ Refresh()
       WindowBorder(FALSE, -8.5, y, 17, 11, BORDER_LOW_TITLE)
 
       WindowBorder(FALSE, -8.0, y+2.2, 7, 8, BORDER_BOX)
-      CenterString(WHITE, 3.5, 0.0, StringLanguage(199))
+      CenterString(WHITE, 3.5, 0.0, StringLanguage(LANG_WEAPONS))
       RowIcon(242, 0.5, 1.0)
       RowIcon(243, 3.5, 1.0)
 
 
-      CenterString(WHITE, 3.5, 4.0, StringLanguage(200))
+      CenterString(WHITE, 3.5, 4.0, StringLanguage(LANG_SPECIAL))
       RowIcon(244, 0.5, 5.0)
       RowIcon(245, 3.5, 5.0)
 
@@ -1841,27 +1847,27 @@ Refresh()
 
       WindowBorder(FALSE, 0.0, y+0.2, 8, 10, BORDER_BOX)
       if(binding.sflags & SCRIPT_ALLOW_HELM)
-        CenterString(WHITE, 2.5, 1.0, StringLanguage(201))
+        CenterString(WHITE, 2.5, 1.0, StringLanguage(LANG_HEAD))
         RowIcon(246, 5.0, 0.0)  // Helm
       if(binding.sflags & SCRIPT_ALLOW_BODY)
-        CenterString(WHITE, 2.5, 4.0, StringLanguage(202))
+        CenterString(WHITE, 2.5, 4.0, StringLanguage(LANG_BODY))
         RowIcon(247, 5.0, 3.0)  // Body Armor
       if(binding.sflags & SCRIPT_ALLOW_LEGS)
-        CenterString(WHITE, 2.5, 7.0, StringLanguage(203))
+        CenterString(WHITE, 2.5, 7.0, StringLanguage(LANG_LEGS))
         RowIcon(248, 5.0, 6.0)  // Leggings
 
 
-      DefenseString(0.00, 9.0, binding.defedge, DAMAGE_EDGE, StringLanguage(187))
-      DefenseString(1.40, 9.0, binding.defbash, DAMAGE_BASH, StringLanguage(188))
-      DefenseString(2.80, 9.0, binding.deffire, DAMAGE_FIRE, StringLanguage(189))
-      DefenseString(4.20, 9.0, binding.defice,  DAMAGE_ICE,  StringLanguage(190))
-      DefenseString(5.60, 9.0, binding.defacid, DAMAGE_ACID, StringLanguage(191))
-      DefenseString(7.00, 9.0, binding.defvolt, DAMAGE_VOLT, StringLanguage(192))
+      DefenseString(0.00, 9.0, binding.defedge, DAMAGE_EDGE, StringLanguage(LANG_EDGE_DEFENSE))
+      DefenseString(1.40, 9.0, binding.defbash, DAMAGE_BASH, StringLanguage(LANG_BASH_DEFENSE))
+      DefenseString(2.80, 9.0, binding.deffire, DAMAGE_FIRE, StringLanguage(LANG_FIRE_DEFENSE))
+      DefenseString(4.20, 9.0, binding.defice,  DAMAGE_ICE,  StringLanguage(LANG_ICE_DEFENSE))
+      DefenseString(5.60, 9.0, binding.defacid, DAMAGE_ACID, StringLanguage(LANG_ACID_DEFENSE))
+      DefenseString(7.00, 9.0, binding.defvolt, DAMAGE_VOLT, StringLanguage(LANG_ELECTRIC_DEFENSE))
 
 
 
-      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(204)), 1, BORDER_FULL)
-      WindowString(WHITE, 0.0, 0.0, StringLanguage(204))
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(LANG_EQUIPMENT)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_EQUIPMENT))
 
 
 
@@ -1877,8 +1883,8 @@ Refresh()
       Badge(binding.virhono, 2, 0.0, 4.2)
       Badge(binding.virfait, 3, 0.0, 5.2)
       Badge(binding.vircour, 4, 0.0, 6.2)
-      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(205)), 1, BORDER_FULL)
-      WindowString(WHITE, 0.0, 0.0, StringLanguage(205))
+      WindowBorder(FALSE, -9.5, y+0.5, StringLength(StringLanguage(LANG_VIRTUE)), 1, BORDER_FULL)
+      WindowString(WHITE, 0.0, 0.0, StringLanguage(LANG_VIRTUE))
     SystemSet(SYS_CURRENTITEM, 0, 0, 400)
 
 
@@ -1889,14 +1895,14 @@ Refresh()
       if(binding.statpts > 0)
         x = -0.5
       WindowBorder(FALSE, -8.5, 0.0, 17, 8, BORDER_BOX)
-      NumberString(binding.level, -1, 52, 13, 3.0, 0.0)
+      NumberString(binding.level, -1, LANG_LEVEL, 13, 3.0, 0.0)
       // Stat points are next...
-      NumberString(binding.exp, ExperienceFunction(self.binding, EXPERIENCE_GET_NEEDED, 1, FALSE), 53, 17, 1.0, 2.0)
-      NumberString(binding.hits, binding.hitsmax, 50, 17, x, 3.0)
-      NumberString(binding.mana, binding.manamax, 51, 17, x, 4.0)
-      NumberString(binding.str, -1, 59, 17, x, 5.0)
-      NumberString(binding.dex, -1, 60, 17, x, 6.0)
-      NumberString(binding.int, -1, 61, 17, x, 7.0)
+      NumberString(binding.exp, ExperienceFunction(self.binding, EXPERIENCE_GET_NEEDED, 1, FALSE), LANG_EXP, 17, 1.0, 2.0)
+      NumberString(binding.hits, binding.hitsmax, LANG_HITS, 17, x, 3.0)
+      NumberString(binding.mana, binding.manamax, LANG_MANA, 17, x, 4.0)
+      NumberString(binding.str, -1, LANG_STRENGTH, 17, x, 5.0)
+      NumberString(binding.dex, -1, LANG_DEXTERITY, 17, x, 6.0)
+      NumberString(binding.int, -1, LANG_INTELLIGENCE, 17, x, 7.0)
 
 
 
@@ -1905,7 +1911,7 @@ Refresh()
         statmax = 20
         if(SystemGet(SYS_PAYINGCUSTOMER, 0, 0))
           statmax = 50
-        NumberString(binding.statpts, -1, 58, 13, 3.0, 1.0)
+        NumberString(binding.statpts, -1, LANG_POINTS, 13, 3.0, 1.0)
         if(button2 == 255 && binding.statpts > 0)
           button2 = 252
           if(binding.hitsmax > 0 && binding.hitsmax < statmax)
@@ -1992,13 +1998,13 @@ Refresh()
 
 
       // Hits
-      WindowString(WHITE, 1.0, 0.0, StringLanguage(50))
+      WindowString(WHITE, 1.0, 0.0, StringLanguage(LANG_HITS))
       WSTATUS.DrawStatusBar(6.5, 0.0, HITS_RED, binding.hits, binding.hitsmax, binding.hitstap, binding.pstimer)
 
 
       // Mana
       if(binding.manamax > 0)
-        WindowString(WHITE, 1.0, 1.0, StringLanguage(51))
+        WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_MANA))
         WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)
 
 
@@ -2014,7 +2020,7 @@ Refresh()
 //      if(hits_max > 0)
 //        x = 7.0
 //        c = 0
-//        WindowString(WHITE, 1.0, y, StringLanguage(50))
+//        WindowString(WHITE, 1.0, y, StringLanguage(LANG_HITS))
 //        while(c < hits)
 //          if(x > 16.5)
 //            x = 7.0
@@ -2046,7 +2052,7 @@ Refresh()
 //        x = 7.0
 //        y++
 //        c = 0
-//        WindowString(WHITE, 1.0, y, StringLanguage(51))
+//        WindowString(WHITE, 1.0, y, StringLanguage(LANG_MANA))
 //        while(c < mana)
 //          if(x > 16.5)
 //            x = 7.0

@@ -17,66 +17,93 @@
 //    web:   http://www.aaronbishopgames.com
 //    email: aaron@aaronbishopgames.com
 
-// <ZZ> This file contains functions to handle networking
-//      network_blah			- Blah
 
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-#define ALLOW_LOCAL_PACKETS
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
+// <ZZ> This file connects the game to the network transport (net.c)...
+//      network_setup         - Hosts or joins a game if the environment asks for it
+//      network_update        - Handles what arrived; once per frame
+//      network_send_chat     - Sends a chat message to everyone in the game
+//      network_leave         - Leaves the host's game, when a script goes back to the menu
+//      network_menu          - Hosts, joins or leaves a game, for the menu
+//      network_slot_state    - What a player who joined or left needs, for the scripts
+//      network_save_names    - Adds the names of the players to a saved game
+//      network_load_names    - Reads them again
+//      network_player_number - Which player we are on the host (0 for player 1), or -1
+//      network_player_side   - Which way is right for a player on another computer
+//
+//      One player's game hosts, the others join it (see net.h), from the menu (WNETGAME.SRC)
+//      or the environment (SOULFU_NET_HOST, SOULFU_NET_JOIN).  The menu hosts on SOULFU_NET_PORT
+//      if that's set.  Behind a router, others can only join over the internet if it lets them
+//      in:  portmap.c asks it to, in a thread, when the menu's button is used (or
+//      SOULFU_NET_INTERNET is set).  Never without being told to, as it opens a port to everyone.
+//
+//      Players: the host plays as player 1 with its own devices. A client is the player
+//      with its peer number (peer 1 is player 2, and so on): the host gives that player
+//      slot the PLAYER_DEVICE_REMOTE device while the client is there, and the client
+//      sends what its player 1 device does every frame (NETWORK_MSG_INPUT). A local
+//      player the host had in that slot gets it back when the client leaves.
+//
+//      Joining and leaving is possible at any time.  The slot keeps the character of a
+//      client that left (NETSLOT.SRC puts it away), and remembers the client's name, so
+//      that it gets both back when it returns.  Saved games have the characters and the
+//      names too.  Characters of a save without names go to whoever joins first.
+//
+//      What clients see: while the host plays, mirror.c shows its game on the clients
+//      instead of their own, and winshare.c their windows.
+//
+//      This replaced an unfinished peer-to-peer design from 2007 (each computer owned its
+//      own characters and broadcast them to the room); it's in git history before this
+//      file was rewritten.  The NETLIST.DAT lookup and the network_script_ values the
+//      scripts can read (EVENT_NETWORK_UPDATE in STANDARD.SRC) are kept from it.
+
+#include "soulfu.h"
+#include "net.h"
+#include "portmap.h"
+
+#define NETWORK_INPUT_SIZE  (19 + WINSHARE_INPUT_SIZE)
+#define NETWORK_NOTICE_TICKS 20000               // How long the main menu shows a notice
+#define NETWORK_SETTINGS_FILE "NETWORK.TXT"      // Next to CONFIG.DAT
+#define NETWORK_NAMES_MAGIC "NETN"
+#define NETWORK_GOODBYE     1500                // ms at most until the others know that we leave: time to say it again if it's lost
+#define NETWORK_AGAIN_TIME  60                  // Seconds a client that lost the connection tries to get back in
+#define NETWORK_AGAIN_PAUSE (NET_SILENT + 500)  // ms before each try:  the host must see that our old connection is dead, or we'd be a new player
+#define NETWORK_INPUT_STALE 250                 // ms without input before a remote player's stick lets go
 
 
-#define UDP_PORT 17859          // Orangeville, PA
-#define TCPIP_PORT 30628        // Colbert, GA
-#ifdef LIL_ENDIAN
-    #define LOCALHOST ((127) | (0<<8) | (0<<16) | (1<<24))
-#else
-    #define LOCALHOST ((127<<24) | (0<<16) | (0<<8) | (1))
-#endif
-#define MAX_REMOTE       1024   // Maximum number of network'd computers...
+unsigned char network_on = FALSE;               // TRUE when networking can be used at all (menus check it)
+unsigned short num_remote = 0;                  // Players in the network game besides us
+static NET* network_game = NULL;                // The game we host or joined, if any
+#define TEXT_NAME       0       // The scripts change these two themselves
+#define TEXT_ADDRESS    1
+#define TEXT_OWN        2
+#define TEXT_INTERNET   3
+#define TEXT_PLAYER     4       // And the other three
+unsigned char network_text[NETWORK_NUM_TEXT][NETWORK_TEXT_SIZE];
+static int network_notice = NETWORK_NOTICE_NONE;
+static int network_notice_reason = 0;
+static Uint32 network_notice_time;
+static unsigned char network_welcomed = FALSE;  // Client: the host let us in
+static unsigned char network_again = FALSE;     // Client: lost the connection, and tries to join again
+static Uint32 network_again_start;              // Since when
+static Uint32 network_again_pause;              // When the last try ended
+static char network_again_address[64];
+static char network_joined_name[NET_NAME_SIZE]; // The name we joined with
+static char network_slot_name[NET_MAX_PEERS][NET_NAME_SIZE];    // Who has, or last had, each slot
 
+// Client: what player 1's device has done so far.  Presses and releases are counted
+// rather than flagged, so the host can't miss one when an input message is lost...
+static unsigned char network_input_presses[5];  // The four buttons, then the items button
+static unsigned char network_input_releases[4];
 
+// Host: per player slot
+static unsigned char network_saved_device[MAX_LOCAL_PLAYER];     // The device the slot had before a client took it
+static unsigned char network_have_input[MAX_LOCAL_PLAYER];       // Got an input message since the client joined
+static unsigned char network_last_presses[MAX_LOCAL_PLAYER][5];
+static unsigned char network_last_releases[MAX_LOCAL_PLAYER][4];
+static Uint32 network_last_input_time[MAX_LOCAL_PLAYER];
+static unsigned short network_camera_spin[MAX_LOCAL_PLAYER];     // Which way the client's camera looks...
+static unsigned char network_camera_room[MAX_LOCAL_PLAYER];      // ...and the room it is in (mirror.c)
 
-
-
-unsigned char network_on;
-unsigned char* netlist = NULL;
-
-
-IPaddress       local_address;
-IPaddress       main_server_address;
-TCPsocket       main_server_socket;
-unsigned char   main_server_on = FALSE;
-//#define MAIN_SERVER_NAME "www.aaronbishopgames.com"
-#define MAIN_SERVER_NAME "FooFoo"
-
-
-UDPsocket       remote_socket;
-IPaddress	    remote_address[MAX_REMOTE];
-unsigned short	remote_room_number[MAX_REMOTE];
-unsigned char	remote_is_neighbor[MAX_REMOTE];
-unsigned char	remote_on[MAX_REMOTE];
-unsigned short  num_remote = 0;
-
-
-
-
-#define MAX_PACKET_SIZE 8192
-#define PACKET_HEADER_SIZE  3
-#define PACKET_TYPE_CHAT                    0
-#define PACKET_TYPE_I_AM_HERE               1
-#define PACKET_TYPE_ROOM_UPDATE             2
-#define PACKET_TYPE_I_WANNA_PLAY            3
-#define PACKET_TYPE_OKAY_YOU_CAN_PLAY       4
-unsigned char packet_buffer[MAX_PACKET_SIZE];
-unsigned short packet_length;
-unsigned short packet_counter;
-unsigned short packet_readpos;
-unsigned char packet_seed;
-unsigned char packet_checksum;
+unsigned char* netlist = NULL;                  // NETLIST.DAT: character scripts by network number (not loaded yet)
 
 
 unsigned char global_version_error = FALSE;
@@ -84,6 +111,7 @@ unsigned short required_executable_version = 65535;
 unsigned short required_data_version = 65535;
 
 
+// Values the EVENT_NETWORK_UPDATE script event reads with SYS_NETWORKSCRIPT
 unsigned char  network_script_newly_spawned;
 unsigned char  network_script_extra_data;
 unsigned char  network_script_remote_index;
@@ -113,709 +141,733 @@ unsigned char  network_script_class;                // high-data only
 unsigned short network_script_mount_index;          // high-data only
 
 
-
-
-
 //-----------------------------------------------------------------------------------------------
-// Packet macros...
-//-----------------------------------------------------------------------------------------------
-#define packet_begin(type)                                                  \
-{                                                                           \
-    packet_length = PACKET_HEADER_SIZE;                                     \
-    packet_buffer[0] = (unsigned char) type;                                \
-    packet_buffer[1] = 0;                                                   \
-    packet_buffer[2] = 0;                                                   \
-}
-// packet_buffer[0] is the packet type...
-// packet_buffer[1] is the checksum
-// packet_buffer[2] is the random seed
-
-
-//-----------------------------------------------------------------------------------------------
-#define packet_add_string(string)                                           \
-{                                                                           \
-    packet_counter = 0;                                                     \
-    while(string[packet_counter] != 0)                                      \
-    {                                                                       \
-        packet_buffer[packet_length] = string[packet_counter];              \
-        packet_length++;                                                    \
-        packet_counter++;                                                   \
-    }                                                                       \
-    packet_buffer[packet_length] = 0;                                       \
-    packet_length++;                                                        \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_add_unsigned_int(number)                                     \
-{                                                                           \
-    packet_buffer[packet_length] = (unsigned char) (packet_counter>>24);    \
-    packet_buffer[packet_length+1] = (unsigned char) (packet_counter>>16);  \
-    packet_buffer[packet_length+2] = (unsigned char) (packet_counter>>8);   \
-    packet_buffer[packet_length+3] = (unsigned char) packet_counter;        \
-    packet_length+=4;                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_add_unsigned_short(number)                                   \
-{                                                                           \
-    packet_buffer[packet_length] = (unsigned char) (number>>8);             \
-    packet_buffer[packet_length+1] = (unsigned char) number;                \
-    packet_length+=2;                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_add_unsigned_char(number)                                    \
-{                                                                           \
-    packet_buffer[packet_length] = (unsigned char) number;                  \
-    packet_length++;                                                        \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_read_string(string)                                          \
-{                                                                           \
-    packet_counter = 0;                                                     \
-    while(packet_buffer[packet_readpos] != 0 && packet_readpos < MAX_PACKET_SIZE && packet_counter < 250)    \
-    {                                                                       \
-        string[packet_counter] = packet_buffer[packet_readpos];             \
-        packet_counter++;                                                   \
-        packet_readpos++;                                                   \
-    }                                                                       \
-    string[packet_counter] = 0;                                             \
-    packet_readpos++;                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_read_unsigned_int(to_set)                                    \
-{                                                                           \
-    to_set = packet_buffer[packet_readpos];                                 \
-    to_set = to_set << 8;                                                   \
-    to_set |= packet_buffer[packet_readpos+1];                              \
-    to_set = to_set << 8;                                                   \
-    to_set |= packet_buffer[packet_readpos+2];                              \
-    to_set = to_set << 8;                                                   \
-    to_set |= packet_buffer[packet_readpos+3];                              \
-    packet_readpos+=4;                                                      \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_read_unsigned_short(to_set)                                  \
-{                                                                           \
-    to_set = packet_buffer[packet_readpos];                                 \
-    to_set = to_set << 8;                                                   \
-    to_set |= packet_buffer[packet_readpos+1];                              \
-    packet_readpos+=2;                                                      \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_read_unsigned_char(to_set)                                   \
-{                                                                           \
-    to_set = packet_buffer[packet_readpos];                                 \
-    packet_readpos++;                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_encrypt()                                                    \
-{                                                                           \
-    packet_seed = random_number;                                            \
-    packet_buffer[1] = packet_seed;                                         \
-    packet_counter = PACKET_HEADER_SIZE;                                    \
-    while(packet_counter < packet_length)                                   \
-    {                                                                       \
-        packet_buffer[packet_counter] += random_table[(packet_seed+2173-packet_counter)&and_random];         \
-        packet_counter++;                                                   \
-    }                                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_decrypt()                                                    \
-{                                                                           \
-    packet_counter = PACKET_HEADER_SIZE;                                    \
-    packet_seed = packet_buffer[1];                                         \
-    while(packet_counter < packet_length)                                   \
-    {                                                                       \
-        packet_buffer[packet_counter] -= random_table[(packet_seed+2173-packet_counter)&and_random];         \
-        packet_counter++;                                                   \
-    }                                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define calculate_packet_checksum()                                         \
-{                                                                           \
-    packet_checksum = 0;                                                    \
-    packet_counter = PACKET_HEADER_SIZE;                                    \
-    while(packet_counter < packet_length)                                   \
-    {                                                                       \
-        packet_checksum += packet_buffer[packet_counter];                   \
-        packet_counter++;                                                   \
-    }                                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-#define packet_end()                                                        \
-{                                                                           \
-    calculate_packet_checksum();                                            \
-    packet_buffer[2] = packet_checksum;                                     \
-    packet_encrypt();                                                       \
-}
-
-//-----------------------------------------------------------------------------------------------
-unsigned char packet_valid()
+static void network_clear_slot(int slot)
 {
-    calculate_packet_checksum();
-    return (packet_buffer[2] == packet_checksum);
-}
-
-//-----------------------------------------------------------------------------------------------
-
-
-
-
-
-//-----------------------------------------------------------------------------------------------
-void network_clear_remote_list()
-{
-    // <ZZ> This function clears the list of other network players...
-    unsigned short i;
-    num_remote = 0;
-    repeat(i, MAX_REMOTE)
+    // <ZZ> Lets go of everything a player slot's device holds...
+    int j;
+    player_device_xy[slot][X] = 0.0f;
+    player_device_xy[slot][Y] = 0.0f;
+    repeat(j, 4)
     {
-        remote_on[i] = FALSE;
+        player_device_button_pressed[slot][j] = FALSE;
+        player_device_button_unpressed[slot][j] = FALSE;
+    }
+    player_device_inventory_toggle[slot] = FALSE;
+    player_device_inventory_down[slot] = FALSE;
+}
+
+static unsigned char network_slot_has_character(int slot)
+{
+    int character = local_player_character[slot];
+    return (character < MAX_CHARACTER && (main_character_on[character] || main_character_reserve_on[character]));
+}
+
+static int network_pick_slot(const char* name, const int* active)
+{
+    // <ZZ> Host: which player somebody who joins will be, or -1 if there's no place for them...
+    int slot;
+    unsigned char free_slot[MAX_LOCAL_PLAYER];
+
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        // Players at our own computer who're in the game stay in it...  (A remote player who
+        // isn't active has just left, and we'll hear about it in a moment.)
+        free_slot[slot] = (slot > 0 && !active[slot] && (player_device_type[slot] == PLAYER_DEVICE_NONE ||
+                           player_device_type[slot] == PLAYER_DEVICE_REMOTE || !network_slot_has_character(slot)));
+    }
+    // The one they had before...
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && strcmp(network_slot_name[slot], name) == 0) return slot;
+    }
+    // ...or a character from a saved game, if it doesn't say whose it is...
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && network_slot_name[slot][0] == 0 && network_slot_has_character(slot)) return slot;
+    }
+    // ...or one nobody uses...
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && player_device_type[slot] == PLAYER_DEVICE_NONE && !network_slot_has_character(slot)) return slot;
+    }
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot] && !network_slot_has_character(slot)) return slot;
+    }
+    // ...or else the character of somebody who left
+    repeat(slot, MAX_LOCAL_PLAYER)
+    {
+        if(free_slot[slot]) return slot;
+    }
+    return -1;
+}
+
+int network_slot_state(int player)
+{
+    // <ZZ> Host: tells the scripts what to do about players who join and leave (the
+    //      NETWORK_SLOT_ values in DEFINE.TXT)...
+    if(!net_is_host(network_game) || player <= 0 || player >= MAX_LOCAL_PLAYER) return 0;
+    if(player_device_type[player] == PLAYER_DEVICE_NONE) return 3;
+    if(player_device_type[player] != PLAYER_DEVICE_REMOTE || !network_have_input[player]) return 0;
+    if(!network_slot_has_character(player)) return winshare_has_window(player, "WSPAWN") ? 0 : 1;
+    return (!play_game_active || winshare_has_window(player, "WSTATUS")) ? 0 : 2;
+}
+
+void network_save_names(FILE* file)
+{
+    // <ZZ> Old versions of the game don't read this far, so they can still load the game...
+    fwrite(NETWORK_NAMES_MAGIC, 1, 4, file);
+    fwrite(network_slot_name, NET_NAME_SIZE, NET_MAX_PEERS, file);
+}
+
+void network_load_names(FILE* file)
+{
+    // <ZZ> Older saved games end before the names...
+    char magic[4];
+    int slot;
+
+    memset(network_slot_name, 0, sizeof(network_slot_name));
+    if(fread(magic, 1, 4, file) == 4 && memcmp(magic, NETWORK_NAMES_MAGIC, 4) == 0 &&
+       fread(network_slot_name, NET_NAME_SIZE, NET_MAX_PEERS, file) != NET_MAX_PEERS)
+    {
+        memset(network_slot_name, 0, sizeof(network_slot_name));
+    }
+    repeat(slot, NET_MAX_PEERS)
+    {
+        network_slot_name[slot][NET_NAME_SIZE-1] = 0;
+        // Whoever is here already keeps their number...
+        if(net_peer_active(network_game, slot)) strcpy(network_slot_name[slot], net_peer_name(network_game, slot));
+    }
+}
+
+static void network_set_notice(int what, int reason)
+{
+    // <ZZ> Tells the player, in the menus and among the messages...
+    const char* title = (what == NETWORK_NOTICE_NO_HOST) ? "Couldn't host a network game" :
+                        (what == NETWORK_NOTICE_NO_JOIN) ? "Couldn't join" : "Network game over";
+    char text[MAX_MESSAGE_SIZE];
+    network_notice = what;
+    network_notice_reason = reason;
+    network_notice_time = SDL_GetTicks();
+    if(what == NETWORK_NOTICE_NO_HOST) snprintf(text, sizeof(text), "%s", title);
+    else snprintf(text, sizeof(text), "%s: %s", title, net_reason_text(reason));
+    message_add(text, "NETWORK", FALSE);
+}
+
+int network_get_notice(int which)
+{
+    return (which == 0) ? network_notice : network_notice_reason;
+}
+
+static void network_remote_joined(int slot)
+{
+    // <ZZ> Host: a client takes over the player slot with its number...
+    if(slot <= 0 || slot >= MAX_LOCAL_PLAYER) return;
+    if(player_device_type[slot] != PLAYER_DEVICE_REMOTE)
+    {
+        network_saved_device[slot] = player_device_type[slot];
+    }
+    player_device_type[slot] = PLAYER_DEVICE_REMOTE;
+    network_have_input[slot] = FALSE;
+    network_camera_room[slot] = 0;
+    network_clear_slot(slot);
+    mirror_host_client_joined(slot);
+    winshare_client_joined(slot);
+    log_message("INFO:   %s plays as player %d", net_peer_name(network_game, slot), slot+1);
+}
+
+static void network_remote_left(int slot)
+{
+    // <ZZ> Host: gives the slot back to whatever device it had...
+    if(slot <= 0 || slot >= MAX_LOCAL_PLAYER || player_device_type[slot] != PLAYER_DEVICE_REMOTE) return;
+    network_clear_slot(slot);
+    player_device_type[slot] = network_saved_device[slot];
+    network_have_input[slot] = FALSE;
+}
+
+static void network_release_all_slots(void)
+{
+    int i;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        network_remote_left(i);
     }
 }
 
 //-----------------------------------------------------------------------------------------------
-unsigned char network_add_remote(unsigned char* remote_name)
+static void network_send_input(void)
 {
-    // <ZZ> This function adds a new network player by either address ("192.168.0.12") or
-    //      name ("Frizzlesnitz")...  Returns TRUE if it worked (usually does)...
-    unsigned short i;
-    IPaddress temp_address;
+    // <ZZ> Client: sends player 1's stick and buttons to the host...
+    //      x, y        s8 each, the stick (-127 to 127)
+    //      flags       u8, bit 0: items button held
+    //      presses     5 * u8, how many times each button (left, right, special 1, special 2,
+    //                  items) was pressed so far, wrapping around
+    //      releases    4 * u8, the same for letting go of the first four
+    //      camera      u16, camera_rotation_xy[X]: the stick is relative to our own camera
+    //      room        u8, the room we see (0 if we see none)
+    //      snapshot    u32, the newest one we have
+    //      mouse       WINSHARE_INPUT_SIZE bytes, see winshare_write_input
+    unsigned char buffer[NETWORK_INPUT_SIZE];
+    int j;
+    float value;
 
-
-    if(remote_name)
+    repeat(j, 5)
     {
-        log_message("INFO:   Trying to add %s as a new remote...", remote_name);
-        if(SDLNet_ResolveHost(&temp_address, remote_name, UDP_PORT) == 0)
+        if(player_device_edge_pressed[0] & (1 << j)) network_input_presses[j]++;
+    }
+    repeat(j, 4)
+    {
+        if(player_device_edge_unpressed[0] & (1 << j)) network_input_releases[j]++;
+    }
+    value = player_device_xy[0][X];  clip(-1.0f, value, 1.0f);  buffer[0] = (unsigned char) (signed char) (value * 127.0f);
+    value = player_device_xy[0][Y];  clip(-1.0f, value, 1.0f);  buffer[1] = (unsigned char) (signed char) (value * 127.0f);
+    buffer[2] = player_device_inventory_down[0] ? 1 : 0;
+    memcpy(buffer+3, network_input_presses, 5);
+    memcpy(buffer+8, network_input_releases, 4);
+    buffer[12] = (unsigned char) camera_rotation_xy[X];
+    buffer[13] = (unsigned char) (camera_rotation_xy[X] >> 8);
+    buffer[14] = mirror_client_room();
+    repeat(j, 4)
+    {
+        buffer[15+j] = (unsigned char) (mirror_client_snapshot() >> (j*8));
+    }
+    winshare_write_input(buffer+19);
+    net_send(network_game, NET_HOST, NET_UNRELIABLE, NETWORK_MSG_INPUT, buffer, NETWORK_INPUT_SIZE);
+}
+
+static void network_input_arrived(int slot, const unsigned char* data, int length)
+{
+    // <ZZ> Host: turns a client's input message into that player's device state, the way
+    //      input_update() does for local devices (presses stay set until a character uses
+    //      them)...
+    int j;
+    unsigned char count;
+
+    if(length < NETWORK_INPUT_SIZE || slot <= 0 || slot >= MAX_LOCAL_PLAYER) return;
+    if(player_device_type[slot] != PLAYER_DEVICE_REMOTE) return;
+
+    player_device_xy[slot][X] = ((signed char) data[0]) / 127.0f;
+    player_device_xy[slot][Y] = ((signed char) data[1]) / 127.0f;
+    player_device_inventory_down[slot] = (data[2] & 1) ? TRUE : FALSE;
+    if(network_have_input[slot])
+    {
+        repeat(j, 4)
         {
-            log_message("INFO:   Found IP...  It's %d.%d.%d.%d", ((unsigned char*)&temp_address.host)[0], ((unsigned char*)&temp_address.host)[1], ((unsigned char*)&temp_address.host)[2], ((unsigned char*)&temp_address.host)[3]);
+            count = (unsigned char) (data[3+j] - network_last_presses[slot][j]);
+            if(count > 0 && count < 128)
+            {
+                player_device_button_pressed[slot][j] = TRUE;
+                player_device_button_unpressed[slot][j] = FALSE;
+                // The scripts of windows look at this one.  input_update() makes it for local
+                // players, but it runs before we get here, and characters use up the press
+                // before it runs again (when it takes this one away)...
+                player_device_button_pressed_copy[slot][j] = TRUE;
+            }
+            count = (unsigned char) (data[8+j] - network_last_releases[slot][j]);
+            if(count > 0 && count < 128)
+            {
+                player_device_button_unpressed[slot][j] = TRUE;
+            }
         }
-        else
+        count = (unsigned char) (data[7] - network_last_presses[slot][4]);
+        if(count > 0 && count < 128)
         {
-            log_message("ERROR:  Couldn't find the IP address...  Oh, well...");
-            return FALSE;
+            player_device_inventory_toggle[slot] = TRUE;
         }
     }
-    else
+    memcpy(network_last_presses[slot], data+3, 5);
+    memcpy(network_last_releases[slot], data+8, 4);
+    network_camera_spin[slot] = (unsigned short) (data[12] | (data[13] << 8));
+    network_camera_room[slot] = data[14];
+    mirror_host_client_confirmed(slot, data[15] | (data[16] << 8) | (data[17] << 16) | ((unsigned int) data[18] << 24));
+    winshare_input_arrived(slot, data+19, !network_have_input[slot]);
+    network_have_input[slot] = TRUE;
+    network_last_input_time[slot] = SDL_GetTicks();
+}
+
+static void network_check_stale_input(void)
+{
+    // <ZZ> Host: a player whose input stopped coming lets go of the stick, rather than
+    //      walking on until the connection times out...
+    int i;
+    repeat(i, MAX_LOCAL_PLAYER)
     {
+        if(player_device_type[i] == PLAYER_DEVICE_REMOTE && network_have_input[i] &&
+           SDL_GetTicks() - network_last_input_time[i] > NETWORK_INPUT_STALE)
+        {
+            player_device_xy[i][X] = 0.0f;
+            player_device_xy[i][Y] = 0.0f;
+            player_device_inventory_down[i] = FALSE;
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+// The thread that keeps the router's port open...
+#define INTERNET_RETRY  60000                   // ms until it asks again if renewing didn't work
+static SDL_Thread* internet_thread = NULL;
+static SDL_atomic_t internet_stop;
+static SDL_SpinLock internet_lock;              // For these two...
+static PORTMAP internet_result;                 // What the thread knows
+static unsigned char internet_news = FALSE;     // It has changed
+static int internet_state = PORTMAP_OFF;        // What the menu shows
+static PORTMAP internet_map;                    // The thread's own
+static char internet_router[64];
+
+static int internet_idle(void* data)
+{
+    return SDL_AtomicGet(&internet_stop);
+}
+
+static void internet_tell(const PORTMAP* map)
+{
+    SDL_AtomicLock(&internet_lock);
+    internet_result = *map;
+    internet_news = TRUE;
+    SDL_AtomicUnlock(&internet_lock);
+}
+
+static int internet_run(void* data)
+{
+    // <ZZ> Opens the port, asks again before the router closes it, and closes it in the end.
+    //      Must not log or touch anything of the game's...
+    PORTMAP again;
+    Uint32 start, wait, opened;
+
+    portmap_open(&internet_map);
+    if(internet_idle(NULL) == FALSE) internet_tell(&internet_map);
+    opened = SDL_GetTicks();
+    wait = (Uint32) internet_map.lifetime * 500;
+    while(internet_map.state == PORTMAP_OPEN && !internet_idle(NULL))
+    {
+        start = SDL_GetTicks();
+        while(!internet_idle(NULL) && (wait == 0 || SDL_GetTicks() - start < wait)) SDL_Delay(50);
+        if(internet_idle(NULL)) break;
+        again = internet_map;
+        if(portmap_open(&again) == PORTMAP_OPEN)
+        {
+            // Our address may have changed...
+            internet_map = again;
+            internet_tell(&internet_map);
+            opened = SDL_GetTicks();
+            wait = (Uint32) internet_map.lifetime * 500;
+        }
+        else if(internet_idle(NULL)) break;
+        else if(SDL_GetTicks() - opened >= (Uint32) internet_map.lifetime * 1000)
+        {
+            internet_map = again;
+            internet_tell(&internet_map);
+        }
+        else wait = INTERNET_RETRY;
+    }
+    portmap_close(&internet_map);
+    return 0;
+}
+
+static void internet_close(void)
+{
+    // <ZZ> Has the router close the port again.  Takes a second at worst...
+    if(internet_thread)
+    {
+        SDL_AtomicSet(&internet_stop, TRUE);
+        SDL_WaitThread(internet_thread, NULL);
+        internet_thread = NULL;
+        if(internet_state == PORTMAP_OPEN) log_message("INFO:   Closed the router's port");
+    }
+    internet_news = FALSE;
+    internet_state = PORTMAP_OFF;
+}
+
+static void internet_open(void)
+{
+    // <ZZ> SOULFU_NET_ROUTER is for the tests...
+    const char* router = getenv("SOULFU_NET_ROUTER");
+    if(!network_game || !net_is_host(network_game)) return;
+    if(internet_state == PORTMAP_ASKING || internet_state == PORTMAP_OPEN) return;
+    internet_close();
+    memset(&internet_map, 0, sizeof(internet_map));
+    internet_map.port = net_port(network_game);
+    internet_map.idle = internet_idle;
+    if(router && *router)
+    {
+        snprintf(internet_router, sizeof(internet_router), "%s", router);
+        internet_map.router = internet_router;
+    }
+    SDL_AtomicSet(&internet_stop, FALSE);
+    log_message("INFO:   Asking the router to open UDP port %d", (int) internet_map.port);
+    internet_thread = SDL_CreateThread(internet_run, "router", NULL);
+    internet_state = internet_thread ? PORTMAP_ASKING : PORTMAP_NO_ROUTER;
+}
+
+static void internet_update(void)
+{
+    // <ZZ> Shows what the thread found out...
+    PORTMAP map;
+    int state = internet_state;
+    if(!internet_thread) return;
+    SDL_AtomicLock(&internet_lock);
+    map = internet_result;
+    if(internet_news) state = map.state;
+    else map.state = -1;
+    internet_news = FALSE;
+    SDL_AtomicUnlock(&internet_lock);
+    if(map.state < 0) return;
+
+    internet_state = state;
+    if(state == PORTMAP_OPEN)
+    {
+        // The port only matters if it isn't the one a client tries by itself...
+        if(map.external_port == NET_DEFAULT_PORT) snprintf((char*) network_text[TEXT_INTERNET], NETWORK_TEXT_SIZE, "%s", map.address);
+        else snprintf((char*) network_text[TEXT_INTERNET], NETWORK_TEXT_SIZE, "%s:%d", map.address, (int) map.external_port);
+    }
+    // (Not the address, as people send their logs around)
+    log_message("INFO:   Internet play: %s", map.message);
+}
+
+int network_internet_state(void)
+{
+    return internet_state;
+}
+
+static int network_again_time(void)
+{
+    // <ZZ> How many ms to try for...
+    const char* text = getenv("SOULFU_NET_RETRY");
+    return ((text && *text) ? atoi(text) : NETWORK_AGAIN_TIME) * 1000;
+}
+
+static unsigned char network_lost(int reason)
+{
+    // <ZZ> Client: the connection is gone, or a try to get it back failed.  Returns TRUE if
+    //      we (still) try...
+    if(!network_again)
+    {
+        if(!network_welcomed || reason != NET_REASON_LOST || network_again_time() <= 0) return FALSE;
+        if(!net_host_address(network_game, network_again_address, sizeof(network_again_address))) return FALSE;
+        network_again = TRUE;
+        network_again_start = SDL_GetTicks();
+        log_message("INFO:   Trying to join again");
+        message_add("Connection lost, joining again...", "NETWORK", FALSE);
+        mirror_client_restart();
+        winshare_client_forget();
+    }
+    else if(reason != NET_REASON_UNREACHABLE && reason != NET_REASON_LOST) return FALSE;    // The host doesn't want us
+    else if(SDL_GetTicks() - network_again_start >= (Uint32) network_again_time())
+    {
+        log_message("INFO:   Gave up joining again");
         return FALSE;
     }
-
-
-    if(num_remote < MAX_REMOTE)
-    {
-        repeat(i, MAX_REMOTE)
-        {
-            if(remote_on[i])
-            {
-                if(remote_address[i].host == temp_address.host)
-                {
-                    log_message("ERROR:  That IP address is already used by remote %d...", i);
-                    return FALSE;
-                }
-            }
-        }
-
-
-        repeat(i, MAX_REMOTE)
-        {
-            if(remote_on[i] == FALSE)
-            {
-                log_message("INFO:   Added new remote as remote number %d", i);
-                remote_address[i].host = temp_address.host;
-                remote_on[i] = TRUE;
-                remote_room_number[i] = 65535;
-                remote_is_neighbor[i] = FALSE;
-                num_remote++;
-                return TRUE;
-            }
-        }
-    }
-    log_message("ERROR:  Too many remotes all ready...  Oh, well...");
-    return FALSE;
+    net_close(network_game, 0);
+    network_game = NULL;
+    num_remote = 0;
+    network_again_pause = SDL_GetTicks();
+    return TRUE;
 }
 
-//-----------------------------------------------------------------------------------------------
-void network_delete_remote(unsigned short remote)
+static void network_close(void)
 {
-    if(remote < MAX_REMOTE)
+    // <ZZ> Leaves the network game, or ends it if we host it...
+    network_again = FALSE;
+    if(network_game)
     {
-        if(remote_on[remote])
-        {
-            remote_on[remote] = FALSE;
-            num_remote--;
-        }
+        SDL_AtomicSet(&internet_stop, TRUE);
+        net_close(network_game, NETWORK_GOODBYE);
+        network_game = NULL;
+    }
+    internet_close();
+    network_release_all_slots();
+    num_remote = 0;
+    mirror_client_forget();
+    winshare_client_forget();
+}
+
+void network_leave(void)
+{
+    // <ZZ> A script goes back to the main menu.  If that's from the host's game, we leave it
+    //      (the main menu does this every frame, so only then)...
+    if(mirror_active || mirror_in_lobby)
+    {
+        log_message("INFO:   Leaving the host's game");
+        mirror_client_leave(FALSE);
+        network_close();
     }
 }
 
-
-//-----------------------------------------------------------------------------------------------
-void network_close(void)
+int network_player_number(void)
 {
-    // <ZZ> This function shuts down the network...
-    log_message("INFO:   Shutting down the network");
-	SDLNet_Quit();
+    return net_self(network_game);
+}
+
+void network_player_side(int player, float* side_xy)
+{
+    // <ZZ> Fills in the side vector of the player's own camera if it plays on another computer
+    //      (see display_look_at and display_camera_position)...
+    float angle;
+    if(player_device_type[player] == PLAYER_DEVICE_REMOTE && network_camera_room[player] != 0)
+    {
+        angle = ((unsigned short) (network_camera_spin[player] + mirror_host_turn_since(network_camera_room[player]))) * 2.0f * PI / 65536.0f;
+        side_xy[X] = (float) cos(angle);
+        side_xy[Y] = (float) -sin(angle);
+    }
 }
 
 //-----------------------------------------------------------------------------------------------
-unsigned char network_setup(void)
+// The menus (WNETGAME.SRC)
+//-----------------------------------------------------------------------------------------------
+#define NETWORK_NAME_LENGTH 15  // As much as the menu has room for
+
+static void network_load_settings(void)
 {
-    // <ZZ> This function initializes all the networking stuff.  Returns TRUE if networking is
-    //      available, FALSE if not.
-
-
-
-    // Turn all of our ports on and stuff
-    network_on = FALSE;
-
-
-    log_message("INFO:   ------------------------------------------");
-    log_message("INFO:   Looking for NETLIST.DAT...");
-    netlist = sdf_find_filetype("NETLIST", SDF_FILE_IS_DAT);
-    if(netlist)
+    // <ZZ> Reads the name and the address used last time (CONFIG.DAT has no room for them)...
+    char line[256];
+    char* path = get_path_from_home(NETWORK_SETTINGS_FILE);
+    FILE* file = path ? fopen(path, "r") : NULL;
+    if(!file) return;
+    while(fgets(line, sizeof(line), file))
     {
-        netlist = sdf_index_get_data(netlist);
-        log_message("INFO:   Found NETLIST.DAT...");
+        line[strcspn(line, "\r\n")] = 0;
+        if(strncmp(line, "name=", 5) == 0) snprintf((char*) network_text[TEXT_NAME], NETWORK_NAME_LENGTH+1, "%s", line+5);
+        if(strncmp(line, "address=", 8) == 0) snprintf((char*) network_text[TEXT_ADDRESS], NETWORK_TEXT_SIZE, "%s", line+8);
     }
+    fclose(file);
+}
 
-
-
-    main_server_on = FALSE;
-    network_clear_remote_list();
-    log_message("INFO:   ------------------------------------------");
-    log_message("INFO:   Trying to turn on networking...");
-    if(SDLNet_Init()==0)
+static void network_save_settings(void)
+{
+    char* path = get_path_from_home(NETWORK_SETTINGS_FILE);
+    FILE* file = path ? fopen(path, "w") : NULL;
+    if(!file)
     {
-        // Network started up okay...
-        log_message("INFO:   Network started okay!");
+        log_message("INFO:   Couldn't write %s", NETWORK_SETTINGS_FILE);
+        return;
+    }
+    fprintf(file, "name=%s\naddress=%s\n", (char*) network_text[TEXT_NAME], (char*) network_text[TEXT_ADDRESS]);
+    fclose(file);
+}
 
+static unsigned short network_port(const char* text)
+{
+    // <ZZ> The port to host on, the default one if there's no good one in text...
+    unsigned long port = text ? strtoul(text, NULL, 10) : 0;
+    return (unsigned short) ((port > 0 && port <= 65535) ? port : NET_DEFAULT_PORT);
+}
 
-        // Now try to open a UDP socket for talking to other remotes...
-        log_message("INFO:   Trying to open up port %d for UDP networking...", UDP_PORT);
-        remote_socket=SDLNet_UDP_Open(UDP_PORT);
-        if(!remote_socket)
-        {
-            log_message("ERROR:  Uh, oh...  We couldn't open the port for some reason...  No networking for you...");
-        }
-        else
-        {
-            log_message("INFO:   Trying to find the IP address for %s...", MAIN_SERVER_NAME);
-            if(SDLNet_ResolveHost(&main_server_address, MAIN_SERVER_NAME, TCPIP_PORT) == 0)
-            {
-                log_message("INFO:   Found IP...  It's %d.%d.%d.%d", ((unsigned char*)&main_server_address.host)[0], ((unsigned char*)&main_server_address.host)[1], ((unsigned char*)&main_server_address.host)[2], ((unsigned char*)&main_server_address.host)[3]);
-                main_server_socket=SDLNet_TCP_Open(&main_server_address);
-                if(!main_server_socket)
-                {
-                    log_message("ERROR:  Main server could not be contacted...  You can still use the IP Typer Inner though...");
-                }
-                else
-                {
-                    log_message("INFO:   Socket to main server open'd correctly...");
-                    main_server_on = TRUE;
-                }
-            }
-            else
-            {
-                log_message("ERROR   Main server was not found...  You can still use the IP Typer Inner though...");
-            }
-
-
-
-            // Round about way of finding our local address...
-            log_message("INFO:   Looking for IP Address of local machine...");
-            local_address.host = LOCALHOST;
-            sprintf(run_string[0], "%s", SDLNet_ResolveIP(&local_address));
-            log_message("INFO:   Said that LOCALHOST is %s", run_string[0]);
-            if(SDLNet_ResolveHost(&local_address, run_string[0], UDP_PORT) == 0)
-            {
-                log_message("INFO:   Found IP...  It's %d.%d.%d.%d", ((unsigned char*)&local_address.host)[0], ((unsigned char*)&local_address.host)[1], ((unsigned char*)&local_address.host)[2], ((unsigned char*)&local_address.host)[3]);
-            }
-
-
-            // !!!BAD!!!
-            // !!!BAD!!!
-            network_add_remote("FooFoo");
-            network_add_remote("Frizzlesnitz");
-            // !!!BAD!!!
-            // !!!BAD!!!
-
-            // Remember to turn it off
-            network_on = TRUE;
-            atexit(network_close);
-        }
+static void network_start(const char* address, unsigned short port, const char* name)
+{
+    // <ZZ> Joins the game at address, or hosts one if that's NULL...
+    static unsigned char closes_at_exit = FALSE;
+    network_notice = NETWORK_NOTICE_NONE;
+    network_welcomed = FALSE;
+    memset(network_slot_name, 0, sizeof(network_slot_name));
+    if(address)
+    {
+        network_game = net_join(address, name, sdf_hash);
+        snprintf(network_joined_name, sizeof(network_joined_name), "%s", name);
+        if(!network_game) network_set_notice(NETWORK_NOTICE_NO_JOIN, NET_REASON_UNREACHABLE);
     }
     else
     {
-        // No network this time...
-        log_message("ERROR:  Network failed!");
-        log_message("ERROR:  SDLNet told us...  %s", SDLNet_GetError());
+        network_game = net_host(port, name, sdf_hash);
+        net_set_picker(network_game, network_pick_slot);
+        if(network_game) net_local_address((char*) network_text[TEXT_OWN], NETWORK_TEXT_SIZE);
+        else network_set_notice(NETWORK_NOTICE_NO_HOST, 0);
     }
-    log_message("INFO:   ------------------------------------------");
-    return network_on;
+    if(network_game && !closes_at_exit)
+    {
+        closes_at_exit = TRUE;
+        atexit(network_close);
+    }
+}
+
+void network_menu(int what)
+{
+    // <ZZ> A menu's button...
+    if(what == NETWORK_GAME_INTERNET)
+    {
+        internet_open();
+        return;
+    }
+    if(network_game || network_again)
+    {
+        log_message("INFO:   Leaving the network game");
+        if(!net_is_host(network_game)) mirror_client_leave(FALSE);
+        network_close();
+    }
+    network_notice = NETWORK_NOTICE_NONE;
+    if(what == NETWORK_GAME_HOST || what == NETWORK_GAME_JOIN)
+    {
+        network_save_settings();
+        network_start((what == NETWORK_GAME_JOIN) ? (char*) network_text[TEXT_ADDRESS] : NULL, network_port(getenv("SOULFU_NET_PORT")), (char*) network_text[TEXT_NAME]);
+    }
+}
+
+int network_menu_state(void)
+{
+    if(network_again) return NETWORK_GAME_JOINING;
+    if(!network_game) return NETWORK_GAME_NONE;
+    if(net_is_host(network_game)) return NETWORK_GAME_HOSTING;
+    return net_is_connected(network_game) ? NETWORK_GAME_JOINED : NETWORK_GAME_JOINING;
+}
+
+int network_menu_text(int number)
+{
+    if(number < 0 || number >= NETWORK_NUM_TEXT) return 0;
+    if(number >= TEXT_PLAYER)
+    {
+        if(!net_peer_active(network_game, number-TEXT_PLAYER)) return 0;
+        snprintf((char*) network_text[number], NETWORK_TEXT_SIZE, "%s", net_peer_name(network_game, number-TEXT_PLAYER));
+    }
+    return smem_addr(network_text[number]);
 }
 
 //-----------------------------------------------------------------------------------------------
-#define NETWORK_ALL_REMOTES_IN_GAME             0
-#define NETWORK_ALL_REMOTES_IN_ROOM             1
-#define NETWORK_ALL_REMOTES_IN_NEARBY_ROOMS     2
-#define NETWORK_SERVER_VIA_TCPIP                3
-void network_send(unsigned char send_code)
+void network_setup(void)
 {
-    // <ZZ> This function sends a packet to the specified computer...
-    unsigned short i;
-    UDPpacket udp_packet;
+    // <ZZ> Hosts a game if SOULFU_NET_HOST is set (to a port, or empty for the default one),
+    //      or joins the one at SOULFU_NET_JOIN ("address" or "address:port").  SOULFU_NET_NAME
+    //      is the player's name...
+    const char* host = getenv("SOULFU_NET_HOST");
+    const char* join = getenv("SOULFU_NET_JOIN");
+    const char* name = getenv("SOULFU_NET_NAME");
 
-
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-if(send_code == NETWORK_ALL_REMOTES_IN_ROOM)
-{
-    send_code = NETWORK_ALL_REMOTES_IN_GAME;
-}
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-// !!!BAD!!!
-
-
-
-    log_message("INFO:   network_send() called");
-    if(network_on)
+    network_load_settings();
+    if(name && *name) snprintf((char*) network_text[TEXT_NAME], NETWORK_NAME_LENGTH+1, "%s", name);
+    if(host)
     {
-        log_message("INFO:     network_on");
+        network_start(NULL, network_port(host), (name && *name) ? name : "Player");
+        if(getenv("SOULFU_NET_INTERNET")) internet_open();
+    }
+    else if(join && *join)
+    {
+        network_start(join, 0, (name && *name) ? name : "Player");
+    }
+}
 
-        // Let's figger out who we're sending it to...
-        if(send_code == NETWORK_ALL_REMOTES_IN_GAME || send_code == NETWORK_ALL_REMOTES_IN_ROOM || send_code == NETWORK_ALL_REMOTES_IN_NEARBY_ROOMS)
+//-----------------------------------------------------------------------------------------------
+static void network_chat_arrived(int from, const unsigned char* data, int length)
+{
+    // <ZZ> Shows a chat message, and if we're the host, passes it on to the other clients...
+    char speaker[NET_NAME_SIZE];
+    char text[MAX_MESSAGE_SIZE];
+    int at, i;
+
+    if(length < 3) return;
+    at = 1;
+    i = 0;
+    while(at < length && data[at] != 0 && i < NET_NAME_SIZE-1) speaker[i++] = data[at++];
+    speaker[i] = 0;
+    while(at < length && data[at] != 0) at++;
+    at++;
+    i = 0;
+    while(at < length && data[at] != 0 && i < MAX_MESSAGE_SIZE-1) text[i++] = data[at++];
+    text[i] = 0;
+    log_message("INFO:   Chat from %s: %s", speaker, text);
+    message_add(text, speaker, TRUE);
+
+    if(net_is_host(network_game))
+    {
+        repeat(i, NET_MAX_PEERS)
         {
-            // Now let's organize our packet into SDLNet's little format...
-            log_message("INFO:     send via UDP");
-
-
-            // Send the packet to all players who need to get it...
-            repeat(i, MAX_REMOTE)
+            if(i != NET_HOST && i != from && net_peer_active(network_game, i))
             {
-                if(remote_on[i])
-                {
-                    if(send_code == NETWORK_ALL_REMOTES_IN_GAME || remote_room_number[i] == map_current_room || (remote_is_neighbor[i] && send_code == NETWORK_ALL_REMOTES_IN_NEARBY_ROOMS))
-                    {
-#ifdef ALLOW_LOCAL_PACKETS
-                        if(TRUE)
-#else
-                        if(remote_address[i].host != LOCALHOST && remote_address[i].host != local_address.host)
-#endif
-                        {
-                            log_message("INFO:     Sending to remote %d (%d.%d.%d.%d)", i, ((unsigned char*)&remote_address[i].host)[0], ((unsigned char*)&remote_address[i].host)[1], ((unsigned char*)&remote_address[i].host)[2], ((unsigned char*)&remote_address[i].host)[3]);
-                            udp_packet.channel = -1;
-                            udp_packet.data = packet_buffer;
-                            udp_packet.len = packet_length;
-                            udp_packet.maxlen = MAX_PACKET_SIZE;
-                            udp_packet.address.host = remote_address[i].host;
-                            #ifdef LIL_ENDIAN
-                                udp_packet.address.port = (UDP_PORT>>8) | ((UDP_PORT&255)<<8);  // I want to cry...
-                            #else
-                                udp_packet.address.port = UDP_PORT;
-                            #endif
-                            if(!SDLNet_UDP_Send(remote_socket, -1, &udp_packet))
-                            {
-                                log_message("INFO:     Got error from SDLNet...  %s", SDLNet_GetError());
-                            }
-                        }
-                        else
-                        {
-                            log_message("INFO:     Skipping remote %d because it's the local machine", i);
-                        }
-                    }
-                }
+                net_send(network_game, i, NET_RELIABLE, NETWORK_MSG_CHAT, data, length);
             }
         }
     }
 }
 
 //-----------------------------------------------------------------------------------------------
-unsigned short network_find_remote_character(unsigned int ip_address_of_remote, unsigned char local_index_on_remote)
+void network_update(void)
 {
-    // <ZZ> This function attempts to find the index of a character on the local computer, who is
-    //      hosted on the given remote - with the given local index number on that remote...
-    //      This lets me find something like character number 23 on Bob's computer, which is
-    //      handled as character 42 on my computer...  It returns the index on my computer, or
-    //      MAX_CHARACTER if a match can't be found...
-    unsigned short i;
-    unsigned char* character_data;
+    // <ZZ> Handles everything that arrived since the last frame, then sends what's queued...
+    NET_EVENT event;
+    char text[MAX_MESSAGE_SIZE];
 
-    repeat(i, MAX_CHARACTER)
+    if(network_notice && SDL_GetTicks() - network_notice_time > NETWORK_NOTICE_TICKS) network_notice = NETWORK_NOTICE_NONE;
+    if(network_again && !network_game && SDL_GetTicks() - network_again_pause >= NETWORK_AGAIN_PAUSE)
     {
-        if(main_character_on[i])
+        network_game = net_join(network_again_address, network_joined_name, sdf_hash);
+        if(!network_game) network_again_pause = SDL_GetTicks();
+        if(!network_game && !network_lost(NET_REASON_UNREACHABLE))
         {
-            character_data = main_character_data[i];
-            if(*((unsigned int*)(character_data+252)) == ip_address_of_remote)
-            {
-                if(character_data[250] == local_index_on_remote)
-                {
-                    return i;
-                }
-            }
+            network_set_notice(NETWORK_NOTICE_OVER, NET_REASON_LOST);
+            mirror_client_leave(TRUE);
+            network_close();
         }
     }
-    return MAX_CHARACTER;
-}
-
-
-//-----------------------------------------------------------------------------------------------
-void network_listen(void)
-{
-    // <ZZ> This function checks for incoming packets, and handles 'em all
-    UDPpacket udp_packet;
-    unsigned char character_class;
-    unsigned short room_number;
-    unsigned short seed;
-    unsigned char door_flags;
-    unsigned short i, num_char;
-    signed short length;
-    unsigned char* script_file_start;
-    float x, y, z;
-    unsigned char found;
-    unsigned char* character_data;
-    unsigned char filename[9];
-
-
-
-    if(network_on)
+    if(!network_game) return;
+    internet_update();
+    while(net_service(network_game, &event))
     {
-        // Let's try to follow SDLNet's little format...
-        udp_packet.channel = -1;
-        udp_packet.data = packet_buffer;
-        udp_packet.len = MAX_PACKET_SIZE;
-        udp_packet.maxlen = MAX_PACKET_SIZE;
-
-
-        if(SDLNet_UDP_Recv(remote_socket, &udp_packet))
+        switch(event.type)
         {
-            // We've got a new packet...
-            log_message("INFO:   Got a UDP packet from %d.%d.%d.%d:%d...  Length = %d, Type = %d", ((unsigned char*)&udp_packet.address.host)[0], ((unsigned char*)&udp_packet.address.host)[1], ((unsigned char*)&udp_packet.address.host)[2], ((unsigned char*)&udp_packet.address.host)[3], (((unsigned char*)&udp_packet.address.port)[0]<<8) | ((unsigned char*)&udp_packet.address.port)[1], udp_packet.len, packet_buffer[0]);
-            packet_length = udp_packet.len;
-            packet_decrypt();
-            if(packet_valid())
-            {
-                // Screen out any packets we accidentally sent to ourself...
-                log_message("INFO:     Checksum is okay...");
-#ifdef ALLOW_LOCAL_PACKETS
-                if(TRUE)
-#else
-                if(udp_packet.address.host != LOCALHOST && udp_packet.address.host != local_address.host)
-#endif
+            case NET_EVENT_CONNECTED:
+                snprintf(text, sizeof(text), "Joined %s's game", net_peer_name(network_game, NET_HOST));
+                message_add(text, "NETWORK", FALSE);
+                network_welcomed = TRUE;
+                network_again = FALSE;
+                winshare_client_connected(network_game);
+                break;
+            case NET_EVENT_PEER_JOINED:
+                strcpy(network_slot_name[event.peer], net_peer_name(network_game, event.peer));
+                if(event.peer != NET_HOST)
                 {
-                    packet_readpos = PACKET_HEADER_SIZE;
-                    log_message("INFO:     Packet isn't from local machine...");
-                    if(packet_buffer[0] == PACKET_TYPE_CHAT)
-                    {
-                        packet_read_unsigned_char(character_class);     // Speaker class
-                        packet_read_string(run_string[0]);              // Speaker name
-                        packet_read_string(run_string[1]);              // Message
-                        message_add(run_string[1], run_string[0], TRUE);
-                    }
-                    if(packet_buffer[0] == PACKET_TYPE_ROOM_UPDATE)
-                    {
-                        packet_read_unsigned_short(room_number);        // The room number this sender is in...
-                        packet_read_unsigned_short(seed);               // The map seed this sender is using...
-// !!!BAD!!!
-// !!!BAD!!!  Seed should be checked properly...
-// !!!BAD!!!
-                        if(room_number == map_current_room && seed == 0 && netlist)
-                        {
-                            // Start to kill off any of this host's characters...
-                            repeat(i, MAX_CHARACTER)
-                            {
-                                if(main_character_on[i])
-                                {
-                                    character_data = main_character_data[i];
-                                    if(*((unsigned int*)(character_data+252)) == udp_packet.address.host)
-                                    {
-                                        character_data[82] = 0;  // Give 'em 0 hits...
-                                    }
-                                }
-                            }
-
-
-
-                            packet_read_unsigned_char(door_flags);      // The door flags for this room...
-                            packet_read_unsigned_char(num_char);        // The number of characters in this packet...  (each character should have 11 or 19 bytes of data...)
-                            length = packet_length - packet_readpos;    // The number of bytes remaining...
-                            while(num_char > 0 && length >= 11)
-                            {
-                                network_script_newly_spawned = FALSE;
-                                packet_read_unsigned_char(network_script_remote_index);
-                                packet_read_unsigned_char(network_script_netlist_index);
-                                packet_read_unsigned_char(network_script_z);
-                                packet_read_unsigned_char(network_script_x);
-                                packet_read_unsigned_char(network_script_y);
-                                network_script_x = network_script_x | ((network_script_z&192)<<2);
-                                network_script_y = network_script_y | ((network_script_z&48)<<4);
-                                network_script_z = network_script_z & 15;
-                                packet_read_unsigned_char(network_script_facing);
-                                packet_read_unsigned_char(network_script_action);
-                                network_script_extra_data = network_script_action>>7;
-                                network_script_action = network_script_action&127;
-                                packet_read_unsigned_char(network_script_team);
-                                network_script_poison = (network_script_team >> 5) & 1;
-                                network_script_petrify = (network_script_team >> 4) & 1;
-                                network_script_alpha = (network_script_team & 8) ? (64) : (255);
-                                network_script_deflect = (network_script_team >> 2) & 1;
-                                network_script_haste = (network_script_team >> 1) & 1;
-                                network_script_other_enchant = (network_script_team & 1);
-                                network_script_team = network_script_team >> 6;
-                                packet_read_unsigned_char(network_script_eqleft);
-                                packet_read_unsigned_char(network_script_eqright);
-                                packet_read_unsigned_char(network_script_eqcol01);
-                                if(network_script_extra_data && length >= 19)
-                                {
-                                    // We've got more data coming...
-                                    packet_read_unsigned_char(network_script_eqcol23);
-                                    packet_read_unsigned_char(network_script_eqspec1);
-                                    packet_read_unsigned_char(network_script_eqspec2);
-                                    packet_read_unsigned_char(network_script_eqhelm);
-                                    packet_read_unsigned_char(network_script_eqbody);
-                                    packet_read_unsigned_char(network_script_eqlegs);
-                                    packet_read_unsigned_char(network_script_class);
-                                    packet_read_unsigned_char(network_script_mount_index);
-                                    if(network_script_mount_index != network_script_remote_index)
-                                    {
-                                        // Character is riding a mount...
-                                        network_script_mount_index = network_find_remote_character(udp_packet.address.host, (unsigned char) network_script_mount_index);
-                                    }
-                                    else
-                                    {
-                                        network_script_mount_index = MAX_CHARACTER;
-                                    }
-                                }
-                                else
-                                {
-                                    // Script shouldn't ask for these, but just in case...
-                                    network_script_eqcol23 = 0;
-                                    network_script_eqspec1 = 0;
-                                    network_script_eqspec2 = 0;
-                                    network_script_eqhelm = 0;
-                                    network_script_eqbody = 0;
-                                    network_script_eqlegs = 0;
-                                    network_script_class = 0;
-                                    network_script_mount_index = MAX_CHARACTER;
-                                }
-
-
-                                // Okay, we've read all of the data for this character, now let's see if we need to spawn it...
-                                i = network_find_remote_character(udp_packet.address.host, network_script_remote_index);
-                                found = FALSE;
-                                if(i < MAX_CHARACTER)
-                                {
-                                    if(main_character_on[i])
-                                    {
-                                        // Looks like we've found the character...
-                                        found = TRUE;
-                                    }
-                                }
-                                if(!found)
-                                {
-                                    // We didn't find this character - that means we'll have to try to spawn a new one of the appropriate type...
-                                    x = (network_script_x - 512.0f) * 0.25f;
-                                    y = (network_script_y - 512.0f) * 0.25f;
-                                    z = room_heightmap_height(roombuffer, x, y);
-                                    z = z + (network_script_z*2.0f);
-
-
-                                    script_file_start = netlist + (network_script_netlist_index<<3);
-                                    repeat(i, 8)
-                                    {
-                                        filename[i] = script_file_start[i];
-                                    }
-                                    filename[8] = 0;
-                                    i = MAX_CHARACTER;
-                                    script_file_start = sdf_find_filetype(filename, SDF_FILE_IS_RUN);
-                                    if(script_file_start)
-                                    {
-                                        script_file_start = sdf_index_get_data(script_file_start);
-                                        character_data = obj_spawn(CHARACTER, x, y, z, script_file_start, 65535);
-                                        if(character_data)
-                                        {
-                                            if(character_data >= main_character_data[0] && character_data <= main_character_data[MAX_CHARACTER-1])
-                                            {
-                                                network_script_newly_spawned = TRUE;
-                                                i = (character_data-main_character_data[0])/CHARACTER_SIZE;
-                                                i = i & (MAX_CHARACTER-1);
-                                                *((unsigned int*)(character_data+252)) = udp_packet.address.host;
-                                                character_data[250] = network_script_remote_index;
-                                            }
-                                        }
-                                    }
-                                }
-                                // Now let's do this again and give the character a script function call, so we can handle the network data more precisely...
-                                if(i < MAX_CHARACTER)
-                                {
-                                    if(main_character_on[i])
-                                    {
-                                        character_data = main_character_data[i];
-                                        character_data[67] = EVENT_NETWORK_UPDATE;
-                                        fast_run_script(main_character_script_start[i], FAST_FUNCTION_EVENT, character_data);
-                                    }
-                                }
-                                
-
-
-
-
-
-                                num_char--;
-                                length = packet_length - packet_readpos;
-                            }
-
-
-
-
-                            // Finish killing off any character whose hits haven't been reset...
-                            repeat(i, MAX_CHARACTER)
-                            {
-                                if(main_character_on[i])
-                                {
-                                    character_data = main_character_data[i];
-                                    if(*((unsigned int*)(character_data+252)) == udp_packet.address.host)
-                                    {
-                                        if(character_data[82] == 0)
-                                        {
-                                            character_data[67] = EVENT_DAMAGED;
-                                            global_attacker = i;
-                                            global_attack_spin = (*((unsigned short*) (character_data + 56))) + 32768;
-                                            fast_run_script(main_character_script_start[i], FAST_FUNCTION_EVENT, character_data);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    snprintf(text, sizeof(text), "%s joined as player %d", net_peer_name(network_game, event.peer), event.peer+1);
+                    message_add(text, "NETWORK", FALSE);
+                    if(net_is_host(network_game)) network_remote_joined(event.peer);
                 }
-            }
+                break;
+            case NET_EVENT_PEER_LEFT:
+                if(net_is_host(network_game)) network_remote_left(event.peer);
+                snprintf(text, sizeof(text), "%s left (%s)", network_slot_name[event.peer], net_reason_text(event.reason));
+                message_add(text, "NETWORK", FALSE);
+                break;
+            case NET_EVENT_DISCONNECTED:
+                if(network_lost(event.reason)) return;
+                if(network_again && event.reason == NET_REASON_UNREACHABLE) event.reason = NET_REASON_LOST;
+                network_set_notice(network_welcomed ? NETWORK_NOTICE_OVER : NETWORK_NOTICE_NO_JOIN, event.reason);
+                break;
+            case NET_EVENT_MESSAGE:
+                if(event.message_type == NETWORK_MSG_CHAT && event.channel == NET_RELIABLE)
+                {
+                    network_chat_arrived(event.peer, event.data, event.length);
+                }
+                if(event.message_type == NETWORK_MSG_INPUT && net_is_host(network_game))
+                {
+                    network_input_arrived(event.peer, event.data, event.length);
+                }
+                if(event.message_type >= NETWORK_MSG_WINDOWS)
+                {
+                    if(net_is_host(network_game)) winshare_host_message(event.peer, event.message_type, event.data, event.length);
+                    else winshare_client_message(event.message_type, event.data, event.length);
+                }
+                else if(event.message_type >= NETWORK_MSG_ROOM && !net_is_host(network_game))
+                {
+                    mirror_client_message(event.message_type, event.data, event.length);
+                }
+                break;
+        }
+        if(event.type == NET_EVENT_DISCONNECTED)
+        {
+            mirror_client_leave(TRUE);
+            network_close();
+            return;
         }
     }
+    num_remote = (unsigned short) (net_is_connected(network_game) ? net_peer_count(network_game) - 1 : 0);
+    if(net_is_host(network_game))
+    {
+        network_check_stale_input();
+        mirror_host_update(network_game);
+        winshare_host_update(network_game);
+    }
+    else if(net_is_connected(network_game))
+    {
+        network_send_input();
+        winshare_client_update(network_game);
+    }
+    net_flush(network_game);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -861,225 +913,30 @@ unsigned char network_find_script_index(unsigned char* filename)
 }
 
 //-----------------------------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-//-----------------------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------------------
-// Special functions to send certain types of packets...
-//-----------------------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------------------
 void network_send_chat(unsigned char speaker_class, unsigned char* speaker_name, unsigned char* message)
 {
-    // <ZZ> This function sends a chat message to all the players in the room (or if message starts with
-    //      <ALL> it goes to all in the game)...
-    unsigned char send_to_all;
+    // <ZZ> Shows a chat message here and sends it to everyone in the network game.  A leading
+    //      <ALL> (from the old design, where chat went to the room) is dropped...
+    unsigned char buffer[1 + NET_NAME_SIZE + MAX_MESSAGE_SIZE + 1];
+    int name_length, text_length;
 
-    send_to_all = FALSE;
-    if(message)
+    if(!message || !speaker_name) return;
+    if(strncmp((char*) message, "<ALL>", 5) == 0)
     {
-        if(message[0] == '<')
-        {
-            if(message[1] == 'A')
-            {
-                if(message[2] == 'L')
-                {
-                    if(message[3] == 'L')
-                    {
-                        if(message[4] == '>')
-                        {
-                            send_to_all = TRUE;
-                            message+=5;
-                            if(message[0] == ' ')
-                            {
-                                message++;
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        message += 5;
+        if(message[0] == ' ') message++;
     }
-    packet_begin(PACKET_TYPE_CHAT);
-        packet_add_unsigned_char(speaker_class);
-        packet_add_string(speaker_name);
-        packet_add_string(message);
-    packet_end();
+    message_add((char*) message, (char*) speaker_name, TRUE);
 
-
-    // Spit out the message on the local computer...
-    message_add(message, speaker_name, TRUE);
-
-
-    if(send_to_all)
+    if(net_is_connected(network_game))
     {
-        log_message("INFO:   Sending chat message %s to all in game from speaker %s", message, speaker_name);
-        network_send(NETWORK_ALL_REMOTES_IN_GAME);
-    }
-    else
-    {
-        log_message("INFO:   Sending chat message %s to all in room from speaker %s", message, speaker_name);
-        network_send(NETWORK_ALL_REMOTES_IN_ROOM);
+        name_length = (int) strnlen((char*) speaker_name, NET_NAME_SIZE-1);
+        text_length = (int) strnlen((char*) message, MAX_MESSAGE_SIZE-1);
+        buffer[0] = speaker_class;
+        memcpy(buffer+1, speaker_name, name_length);
+        buffer[1+name_length] = 0;
+        memcpy(buffer+2+name_length, message, text_length);
+        buffer[2+name_length+text_length] = 0;
+        net_send(network_game, NET_ALL, NET_RELIABLE, NETWORK_MSG_CHAT, buffer, 3+name_length+text_length);
     }
 }
-
-//-----------------------------------------------------------------------------------------------
-void network_send_room_update()
-{
-    // <ZZ> This function sends a room update packet to all the players in the room...
-    //      The packet should include all characters that are hosted on the local machine...
-    unsigned short local_character_count, i, facing;
-    unsigned char* character_data;
-    unsigned short mount;
-    float* character_xyz;
-    unsigned short x, y;
-    float fz;
-    unsigned char z;
-    unsigned char pmod;
-    unsigned char action;
-    unsigned char misc;
-
-    // Make sure we're in a valid room...
-    if(map_current_room < MAX_MAP_ROOM)
-    {
-        // Count how many characters we need to send over network...
-        local_character_count = 0;
-        repeat(i, MAX_CHARACTER)
-        {
-            // Only need to send characters that are used...
-            if(main_character_on[i])
-            {
-                // Only need to send characters that are hosted locally...
-                if(main_character_data[i][252] == 0 && main_character_data[i][253] == 0 && main_character_data[i][254] == 0 && main_character_data[i][255] == 0) 
-                {
-                    // Is this character's script in NETLIST.DAT?
-                    if(main_character_data[i][251])
-                    {
-                        // Looks like we've got one to send...
-                        local_character_count++;
-                    }
-                }
-            }
-        }
-
-
-        if(local_character_count > 255)
-        {
-            local_character_count = 255;
-        }
-        log_message("INFO:   Sending room update packet to all in room (%d characters)", local_character_count);
-        message_add("Sending room update packet to remotes...", "NETWORK", FALSE);
-
-
-        packet_begin(PACKET_TYPE_ROOM_UPDATE);
-            packet_add_unsigned_short(map_current_room);
-            packet_add_unsigned_short(0);       // !!!BAD!!!  map_seed
-            packet_add_unsigned_char(map_room_data[map_current_room][29]);  // Door flags
-            packet_add_unsigned_char(local_character_count);
-            i = 0;
-            while(i < MAX_CHARACTER && local_character_count > 0)
-            {
-                if(main_character_on[i])
-                {
-                    if(main_character_data[i][252] == 0 && main_character_data[i][253] == 0 && main_character_data[i][254] == 0 && main_character_data[i][255] == 0) 
-                    {
-                        if(main_character_data[i][251])
-                        {
-                            // This character is hosted on the local machine, so let's send it on over...
-                            character_data = main_character_data[i];
-                            character_xyz = (float*) character_data;
-                            packet_add_unsigned_char(i);                        // Local index number
-                            packet_add_unsigned_char(character_data[251]);      // Script index (in NETLIST.DAT)
-                            x = ((unsigned short) ((character_xyz[X]*ROOM_HEIGHTMAP_PRECISION) + 512.0f))&1023;
-                            y = ((unsigned short) ((character_xyz[Y]*ROOM_HEIGHTMAP_PRECISION) + 512.0f))&1023;
-                            fz = (character_xyz[Z] - character_xyz[11])*0.5f;  clip(0.0f, fz, 15.0f);  z = (unsigned char) fz;
-                            pmod = ((x>>8)<<6) | ((y>>8)<<4) | z;
-                            packet_add_unsigned_char(pmod);                     // Position modifiers (top 2 bits for x) (mid 2 bits for y) (low 4 bits are z above floor)
-                            packet_add_unsigned_char(x);                        // X position (with modifier should range from 0-1023)
-                            packet_add_unsigned_char(y);                        // Y position (with modifier should range from 0-1023)
-                            facing = *((unsigned short*) (character_data+56));
-                            facing = facing>>8;
-                            packet_add_unsigned_char(facing);                   // Facing (should range from 0-255)
-                            action = character_data[65];
-                            if(CHAR_FLAGS & CHAR_FULL_NETWORK)
-                            {
-                                action = action | 128;
-                            }
-                            mount = *((unsigned short*) (character_data+164));
-                            if(mount < MAX_CHARACTER)
-                            {
-                                action = action | 128;
-                            }
-                            packet_add_unsigned_char(action);                   // Action (high bit used if extra character data is to be sent...)
-                            misc = character_data[78]<<6;
-                            if((*((unsigned short*) (character_data+40))) > 0)
-                            {
-                                misc = misc | 32;
-                            }
-                            if((*((unsigned short*) (character_data+42))) > 0)
-                            {
-                                misc = misc | 16;
-                            }
-                            if(character_data[79] < 128)
-                            {
-                                misc = misc | 8;
-                            }
-                            if(character_data[216] & ENCHANT_FLAG_DEFLECT)
-                            {
-                                misc = misc | 4;
-                            }
-                            if(character_data[216] & ENCHANT_FLAG_HASTE)
-                            {
-                                misc = misc | 2;
-                            }
-                            if(character_data[216] & (ENCHANT_FLAG_SUMMON_3 | ENCHANT_FLAG_LEVITATE | ENCHANT_FLAG_INVISIBLE | ENCHANT_FLAG_MORPH))
-                            {
-                                misc = misc | 1;
-                            }
-                            packet_add_unsigned_char(misc);                     // Miscellaneous (top 2 bits are team) (then 1 bit for poison) (then 1 bit for petrify) (then 1 bit for low alpha) (then 1 bit for enchant_deflect) (then 1 bit for enchant_haste) (then 1 bit if enchanted in any way other than deflect & haste)
-                            packet_add_unsigned_char(character_data[242]);      // EqLeft
-                            packet_add_unsigned_char(character_data[243]);      // EqRight
-                            packet_add_unsigned_char(character_data[240]);      // EqCol01
-                            if(action & 128)
-                            {
-                                // Character is a high-data character...  Extra character data is to be sent...
-                                packet_add_unsigned_char(character_data[241]);      // EqCol23
-                                packet_add_unsigned_char(character_data[244]);      // EqSpec1
-                                packet_add_unsigned_char(character_data[245]);      // EqSpec2
-                                packet_add_unsigned_char(character_data[246]);      // EqHelm
-                                packet_add_unsigned_char(character_data[247]);      // EqBody
-                                packet_add_unsigned_char(character_data[248]);      // EqLegs
-                                packet_add_unsigned_char(character_data[204]);      // Character class
-                                if(mount < MAX_CHARACTER)
-                                {
-                                    packet_add_unsigned_char(mount);                    // Local index number of mount
-                                }
-                                else
-                                {
-                                    packet_add_unsigned_char(i);                        // Mount is not valid, so send our own local index number again (since we're obviously not riding ourself)
-                                }
-                            }
-                            local_character_count--;
-                        }
-                    }
-                }
-                i++;
-            }
-        packet_end();
-
-
-
-        network_send(NETWORK_ALL_REMOTES_IN_ROOM);
-    }
-}
-
-//-----------------------------------------------------------------------------------------------

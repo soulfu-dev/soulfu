@@ -106,19 +106,19 @@ Refresh()
 
 
       // Strength
-      WindowString(WHITE, 0.0, 3.0, StringLanguage(55))
+      WindowString(WHITE, 0.0, 3.0, StringLanguage(LANG_STR))
       StringClear(String(0))
       StringAppendNumber(String(0), binding.str, 256)
       WindowString(WHITE, 9.0-StringLength(String(0)), 3.0, String(0))
 
       // Dexterity
-      WindowString(WHITE, 0.0, 4.0, StringLanguage(56))
+      WindowString(WHITE, 0.0, 4.0, StringLanguage(LANG_DEX))
       StringClear(String(0))
       StringAppendNumber(String(0), binding.dex, 256)
       WindowString(WHITE, 9.0-StringLength(String(0)), 4.0, String(0))
 
       // Intelligence
-      WindowString(WHITE, 0.0, 5.0, StringLanguage(57))
+      WindowString(WHITE, 0.0, 5.0, StringLanguage(LANG_INT))
       StringClear(String(0))
       StringAppendNumber(String(0), binding.int, 256)
       WindowString(WHITE, 9.0-StringLength(String(0)), 5.0, String(0))
@@ -135,7 +135,7 @@ Refresh()
 
 
       // Buttons...
-      button_one = ButtonImage(button_one, 0.0, 1.0, 16.0, 2.0, StringLanguage(239))
+      button_one = ButtonImage(button_one, 0.0, 1.0, 16.0, 2.0, StringLanguage(LANG_GO_POOF))
       if(input_return == 255)
         button_one = input_return
 
@@ -151,13 +151,13 @@ Refresh()
 
 
     // Hits
-    WindowString(WHITE, 1.0, 0.0, StringLanguage(50))
+    WindowString(WHITE, 1.0, 0.0, StringLanguage(LANG_HITS))
     WSTATUS.DrawStatusBar(6.5, 0.0, HITS_RED, binding.hits, binding.hitsmax, binding.hitstap, binding.pstimer)
 
 
     // Mana
     if(binding.manamax > 0)
-      WindowString(WHITE, 1.0, 1.0, StringLanguage(51))
+      WindowString(WHITE, 1.0, 1.0, StringLanguage(LANG_MANA))
       WSTATUS.DrawStatusBar(6.5, 1.0, MANA_BLUE, binding.mana, binding.manamax, binding.manatap, FALSE)
 
 

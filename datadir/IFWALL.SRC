@@ -5,7 +5,7 @@
 
 //-----------------------------------------------------------------------
 int GetName()
-  STANDARD.ItemName("SPELL ORB", "FLAME WALL", 255, 0, 0, 0, 0)
+  STANDARD.ItemName(StringLanguage(LANG_ITEM_SPELL_ORB), StringLanguage(LANG_SPELL_FLAME_WALL), 255, 0, 0, 0, 0)
 
 //-----------------------------------------------------------------------
 // What this item does when used...

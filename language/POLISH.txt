@@ -1,474 +1,456 @@
-Menu g��wne
-Ustawienia
-Gracz 
-Aktualizowanie
-Wiadomo��
-Mapa
-Statystyki
-Techniki
-Przedmioty
-Ekwipunek
-Ksi�ga
-Skrzynia
-Dziurka od klucza
-Pu�apka
-Gra lokalna
-Gra sieciowa
-Sterowanie
-Kup mnie
-Wyj�cie
-Zapisz zmiany
-Kontynuuj
-Wr��
-Kup
-Sprzedaj
-Zamknij
-Brak sieci
-Ekran  :
-Kolory :
-Gamma  :
-Tryb   :
-Okno,Pe�en ekran
-D�wi�k :
-Muzyka :
-Skala  :
-Ma�a,Normalna,Du�a,Ogromna
-Uwaga: Zrestartuj gr�, �eby ustawienia
-       wesz�y w �ycie...
-Szybko��   :
-Urz�dzenie :
-Brak,Klawiatura,Joystk 1,Joystk 2,Joystk 3,Joystk 4
-Lewo   :
-Przycisk 1,Przycisk 2,Przycisk 3,Przycisk 4,Przycisk 5,Przycisk 6,Przycisk 7,Przycisk 8,Brak
-Prawo  :
-Kamera :
-Mowa   :
-Przedm.:
-Ekwip. :
-Wolno  :
-Szybko :
-�ycie:
-Mana:
-Poziom:
-Do�w.:
-Mount:
-Si�:
-Zr�:
-Int:
-Punkty:
-Si�a:
-Zr�czno��:
-Inteligencja:
-Wszelkie prawa zastrze�one
-Sakiewka
-G�owa
-Szyja
-Tu��w
-Plecy
-Stopy
-D�onie
-Lewo
-Prawo
-Mi�osierdzie:
-Skrz�tno��:
-Honor:
-Wiara:
-Odwaga:
-Solidarno��:
-Odznaka Mi�osierdzia
-Odznaka Skrz�tno��i
-Odznaka Honoru
-Odznaka Wiary
-Odznaka Odwagi
-Odznaka Solidarno��i
-�o�nierz
-Czarodziej
-Uzdrowicielka
-Gnom
-Elf
-Mistyk
-Krasnolud
-�otrzyk
-92 Reserved
-93 Reserved
-94 Reserved
-95 Reserved
-96 Reserved
-97 Reserved
-98 Reserved
-99 Reserved
-100 Reserved
-101 Reserved
-102 Reserved
-103 Reserved
-104 Reserved
-105 Reserved
-106 Reserved
-Nocny 
-Klawiatura
-109 GANDALF defeated JIMBOBO
-110 GANDALF was defeated
-111 Gandalf gained a level
-112 Gandalf earned a virtue badge
-113 Gandalf feels bad about doing that...
-114 Gandalf enjoyed that too much...
-115 Gandalf fell asleep...
-116 Gandalf is confused
-117 Gandalf feels sick
-118 Gandalf is blind
-119 Gandalf can't remember anything
-120 Gandalf feels better
-121 Gandalf feels powerful
-122 Gandalf feels tired
-123 That didn't taste too good...
-124 Gandalf is still hungry...
-125 Gandalf is no longer hungry...
-126 Gandalf fainted!
-127 Gandalf can't read the strange writing...
-128 Gandalf completed his fast...
-129 That item couldn't be equipped...
-130 That item is too expensive...
-131 That item can't be sold...
-132 Gandalf can't eat meat...
-133 The sign says...
-134 Sealed for a good reason
-135 Hall of Mimics
-136 Hall of Swords
-137 Hall of Statues
-138 Throne Room 
-139 Puzzle Room
-140 Treasure Room
-141 Beacon Tower
-142 The High Court
-143 Welcome to the Ash Palace
-144 Welcome to the Ice Palace
-145 Welcome to the Shadow Palace
-146 Boss chamber
-147 Beware of Dragon
-148 Danger:  Mine field
-149 Don't look up
-150 Run!
-151 One way only
-152 Hard hats required in this area
-153 Flood gate controls
-154 Key mechanism beneath this sign
-155 Trap mechanism located under this panel
-156 Time capsule resting place
-157 This panel needs more weight
-158 Look behind statue
-159 Buried Treasure
-160 Treasure is on top of pillar
-161 Trapped
-162 Not Trapped
-163 That item is cursed
-164 Gandalf set off a trap
-165 Gandalf picked the lock
-166 Gandalf found a secret
-167 The door is locked
-168 The chest is locked
-169 Reserved
-170 Reserved
-171 Reserved
-172 Reserved
-173 Reserved
-174 Reserved
-175 Reserved
-176 Reserved
-177 Reserved
-178 Reserved
-179 Reserved
-Otw�rz gr�
-Narz�dzia
-Dzi�ki
-Chcesz wi�cej?!
-B�d� mi�y!
-Jest darmowa!
-Najlepsi
-Obrona przed ostrzem
-Obrona przed obuchem
-Obrona przed ogniem
-Obrona przed lodem
-Obrona przed kwasem
-Obrona przed pr�dem
-KONIEC GRY
-GRASZ?
-Kup  ($10)
-Sklep
-Rzeczy
-Cheat
-Bronie
-Akcje
-G�owa
-Tu��w
-Nogi
-Ekwipunek
-Cnoty
-Zamie� g�o�niki
-Szybko i brzydko
-Fajne cienie
-Fajna woda
-Obrysy terenu
-Obrysy postaci
-Mip mapa
-Z Bit  :
-Testowanie
-Jak obraz?
-Czas: 
-Jest OK
-Zapisz gr�
-Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
-!B�d� mi�y!
-Dzi�ki!
-Ta gra to NICEWARE!  By odblokowa�
-pe�n� wersj�, MUSISZ zrobi� co�
-mi�ego dla kogo� innego. I ju�!
-Po prostu przepisz zdanie poni�ej
-i mo�esz gra�...
-Jest haczyk! Musisz zrobi� dobry
-uczynek za ka�dym razem, kiedy
-chcesz zagra�...
-I powiedz innym o SoulFu, je�li
-jeszcze tego nie zrobi�e�!
- graczy sieciowych
-Opu�� gr�
-Zacznij gr�
-Tabela najlepszych
-Imi�
-Wynik
-Klasa
-Puf!
-Nadzieja zosta�a stracona...  Prawie...
-Nie mo�na
-Naprawd� wyj��?
-Mysz w sklepie
-Rzeczy:
-AkcjaP:
-AkcjaL:
-Kamera
-Ruch 
- pomocnik�w
-250 Reserved
-251 Reserved
-252 Reserved
-253 Reserved
-254 Reserved
-255 Reserved
-256 Reserved
-257 Reserved
-258 Reserved
-Pomi� czo��wk�
-"Wszystkie zwierzeta sa rowne, ale niektore sa rowniejsze od innych." -George_Orwell
-"Sztuczki i zdrady to domena glupcow, ktorzy nie maja dosc rozumu, by byc uczciwymi." -Benjamin_Franklin
-"Niewazne, kto glosuje. Wazne, kto liczy glosy." -Jozef_Stalin
-"W czasach powszechnej obludy mowienie prawdy staje sie czynem rewolucyjnym." -George_Orwell
-"Bylem mentalnie przygotowany do obcowania z bronia atomowa, ale nie jestem mentalnie przygotowany, zeby zobaczyc UFO." -Maj._George_A._Filer,_III
-"Spisalem to, az w koncu stalo sie na dlugosc i szerokosc ogromem, ktory widzisz." -John_Bunyan
-"Jestesmy kubkami, stale i cicho napelnianymi. Sztuka jest wiedziec, jak sie przewrocic i wypuscic piekne rzeczy." -Ray_Bradbury
-"Zycie jest jak rolka papieru toaletowego. Im blizej konca, tym szybciej sie toczy." -Andy_Rooney
-"Najlepszym lekarstwem na bezsennosc jest duzo snu." -W._C._Fields
-"Kiedy brzydcy ludzie robia dziwne miny, dziwni ludzie wygrywaja wyscigi." -Lerry
-"Aby rzad byl trwaly, musi byc sprawiedliwy." -Ed_Leedskalnin
-"Ludzie czesto staja sie tym, za kogo sie uwazaja." -Mahatma_Gandhi
-"Bycie ostatnim czlowiekiem na Ksiezycu to bardzo watpliwy zaszczyt." -Gene_Cernan
-"Cialo mowi to, czego slowa nie moga." -Martha_Graham
-"Zaufaj sobie; kazde serce wibruje do tej zelaznej struny." -Ralph_Waldo_Emerson
-"Zawsze rob to, czego sie boisz." -Ralph_Waldo_Emerson
-"Nalezy kultywowac szacunek dla sprawiedliwosci, a nie dla prawa." -Henry_David_Thoreau
-"Gdybys powiedzial mi 50 lat temu, ze bede zarabiac na dzwonkach wietrznych, powiedzialbym, ze oszalales." -Paolo_Soleri
-"Nie dziedziczymy swiata po naszych rodzicach. Pozyczamy go od naszych dzieci." -Przyslowie_Kenijskie
-"Zwaz moje slowa: nadchodzi polaczenie samolotu i samochodu. Mozesz sie usmiechac. Ale nadejdzie..." -Henry_Ford
-"Nie mozesz polegac na swoich oczach, jesli brakuje ci wyobrazni." -Mark_Twain
-"Jesli nie sprobujemy absurdu, nie osiagniemy niemozliwego." -Albert_Einstein
-"Kazde pokolenie smieje sie ze starych mod, ale poboznie podaza za nowymi." -Henry_David_Thoreau
-"Ubranie czyni czlowieka. Nadzy ludzie maja niewielki lub zaden wplyw na spoleczenstwo." -Mark_Twain
-"Jestem gleboko przekonany, ze samoksztalcenie jest jedynym rodzajem edukacji." -Isaac_Asimov
-"Prawdziwa dyscyplina polega na odmawianiu niewlasciwym okazjom." -Peter_Drucker
-"Prawdziwi rewolwerowcy zawsze starali sie unikac wyciagania broni." -Michael_Crichton
-"Zyj tak, jak chcialbys zyc, umierajac." -Christian_Gellert
-288 Reserved
-289 Reserved
-290 Reserved
-291 Reserved
-292 Reserved
-293 Reserved
-294 Reserved
-295 Reserved
-296 Reserved
-297 Reserved
-298 Reserved
-299 Reserved
-300 Reserved
-301 Reserved
-302 Reserved
-303 Reserved
-304 Reserved
-305 Reserved
-306 Reserved
-307 Reserved
-308 Reserved
-309 Reserved
-Nie troluj w internecie!
-Zacznij cwiczyc!
-Kajak pisany wspak to nadal Kajak!
-Sprobuj zagrac w stylu ironman!
-Alkohol jest szkodliwy!
-Biblioteki sa fajne!
-Telewizja to strata czasu!
-Pozyczki slono kosztuja!
-Trzymaj sie z dala od kart kredytowych!
-Badz milszy dla Mamy i Taty!
-Smialo!  Umow sie z nia!
-Zawsze zmieniaj sie na lepsze!
-Gry komputerowe niszcza mozg!
-Nie da sie polizac wlasnego lokcia!
-Zapinaj pasy i jedz POWOLI!
-Koty sa lepsze od psow!
-Psy sa lepsze od kotow!
-Naucz sie SNIC SWIADOMIE!
-Jedz wiecej owocow!
-Usmiechaj sie wiecej!  Usmiechnij sie TERAZ!
+# SoulFu phrases in Polish.  KEY = text, with the keys of ENGLISH.txt;
+# a missing key falls back to the English phrase.  See language/README.md.
 
-puste
-Publiczno��
-Beczka
-Beczka-Pu�apka
-Ogromny Nietoperz
-Nietoperz Jaskiniowy
-Nietoperz Lochowy
-Nietoperz-Wampir
-Przycisk
-Sokole Oko
-S�pi Mag
-Opierzony Rycerz
-Tengu
-Krzes�o
-Skrzynia
-Mimik
-Skrzynia-Pu�apka
-Metalowa Skrzynia
-Gnomikopter
-Kontener
-Kontener-Pu�apka
-Drzwi
-Czerwony Smok
-Zielony Smok
-Niebieski Smok
-Czarny Smok
-Bia�y Smok
-Nietoperze Oko
-Oko Meduzy
-Wartownik
-Magiczne Oko
-Lataj�ca Bro�
-Kamienny Golem
-�elazny Golem
-Kryszta�owy Golem
-Gnomi Moloch
-Gremlin
-Gremf
-Papa Gremf
-Diabe�ek
-P�drak
-B�otniak
-Szkar�ak
-Zmroczniak
-Mama P�draka
-Mama B�otniaka
-Mama Szkar�aka
-Mama Zmroczniaka
-Gno-Kart
-Gnomia Taczanka
-Kociak
-Szczeniak
-Du�y 
-Jaszczurocz�ek
-Dr�czyciel
-Naga
-Drakon
-Pomiot
-Goblin
-Chochli Pomiot
-Diabli Pomiot
-Kamienny Czyhacz
-Pan Stalagmit
-Sopel
-�elazny Kolec
-Nieduza
-Gorgona
-Meduza
-Duza
-Gnomi Karabin Maszynowy
-Grzybek
-Ogr
-Ogr Szaman
-Gigant Lodu
-Gigant Ognia
-Gracz
-Wieprz
-Kwik-Hai
-Mroczny Wojownik
-Mroczny Czempion
-Wielki Szczur
-Szczur Laboratoryjny
-Szczur Plagi
-Szczurzy Kr�l Mrozu
-Karaluszek
-Kapciosyf
-Chwytacz
-Pojmacz
-��d�
-Czacha
-�niwiarz
-Mag Ko�ci
-Kr�l Liszaj
-Glut
-Ma�
-Kleks
-Beton
-Gluci�tko
-Mazi�tko
-Kleksi�tko
-Betonik
-Szmaragdowy W��
-Grzechotnik Py�owy
-Kr�tacz
-�mija-Plujka
-Giermek
-Ucze�
-Strzelec
-Pomnik
-Spl�tane Pn�cza
-Chochli 
-Gnomi 
-Czo�g
-Zwiad
-Paj�k Okopowy
-Pustelnik Szafirowy
-Krwawa Wdowa
-Paj�cza Kr�lowa
-Drzewo
-Mag Pn�czy
-Zaklinacz
-Przywo�ywacz
-Czarnoksi��nik
-Noggindorf Wielki
-Str��
-Obserwator
-Czerwone Smocze Szczeni�
-Zielone Smocze Szczeni�
-Niebieskie Smocze Szczeni�
-Czarne Smocze Szczeni�
-Bia�e Smocze Szczeni�
-Ognik
-Duch
-Zjawa
-Upi�r
-Widmo
-Hau
-Straszny Hau
-Zimowy Hau
-Hot Dog
-Zombi
-Ghul
-Mumia
-By�y Faraon
+MAIN_MENU = Menu główne
+SETTINGS = Ustawienia
+PLAYER = "Gracz "
+MESSAGE = Wiadomość
+MAP = Mapa
+LOCAL_GAME = Gra lokalna
+NETWORK_GAME = Gra sieciowa
+CONTROLS = Sterowanie
+QUIT = Wyjście
+SAVE_CHANGES = Zapisz zmiany
+CONTINUE = Kontynuuj
+GO_BACK = Wróć
+CLOSE = Zamknij
+SCREEN = Ekran  :
+COLORS = Kolory :
+MODE = Tryb   :
+WINDOW_MODES = Okno,Pełen ekran
+SOUND = Dźwięk :
+MUSIC = Muzyka :
+SCALING = Skala  :
+SCALE_SIZES = Mała,Normalna,Duża,Ogromna
+RESTART_NOTE_1 = Uwaga: Zrestartuj grę, żeby ustawienia
+RESTART_NOTE_2 = "       weszły w życie..."
+DEVICE = Wejście:
+DEVICE_LIST = Brak,Klawisze,Joystk 1,Joystk 2,Joystk 3,Joystk 4
+LEFT = Lewo   :
+RIGHT = Prawo  :
+HITS = PŻ:
+LEVEL = Poziom:
+EXP = Dośw.:
+STR = Sił:
+DEX = Zrę:
+POINTS = Punkty:
+STRENGTH = Siła:
+DEXTERITY = Zręczność:
+INTELLIGENCE = Inteligencja:
+ALL_RIGHTS_RESERVED = Wszelkie prawa zastrzeżone
+VIRTUE_COMPASSION = Miłosierdzie:
+VIRTUE_DILLIGENCE = Skrzętność:
+VIRTUE_FAITH = Wiara:
+VIRTUE_COURAGE = Odwaga:
+BADGE_COMPASSION = Odznaka Miłosierdzia
+BADGE_DILLIGENCE = Odznaka Skrzętnośći
+BADGE_HONOR = Odznaka Honoru
+BADGE_FAITH = Odznaka Wiary
+BADGE_COURAGE = Odznaka Odwagi
+CLASS_SOLDIER = Żołnierz
+CLASS_WIZARD = Czarodziej
+CLASS_HEALER = Uzdrowicielka
+CLASS_GNOME = Gnom
+CLASS_MYSTIC = Mistyk
+CLASS_DWARF = Krasnolud
+CLASS_HUBBIN = Łotrzyk
+CLASS_JIVE = "Nocny "
+KEYBOARD = Klawiatura
+LOAD_GAME = Wczytaj
+TOOLS = Narzędzia
+THANKS = Dzięki
+WANT_MORE = Chcesz więcej?!
+BE_NICE = Bądź miły!
+ITS_FREE = Jest darmowa!
+HIGH_SCORES = Najlepsi
+EDGE_DEFENSE = Obrona przed ostrzem
+BASH_DEFENSE = Obrona przed obuchem
+FIRE_DEFENSE = Obrona przed ogniem
+ICE_DEFENSE = Obrona przed lodem
+ACID_DEFENSE = Obrona przed kwasem
+ELECTRIC_DEFENSE = Obrona przed prądem
+GAME_OVER = KONIEC GRY
+RESPAWN_READY = GRASZ?
+BUY_10 = Kup \x07 ($10)
+SHOP = Sklep
+ITEMS = Rzeczy
+WEAPONS = Bronie
+SPECIAL = Akcje
+HEAD = Głowa
+BODY = Tułów
+LEGS = Nogi
+EQUIPMENT = Ekwipunek
+VIRTUE = Cnoty
+REVERSE_SPEAKERS = Zamień głośniki
+FAST_AND_UGLY = Szybko i brzydko
+PRETTY_SHADOWS = Fajne cienie
+PRETTY_WATER = Fajna woda
+TERRAIN_LINES = Obrysy terenu
+CHARACTER_LINES = Obrysy postaci
+MIP_MAP = Mip mapa
+TESTING = Testowanie
+HOWS_THE_VIDEO = Jak obraz?
+TIME_LEFT = "Czas: "
+LOOKS_GOOD = Jest OK
+SAVE_GAME = Zapisz
+NICEWARE_TITLE = !Bądź miły!
+NICEWARE_THANKS = Dzięki!
+NICEWARE_1 = Ta gra to NICEWARE!  By odblokować
+NICEWARE_2 = pełną wersję, MUSISZ zrobić coś
+NICEWARE_3 = miłego dla kogoś innego. I już!
+NICEWARE_4 = Po prostu przepisz zdanie poniżej
+NICEWARE_5 = i możesz grać...
+NICEWARE_6 = Jest haczyk! Musisz zrobić dobry
+NICEWARE_7 = uczynek za każdym razem, kiedy
+NICEWARE_8 = chcesz zagrać...
+NICEWARE_9 = I powiedz innym o SoulFu, jeśli
+NICEWARE_10 = jeszcze tego nie zrobiłeś!
+NETWORK_PLAYERS = " graczy sieciowych"
+EXIT_GAME = Opuść grę
+START_GAME = Zacznij grę
+HIGH_SCORE_TABLE = Tabela najlepszych
+NAME = Imię
+SCORE = Wynik
+CLASS = Klasa
+GO_POOF = Puf!
+SAVE_SLOTS = Zapis 1,Zapis 2,Zapis 3,Zapis 4,Zapis 5,Zapis 6,Zapis 7,Zapis 8,Zapis 9,Zapis 10,Zapis 11,Zapis 12
+HOPE_NEARLY_LOST = Nadzieja została stracona...  Prawie...
+CANT_SAVE = Nie można
+REALLY_QUIT = Naprawdę wyjść?
+MOUSE_SHOP = Mysz w sklepie
+BIND_ITEMS = Rzeczy:
+BIND_ACTION_RIGHT = AkcjaP:
+BIND_ACTION_LEFT = AkcjaL:
+BIND_CAMERA = Kamera
+BIND_MOVE = "Ruch "
+HELPERS = " pomocników"
+SKIP_INTRO = Pomiń czołówkę
+QUOTE_1 = "Wszystkie zwierzęta są równe, ale niektóre są równiejsze od innych." -George_Orwell
+QUOTE_2 = "Sztuczki i zdrady to domena głupców, którzy nie mają dość rozumu, by być uczciwymi." -Benjamin_Franklin
+QUOTE_3 = "Nieważne, kto głosuje. Ważne, kto liczy głosy." -Józef_Stalin
+QUOTE_4 = "W czasach powszechnej obłudy mówienie prawdy staje się czynem rewolucyjnym." -George_Orwell
+QUOTE_5 = "Byłem mentalnie przygotowany do obcowania z bronią atomową, ale nie jestem mentalnie przygotowany, żeby zobaczyć UFO." -Maj._George_A._Filer,_III
+QUOTE_6 = "Spisałem to, aż w końcu stało się na długość i szerokość ogromem, który widzisz." -John_Bunyan
+QUOTE_7 = "Jesteśmy kubkami, stale i cicho napełnianymi. Sztuką jest wiedzieć, jak się przewrócić i wypuścić piękne rzeczy." -Ray_Bradbury
+QUOTE_8 = "Życie jest jak rolka papieru toaletowego. Im bliżej końca, tym szybciej się toczy." -Andy_Rooney
+QUOTE_9 = "Najlepszym lekarstwem na bezsenność jest dużo snu." -W._C._Fields
+QUOTE_10 = "Kiedy brzydcy ludzie robią dziwne miny, dziwni ludzie wygrywają wyścigi." -Lerry
+QUOTE_11 = "Aby rząd był trwały, musi być sprawiedliwy." -Ed_Leedskalnin
+QUOTE_12 = "Ludzie często stają się tym, za kogo się uważają." -Mahatma_Gandhi
+QUOTE_13 = "Bycie ostatnim człowiekiem na Księżycu to bardzo wątpliwy zaszczyt." -Gene_Cernan
+QUOTE_14 = "Ciało mówi to, czego słowa nie mogą." -Martha_Graham
+QUOTE_15 = "Zaufaj sobie; każde serce wibruje do tej żelaznej struny." -Ralph_Waldo_Emerson
+QUOTE_16 = "Zawsze rób to, czego się boisz." -Ralph_Waldo_Emerson
+QUOTE_17 = "Należy kultywować szacunek dla sprawiedliwości, a nie dla prawa." -Henry_David_Thoreau
+QUOTE_18 = "Gdybyś powiedział mi 50 lat temu, że będę zarabiać na dzwonkach wietrznych, powiedziałbym, że oszalałeś." -Paolo_Soleri
+QUOTE_19 = "Nie dziedziczymy świata po naszych rodzicach. Pożyczamy go od naszych dzieci." -Przysłowie_kenijskie
+QUOTE_20 = "Zważ moje słowa: nadchodzi połączenie samolotu i samochodu. Możesz się uśmiechać. Ale nadejdzie..." -Henry_Ford
+QUOTE_21 = "Nie możesz polegać na swoich oczach, jeśli brakuje ci wyobraźni." -Mark_Twain
+QUOTE_22 = "Jeśli nie spróbujemy absurdu, nie osiągniemy niemożliwego." -Albert_Einstein
+QUOTE_23 = "Każde pokolenie śmieje się ze starych mód, ale pobożnie podąża za nowymi." -Henry_David_Thoreau
+QUOTE_24 = "Ubranie czyni człowieka. Nadzy ludzie mają niewielki lub żaden wpływ na społeczeństwo." -Mark_Twain
+QUOTE_25 = "Jestem głęboko przekonany, że samokształcenie jest jedynym rodzajem edukacji." -Isaac_Asimov
+QUOTE_26 = "Prawdziwa dyscyplina polega na odmawianiu niewłaściwym okazjom." -Peter_Drucker
+QUOTE_27 = "Prawdziwi rewolwerowcy zawsze starali się unikać wyciągania broni." -Michael_Crichton
+QUOTE_28 = "Żyj tak, jak chciałbyś żyć, umierając." -Christian_Gellert
+TIP_1 = Nie troluj w internecie!
+TIP_2 = Zacznij ćwiczyć!
+TIP_3 = Kajak pisany wspak to nadal Kajak!
+TIP_4 = Spróbuj zagrać w stylu ironman!
+TIP_5 = Alkohol jest szkodliwy!
+TIP_6 = Biblioteki są fajne!
+TIP_7 = Telewizja to strata czasu!
+TIP_8 = Pożyczki słono kosztują!
+TIP_9 = Trzymaj się z dala od kart kredytowych!
+TIP_10 = Bądź milszy dla Mamy i Taty!
+TIP_11 = Śmiało!  Umów się z nią!
+TIP_12 = Zawsze zmieniaj się na lepsze!
+TIP_13 = Gry komputerowe niszczą mózg!
+TIP_14 = Nie da się polizać własnego łokcia!
+TIP_15 = Zapinaj pasy i jedź POWOLI!
+TIP_16 = Koty są lepsze od psów!
+TIP_17 = Psy są lepsze od kotów!
+TIP_18 = Naucz się ŚNIĆ ŚWIADOMIE!
+TIP_19 = Jedz więcej owoców!
+TIP_20 = Uśmiechaj się więcej!  Uśmiechnij się TERAZ!
+EMPTY = puste
+MONSTER_AUDIENCE = Publiczność
+MONSTER_BARREL = Beczka
+MONSTER_TRAPPED_BARREL = Beczka-Pułapka
+MONSTER_GIANT_BAT = Ogromny Nietoperz
+MONSTER_CAVE_BAT = Nietoperz Jaskiniowy
+MONSTER_DUNGEON_BAT = Nietoperz Lochowy
+MONSTER_VAMPIRE_BAT = Nietoperz-Wampir
+MONSTER_BUTTON = Przycisk
+MONSTER_EAGLE_EYE = Sokole Oko
+MONSTER_CARRION_MAGE = Sępi Mag
+MONSTER_FEATHER_KNIGHT = Opierzony Rycerz
+MONSTER_CHAIR = Krzesło
+MONSTER_CHEST = Skrzynia
+MONSTER_CHEST_MIMIC = Mimik
+MONSTER_TRAPPED_CHEST = Skrzynia-Pułapka
+MONSTER_METAL_BOX = Metalowa Skrzynia
+MONSTER_GNOMISH_COPTER = Gnomikopter
+MONSTER_CRATE = Kontener
+MONSTER_TRAPPED_CRATE = Kontener-Pułapka
+MONSTER_DOOR = Drzwi
+MONSTER_RED_DRAGON = Czerwony Smok
+MONSTER_GREEN_DRAGON = Zielony Smok
+MONSTER_BLUE_DRAGON = Niebieski Smok
+MONSTER_BLACK_DRAGON = Czarny Smok
+MONSTER_WHITE_DRAGON = Biały Smok
+MONSTER_EYE_BAT = Nietoperze Oko
+MONSTER_PETRIFF_EYE = Oko Meduzy
+MONSTER_SENTINEL = Wartownik
+MONSTER_MAGIC_EYE = Magiczne Oko
+MONSTER_FLYING_WEAPON = Latająca Broń
+MONSTER_STONE_GOLEM = Kamienny Golem
+MONSTER_IRON_GOLEM = Żelazny Golem
+MONSTER_CRYSTAL_GOLEM = Kryształowy Golem
+MONSTER_GNOMISH_JUGGERNAUT = Gnomi Moloch
+MONSTER_MINI_DIVIL = Diabełek
+MONSTER_GRUB_BUG = Pędrak
+MONSTER_PUDDLE_BUG = Błotniak
+MONSTER_CRIMSON_BUG = Szkarłak
+MONSTER_DUSK_BUG = Zmroczniak
+MONSTER_GRUB_MUM = Mama Pędraka
+MONSTER_PUDDLE_MUM = Mama Błotniaka
+MONSTER_CRIMSON_MUM = Mama Szkarłaka
+MONSTER_DUSK_MUM = Mama Zmroczniaka
+MONSTER_GNOMISH_KART = Gno-Kart
+MONSTER_GNOMISH_HEDGEHOG = Gnomia Taczanka
+MONSTER_KITTEN = Kociak
+MONSTER_PUPPY = Szczeniak
+MONSTER_BIG = "Duży "
+MONSTER_LIZZERMAN = Jaszczuroczłek
+MONSTER_STALKER = Dręczyciel
+MONSTER_DRAGONMAN = Drakon
+MONSTER_LUMPKIN = Pomiot
+MONSTER_IMPKIN = Chochli Pomiot
+MONSTER_DIVILKIN = Diabli Pomiot
+MONSTER_STONE_LURKER = Kamienny Czyhacz
+MONSTER_MR_STALAGUMS = Pan Stalagmit
+MONSTER_FROSTCICLE = Sopel
+MONSTER_IRON_SPIKE = Żelazny Kolec
+MONSTER_KIDUSA = Nieduza
+MONSTER_GORGON = Gorgona
+MONSTER_MEDUSA = Meduza
+MONSTER_JIVEDUSA = Duza
+MONSTER_GNOMISH_MINIGONNE = Gnomi Karabin Maszynowy
+MONSTER_MUSHI = Grzybek
+MONSTER_OGRE = Ogr
+MONSTER_OGRE_SHAMAN = Ogr Szaman
+MONSTER_FROST_GIANT = Gigant Lodu
+MONSTER_FIRE_GIANT = Gigant Ognia
+MONSTER_PLAYER = Gracz
+MONSTER_PORC = Wieprz
+MONSTER_OINK_HAI = Kwik-Hai
+MONSTER_DARK_WARRIOR = Mroczny Wojownik
+MONSTER_DARK_CHAMPION = Mroczny Czempion
+MONSTER_GREAT_RAT = Wielki Szczur
+MONSTER_LAB_RAT = Szczur Laboratoryjny
+MONSTER_PLAGUE_RAT = Szczur Plagi
+MONSTER_SNOW_KING_RAT = Szczurzy Król Mrozu
+MONSTER_ROACHIE = Karaluszek
+MONSTER_SLIPPERGOO = Kapciosyf
+MONSTER_SNATCHER = Chwytacz
+MONSTER_GRIPPLER = Pojmacz
+MONSTER_ROW_BOAT = łódź
+MONSTER_SKULTON = Czacha
+MONSTER_REAPER = żniwiarz
+MONSTER_BONE_MAGE = Mag Kości
+MONSTER_LICH_KING = Król Liszaj
+MONSTER_SLIME = Glut
+MONSTER_OOZE = Maź
+MONSTER_BLOB = Kleks
+MONSTER_CEMENT = Beton
+MONSTER_SLIMETTE = Gluciątko
+MONSTER_OOZETTE = Maziątko
+MONSTER_BLOBETTE = Kleksiątko
+MONSTER_CEMETTE = Betonik
+MONSTER_EMERALD_SNAKE = Szmaragdowy Wąż
+MONSTER_DUST_RATTLER = Grzechotnik Pyłowy
+MONSTER_TWISTER = Krętacz
+MONSTER_SPIT_VIPER = żmija-Plujka
+MONSTER_SQUIRE = Giermek
+MONSTER_APPRENTICE = Uczeń
+MONSTER_GONNER = Strzelec
+MONSTER_STATUE = Pomnik
+MONSTER_TANGLE_VINES = Splątane Pnącza
+MONSTER_IMPISH = "Chochli "
+MONSTER_GNOMISH = "Gnomi "
+MONSTER_TANKE = Czołg
+MONSTER_RECON = Zwiad
+MONSTER_TRANCH = Pająk Okopowy
+MONSTER_BLUE_RECLUSE = Pustelnik Szafirowy
+MONSTER_BLOOD_WIDOW = Krwawa Wdowa
+MONSTER_SPIDER_QUEEN = Pajęcza Królowa
+MONSTER_TREE = Drzewo
+MONSTER_VINE_MAGE = Mag Pnączy
+MONSTER_ENCHANTER = Zaklinacz
+MONSTER_SUMMONER = Przywoływacz
+MONSTER_WARLOCK = Czarnoksiężnik
+MONSTER_NOGGINDORF = Noggindorf Wielki
+MONSTER_WATCHER = Stróż
+MONSTER_OBSERVER = Obserwator
+MONSTER_RED_DRAGON_WHELP = Czerwone Smocze Szczenię
+MONSTER_GREEN_DRAGON_WHELP = Zielone Smocze Szczenię
+MONSTER_BLUE_DRAGON_WHELP = Niebieskie Smocze Szczenię
+MONSTER_BLACK_DRAGON_WHELP = Czarne Smocze Szczenię
+MONSTER_WHITE_DRAGON_WHELP = Białe Smocze Szczenię
+MONSTER_WISP = Ognik
+MONSTER_GHOST = Duch
+MONSTER_HAUNT = Zjawa
+MONSTER_WRAITHE = Upiór
+MONSTER_SPORK_WRAITHE = Widmo
+MONSTER_WUFF = Hau
+MONSTER_DIRE_WUFF = Straszny Hau
+MONSTER_WINTER_WUFF = Zimowy Hau
+MONSTER_GHOUL = Ghul
+MONSTER_MUMMY = Mumia
+MONSTER_EX_PHAROH = Były Faraon
+
+# Stats the status window shows
+MANA = Mana:
+INT = Int:
+
+# Item names
+ITEM_ANCIENT_ARMOR = PRASTARA ZBROJA
+ITEM_ANCIENT_HELM = PRASTARY HEŁM
+ITEM_ANCIENT_LEGGINGS = PRASTARE NAGOLENNIKI
+ITEM_BOOK = KSIĘGA
+ITEM_BOW = ŁUK
+ITEM_BOX_OF_AMMO = SKRZYNKA AMUNICJI
+ITEM_BROAD_AXE = TOPÓR BOJOWY
+ITEM_CHAIN_HELM = HEŁM KOLCZY
+ITEM_CHAIN_LOWERS = NOGAWICE KOLCZE
+ITEM_CHAIN_SHIRT = KOLCZUGA
+ITEM_DAGGER = SZTYLET
+ITEM_DRAGON_SWORD = SMOCZY MIECZ
+ITEM_EXPLOSIVES = MATERIAŁY WYBUCHOWE
+ITEM_F1_F4_FOR_TEXT = F1-F4 DLA TEKSTU
+ITEM_FISHING_POLE = WĘDKA
+ITEM_FLAMER = MIOTACZ OGNIA
+ITEM_FOOD_RATION = RACJA ŻYWNOŚCI
+ITEM_FORTUNE_COOKIE = CIASTECZKO Z WRÓŻBĄ
+ITEM_GOLD_BAR = SZTABKA ZŁOTA
+ITEM_GONNE = RUSZNICA
+ITEM_GREAT_SWORD = MIECZ DWURĘCZNY
+ITEM_GRONNADE = GRONAT
+ITEM_HAMMER = MŁOT
+ITEM_HATCHET = TOPOREK
+ITEM_HEALERS_KISS = POCAŁUNEK UZDROWICIELKI
+ITEM_HEALING_POTION = MIKSTURA LECZNICZA
+ITEM_HEAVY_HELM = CIĘŻKI HEŁM
+ITEM_HEAVY_LEGGINGS = CIĘŻKIE NAGOLENNIKI
+ITEM_HEAVY_PLATEMAIL = CIĘŻKA ZBROJA PŁYTOWA
+ITEM_HIDE = UKRYJ SIĘ
+ITEM_JUMP = SKOK
+ITEM_LEATHER_CUIRASS = SKÓRZANY NAPIERŚNIK
+ITEM_LEATHER_HOOD = SKÓRZANY KAPTUR
+ITEM_LEATHER_PANTS = SKÓRZANE SPODNIE
+ITEM_LEFT_HAND = LEWA RĘKA
+ITEM_LIGHT_HELM = LEKKI HEŁM
+ITEM_LIGHT_LEGGINGS = LEKKIE NAGOLENNIKI
+ITEM_LIGHT_PLATEMAIL = LEKKA ZBROJA PŁYTOWA
+ITEM_LONG_BOW = ŁUK DŁUGI
+ITEM_LOVE_LETTER = LIST MIŁOSNY
+ITEM_MACE = BUZDYGAN
+ITEM_MAGIC_RING = MAGICZNY PIERŚCIEŃ
+ITEM_MANA_POTION = MIKSTURA MANY
+ITEM_MIRROR_SHIELD = LUSTRZANA TARCZA
+ITEM_MONSTER_MEAT = MIĘSO POTWORA
+ITEM_OBSIDIAN_BLADE = OBSYDIANOWE OSTRZE
+ITEM_PICK_AXE = KILOF
+ITEM_PORC_MEAT = WIEPRZOWINA
+ITEM_PRAY = MÓDL SIĘ
+ITEM_QUIVER = KOŁCZAN
+ITEM_RED_HERRING = CZERWONY ŚLEDŹ
+ITEM_ROTTEN = ZGNIŁE
+ITEM_SHIELD = TARCZA
+ITEM_SHORT_SWORD = KRÓTKI MIECZ
+ITEM_SPELL_ORB = KULA CZARU
+ITEM_SUPER_HEALING_POTION = SUPERMIKSTURA LECZNICZA
+ITEM_SUPER_MANA_POTION = SUPERMIKSTURA MANY
+ITEM_SWORD = MIECZ
+ITEM_TALK = MÓW
+ITEM_TINKER = MAJSTRUJ
+ITEM_TRIPE_BRAND_PET_SNACK = PRZYSMAK DLA ZWIERZAKÓW TRIPE\x08
+ITEM_WAR_HAMMER = MŁOT BOJOWY
+ITEM_WUNNUPS_CUP = PUCHAR WUNNUPA
+
+# Spell names
+SPELL_ANIMATE_DEAD = OŻYWIENIE ZMARŁYCH
+SPELL_DEFLECT = ODBICIE
+SPELL_DISENCHANT = ODCZAROWANIE
+SPELL_ENCHANT = ZACZAROWANIE
+SPELL_ENTANGLE = SPLĄTANIE
+SPELL_FIREBALL = KULA OGNIA
+SPELL_FIRESTORM = BURZA OGNIA
+SPELL_FLAME_BRAND = OGNISTE OSTRZE
+SPELL_FLAME_WALL = ŚCIANA OGNIA
+SPELL_HASTE = PRZYSPIESZENIE
+SPELL_ICE_BALL = KULA LODU
+SPELL_ICE_BRAND = LODOWE OSTRZE
+SPELL_INVISIBILITY = NIEWIDZIALNOŚĆ
+SPELL_KNOCK = OTWARCIE
+SPELL_LEVITATE = LEWITACJA
+SPELL_LIGHTNING_BOLT = BŁYSKAWICA
+SPELL_LUCK = SZCZĘŚCIE
+SPELL_MAPPING = KARTOGRAFIA
+SPELL_MISSILE = POCISK
+SPELL_MORPH = PRZEMIANA
+SPELL_PETRIFY = SKAMIENIENIE
+SPELL_POISON_CLOUD = TRUJĄCA CHMURA
+SPELL_PORTAL = PORTAL
+SPELL_TELEPORT = TELEPORTACJA
+
+# Item requirements and damage
+NEED = WYMAGA
+NEED_STR = SIŁ
+NEED_DEX = ZRĘ
+NEED_INT = INT
+NEED_MANA = MANY
+DAMAGE_EDGE = CIĘCIE
+DAMAGE_BASH = OBUCH
+DAMAGE_ACID = KWAS
+DAMAGE_FIRE = OGIEŃ
+DAMAGE_ICE = LÓD
+DAMAGE_VOLT = PRĄD
+DAMAGE_WOUND = RANA
+PAUSED = -Pauza-
+
+# The network menu.  The reasons from NETWORK_LOST on are in the order of source/net.h's NET_REASON_
+NEW_GAME = Nowa gra
+HOST_GAME = Załóż grę
+JOIN_GAME = Dołącz
+LEAVE_GAME = Opuść grę
+STOP_HOSTING = Zamknij grę
+NETWORK_NAME = Twoje imię:
+NETWORK_ADDRESS = Adres gospodarza:
+NETWORK_JOIN_AT = Inni w twojej sieci dołączą pod:
+NETWORK_JOINING = Łączenie...
+NETWORK_WAITING = Czekam na gospodarza...
+NETWORK_NO_HOST = Nie udało się założyć gry
+NETWORK_NO_JOIN = Nie udało się dołączyć
+NETWORK_OVER = Koniec gry sieciowej
+NETWORK_LOST = utracono połączenie
+NETWORK_LEFT = gracz wyszedł
+NETWORK_HOST_QUIT = gospodarz zakończył grę
+NETWORK_PROTOCOL = inna wersja gry
+NETWORK_DATA = inne dane gry
+NETWORK_FULL = brak wolnych miejsc
+NETWORK_BAD_HELLO = to nie jest klient SoulFu
+NETWORK_UNREACHABLE = nie znaleziono gospodarza
+NETWORK_KICKED = wyrzucono z gry
+
+# Letting others join over the internet (source/portmap.c)
+INTERNET_OPEN = Otwórz na internet
+INTERNET_JOIN_AT = Przez internet dołączą pod:
+ROUTER_ASKING = Pytam router...
+ROUTER_NONE = Router nie odpowiada
+ROUTER_REFUSED = Router nie otworzył portu
+ROUTER_SHARED = Router bez publicznego adresu
+
+# While a client that lost the connection tries to get back in (datadir/WREMOTE.SRC)
+NETWORK_AGAIN = Utracono połączenie. Ponawiam...

@@ -24,6 +24,8 @@
 //  **  count_indentation       - Returns the number of spaces at the start of a string
 //  **  datadump                - Spits out some data into a file on disk (for debuggin')
 
+#include "soulfu.h"
+
 #define MAINBUFFERSIZE (32*MEG)         // 16 Meg for temporary buffers, 4 Meg for map, 12 Meg for room...
 unsigned char* mainbuffer = NULL;       // A General purpose buffer
 unsigned char* subbuffer = NULL;        // A subset of the mainbuffer
@@ -33,7 +35,6 @@ unsigned char* mapbuffer = NULL;        // A subset of the mainbuffer
 unsigned char* roombuffer = NULL;       // A subset of the mainbuffer
 
 
-#define NUM_SINE_ENTRIES  4096
 float sine_table[NUM_SINE_ENTRIES];
 float cosine_table[NUM_SINE_ENTRIES];
 
@@ -94,6 +95,10 @@ void main_timer_end()
     // <ZZ> This function is for figuring out how slow things are...
     main_timer_end_time = SDL_GetTicks();
     timer_end_length = (main_timer_end_time-main_timer_start_time);
+    if(testhook_fixed_step())
+    {
+        timer_end_length = 16;   // One game tick per frame, for repeatable test runs
+    }
     main_timer_length += timer_end_length;
 
 
@@ -125,6 +130,7 @@ void free_mainbuffer(void)
     //      called automatically atexit().
     if(mainbuffer)
     {
+        smem_remove(mainbuffer);
         free(mainbuffer);
     }
 }
@@ -140,6 +146,7 @@ signed char get_mainbuffer(void)
     if(mainbuffer)
     {
         log_message("INFO:   Allocated %d bytes (%d Meg) for the mainbuffer", MAINBUFFERSIZE, (MAINBUFFERSIZE/MEG));
+        smem_add(mainbuffer, MAINBUFFERSIZE);
         subbuffer = mainbuffer + (4*MEG);
         thirdbuffer = subbuffer + (4*MEG);
         fourthbuffer = thirdbuffer + (4*MEG);
@@ -202,7 +209,6 @@ void cross_product(float* A_xyz, float* B_xyz, float* C_xyz)
 }
 
 //-----------------------------------------------------------------------------------------------
-#define dot_product(A, B) (A[X]*B[X] + A[Y]*B[Y] + A[Z]*B[Z])
 //float dot_product(float* A_xyz, float* B_xyz)
 //{
 //  // <ZZ> This function dots two vectors, A and B, and gives the result.

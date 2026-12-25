@@ -1,0 +1,16 @@
+# Pick every language flag on the main menu and take a screenshot of each,
+# to review text layout in all languages.
+#expect Saved screenshot menu-polish.ppm
+1300 click 181 111         # French
+1360 shot menu-french.ppm
+1370 click 181 130         # Spanish
+1430 shot menu-spanish.ppm
+1440 click 181 150         # Italian
+1500 shot menu-italian.ppm
+1510 click 181 169         # German
+1570 shot menu-german.ppm
+1580 click 181 188         # Polish
+1640 shot menu-polish.ppm
+1650 click 181 92          # back to English
+1710 shot menu-english.ppm
+1720 quit

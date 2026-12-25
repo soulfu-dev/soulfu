@@ -1,0 +1,8 @@
+# Recompile and relink every script inside the game, as the in-game script
+# editor does, and check that every RUN file comes out exactly as ssc built
+# and the startup linker linked it. Only for DEVTOOL builds (dev, asan presets).
+#requires devtool
+#expect Completed stage 2 of compilation
+#expect scripts recompiled, 0 changed
+600 recompile
+700 quit

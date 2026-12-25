@@ -1,0 +1,19 @@
+# Start a local game with the default character, walk around the first town,
+# swing the weapon and open the escape menu.
+#expect Starting game
+#expect Saved screenshot in-town.ppm
+1300 click 258 103         # Main menu: Local Game
+1550 shot character.ppm
+1560 click 335 279         # Start Game
+2200 shot in-town.ppm
+2210 key W 120             # walk up
+2340 key D 80              # walk right
+2430 key S 60              # walk down
+2500 key U                 # attack
+2530 key U
+2560 key I
+2650 shot after-walk.ppm
+2660 key Escape
+2760 shot escape-menu.ppm
+2770 key Escape
+2850 quit

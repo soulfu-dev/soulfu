@@ -1,0 +1,178 @@
+# The Spanish translation of BKARMS.DAT (language/books/ENGLISH/ARMS.txt).
+# See language/README.md for the format.
+=== page 1
+        ▔▔▔▔▔▔▔▔▔
+       ▔▔▔▔▔▔▔▔▔▔▔
+      ▔▔▔▔▔▔▔▔▔▔▔▔▔
+     ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ STARSHIPS AND SPACEMICE
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+
+  Armas convencionales
+▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+=== page 2
+
+
+
+
+
+
+Un suplemento de la ESR,
+   Egopian Society of
+       Roleplayers
+=== page 3
+Este libro
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+    Las reglas de S&S han
+cambiado mucho en sus
+ocho primeras ediciones,
+y ahora, con la nueva
+novena edición, pueden
+con cualquier mundo
+imaginable... ¡Incluso el
+nuestro! Este libro da a
+los jugadores las armas y
+armaduras modernas para
+ello.
+=== page 4
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 1        ▕
+▏    Precio de armas    ▕
+├───────────────────────┤
+▏Nombre              Oro▕
+├───────────────────────┤
+▏Antorcha.............10▕
+▏Mazo.................10▕
+▏Maza ligera..........10▕
+▏Maza.................10▕
+▏Guadaña..............10▕
+▏Hacha de mano........10▕
+▏Hacha larga..........10▕
+▏Hacha de guerra......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 5
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 2        ▕
+▏     Daño de armas     ▕
+├───────────────────────┤
+▏Daño      Tipo   Herida▕
+├───────────────────────┤
+▏...1D2....Fuego.......0▕
+▏...1D2....Golpe...1D2-1▕
+▏...1D2....Golpe.......1▕
+▏...1D4....Golpe.....1D2▕
+▏.1D4+1....Corte...1D2-1▕
+▏.....3....Corte.....1D2▕
+▏.1D2+2....Corte...1D2+1▕
+▏.3D2+1....Corte.....1D4▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 6
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 3        ▕
+▏    Precio de armas    ▕
+├───────────────────────┤
+▏Nombre              Oro▕
+├───────────────────────┤
+▏Daga.................10▕
+▏Espada corta.........10▕
+▏Machete..............10▕
+▏Cimitarra............10▕
+▏Espada...............10▕
+▏Lanza................10▕
+▏Látigo*..............10▕
+▏Arco y flechas*......10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 7
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 4        ▕
+▏     Daño de armas     ▕
+├───────────────────────┤
+▏Daño      Tipo   Herida▕
+├───────────────────────┤
+▏.1D2+1....Corte...1D2-1▕
+▏...1D4....Corte.....1D2▕
+▏.1D4+2....Corte...1D2-1▕
+▏...2D4....Corte.......1▕
+▏.1D4+2....Corte.....1D2▕
+▏...2D2....Corte.....1D2▕
+▏.....1....Corte.....1D2▕
+▏.1D2+1....Corte...1D2-1▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 8
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 5        ▕
+▏  Precio de armaduras  ▕
+├───────────────────────┤
+▏Nombre              Oro▕
+├───────────────────────┤
+▏Capucha..............10▕
+▏Cofia de malla.......10▕
+▏Yelmo................10▕
+▏Guantes de cuero.....10▕
+▏Guanteletes..........10▕
+▏Botas de cuero.......10▕
+▏Escarpes.............10▕
+▏Rodela...............10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 9
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 6        ▕
+▏      Resistencia      ▕
+├───────────────────────┤
+▏Nombre      Corte Golpe▕
+├───────────────────────┤
+▏Capucha.........1.....0▕
+▏Cofia malla.....2.....0▕
+▏Yelmo...........2.....1▕
+▏Guantes cuero...1.....0▕
+▏Guanteletes.....1.....1▕
+▏Botas cuero.....1.....0▕
+▏Escarpes........1.....1▕
+▏Rodela**........1.....0▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 10
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 7        ▕
+▏  Precio de armaduras  ▕
+├───────────────────────┤
+▏Nombre              Oro▕
+├───────────────────────┤
+▏Escudo grande........10▕
+▏Pavés................10▕
+▏Cuero................10▕
+▏Cuero tachonado......10▕
+▏Camisa de malla......10▕
+▏Cota de malla........10▕
+▏Peto.................10▕
+▏Armadura de placas...10▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 11
+┌▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┐
+▏        Tabla 8        ▕
+▏      Resistencia      ▕
+├───────────────────────┤
+▏Nombre      Corte Golpe▕
+├───────────────────────┤
+▏Escudo grande**.1.....1▕
+▏Pavés**.........2.....1▕
+▏Cuero...........1.....0▕
+▏Cuero tachon....2.....0▕
+▏Camisa malla....3.....0▕
+▏Cota de malla...4.....0▕
+▏Peto............5.....1▕
+▏Arm. placas.....6.....3▕
+└▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁┘
+=== page 12
+Notas
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+*    El Látigo y el Arco
+     no reciben el bonus
+     de FUE al daño.
+**   Un escudo puede
+     bloquear del todo un
+     ataque.
