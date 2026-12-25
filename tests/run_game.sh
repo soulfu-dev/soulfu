@@ -87,7 +87,8 @@ run() {
         HOME="$out/home" XDG_CONFIG_HOME="" SOULFU_HOME="$out/home" \
         SOULFU_INPUT="$script" SOULFU_SEED="${SOULFU_SEED:-1}" SOULFU_QUIT_AFTER="${SOULFU_QUIT_AFTER:-20000}" \
         SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}" \
-        env ${script_env[@]+"${script_env[@]}"} timeout "${SOULFU_TIMEOUT:-300}" "$@" ${SOULFU_EMULATOR:-} "$binary" > stderr.txt 2>&1
+        env ${script_env[@]+"${script_env[@]}"} timeout "${SOULFU_TIMEOUT:-300}" "$@" \
+            bash -c '"$@"; status=$?; echo $status > exit-status; exit $status' game ${SOULFU_EMULATOR:-} "$binary" > stderr.txt 2>&1
     )
 }
 
@@ -98,6 +99,10 @@ else
     run xvfb-run -a -n $((100 + RANDOM % 20000)) -s "-screen 0 1280x720x24"
 fi
 status=$?
+# xvfb-run also fails if its X server is gone before it can stop it, so go by the game itself.
+# (There's no such file if the game didn't start or was stopped.)
+if [ -s "$out/exit-status" ]; then status=$(cat "$out/exit-status"); fi
+rm -f "$out/exit-status"
 
 # Convert screenshots so they can be viewed in a browser or CI artifacts.
 for ppm in "$out"/*.ppm; do
