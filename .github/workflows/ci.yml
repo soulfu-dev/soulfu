@@ -1,7 +1,7 @@
 name: CI
 
 # Every push and pull request builds and tests every platform and makes every
-# package. A push to master then replaces the rolling "latest" pre-release with
+# package. A push to master then replaces the rolling "latest" release with
 # the new packages. There are no tagged releases.
 
 on:
@@ -283,10 +283,10 @@ jobs:
           if-no-files-found: error
 
   # ────────────────────────────────────────────────────────────────────────────
-  # Replace the "latest" pre-release (pushes to master, after everything passed)
+  # Replace the "latest" release (pushes to master, after everything passed)
   # ────────────────────────────────────────────────────────────────────────────
   publish-latest:
-    name: Publish latest pre-release
+    name: Publish latest release
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [linux, asan, windows, linux-packages, android]
     runs-on: ubuntu-24.04
@@ -310,7 +310,7 @@ jobs:
           ls -l dist
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest dist/* \
-            --prerelease \
+            --latest \
             --target "$GITHUB_SHA" \
             --title "Latest (master)" \
             --notes "Automated build of ${GITHUB_SHA::7}, the latest commit on \`master\`. Replaced on every push. The Android APK is a debug build."

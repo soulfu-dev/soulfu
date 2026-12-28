@@ -169,7 +169,7 @@ On a bad connection, lost packets are made up for: the game works with 200 ms pi
 After building, run `ctest --preset release`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
 
 ## Downloads and CI
-Every push and pull request is built and tested by [GitHub Actions](.github/workflows/ci.yml): Linux release and sanitizer builds with the tests, Windows 64- and 32-bit builds (the 64-bit one runs the smoke tests under Wine), Linux packages for amd64, arm64 and i386, and an Android debug APK. The packages of each run can be downloaded from its page for 14 days. Every push to `master` that passes replaces the [latest](../../releases/tag/latest) pre-release with its packages.
+Every push and pull request is built and tested by [GitHub Actions](.github/workflows/ci.yml): Linux release and sanitizer builds with the tests, Windows 64- and 32-bit builds (the 64-bit one runs the smoke tests under Wine), Linux packages for amd64, arm64 and i386, and an Android debug APK. The packages of each run can be downloaded from its page for 14 days. Every push to `master` that passes replaces the [latest](../../releases/tag/latest) release with its packages.
 
 ## What has been done till now?
 + Tools for handling **datafile.sdf** (the archive where all game data is stored) have been implemented. Maybe they are not of the highest quality, but they get work done. To be precise:
