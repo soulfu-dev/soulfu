@@ -780,6 +780,7 @@
 #define PART_WALL_COLLISION_ON 2
 #define PART_IGNORE_INTIMER 4
 #define PART_FIT_LENGTH_ON 8
+#define PART_BESIDE_ON     8  // The same one for PART_SPIN_ON particles:  drawn .number/16 to the right, as the camera sees it
 #define PART_SPIN_ON       16
 #define PART_FLAT_ON       32
 #define PART_STUCK_ON      64

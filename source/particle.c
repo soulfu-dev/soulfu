@@ -347,6 +347,7 @@ void particle_draw(unsigned char* particle_data)
     // <ZZ> This function draws a particle.  Culling should be off.  Blend mode should be
     //      set prior to call.
     float* current_xyz;
+    float beside_xyz[3];
     float last_xyz[3];
     float line_xyz[3];
     float offset_xyz[3];
@@ -400,6 +401,16 @@ float bad_rotation;
     flags = *((unsigned short*)(particle_data+60));
     if(flags & PART_SPIN_ON)
     {
+        if((flags & PART_BESIDE_ON) && !(flags & PART_NUMBER_ON))
+        {
+            // Speech bubbles go next to a head...  That's a different place for each camera, and
+            // in a network game everybody has their own, so scripts can't work it out...
+            beside_xyz[X] = current_xyz[X] + camera_side_xyz[X]*particle_data[51]*0.0625f;
+            beside_xyz[Y] = current_xyz[Y] + camera_side_xyz[Y]*particle_data[51]*0.0625f;
+            beside_xyz[Z] = current_xyz[Z];
+            current_xyz = beside_xyz;
+        }
+
         // One point rendering...
         // Can be either normal spinny particle (aligned against camera) or a flat spinny
         // particle (flat on xy plane)

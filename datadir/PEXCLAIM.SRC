@@ -1,14 +1,13 @@
 //-----------------------------------------------------------------------
+// Shows it width to the right of x, y, as each player's camera sees it
 int Effect(float x, float y, float z, float width, int one_frame)
   int child
-  float xadd, yadd
 
-  width = width*0.01
-  xadd = SystemGet(SYS_MAPSIDENORMAL, 0, 0) * width
-  yadd = SystemGet(SYS_MAPSIDENORMAL, 1, 0) * width
-  child = Spawn(PARTICLE, x+xadd, y+yadd, z, 0)
-  if(child && one_frame)
-    child.evtimer = 2
+  child = Spawn(PARTICLE, x, y, z, 0)
+  if(child)
+    child.number = width*16.0
+    if(one_frame)
+      child.evtimer = 2
   return child
 
 //-----------------------------------------------------------------------
@@ -37,7 +36,7 @@ int Spawn()
   self.image = "FILE:=EXCLAIM.RGB"
   self.width = 2.0
   self.length = 2.0
-  self.flags = PART_SPIN_ON
+  self.flags = PART_SPIN_ON | PART_BESIDE_ON
   self.timer = 10
   self.vz = 0.1
 
