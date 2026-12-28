@@ -11,28 +11,21 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-# Version used for packages: set SOULFU_VERSION, or it comes from git.
+# Version used for packages: set SOULFU_VERSION, or it comes from git: the commit's date,
+# the number of commits and the commit, like 2026.12.28+258.gb873bf8.  The CI workflow and
+# android/app/build.gradle make the same one.
 set(SOULFU_VERSION "" CACHE STRING "Version for packages (default: from git)")
 if(NOT SOULFU_VERSION)
     execute_process(
-        COMMAND git describe --tags --match "v[0-9]*" --abbrev=7
+        COMMAND git rev-list --count HEAD
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-        OUTPUT_VARIABLE _describe OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-        RESULT_VARIABLE _describe_result)
-    if(_describe_result EQUAL 0)
-        # v1.5.2-171-gabc1234 -> 1.5.2+171.gabc1234, which sorts after 1.5.2
-        string(REGEX REPLACE "^v" "" _version "${_describe}")
-        string(REGEX REPLACE "-([0-9]+)-(g[0-9a-f]+)$" "+\\1.\\2" _version "${_version}")
-    else()
-        execute_process(
-            COMMAND git rev-parse --short=7 HEAD
-            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-            OUTPUT_VARIABLE _sha OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-        if(_sha)
-            set(_version "0~git.${_sha}")
-        else()
-            set(_version "0.0.0")
-        endif()
+        OUTPUT_VARIABLE _count OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    execute_process(
+        COMMAND git log -1 --abbrev=7 --date=format:%Y.%m.%d "--format=%cd+${_count}.g%h"
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        OUTPUT_VARIABLE _version OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(NOT _version)
+        set(_version "0.0.0")
     endif()
     set(SOULFU_VERSION_EFFECTIVE "${_version}")
 else()

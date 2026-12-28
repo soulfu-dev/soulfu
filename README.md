@@ -132,7 +132,7 @@ Check out the SDL2 submodule (`git submodule update --init android/app/src/main/
 cd android
 ./gradlew assembleDebug
 ```
-Set `ANDROID_NDK_HOME` to build with a particular NDK; otherwise the Gradle plugin's default NDK is used. The version name and code come from `git describe` and the commit count.
+Set `ANDROID_NDK_HOME` to build with a particular NDK; otherwise the Gradle plugin's default NDK is used. The version name (like `2026.12.28+258.gb873bf8`) has the date, the number and the ID of the last commit; the version code is the number of commits.
 
 The app copies `datafile.sdf` out of the APK on the first start and after every update. The config and saves are in the app's internal storage (`files/.soulfu`), which Android backs up.
 </details>

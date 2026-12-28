@@ -117,7 +117,7 @@ jobs:
             toolchain: mingw-w64-i686
             wine: false
     steps:
-      # Full history, so the package version comes from git describe.
+      # Full history, because the package version has the number of commits.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -209,7 +209,7 @@ jobs:
           fetch-depth: 0
 
       # The container runs as another user than the one owning the checkout;
-      # git describe (the package version) refuses such a repository otherwise.
+      # git (for the package version) refuses such a repository otherwise.
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
@@ -270,7 +270,8 @@ jobs:
 
       - name: Name the APK
         run: |
-          version=$(git describe --tags --match 'v[0-9]*' | sed -E 's/^v//; s/-([0-9]+)-(g[0-9a-f]+)$/+\1.\2/')
+          # The same version as in CMakeLists.txt
+          version=$(git log -1 --abbrev=7 --date=format:%Y.%m.%d --format="%cd+$(git rev-list --count HEAD).g%h")
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist/soulfu-${version}-android-arm64-debug.apk"
 

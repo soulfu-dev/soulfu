@@ -3,7 +3,7 @@ plugins {
 }
 
 // Version from git: the commit count as versionCode (always increases on master),
-// `git describe` as versionName (the same name CI gives the APK).
+// and the version from CMakeLists.txt as versionName (CI names the APK after it too).
 def gitOutput(String... args) {
     try {
         def process = (['git', '-C', rootProject.projectDir.parent] + args.toList()).execute()
@@ -14,7 +14,7 @@ def gitOutput(String... args) {
     }
 }
 def gitCommitCount = gitOutput('rev-list', '--count', 'HEAD')
-def gitDescribe = gitOutput('describe', '--tags', '--always', '--dirty')
+def gitVersion = gitOutput('log', '-1', '--abbrev=7', '--date=format:%Y.%m.%d', "--format=%cd+${gitCommitCount}.g%h".toString())
 
 android {
     namespace 'com.game.soulfu'
@@ -31,7 +31,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode gitCommitCount ? gitCommitCount.toInteger() : 1
-        versionName gitDescribe ?: "unknown"
+        versionName gitVersion ?: "unknown"
 
         // 1. Configure CMake arguments & specify ABI architectures
         externalNativeBuild {
