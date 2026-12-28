@@ -66,6 +66,10 @@ include(${SOULFU_ROOT}/source/sources.cmake)
 
 add_library(soulfu SHARED ${SOULFU_GAME_SOURCES})
 
+# As in the root CMakeLists.txt: the code reads binary data through pointer casts everywhere
+# and relies on signed overflow wrapping, so keep optimised builds from assuming otherwise.
+target_compile_options(soulfu PRIVATE -fno-strict-aliasing -fwrapv)
+
 # The shared script compiler (script/), also used by ssc.
 add_subdirectory(${SOULFU_ROOT}/script ${CMAKE_CURRENT_BINARY_DIR}/soulfu-script)
 
