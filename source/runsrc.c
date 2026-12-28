@@ -293,6 +293,7 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_NETWORKGAME             235
 #define SYS_NETWORKTEXT             236
 #define SYS_PLAYERSIDENORMAL        237
+#define SYS_NETWORKPARTY            238
 #define SYS_MODELCHECKHACK          255
 
 
@@ -4602,6 +4603,17 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         // Returns the vector components that tell which way the camera is facing...  Multiplied by 100 to fit to int...
                         // j is the axis...
                         i = (int) (map_side_xy[j&1] * 100.0f);
+                        break;
+                    case SYS_NETWORKPARTY:
+                        // j is the player (0-3), or 4 to see if a WPARTY window is needed...  k is the player who looks...
+                        if(j == MAX_LOCAL_PLAYER)
+                        {
+                            i = network_party_needed(k);
+                        }
+                        else
+                        {
+                            i = network_party_member(j, k) ? smem_addr(main_character_data[local_player_character[j]]) : 0;
+                        }
                         break;
                     case SYS_PLAYERSIDENORMAL:
                     {

@@ -1,0 +1,11 @@
+# The second client of tests/test_net_party.sh.  Its ticks are 1290 behind the host's.
+#config 68 02
+10 await 3
+160 click 240 210
+710 shot party.ppm
+800 texts
+1110 texts                # The first client has left
+1115 shot left.ppm
+1410 texts                # Everybody was defeated
+1415 shot defeated.ppm
+1520 quit

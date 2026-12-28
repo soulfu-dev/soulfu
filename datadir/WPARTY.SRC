@@ -1,0 +1,69 @@
+// The hits and mana of the players on other computers in a network game.  There's
+// one of these for each computer (NETSLOT.SRC opens them), and it goes away when
+// there's nobody else.
+
+#define player self.stat00l  // The player who sees it
+
+#define HITS_RED    (224<<16)          // As in WSTATUS.SRC
+#define MANA_BLUE   (255 | (64<<8))
+
+//-----------------------------------------------------------------------
+Spawn()
+  int self
+  self = FindSelf()
+  player = self.z
+  SystemSet(SYS_WINDOWPLAYER, 0, 0, player)
+
+  // Below the message window, even when that's all the way down
+  self.x = 10.0
+  self.y = ((SystemGet(SYS_WINDOWSCALE, 0, 0) * 0.00166666666) + 6.0) * 11.5
+
+//-----------------------------------------------------------------------
+Refresh()
+  int self, other, i, height, width, length, hits, mana
+  float y, x
+
+  self = FindSelf()
+
+
+  // How much space do they need?
+  height = 0
+  width = 11
+  i = 0
+  while(i < 4)
+    other = SystemGet(SYS_NETWORKPARTY, i, player)
+    if(other)
+      height = height+2
+      if(other.manamax > 0)
+        height++
+      length = StringLength(other.name)
+      if(length > width)
+        width = length
+    i++
+  if(height == 0)
+    GoPoof(POOF_SELF)
+    return 0
+
+
+  WindowBorder(TRUE, 0.0, 0.0, width, height, BORDER_BOX)
+  x = (width-10.5)*0.5
+  y = 0.0
+  i = 0
+  while(i < 4)
+    other = SystemGet(SYS_NETWORKPARTY, i, player)
+    if(other)
+      // The dead ones are still there, but they aren't found
+      hits = 0
+      mana = 0
+      if(FindByIndex(SystemGet(SYS_LOCALPLAYER, i, 0)))
+        hits = other.hits
+        mana = other.mana
+      CenterString(WHITE, width*0.5, y, other.name)
+      WSTATUS.DrawStatusBar(x, y+0.95, HITS_RED, hits, other.hitsmax, other.hitstap, (hits > 0) && other.pstimer)
+      if(other.manamax > 0)
+        WSTATUS.DrawStatusBar(x, y+1.95, MANA_BLUE, mana, other.manamax, other.manatap, FALSE)
+        y = y+1.0
+      y = y+2.0
+    i++
+
+//-----------------------------------------------------------------------

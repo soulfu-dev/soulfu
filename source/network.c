@@ -214,6 +214,33 @@ int network_slot_state(int player)
     return (!play_game_active || winshare_has_window(player, "WSTATUS")) ? 0 : 2;
 }
 
+unsigned char network_party_member(int player, int viewer)
+{
+    // <ZZ> Host: TRUE if a player has a character (it may be dead) and plays on another computer
+    //      than the viewer.  Clients have one slot each, all others are ours, and we look as player 0...
+    unsigned char player_remote, viewer_remote;
+    if(!net_is_host(network_game) || !play_game_active || player < 0 || player >= MAX_LOCAL_PLAYER || viewer < 0 || viewer >= MAX_LOCAL_PLAYER) return FALSE;
+    player_remote = (player_device_type[player] == PLAYER_DEVICE_REMOTE);
+    viewer_remote = (player_device_type[viewer] == PLAYER_DEVICE_REMOTE);
+    if(viewer != 0 && !viewer_remote) return FALSE;
+    if(player == viewer || (!player_remote && !viewer_remote)) return FALSE;
+    return (player_device_type[player] != PLAYER_DEVICE_NONE && network_slot_has_character(player));
+}
+
+unsigned char network_party_needed(int viewer)
+{
+    // <ZZ> Host: TRUE if a player should see the others' hits, but has no window for them...
+    int i;
+    if(viewer < 0 || viewer >= MAX_LOCAL_PLAYER) return FALSE;
+    if(player_device_type[viewer] == PLAYER_DEVICE_REMOTE && !network_have_input[viewer]) return FALSE;
+    if(winshare_has_window(viewer, "WPARTY")) return FALSE;
+    repeat(i, MAX_LOCAL_PLAYER)
+    {
+        if(network_party_member(i, viewer)) return TRUE;
+    }
+    return FALSE;
+}
+
 void network_save_names(FILE* file)
 {
     // <ZZ> Old versions of the game don't read this far, so they can still load the game...

@@ -478,6 +478,7 @@
 #define SYS_NETWORKGAME             235 // Set to host, join or leave a network game, get to see if we're in one
 #define SYS_NETWORKTEXT             236 // Names and addresses for the network menu
 #define SYS_PLAYERSIDENORMAL        237 // SYS_MAPSIDENORMAL of the camera of the player whose character it is:  axis, character index
+#define SYS_NETWORKPARTY            238 // What WPARTY shows:  player (0-3), player who looks...  The first one's character data, even if dead, or 0 if they are on the same computer or not in the game...  With 4 as the player:  TRUE if the one who looks needs a WPARTY
 #define SYS_MODELCHECKHACK          255
 
 // For SYS_NETWORKSLOT

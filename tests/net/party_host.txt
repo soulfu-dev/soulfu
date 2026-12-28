@@ -1,0 +1,18 @@
+# The host of tests/test_net_party.sh: hurts everybody (to more hits than anyone can
+# have, so that the numbers can't be anything else), and takes everybody out at the end
+#config 68 02
+700 click 232 103
+950 click 308 279
+1300 await 3
+2000 shot party.ppm
+2010 hurt 1 101
+2010 hurt 2 102
+2010 hurt 3 103
+2090 texts
+2395 shot left.ppm
+2400 texts                # The first client has left
+2550 defeat
+2700 texts
+2705 shot defeated.ppm
+2850 await -1
+2860 quit

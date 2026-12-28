@@ -46,6 +46,9 @@
 //                                  hands ("Player 2 has 0 0 12...").  Only the host knows
 //          <tick> defeat           Take all of the players' characters out of the game, as if they
 //                                  were defeated.  Only on the host
+//          <tick> hurt <n> <hits>  Set the hits of player n's character (1-4).  Only on the host
+//          <tick> texts            Log every text in the next frame ("Text: 9/11"), so also what a
+//                                  client's windows show
 //          <tick> controls         Log which way the camera looks and how far away it goes, and
 //                                  which buttons of joystick 1 are down ("Camera turn x tilt y
 //                                  distance z, buttons 1 3")
@@ -75,8 +78,10 @@
 #define TESTHOOK_CONTROLS 14
 #define TESTHOOK_ITEMS 15
 #define TESTHOOK_DEFEAT 16
+#define TESTHOOK_TEXTS 17
+#define TESTHOOK_HURT 18
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat", "texts", "hurt" };
 
 typedef struct
 {
@@ -99,6 +104,7 @@ static int testhook_num_held = 0;
 static unsigned char testhook_mouse_down = FALSE;
 static int testhook_await = 0;                  // Players to wait for, 0 if not waiting
 static unsigned int testhook_await_tick;        // When that started
+unsigned char testhook_texts = FALSE;           // Log the texts of the next frame
 static int testhook_slow = 0;                   // Milliseconds to waste on each drawn frame
 static unsigned int testhook_waited = 0;        // Ticks spent waiting, which don't count
 static unsigned char testhook_click_stage = 0;  // 1 = cursor moved, 2 = button down
@@ -214,6 +220,19 @@ static unsigned char testhook_parse_line(char* line, int line_number)
         if(sscanf(line+used, "%d", &command->x) != 1 || command->x < 0)
         {
             log_message("ERROR:  Test script line %d needs a number of milliseconds", line_number);
+            return FALSE;
+        }
+    }
+    else if(strcmp(name, "texts") == 0)
+    {
+        command->type = TESTHOOK_TEXTS;
+    }
+    else if(strcmp(name, "hurt") == 0)
+    {
+        command->type = TESTHOOK_HURT;
+        if(sscanf(line+used, "%d %d", &command->x, &command->y) != 2 || command->x < 1 || command->x > MAX_LOCAL_PLAYER || command->y < 0 || command->y > 255)
+        {
+            log_message("ERROR:  Test script line %d needs a player (1-4) and hits", line_number);
             return FALSE;
         }
     }
@@ -525,6 +544,15 @@ void testhook_update(unsigned int tick)
                         camera_rotation_xy[X]*360.0f/65536.0f, camera_rotation_xy[Y]*360.0f/65536.0f, camera_to_distance, buttons);
                 }
                 break;
+            case TESTHOOK_TEXTS:
+                testhook_texts = TRUE;
+                break;
+            case TESTHOOK_HURT:
+                if(local_player_character[command->x-1] < MAX_CHARACTER)
+                {
+                    main_character_data[local_player_character[command->x-1]][82] = command->y;
+                }
+                break;
             case TESTHOOK_SLOW:
                 testhook_slow = command->x;
                 break;
@@ -572,6 +600,7 @@ void testhook_frame_drawn(void)
     FILE* file;
     int row;
 
+    testhook_texts = FALSE;
     if(testhook_slow > 0) SDL_Delay(testhook_slow);
     if(testhook_shot_file[0] == 0) return;
     gfx_flush();

@@ -29,6 +29,8 @@ int network_get_notice(int which);      // Why we're not in a network game:  0 f
 void network_save_names(FILE* file);                // At the end of a saved game:  whose characters they are
 void network_load_names(FILE* file);
 int network_slot_state(int player);                 // For SYS_NETWORKSLOT
+unsigned char network_party_member(int player, int viewer);     // For SYS_NETWORKPARTY
+unsigned char network_party_needed(int viewer);
 extern unsigned char global_version_error;
 extern unsigned short required_executable_version;
 extern unsigned short required_data_version;

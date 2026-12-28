@@ -732,6 +732,7 @@ void testhook_update(unsigned int tick);
 unsigned char testhook_key_held(unsigned short scancode);
 unsigned char testhook_mouse_held(void);
 void testhook_frame_drawn(void);
+extern unsigned char testhook_texts;
 
 void language_message_add(unsigned short message_index);
 unsigned char* language_phrase(unsigned short phrase, unsigned char* fallback);

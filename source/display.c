@@ -1123,6 +1123,7 @@ void display_string(unsigned char* ascii_string, float x, float y, float scale)
     //      display_font apply here too.
     unsigned short i;
 
+    if(testhook_texts) log_message("INFO:   Text: %s", ascii_string);
     i = 0;
     while(ascii_string[i] != 0)
     {

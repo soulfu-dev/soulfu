@@ -133,7 +133,7 @@ DrawStatusBar(float x, float y, int color, int current, int max, int tap, int po
   if(poison)
     color = GREEN
 //  WindowString(color, 17.0-StringLength(String(0)), y+0.1, String(0))
-  CenterString(color, 11.75, y+0.1, String(0))
+  CenterString(color, x+5.25, y+0.1, String(0))
 
 
 //-----------------------------------------------------------------------

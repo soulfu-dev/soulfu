@@ -95,7 +95,8 @@ Loaded()
 //-----------------------------------------------------------------------
 Update()
   // Gives players who joined the window they need:  one to make a character,
-  // or if there's one waiting for them, its status...
+  // or if there's one waiting for them, its status...  And everybody the hits
+  // of those on other computers.
   int slot, state, index, child
   float screenx
 
@@ -112,6 +113,11 @@ Update()
       if(child)
         // Not the start of the game, so if the character dies, ask first...
         child.stat19h = FALSE
+    slot++
+  slot = 0
+  while(slot < 4)
+    if(SystemGet(SYS_NETWORKPARTY, 4, slot))
+      Spawn(WINDOW, 10.0, 58.0, slot, "FILE:WPARTY.RUN")
     slot++
 
 //-----------------------------------------------------------------------
