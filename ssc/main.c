@@ -51,9 +51,10 @@ static int script_count = 0;
 static char (*data_files)[PATH_LEN] = NULL;	// every file of the input directory, for FILE: strings
 static int data_file_count = 0;
 static int error_count = 0;
+static int force = 0;
 
 static void help(void);
-static int compile(void);
+static int compile(const char *program);
 
 int main(int argc, char *argv[])
 {
@@ -81,6 +82,10 @@ int main(int argc, char *argv[])
 			strcpy(argv[i][1] == 'i' ? input_path : output_path, argv[i + 1]);
 			++i;
 		}
+		else if (!strcmp(argv[i], "-f"))
+		{
+			force = 1;
+		}
 	}
 
 	switch (action)
@@ -89,7 +94,7 @@ int main(int argc, char *argv[])
 			help();
 			return EC_NONE;
 		case A_COMPILE:
-			return compile();
+			return compile(argv[0]);
 		case A_NONE:
 		default:
 			printf("Error: no action provided.\n");
@@ -103,6 +108,7 @@ static void help(void)
 	printf("Quick help:\n"
 		"  -h           help\n"
 		"  -c           compile\n"
+		"  -f           force recompilation of all scripts\n"
 		"  -i <path>    specifies input path\n"
 		"  -o <path>    specifies output path\n");
 }
@@ -321,7 +327,64 @@ static void link_check(void)
 		problems.missing_functions, problems.missing_run_files, problems.missing_files);
 }
 
-static int compile(void)
+static int up_to_date(const char *program)
+{
+	if (script_count == 0)
+		return 0;
+
+	char path[PATH_LEN * 2];
+	struct stat info;
+
+	snprintf(path, sizeof(path), "%s/DEFINE.TXT", input_path);
+	if (stat(path, &info) != 0)
+		return 0;
+	time_t newest = info.st_mtime;
+
+	if (stat(program, &info) != 0)
+		return 0;
+	if (info.st_mtime > newest)
+		newest = info.st_mtime;
+
+	for (int i = 0; i < script_count; ++i)
+	{
+		snprintf(path, sizeof(path), "%s/%s.SRC", input_path, scripts[i].name);
+		if (stat(path, &info) != 0)
+			return 0;
+		if (info.st_mtime > newest)
+			newest = info.st_mtime;
+	}
+	for (int i = 0; i < script_count; ++i)
+	{
+		snprintf(path, sizeof(path), "%s/%s.RUN", output_path, scripts[i].name);
+		if (stat(path, &info) != 0 || info.st_size <= 0 || info.st_mtime <= newest)
+			return 0;
+	}
+	return 1;
+}
+
+static int load_runs(void)
+{
+	char path[PATH_LEN * 2];
+
+	for (int i = 0; i < script_count; ++i)
+	{
+		snprintf(path, sizeof(path), "%s/%s.RUN", output_path, scripts[i].name);
+		scripts[i].run = read_file(path, &scripts[i].run_size);
+		if (!scripts[i].run)
+		{
+			while (i-- > 0)
+			{
+				free(scripts[i].run);
+				scripts[i].run = NULL;
+				scripts[i].run_size = 0;
+			}
+			return 0;
+		}
+	}
+	return 1;
+}
+
+static int compile(const char *program)
 {
 	if ('\0' == output_path[0])
 		strcpy(output_path, input_path);
@@ -349,6 +412,13 @@ static int compile(void)
 #else
 	mkdir(output_path, 0755);
 #endif
+
+	if (!error_count && !force && up_to_date(program) && load_runs())
+	{
+		printf("Scripts up to date.\n");
+		link_check();
+		return error_count ? EC_COMPILE : EC_NONE;
+	}
 
 	printf("Headerizing %d scripts...\n", script_count);
 	for (int i = 0; i < script_count; ++i)
@@ -389,6 +459,7 @@ static int compile(void)
 		snprintf(path, sizeof(path), "%s/%s.RUN", output_path, scripts[i].name);
 		if (write_file(path, run, run_size) < 0)
 		{
+			remove(path);
 			printf("ERROR:  Could not write %s\n", path);
 			++error_count;
 		}
