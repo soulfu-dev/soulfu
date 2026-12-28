@@ -847,6 +847,7 @@
 #define OTHER_FLAG_EASY_ENTANGLE      8 // Character can be Entangle'd easily
 #define OTHER_FLAG_NO_WALL_COLLIDE   16 // Character doesn't bump into walls...
 #define OTHER_FLAG_ENCHANT_MOVED     32 // Character has moved the enchantment target cursor thing off of his own character (so we don't accidentally DChant ourselves)
+#define OTHER_FLAG_FADE_BEHIND       64 // Character is see-through when the camera looks at it from behind, down to its .alpha (doors, so walls don't hide the room)
 // 64 is unused
 // 128 is unused
 

@@ -4806,7 +4806,7 @@ void render_rdy_character_shadow(unsigned char* data, unsigned char* character_d
     x = *((float*) (character_data));
     y = *((float*) (character_data+4));
     vertex_xyz[Z] = z+SHADOW_Z_CORRECTION;
-    main_alpha = ((main_alpha) * (*(character_data+79))) >> 8;  // Modulate by character alpha...
+    main_alpha = (main_alpha * character_alpha(character_data)) >> 8;  // Modulate by character alpha...
     frame = *((unsigned short*) (character_data + 178));
 
     flags = *((unsigned short*) data); data+=2;

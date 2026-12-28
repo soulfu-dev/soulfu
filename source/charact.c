@@ -524,6 +524,19 @@ void character_shadow_draw_all()
 
 //-----------------------------------------------------------------------------------------------
 //#define SHOW_INVINCIBILITY   // Uncomment to show invincibility timer...
+unsigned char character_alpha(unsigned char* character_data)
+{
+    // <ZZ> This function tells how solid a character looks...  Doors and trees fade when they're
+    //      seen from behind.  That depends on the camera, and in a network game everybody has
+    //      their own, so scripts can't work it out...
+    float alpha;
+    if(!(character_data[96] & OTHER_FLAG_FADE_BEHIND)) return character_data[79];
+    alpha = ((float*) (character_data+120))[Y]*camera_side_xyz[X] - ((float*) (character_data+120))[X]*camera_side_xyz[Y];
+    alpha = alpha*200.0f + 192.0f;
+    clip((float) character_data[79], alpha, 255.0f);
+    return (unsigned char) alpha;
+}
+
 unsigned char character_draw_on_pass[MAX_CHARACTER];
 void character_draw_all_prime()
 {
@@ -540,7 +553,7 @@ void character_draw_all_prime()
             // Then draw chars that are flagged as "after water", then fuzzy chars that are flagged as "after water", then transparent characters flagged as "after water"...
             character_data = main_character_data[i];
             character_draw_on_pass[i] = (CHAR_FLAGS & CHAR_FUZZY_ON) ? 1 : 0;
-            character_draw_on_pass[i] = (character_data[79] < 255) ? 2 : character_draw_on_pass[i];
+            character_draw_on_pass[i] = (character_alpha(character_data) < 255) ? 2 : character_draw_on_pass[i];
             character_draw_on_pass[i] = (character_data[105] & VIRTUE_FLAG_AFTER_WATER) ? (character_draw_on_pass[i]+3) : character_draw_on_pass[i];
             character_draw_on_pass[i] = (character_data[104] & MORE_FLAG_DOOR) ? 7 : character_draw_on_pass[i];
         }
@@ -678,7 +691,7 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
                 if(character_draw_on_pass[i] == pass)
                 {
                     character_data = main_character_data[i];
-                    alpha = character_data[79];
+                    alpha = character_alpha(character_data);
                     model_data = character_data+256;
                     eye_frame = (unsigned char) (*((unsigned short*) (character_data + 182)));
                     frame = *((unsigned short*) (character_data + 178));

@@ -37,8 +37,8 @@ int AIScript()
 
 //-----------------------------------------------------------------------
 int Refresh()
-  int self, temp
-  float scalexy, scalez, x, y, dot
+  int self
+  float scalexy, scalez
   self = FindSelf()
 
   scalexy = self.boxsize/2.6
@@ -61,15 +61,9 @@ int Refresh()
   self.intimer = 10
 
 
-  x = -0.01 * SystemGet(SYS_MAPSIDENORMAL, 1, 0)
-  y = 0.01 * SystemGet(SYS_MAPSIDENORMAL, 0, 0)
-  dot = (self.frontx*x) + (self.fronty*y)
-  temp = (dot*200.0)+192.0
-  if(temp > 255)
-    temp = 255
-  if(temp < 128)
-    temp = 128
-  self.alpha = temp
+  // As in Spawn, for trees from old saved games
+  self.oflags = self.oflags | OTHER_FLAG_FADE_BEHIND
+  self.alpha = 128
 
 
 //-----------------------------------------------------------------------
@@ -84,7 +78,8 @@ int Spawn()
   self.boxsize = (RollDice(1, 10)*0.1) + 2.5
   self.height = (RollDice(1, 10)*0.3) + 10.0
   self.flags = CHAR_GRAVITY_ON
-  self.oflags = OTHER_FLAG_NO_MORPH
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_FADE_BEHIND
+  self.alpha = 128
   self.vflags = VIRTUE_FLAG_AFTER_WATER
   self.vspin = 0
   self.hits = 255

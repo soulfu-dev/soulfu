@@ -6,6 +6,7 @@
 void character_action_setup();
 void character_collide_all();
 void character_shadow_draw_all();
+unsigned char character_alpha(unsigned char* character_data);
 void character_draw_all_prime();
 void character_draw_all(unsigned char after_water, unsigned char draw_only_doors);
 void character_bone_frame_all();

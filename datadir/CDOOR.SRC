@@ -363,18 +363,11 @@ int GetName()
 
 //-----------------------------------------------------------------------
 int Refresh()
-  int self, temp
-  float x, y, dot
+  int self
   self = FindSelf()
-  x = -0.01 * SystemGet(SYS_MAPSIDENORMAL, 1, 0)
-  y = 0.01 * SystemGet(SYS_MAPSIDENORMAL, 0, 0)
-  dot = (self.frontx*x) + (self.fronty*y)
-  temp = (dot*200.0)+192.0
-  if(temp > 255)
-    temp = 255
-  if(temp < 64)
-    temp = 64
-  self.alpha = temp
+  // As in Spawn, for doors from old saved games
+  self.oflags = self.oflags | OTHER_FLAG_FADE_BEHIND
+  self.alpha = 64
   self.timer = 1
 
 //-----------------------------------------------------------------------
@@ -401,7 +394,8 @@ int Spawn()
   self.mflags = MORE_FLAG_DOOR | MORE_FLAG_NOSHADOW
   self.sflags = SCRIPT_NO_POISON | SCRIPT_NO_PETRIFY
   self.vflags = VIRTUE_FLAG_AFTER_WATER
-  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS
+  self.oflags = OTHER_FLAG_NO_MORPH | OTHER_FLAG_NO_HEARTS | OTHER_FLAG_FADE_BEHIND
+  self.alpha = 64
   self.deffire = 9
   self.defice = 9
   self.defvolt = 9
