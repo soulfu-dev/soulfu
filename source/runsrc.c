@@ -4945,11 +4945,11 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                                 break;
                             case VAR_BYTE:
                                 // Change the byte value at arg_address...
-                                (*((unsigned char*) arg_address)) = (unsigned char) f;
+                                (*((unsigned char*) arg_address)) = (unsigned char) (int) f;    // By way of int, so negative ones wrap around everywhere
                                 break;
                             case VAR_WORD:
                                 // Change the word value at arg_address...
-                                (*((unsigned short*) arg_address)) = (unsigned short) f;
+                                (*((unsigned short*) arg_address)) = (unsigned short) (int) f;
                                 break;
                             default:
                                 // Strings and text can't get a float copied into 'em...
