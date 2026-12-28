@@ -44,6 +44,7 @@ The SoulFu Script Compiler processes all `.SRC` files in a specified input direc
 
 - `-h`           Display help information and exit
 - `-c`           Compile (required to perform compilation)
+- `-f`           Force recompilation of all scripts (use with `-c`)
 - `-i <path>`    Specify input directory path (default: "sfd")
 - `-o <path>`    Specify output directory path (default: same as input path)
 
@@ -64,7 +65,12 @@ Compile all `.SRC` files in a custom input directory and output to a different d
 ./ssc -c -i my_scripts -o compiled_output
 ```
 
-Note: The compiler processes all `.SRC` files found in the input directory. It performs three passes:
+Force recompilation of all `.SRC` files even if their `.RUN` files appear up to date:
+```bash
+./ssc -c -f -i my_scripts -o compiled_output
+```
+
+On a full rebuild, the compiler processes all `.SRC` files found in the input directory. It performs three passes:
 1. Headerization (preprocessing)
 2. Compilerization (full compilation); the `.RUN` files are written after this pass
 3. A link check, on copies in memory: the same linking the game does when it loads the
@@ -72,6 +78,10 @@ Note: The compiler processes all `.SRC` files found in the input directory. It p
    taking `NAME.RGB` from `NAME.JPG` or `NAME.PCX`, `NAME.RAW` from `NAME.OGG` and
    `NAME.RDY` from `NAME.DDD`, as the game decompresses them. The input directory must
    therefore hold the whole data set, including the `.LAN` language files.
+
+Note: Compilation is skipped (only the link check runs) when every `.RUN` file exists,
+is non-empty and is newer than `DEFINE.TXT`, every `.SRC` file and the `ssc` executable.
+Otherwise, all scripts are recompiled. Use `-c -f` to force a rebuild.
 
 Any error in any pass gives exit code 4, after reporting every error found.
 
