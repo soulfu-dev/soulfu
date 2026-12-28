@@ -375,7 +375,7 @@ float bad_rotation;
     // Modify lighting for falling in pits...
     if(((float*) particle_data)[Z] < ROOM_PIT_HIGH_LEVEL)
     {
-        if(((float*) particle_data)[Z] < ROOM_PIT_LOW_LEVEL)
+        if(((float*) particle_data)[Z] <= ROOM_PIT_LOW_LEVEL)
         {
             color[0] = 0;
             color[1] = 0;

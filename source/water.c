@@ -177,8 +177,8 @@ void water_generate(unsigned short number_of_frames)
                     value = (unsigned char) (height_data[y][x] * 255.0f);
                     normal_xy[X] = height_data[y][(x+1)&(WATER_GENERATE_SIZE-1)] - height_data[y][x];
                     normal_xy[Y] = height_data[(y+1)&(WATER_GENERATE_SIZE-1)][x] - height_data[y][x];
-                    phong_xy[X] = (unsigned char) (16 + (normal_xy[X]*80.0f));
-                    phong_xy[Y] = (unsigned char) (16 + (normal_xy[Y]*80.0f));
+                    phong_xy[X] = (unsigned char) (int) (16 + (normal_xy[X]*80.0f));
+                    phong_xy[Y] = (unsigned char) (int) (16 + (normal_xy[Y]*80.0f));
                     water_phong_texture_color_xy(phong_file, phong_xy[X], phong_xy[Y]);
                     *write = (color_temp[0] + value)>>1;  write++;
                     *write = (color_temp[1] + value)>>1;  write++;

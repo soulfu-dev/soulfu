@@ -5957,7 +5957,9 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_SIN:
                 pop_float_stack(e);  // angle from 0 to 360...
-                e = sine_table[((unsigned short)(e*182.04444f))>>4];
+                // Go through an int, as a float that doesn't fit an unsigned short isn't
+                // wrapped around on every processor (ARM read past the end of the table)
+                e = sine_table[(((int)(e*182.04444f)) & 65535)>>4];
                 push_float_stack(e);
                 break;
             case OPCODE_ACQUIRETARGET:

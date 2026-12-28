@@ -102,7 +102,7 @@ endif()
 if(SOULFU_SANITIZE)
     # Misaligned access and shifts of negative numbers are everywhere in the old
     # code and harmless with GCC and Clang, so those two checks are off for now.
-    set(_sanitize -fsanitize=address,undefined -fno-sanitize=alignment,shift-base -fno-omit-frame-pointer)
+    set(_sanitize -fsanitize=address,undefined,float-cast-overflow -fno-sanitize=alignment,shift-base -fno-omit-frame-pointer)
     target_compile_options(soulfu PRIVATE ${_sanitize})
     target_compile_options(soulfu_script PRIVATE ${_sanitize})
     target_link_options(soulfu PRIVATE ${_sanitize})
