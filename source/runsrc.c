@@ -292,6 +292,7 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_NETWORKNOTICE           234
 #define SYS_NETWORKGAME             235
 #define SYS_NETWORKTEXT             236
+#define SYS_PLAYERSIDENORMAL        237
 #define SYS_MODELCHECKHACK          255
 
 
@@ -4602,6 +4603,19 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         // j is the axis...
                         i = (int) (map_side_xy[j&1] * 100.0f);
                         break;
+                    case SYS_PLAYERSIDENORMAL:
+                    {
+                        // The same for the player who controls a character, who has a camera of their own in
+                        // a network game...  The character's goto position was made with it...
+                        // j is the axis, k is the character index...
+                        float side_xy[2] = {map_side_xy[X], map_side_xy[Y]};
+                        repeat(m, MAX_LOCAL_PLAYER)
+                        {
+                            if(local_player_character[m] == k && k < MAX_CHARACTER) network_player_side(m, side_xy);
+                        }
+                        i = (int) (side_xy[j&1] * 100.0f);
+                        break;
+                    }
                     case SYS_MESSAGESIZE:
                         // Returns the number of characters across that should be printed in the message window...
                         i = message_size;

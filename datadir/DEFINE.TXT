@@ -477,6 +477,7 @@
 #define SYS_NETWORKNOTICE           234 // Why we're not in a network game (any more), see below
 #define SYS_NETWORKGAME             235 // Set to host, join or leave a network game, get to see if we're in one
 #define SYS_NETWORKTEXT             236 // Names and addresses for the network menu
+#define SYS_PLAYERSIDENORMAL        237 // SYS_MAPSIDENORMAL of the camera of the player whose character it is:  axis, character index
 #define SYS_MODELCHECKHACK          255
 
 // For SYS_NETWORKSLOT

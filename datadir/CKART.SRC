@@ -384,8 +384,9 @@ int Refresh()
   if(rider)
     if(IndexIsLocalPlayer(self.rider))
       player = TRUE
-      frontx = 0.01 * SystemGet(SYS_MAPSIDENORMAL, 1, 0)
-      fronty = -0.01 * SystemGet(SYS_MAPSIDENORMAL, 0, 0)
+      // Back to what the player pressed, so by the same camera
+      frontx = 0.01 * SystemGet(SYS_PLAYERSIDENORMAL, 1, self.rider)
+      fronty = -0.01 * SystemGet(SYS_PLAYERSIDENORMAL, 0, self.rider)
   else
     self.gotox = self.x
     self.gotoy = self.y
