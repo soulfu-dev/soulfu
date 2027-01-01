@@ -12,7 +12,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # Version used for packages: set SOULFU_VERSION, or it comes from git: the commit's date,
-# the number of commits and the commit, like 2026.12.28+258.gb873bf8.  The CI workflow and
+# the number of commits and the commit, like 2026.12.28+258.gb873bf8.  The CI workflows and
 # android/app/build.gradle make the same one.
 set(SOULFU_VERSION "" CACHE STRING "Version for packages (default: from git)")
 if(NOT SOULFU_VERSION)

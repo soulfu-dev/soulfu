@@ -1,0 +1,204 @@
+name: Release
+
+# Run manually from the Actions tab. Builds the packages for every supported
+# platform without running any tests, then replaces the rolling "latest"
+# release with them. There are no tagged releases.
+
+on:
+  workflow_dispatch:
+
+# One release at a time, so two runs cannot replace the release at once.
+concurrency:
+  group: release-latest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RETENTION_DAYS: 14
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  # Linux packages, built on Debian bookworm so they run on older distributions
+  # ────────────────────────────────────────────────────────────────────────────
+  linux-packages:
+    name: Linux packages (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: debian:bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            preset: release
+            libarch: ''
+            extra: ''
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            preset: release
+            libarch: ''
+            extra: ''
+          - arch: i386
+            runner: ubuntu-24.04
+            preset: linux-i386
+            libarch: ':i386'
+            extra: gcc-multilib
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The container runs as another user than the one owning the checkout;
+      # git (for the package version) refuses such a repository otherwise.
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install build dependencies
+        run: |
+          if [ "${{ matrix.arch }}" = i386 ]; then dpkg --add-architecture i386; fi
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ${{ matrix.extra }} cmake ninja-build pkg-config dpkg-dev file \
+            libsdl2-dev${{ matrix.libarch }} libogg-dev${{ matrix.libarch }} \
+            libvorbis-dev${{ matrix.libarch }} libjpeg-dev${{ matrix.libarch }} \
+            libgl-dev${{ matrix.libarch }}
+
+      - name: Build
+        run: |
+          cmake --preset ${{ matrix.preset }} -DSOULFU_TESTS=OFF
+          cmake --build --preset ${{ matrix.preset }}
+
+      - name: Package (.deb and .tar.gz)
+        run: cpack --preset ${{ matrix.preset }}
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulfu-linux-${{ matrix.arch }}
+          path: |
+            build/${{ matrix.preset }}/packages/*.deb
+            build/${{ matrix.preset }}/packages/*.tar.gz
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Windows: MinGW-w64 cross builds, installer and zip
+  # ────────────────────────────────────────────────────────────────────────────
+  windows:
+    name: Windows (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            preset: windows-x64
+          - arch: x86
+            preset: windows-x86
+    steps:
+      # Full history, because the package version has the number of commits.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build mingw-w64 nsis
+
+      - name: Build
+        run: |
+          cmake --preset ${{ matrix.preset }} -DSOULFU_TESTS=OFF
+          cmake --build --preset ${{ matrix.preset }}
+
+      - name: Package (installer and zip)
+        run: cpack --preset ${{ matrix.preset }}
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulfu-windows-${{ matrix.arch }}
+          path: |
+            build/${{ matrix.preset }}/packages/*.exe
+            build/${{ matrix.preset }}/packages/*.zip
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Android: debug APK (arm64)
+  # ────────────────────────────────────────────────────────────────────────────
+  android:
+    name: Android (arm64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out SDL2
+        run: git submodule update --init --depth 1 android/app/src/main/cpp/SDL2
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      # The runner image has the Android SDK and sets ANDROID_NDK_HOME to its
+      # preinstalled NDK, which build.gradle uses, so nothing big is downloaded.
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Name the APK
+        run: |
+          # The same version as in CMakeLists.txt
+          version=$(git log -1 --abbrev=7 --date=format:%Y.%m.%d --format="%cd+$(git rev-list --count HEAD).g%h")
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/soulfu-${version}-android-arm64-debug.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulfu-android-arm64
+          path: dist/*.apk
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Replace the "latest" release after all packages were built
+  # ────────────────────────────────────────────────────────────────────────────
+  publish-latest:
+    name: Publish latest release
+    needs: [linux-packages, windows, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: soulfu-*
+          merge-multiple: true
+          path: dist
+
+      # Deleting the release with its tag, then creating it again, moves the
+      # tag to this commit and drops the previous packages.
+      - name: Replace the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -l dist
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest dist/* \
+            --latest \
+            --target "$GITHUB_SHA" \
+            --title "Latest" \
+            --notes "Automated release build of ${GITHUB_SHA::7}. Replaced on every manual release. The Android APK is a debug build."

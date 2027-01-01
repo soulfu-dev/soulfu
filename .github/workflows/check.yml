@@ -1,0 +1,91 @@
+name: Checks
+
+# Every push to master and every pull request targeting master builds the
+# game and runs the tests on Linux, normally and with the sanitizers.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  RETENTION_DAYS: 14
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  # Linux: release build and tests
+  # ────────────────────────────────────────────────────────────────────────────
+  linux:
+    name: Linux (release, tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsdl2-dev libogg-dev libvorbis-dev libjpeg-dev libgl-dev \
+            libgl1-mesa-dri xvfb xauth imagemagick
+
+      - name: Build
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+
+      - name: Test
+        run: ctest --preset release
+
+      - name: Upload smoke test logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-output-linux
+          path: build/release/test-output
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: ignore
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Linux: AddressSanitizer + UndefinedBehaviorSanitizer build and tests
+  # ────────────────────────────────────────────────────────────────────────────
+  asan:
+    name: Linux (sanitizers, tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsdl2-dev libogg-dev libvorbis-dev libjpeg-dev libgl-dev \
+            libgl1-mesa-dri xvfb xauth imagemagick
+
+      - name: Build
+        run: |
+          cmake --preset asan
+          cmake --build --preset asan
+
+      - name: Test
+        env:
+          SOULFU_TIMEOUT: 600
+        run: ctest --preset asan
+
+      - name: Upload smoke test logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-output-asan
+          path: build/asan/test-output
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: ignore

@@ -126,4 +126,6 @@ Build with the `dev` preset (or `-DSOULFU_DEVTOOL=ON`) to enable development too
 After building, run `ctest --preset release`. The script compiler, data tool and headless game smoke tests are described in [tests/README.md](../tests/README.md). The smoke tests need `xvfb-run` (package `xvfb` on Debian/Ubuntu).
 
 ## Automatic builds
-Every push and pull request is built and tested by [GitHub Actions](../.github/workflows/ci.yml): Linux release and sanitizer builds with the tests, Windows 64- and 32-bit builds (the 64-bit one runs the smoke tests under Wine), Linux packages for amd64, arm64 and i386, and an Android debug APK. The packages of each run can be downloaded from its page for 14 days. Every push to `master` that passes replaces the [latest](https://github.com/soulfu-dev/soulfu/releases/tag/latest) release with its packages.
+Every push to `master` and every pull request targeting `master` is built and tested by the [Checks workflow](../.github/workflows/check.yml): Linux release and sanitizer builds with the tests. Their smoke test logs and screenshots can be downloaded from the run's page for 14 days.
+
+The [Release workflow](../.github/workflows/release.yml) is started manually from the Actions tab. It builds the Linux packages for amd64, arm64 and i386, the Windows installers and zips for x64 and x86, and the Android debug APK without running tests, then replaces the [latest](https://github.com/soulfu-dev/soulfu/releases/tag/latest) release with them.
