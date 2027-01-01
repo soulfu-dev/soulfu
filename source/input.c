@@ -26,6 +26,18 @@
 #include "soulfu.h"
 
 #define JOY_TOLERANCE 5000                      // Joystick must move so much before it activates...
+#define TRIGGER_THRESHOLD 1600                  // Triggers must be pressed so far...
+// Sticks, triggers and the pad count as buttons, after the real ones (binding.c names them)...
+#define JOY_BUTTON_DPAD_UP 20
+#define JOY_BUTTON_DPAD_DOWN 21
+#define JOY_BUTTON_DPAD_LEFT 22
+#define JOY_BUTTON_DPAD_RIGHT 23
+#define JOY_BUTTON_RSTICK_LEFT 24
+#define JOY_BUTTON_RSTICK_UP 25
+#define JOY_BUTTON_LTRIGGER 26
+#define JOY_BUTTON_RSTICK_RIGHT 27
+#define JOY_BUTTON_RSTICK_DOWN 28
+#define JOY_BUTTON_RTRIGGER 29
 
 
 #define MAX_ASCII 128                           // Must be 128
@@ -73,6 +85,7 @@ unsigned char mouse_camera_active = FALSE;      //
 
 int num_joystick;
 void* joystick_structure[MAX_JOYSTICK];         // Used for closing the joysticks...
+static SDL_GameController* joystick_controller[MAX_JOYSTICK];  // The same joysticks, for game pads that SDL knows
 int joystick_instance_id_mapping[MAX_JOYSTICK]; // used to map instance id to 0..MAX_JOYSTICK-1 range
 unsigned char joystick_button_pressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
 unsigned char joystick_button_unpressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
@@ -148,11 +161,140 @@ void input_free_joysticks(void)
 
     repeat(i, MAX_JOYSTICK)
     {
-        if(joystick_structure[i] != NULL)
+        if(joystick_controller[i] != NULL)
+        {
+            SDL_GameControllerClose(joystick_controller[i]);
+        }
+        else if(joystick_structure[i] != NULL)
         {
             SDL_JoystickClose(joystick_structure[i]);
         }
+        joystick_controller[i] = NULL;
+        joystick_structure[i] = NULL;
     }
+}
+
+//-------------------------------------------------------------------------------------------
+static void input_open_joysticks(void)
+{
+    // <ZZ> Opens every joystick, after clearing their state...  Game pads that SDL knows
+    //      are opened as game controllers, so that their buttons and sticks have the same
+    //      numbers whatever order the pad itself reports them in (see input_controller_button).
+    //      Other joysticks, and the touch screen's, give their own numbers.
+    int i, j;
+    SDL_GameControllerType type;
+
+    input_free_joysticks();
+    repeat(i, MAX_JOYSTICK)
+    {
+        joystick_instance_id_mapping[i] = -1;
+        joystick_position_xy[i][X] = 0.0f;
+        joystick_position_xy[i][Y] = 0.0f;
+        repeat(j, MAX_JOYSTICK_BUTTON)
+        {
+            joystick_button_pressed[i][j] = FALSE;
+            joystick_button_unpressed[i][j] = FALSE;
+            joystick_button_down[i][j] = FALSE;
+        }
+        if(i < BINDING_JOYSTICKS) binding_joystick_style[i] = BINDING_STYLE_NUMBERS;
+    }
+
+    num_joystick = 0;
+    log_message("INFO:   Turning on %d joysticks...", SDL_NumJoysticks());
+    repeat(j, SDL_NumJoysticks())
+    {
+        if(num_joystick >= MAX_JOYSTICK) break;
+        if(testhook_hide_joystick(j)) continue;
+        i = num_joystick;
+        if(SDL_IsGameController(j) && !touch_owns_joystick(SDL_JoystickGetDeviceInstanceID(j)))
+        {
+            joystick_controller[i] = SDL_GameControllerOpen(j);
+        }
+        if(joystick_controller[i] != NULL)
+        {
+            joystick_structure[i] = SDL_GameControllerGetJoystick(joystick_controller[i]);
+            type = SDL_GameControllerGetType(joystick_controller[i]);
+            if(i < BINDING_JOYSTICKS)
+            {
+                binding_joystick_style[i] = (type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 ||
+                                             type == SDL_CONTROLLER_TYPE_PS5) ? BINDING_STYLE_PLAYSTATION : BINDING_STYLE_XBOX;
+            }
+        }
+        else
+        {
+            joystick_structure[i] = SDL_JoystickOpen(j);
+        }
+        if(joystick_structure[i] == NULL)
+        {
+            log_message("INFO:     %d...  couldn't be opened: %s", j, SDL_GetError());
+            continue;
+        }
+        joystick_instance_id_mapping[i] = SDL_JoystickInstanceID(joystick_structure[i]);
+        log_message("INFO:     %d...  %s%s", i, SDL_JoystickName(joystick_structure[i]),
+                    joystick_controller[i] ? " (game pad)" : (touch_owns_joystick(joystick_instance_id_mapping[i]) ? " (touch screen)" : ""));
+        num_joystick++;
+    }
+}
+
+//-------------------------------------------------------------------------------------------
+static void input_joystick_button(int joystick, int button, unsigned char down)
+{
+    // <ZZ> A button of a joystick (or a direction of a stick, or a trigger, that counts as
+    //      one) is down or up now...
+    if(joystick < 0 || joystick >= MAX_JOYSTICK || button <= 0 || button >= MAX_JOYSTICK_BUTTON) return;
+    if(down && !joystick_button_down[joystick][button])
+    {
+        joystick_button_pressed[joystick][button] = TRUE;
+        joystick_button_down[joystick][button] = TRUE;
+        last_btn_pressed = button;
+    }
+    else if(!down && joystick_button_down[joystick][button])
+    {
+        joystick_button_unpressed[joystick][button] = TRUE;
+        joystick_button_down[joystick][button] = FALSE;
+    }
+}
+
+//-------------------------------------------------------------------------------------------
+static float input_stick_position(int value)
+{
+    // <ZZ> An axis of a stick from SDL, as -1.0 to 1.0, with the middle ignored...
+    if(value < -JOY_TOLERANCE) return (value+JOY_TOLERANCE)/(32768.0f-JOY_TOLERANCE);
+    if(value > JOY_TOLERANCE) return (value-JOY_TOLERANCE)/(32768.0f-JOY_TOLERANCE);
+    return 0.0f;
+}
+
+//-------------------------------------------------------------------------------------------
+static int input_controller_button(int button)
+{
+    // <ZZ> The number of a game controller's button, as the bindings use them.  The same as
+    //      an Xbox pad's numbers from SDL's joystick functions on Linux had before, so that
+    //      bindings saved then still work:  A B X Y are 1-4, the shoulders 5 and 6...
+    switch(button)
+    {
+        case SDL_CONTROLLER_BUTTON_A:               return 1;
+        case SDL_CONTROLLER_BUTTON_B:               return 2;
+        case SDL_CONTROLLER_BUTTON_X:               return 3;
+        case SDL_CONTROLLER_BUTTON_Y:               return 4;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:    return 5;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:   return 6;
+        case SDL_CONTROLLER_BUTTON_BACK:            return 7;
+        case SDL_CONTROLLER_BUTTON_START:           return 8;
+        case SDL_CONTROLLER_BUTTON_GUIDE:           return 9;
+        case SDL_CONTROLLER_BUTTON_LEFTSTICK:       return 10;
+        case SDL_CONTROLLER_BUTTON_RIGHTSTICK:      return 11;
+        case SDL_CONTROLLER_BUTTON_MISC1:           return 12;
+        case SDL_CONTROLLER_BUTTON_PADDLE1:         return 13;
+        case SDL_CONTROLLER_BUTTON_PADDLE2:         return 14;
+        case SDL_CONTROLLER_BUTTON_PADDLE3:         return 15;
+        case SDL_CONTROLLER_BUTTON_PADDLE4:         return 16;
+        case SDL_CONTROLLER_BUTTON_TOUCHPAD:        return 17;
+        case SDL_CONTROLLER_BUTTON_DPAD_UP:         return JOY_BUTTON_DPAD_UP;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:       return JOY_BUTTON_DPAD_DOWN;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:       return JOY_BUTTON_DPAD_LEFT;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:      return JOY_BUTTON_DPAD_RIGHT;
+    }
+    return 0;
 }
 
 //-------------------------------------------------------------------------------------------
@@ -398,30 +540,13 @@ void input_setup(void)
     repeat(i, MAX_JOYSTICK)
     {
         joystick_structure[i] = NULL;
-        joystick_instance_id_mapping[i] = 0;
-        joystick_position_xy[i][X] = 0.0f;
-        joystick_position_xy[i][Y] = 0.0f;
-        repeat(j, MAX_JOYSTICK_BUTTON)
-        {
-            joystick_button_pressed[i][j] = FALSE;
-            joystick_button_unpressed[i][j] = FALSE;
-            joystick_button_down[i][j] = FALSE;
-        }
+        joystick_controller[i] = NULL;
     }
-
     SDL_JoystickEventState(SDL_ENABLE);
+    SDL_GameControllerEventState(SDL_ENABLE);
     touch_setup();  // The touch screen's virtual joystick, if there is a touch screen...
-    num_joystick = SDL_NumJoysticks();
-    log_message("INFO:   Turning on %d joysticks...", num_joystick);
-    repeat(i, num_joystick)
-    {
-        if(i < MAX_JOYSTICK)
-        {
-            joystick_structure[i] = SDL_JoystickOpen(i);
-            joystick_instance_id_mapping[i] = SDL_JoystickInstanceID(joystick_structure[i]);
-            log_message("INFO:     %d...  %s", i, SDL_JoystickName(joystick_structure[i]));
-        }
-    }
+    testhook_attach_pad();
+    input_open_joysticks();
     atexit(input_free_joysticks);
 
     // Turn off all of the player devices...
@@ -501,8 +626,7 @@ void input_read(void)
     unsigned short i, j, num_keys;
     SDL_Scancode key;
     const unsigned char* key_state;
-    int temp, dpad_offset = 20;
-    int trigger_offset = 24, trigger_threshold = 1600;
+    int temp;
 
 
 
@@ -635,173 +759,76 @@ void input_read(void)
                 }
                 break;
             case SDL_JOYAXISMOTION:
+                // Joysticks that SDL doesn't know as game pads:  their own numbers, in the order
+                // an Xbox pad has them on Linux (left stick, left trigger, right stick, right
+                // trigger)...
                 if(touch_owns_joystick(event.jaxis.which)) break;  // touch.c sets its state itself
-                event.jbutton.which = input_map_joystick_instance_id(event.jbutton.which);
-                if(event.jaxis.which < MAX_JOYSTICK)
+                i = input_map_joystick_instance_id(event.jaxis.which);
+                if(i >= MAX_JOYSTICK || joystick_controller[i]) break;
+                switch(event.jaxis.axis)
                 {
-                    if(event.jaxis.axis == X || event.jaxis.axis == Y)
-                    {
-                        joystick_position_xy[event.jaxis.which][event.jaxis.axis] = 0.0f;
-                        if(event.jaxis.value < -JOY_TOLERANCE)
-                        {
-                            joystick_position_xy[event.jaxis.which][event.jaxis.axis] = (event.jaxis.value+JOY_TOLERANCE)/(32768.0f-JOY_TOLERANCE);
-                        }
-                        else if(event.jaxis.value > JOY_TOLERANCE)
-                        {
-                            joystick_position_xy[event.jaxis.which][event.jaxis.axis] = (event.jaxis.value-JOY_TOLERANCE)/(32768.0f-JOY_TOLERANCE);
-                        }
-                    } else if (event.jaxis.axis == 2 || event.jaxis.axis == 5) {
-                        // For listen trigger left and trigger right in controller
-                        if(event.jaxis.value > trigger_threshold) {
-                            if(!joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset]) {
-                                joystick_button_pressed[event.jaxis.which][event.jaxis.axis + trigger_offset] = TRUE;
-                                joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset] = TRUE;
-                                last_btn_pressed = event.jaxis.axis + trigger_offset;
-                            }
-                        } else {
-                            if(joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset]) {
-                                joystick_button_unpressed[event.jaxis.which][event.jaxis.axis + trigger_offset] = TRUE;
-                                joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset] = FALSE;
-                            }
-                        }
-                    } else if (event.jaxis.axis == 3 || event.jaxis.axis == 4) {
-                        // For listen right joystick
-                        joystick_position_xy[event.jaxis.which][event.jaxis.axis] = 0.0f;
-                        if(event.jaxis.value < -JOY_TOLERANCE) {
-                            joystick_position_xy[event.jaxis.which][event.jaxis.axis] = 1.0f;
-                            if(joystick_position_xy[event.jaxis.which][event.jaxis.axis]) {
-                                joystick_button_pressed[event.jaxis.which][event.jaxis.axis + trigger_offset - 3] = TRUE;
-                                joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset - 3] = TRUE;
-                                last_btn_pressed = event.jaxis.axis + trigger_offset - 3;
-                            } 
-                        } else if(event.jaxis.value > JOY_TOLERANCE) {
-                            joystick_position_xy[event.jaxis.which][event.jaxis.axis] = 1.0f;
-                             if(joystick_position_xy[event.jaxis.which][event.jaxis.axis]) {
-                                joystick_button_pressed[event.jaxis.which][event.jaxis.axis + trigger_offset] = TRUE;
-                                joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset] = TRUE;
-                                last_btn_pressed = event.jaxis.axis + trigger_offset;
-                            }
-                        }
-                        if(joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset - 3] && !joystick_position_xy[event.jaxis.which][event.jaxis.axis]) {
-                            joystick_button_unpressed[event.jaxis.which][event.jaxis.axis + trigger_offset - 3] = TRUE;
-                            joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset - 3] = FALSE;
-                        } else if(joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset] && !joystick_position_xy[event.jaxis.which][event.jaxis.axis]) {
-                            joystick_button_unpressed[event.jaxis.which][event.jaxis.axis + trigger_offset] = TRUE;
-                            joystick_button_down[event.jaxis.which][event.jaxis.axis + trigger_offset] = FALSE;
-                        }
-                    }
+                    case 0:  joystick_position_xy[i][X] = input_stick_position(event.jaxis.value);  break;
+                    case 1:  joystick_position_xy[i][Y] = input_stick_position(event.jaxis.value);  break;
+                    case 2:  input_joystick_button(i, JOY_BUTTON_LTRIGGER, event.jaxis.value > TRIGGER_THRESHOLD);  break;
+                    case 5:  input_joystick_button(i, JOY_BUTTON_RTRIGGER, event.jaxis.value > TRIGGER_THRESHOLD);  break;
+                    case 3:
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_LEFT, event.jaxis.value < -JOY_TOLERANCE);
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_RIGHT, event.jaxis.value > JOY_TOLERANCE);
+                        break;
+                    case 4:
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_UP, event.jaxis.value < -JOY_TOLERANCE);
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_DOWN, event.jaxis.value > JOY_TOLERANCE);
+                        break;
                 }
                 break;
             case SDL_JOYBUTTONUP:
-                if(touch_owns_joystick(event.jbutton.which)) break;  // touch.c sets its state itself
-                event.jbutton.which = input_map_joystick_instance_id(event.jbutton.which);
-                if(event.jbutton.which < MAX_JOYSTICK)
-                {
-                    if(event.jbutton.button < MAX_JOYSTICK_BUTTON)
-                    {
-                        joystick_button_unpressed[event.jbutton.which][event.jbutton.button+1] = TRUE;
-                        joystick_button_down[event.jbutton.which][event.jbutton.button+1] = FALSE;
-                    }
-                }
-                break;
             case SDL_JOYBUTTONDOWN:
                 if(touch_owns_joystick(event.jbutton.which)) break;  // touch.c sets its state itself
-                event.jbutton.which = input_map_joystick_instance_id(event.jbutton.which);
-                if(event.jbutton.which < MAX_JOYSTICK)
-                {
-                    if(event.jbutton.button < MAX_JOYSTICK_BUTTON)
-                    {
-                        joystick_button_pressed[event.jbutton.which][event.jbutton.button+1] = TRUE;
-                        joystick_button_down[event.jbutton.which][event.jbutton.button+1] = TRUE;
-                        last_btn_pressed = event.jbutton.button + 1;
-                    }
-                }
+                i = input_map_joystick_instance_id(event.jbutton.which);
+                if(i >= MAX_JOYSTICK || joystick_controller[i]) break;
+                input_joystick_button(i, event.jbutton.button+1, event.type == SDL_JOYBUTTONDOWN);
                 break;
             case SDL_JOYHATMOTION:
                 if(touch_owns_joystick(event.jhat.which)) break;  // touch.c sets its state itself
-                event.jbutton.which = input_map_joystick_instance_id(event.jbutton.which);
-                if(event.jhat.which < MAX_JOYSTICK) {
-                    if(event.jhat.value & SDL_HAT_UP) {
-                        if(!joystick_button_down[event.jhat.which][dpad_offset + 0]) {
-                            joystick_button_pressed[event.jhat.which][dpad_offset + 0] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 0] = TRUE;
-                            last_btn_pressed = dpad_offset + 0;
-                        }
-                    } else {
-                        if(joystick_button_down[event.jhat.which][dpad_offset + 0]) {
-                            joystick_button_unpressed[event.jhat.which][dpad_offset + 0] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 0] = FALSE;
-                        }
-                    }
-
-                    if(event.jhat.value & SDL_HAT_DOWN) {
-                        if(!joystick_button_down[event.jhat.which][dpad_offset + 1]) {
-                            joystick_button_pressed[event.jhat.which][dpad_offset + 1] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 1] = TRUE;
-                            last_btn_pressed = dpad_offset + 1;
-                        }
-                    } else {
-                        if(joystick_button_down[event.jhat.which][dpad_offset + 1]) {
-                            joystick_button_unpressed[event.jhat.which][dpad_offset + 1] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 1] = FALSE;
-                        }
-                    }
-
-                    if(event.jhat.value & SDL_HAT_LEFT) {
-                        if(!joystick_button_down[event.jhat.which][dpad_offset + 2]) {
-                            joystick_button_pressed[event.jhat.which][dpad_offset + 2] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 2] = TRUE;
-                            last_btn_pressed = dpad_offset + 2;
-                        }
-                    } else {
-                        if(joystick_button_down[event.jhat.which][dpad_offset + 2]) {
-                            joystick_button_unpressed[event.jhat.which][dpad_offset + 2] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 2] = FALSE;
-                        }
-                    }
-
-                    if(event.jhat.value & SDL_HAT_RIGHT) {
-                        if(!joystick_button_down[event.jhat.which][dpad_offset + 3]) {
-                            joystick_button_pressed[event.jhat.which][dpad_offset + 3] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 3] = TRUE;
-                            last_btn_pressed = dpad_offset + 3;
-                        }
-                    } else {
-                        if(joystick_button_down[event.jhat.which][dpad_offset + 3]) {
-                            joystick_button_unpressed[event.jhat.which][dpad_offset + 3] = TRUE;
-                            joystick_button_down[event.jhat.which][dpad_offset + 3] = FALSE;
-                        }
-                    }
+                i = input_map_joystick_instance_id(event.jhat.which);
+                if(i >= MAX_JOYSTICK || joystick_controller[i] || event.jhat.hat != 0) break;
+                input_joystick_button(i, JOY_BUTTON_DPAD_UP, (event.jhat.value & SDL_HAT_UP) != 0);
+                input_joystick_button(i, JOY_BUTTON_DPAD_DOWN, (event.jhat.value & SDL_HAT_DOWN) != 0);
+                input_joystick_button(i, JOY_BUTTON_DPAD_LEFT, (event.jhat.value & SDL_HAT_LEFT) != 0);
+                input_joystick_button(i, JOY_BUTTON_DPAD_RIGHT, (event.jhat.value & SDL_HAT_RIGHT) != 0);
+                break;
+            case SDL_CONTROLLERAXISMOTION:
+                // Game pads that SDL knows:  the same numbers for every pad...
+                if(touch_owns_joystick(event.caxis.which)) break;
+                i = input_map_joystick_instance_id(event.caxis.which);
+                if(i >= MAX_JOYSTICK || !joystick_controller[i]) break;
+                switch(event.caxis.axis)
+                {
+                    case SDL_CONTROLLER_AXIS_LEFTX:  joystick_position_xy[i][X] = input_stick_position(event.caxis.value);  break;
+                    case SDL_CONTROLLER_AXIS_LEFTY:  joystick_position_xy[i][Y] = input_stick_position(event.caxis.value);  break;
+                    case SDL_CONTROLLER_AXIS_TRIGGERLEFT:  input_joystick_button(i, JOY_BUTTON_LTRIGGER, event.caxis.value > TRIGGER_THRESHOLD);  break;
+                    case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:  input_joystick_button(i, JOY_BUTTON_RTRIGGER, event.caxis.value > TRIGGER_THRESHOLD);  break;
+                    case SDL_CONTROLLER_AXIS_RIGHTX:
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_LEFT, event.caxis.value < -JOY_TOLERANCE);
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_RIGHT, event.caxis.value > JOY_TOLERANCE);
+                        break;
+                    case SDL_CONTROLLER_AXIS_RIGHTY:
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_UP, event.caxis.value < -JOY_TOLERANCE);
+                        input_joystick_button(i, JOY_BUTTON_RSTICK_DOWN, event.caxis.value > JOY_TOLERANCE);
+                        break;
                 }
+                break;
+            case SDL_CONTROLLERBUTTONUP:
+            case SDL_CONTROLLERBUTTONDOWN:
+                if(touch_owns_joystick(event.cbutton.which)) break;
+                i = input_map_joystick_instance_id(event.cbutton.which);
+                if(i >= MAX_JOYSTICK || !joystick_controller[i]) break;
+                input_joystick_button(i, input_controller_button(event.cbutton.button), event.type == SDL_CONTROLLERBUTTONDOWN);
                 break;
             case SDL_JOYDEVICEADDED:
             case SDL_JOYDEVICEREMOVED:
                 // refresh joystick mapping
-                input_free_joysticks();
-                repeat(i, MAX_JOYSTICK)
-                {
-                        joystick_structure[i] = NULL;
-                        joystick_instance_id_mapping[i] = 0;
-                        joystick_position_xy[i][X] = 0.0f;
-                        joystick_position_xy[i][Y] = 0.0f;
-                        repeat(j, MAX_JOYSTICK_BUTTON)
-                        {
-                            joystick_button_pressed[i][j] = FALSE;
-                            joystick_button_unpressed[i][j] = FALSE;
-                            joystick_button_down[i][j] = FALSE;
-                        }
-                }
-
-                num_joystick = SDL_NumJoysticks();
-                repeat(i, num_joystick)
-                {
-                    if(i < MAX_JOYSTICK)
-                    {
-                        joystick_structure[i] = SDL_JoystickOpen(i);
-                        joystick_instance_id_mapping[i] = SDL_JoystickInstanceID(joystick_structure[i]);
-                        log_message("INFO:     %d...  %s", i, SDL_JoystickName(joystick_structure[i]));
-                    }
-                }
+                input_open_joysticks();
                 break;
 
             case SDL_FINGERDOWN:

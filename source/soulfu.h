@@ -730,6 +730,8 @@ unsigned char testhook_fixed_step(void);
 unsigned char testhook_setup(void);
 void testhook_update(unsigned int tick);
 unsigned char testhook_key_held(unsigned short scancode);
+unsigned char testhook_hide_joystick(int device_index);
+void testhook_attach_pad(void);
 unsigned char testhook_mouse_held(void);
 void testhook_frame_drawn(void);
 extern unsigned char testhook_texts;

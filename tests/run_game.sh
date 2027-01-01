@@ -16,6 +16,11 @@
 #                        its own to <output dir>/home/.soulfu/SAVE1.DAT)
 #   SOULFU_NETWORK_TXT   text of the NETWORK.TXT to start with (name=, address=)
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
+#   SOULFU_HIDE_JOYSTICKS  0 to let the game see the joysticks plugged into the
+#                        computer (default: 1, only the virtual ones of the tests)
+#
+# The game gets joystick events without the focus (SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS):
+# the window of a game under Xvfb may not have it.
 #
 # The script may also set up the run with header lines:
 #   #env NAME=VALUE      environment variable for the game
@@ -86,7 +91,8 @@ run() {
         cd "$out" || exit 1
         HOME="$out/home" XDG_CONFIG_HOME="" SOULFU_HOME="$out/home" \
         SOULFU_INPUT="$script" SOULFU_SEED="${SOULFU_SEED:-1}" SOULFU_QUIT_AFTER="${SOULFU_QUIT_AFTER:-20000}" \
-        SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}" \
+        SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}" SOULFU_HIDE_JOYSTICKS="${SOULFU_HIDE_JOYSTICKS:-1}" \
+        SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
         env ${script_env[@]+"${script_env[@]}"} timeout "${SOULFU_TIMEOUT:-300}" "$@" \
             bash -c '"$@"; status=$?; echo $status > exit-status; exit $status' game ${SOULFU_EMULATOR:-} "$binary" > stderr.txt 2>&1
     )

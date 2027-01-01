@@ -1,0 +1,24 @@
+# Play with a game pad that SDL knows (source/input.c):  the test hook's virtual
+# pad, which SDL maps with the right stick on axes 2 and 3.  Player 1 uses it.
+#config 279 02
+#expect Test hook attached a game pad
+#expect Virtual Controller (game pad)
+#expect Starting game
+#expect buttons 1 26
+#expect buttons 24 29
+1300 click 258 103          # Local Game
+1560 click 335 279          # Start Game
+2200 pad lefty -30000       # walk up
+2320 pad lefty 0
+2330 pad a 1                # left hand...
+2332 pad lefttrigger 30000  # ...and zoom in
+2340 controls
+2345 pad a 0
+2346 pad lefttrigger -32768
+2360 pad rightx -30000      # turn the camera...
+2362 pad righttrigger 30000 # ...and zoom out
+2370 controls
+2375 pad rightx 0
+2376 pad righttrigger -32768
+2400 shot walked.ppm
+2410 quit

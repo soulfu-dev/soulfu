@@ -11,6 +11,7 @@
 #define LISTEN_FRAMES 10    // Listening stops when the Controls window hasn't asked for this many frames
 
 char binding_name_text[BINDING_NAME_SIZE + 1];
+unsigned char binding_joystick_style[BINDING_JOYSTICKS];
 
 static int listen_player = -1;
 static int listen_slot = -1;
@@ -166,12 +167,26 @@ static void key_name(unsigned short scancode, char* out)
 }
 
 //-----------------------------------------------------------------------------------------------
-static void button_name(unsigned short button, char* out)
+static void button_name(int joystick, unsigned short button, char* out)
 {
-    static const char* const names[] = { "DPad Up", "DPad Down", "DPad Left", "DPadRight", "RStick L",
+    // <ZZ> The name of a joystick's button (joystick 0 is joystick 1)...  Game pads have the
+    //      names on their buttons (input.c numbers them), other joysticks only numbers.
+    static const char* const xbox[] = { "", "A", "B", "X", "Y", "LB", "RB", "Back", "Start", "Guide",
+        "LStick", "RStick", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad" };
+    static const char* const playstation[] = { "", "Cross", "Circle", "Square", "Triangle", "L1", "R1",
+        "Share", "Options", "PS", "L3", "R3", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad" };
+    static const char* const others[] = { "DPad Up", "DPad Down", "DPad Left", "DPadRight", "RStick L",
         "RStick Up", "LTrigger", "RStick R", "RStick Dn", "RTrigger" };
+    int style;
 
-    if(button >= 20 && button < 30) strcpy(out, names[button - 20]);
+    style = (joystick >= 0 && joystick < BINDING_JOYSTICKS) ? binding_joystick_style[joystick] : BINDING_STYLE_NUMBERS;
+    if(style == BINDING_STYLE_PLAYSTATION && button == 26) strcpy(out, "L2");
+    else if(style == BINDING_STYLE_PLAYSTATION && button == 29) strcpy(out, "R2");
+    else if(style == BINDING_STYLE_XBOX && button == 26) strcpy(out, "LT");
+    else if(style == BINDING_STYLE_XBOX && button == 29) strcpy(out, "RT");
+    else if(button >= 20 && button < 30) strcpy(out, others[button - 20]);
+    else if(style == BINDING_STYLE_XBOX && button < sizeof(xbox) / sizeof(xbox[0])) strcpy(out, xbox[button]);
+    else if(style == BINDING_STYLE_PLAYSTATION && button < sizeof(playstation) / sizeof(playstation[0])) strcpy(out, playstation[button]);
     else sprintf(out, "Button %d", button);
 }
 
@@ -189,7 +204,7 @@ const char* binding_name(int player, int slot)
     type = player_device_type[player];
     if(value == 0) return binding_name_text;
     if(type == BINDING_DEVICE_KEYBOARD) key_name(value, binding_name_text);
-    else if(is_joystick(type)) button_name(value, binding_name_text);
+    else if(is_joystick(type)) button_name(type - BINDING_DEVICE_JOYSTICK_1, value, binding_name_text);
     else sprintf(binding_name_text, "%d", value);
     return binding_name_text;
 }

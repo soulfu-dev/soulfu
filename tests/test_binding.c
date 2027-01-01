@@ -149,6 +149,27 @@ int main(int argc, char* argv[])
     CHECK("empty slots", strcmp(binding_name(0, 6), "-") == 0);
     CHECK("joystick buttons", strcmp(binding_name(1, 0), "Button 3") == 0 && strcmp(binding_name(1, 1), "DPad Up") == 0 &&
         strcmp(binding_name(1, 2), "RTrigger") == 0);
+    binding_joystick_style[0] = BINDING_STYLE_XBOX;
+    player_device_button[1][3] = 1;
+    player_device_button[1][4] = 26;
+    player_device_button[1][5] = 24;
+    CHECK("game pad buttons", strcmp(binding_name(1, 3), "A") == 0 && strcmp(binding_name(1, 0), "X") == 0 &&
+        strcmp(binding_name(1, 4), "LT") == 0 && strcmp(binding_name(1, 5), "RStick L") == 0);
+    binding_joystick_style[0] = BINDING_STYLE_PLAYSTATION;
+    CHECK("PlayStation buttons", strcmp(binding_name(1, 3), "Cross") == 0 && strcmp(binding_name(1, 0), "Square") == 0 &&
+        strcmp(binding_name(1, 4), "L2") == 0 && strcmp(binding_name(1, 1), "DPad Up") == 0);
+    player_device_button[1][6] = 19;
+    CHECK("buttons without a name", strcmp(binding_name(1, 6), "Button 19") == 0);
+    for(i = 1; i < BINDING_MAX_BUTTON; i++)
+    {
+        player_device_button[1][0] = (unsigned short) i;
+        binding_joystick_style[0] = BINDING_STYLE_XBOX;
+        if(strlen(binding_name(1, 0)) > BINDING_NAME_SIZE) break;
+        binding_joystick_style[0] = BINDING_STYLE_PLAYSTATION;
+        if(strlen(binding_name(1, 0)) > BINDING_NAME_SIZE) break;
+    }
+    CHECK("every button's name fits", i == BINDING_MAX_BUTTON);
+    binding_joystick_style[0] = BINDING_STYLE_NUMBERS;
     for(i = 1; i < SDL_NUM_SCANCODES; i++)
     {
         player_device_button[0][0] = (unsigned short) i;

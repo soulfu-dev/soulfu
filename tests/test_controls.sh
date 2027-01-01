@@ -2,11 +2,12 @@
 # Key bindings in the Controls window with two players on one keyboard
 # (tests/controls/rebind.txt):  a slot listens for the next key, Escape cancels,
 # clicking a listening slot empties it, and a key taken by another slot moves.
+# Then a game pad's buttons, sticks and triggers (tests/controls/gamepad.txt).
 # Checks the names the window shows and the CONFIG.DAT that's saved.
 #
 #     tests/test_controls.sh
 #
-# The log and screenshot go to <build dir>/test-output/controls.
+# The logs and screenshots go to <build dir>/test-output/controls and controls-pad.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -40,5 +41,25 @@ expect_key "...and has it" 1 0 26
 expect_key "player 2's Right, that stopped listening, is empty" 1 1 0
 expect_key "T went nowhere" 1 2 0
 expect_key "player 1's other keys stay" 0 8 7                           # D
+
+out="$TEST_OUTPUT/controls-pad"
+echo "Controls with a game pad"
+"$TESTS_DIR/run_game.sh" "$TESTS_DIR/controls/gamepad.txt" "$out"
+check_run "the game" $? "$out"
+config="$out/home/.soulfu/CONFIG.DAT"
+for name in A "RStick L" "RStick Up" LT "DPad Left"; do
+    expect_log "the game" "$out" "Text: $name"
+done
+expect_button() {  # what, slot, wanted
+    local got
+    got="$(byte $((256 + 32 + 18 + $2)))"
+    if [ "$got" = "$3" ]; then pass "$1"; else fail "$1: button $got, want $3"; fi
+}
+if [ "$(byte 311)" = "2" ]; then pass "player 2 is saved on joystick 1"; else fail "player 2's device is $(byte 311)"; fi
+expect_button "A is button 1" 0 1
+expect_button "the right stick pushed left is 24" 1 24
+expect_button "...pushed up 25" 2 25
+expect_button "the left trigger is 26" 3 26
+expect_button "the pad's left is 22" 4 22
 
 finish

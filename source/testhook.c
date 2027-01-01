@@ -13,6 +13,7 @@
 //                              1/60 s of camera time, however long it really took, so that
 //                              runs with the same seed and script draw the same pictures.
 //      SOULFU_QUIT_AFTER=<n>   Quit after n game ticks (16 ms each) as a safety net.
+//      SOULFU_HIDE_JOYSTICKS=1 Only virtual joysticks:  the touch screen's and the pad command's.
 //      SOULFU_INPUT=<file>     Replay a test script.  One command per line, '#' starts
 //                              a comment.  Each line starts with the tick at which it runs
 //                              (ticks are counted from the start of the main loop):
@@ -49,6 +50,14 @@
 //          <tick> hurt <n> <hits>  Set the hits of player n's character (1-4).  Only on the host
 //          <tick> texts            Log every text in the next frame ("Text: 9/11"), so also what a
 //                                  client's windows show
+//          <tick> pad <button> <0|1>
+//                                  Let go of or press one of its buttons, by SDL's name (a, b,
+//                                  leftshoulder, dpup...)
+//          <tick> pad <axis> <n>   Move one of its sticks or triggers (leftx, rightx, righty,
+//                                  lefttrigger...) to n, -32768 to 32767 (triggers rest at
+//                                  -32768, SDL makes that 0).  A script with pad commands
+//                                  has a virtual game pad that SDL knows from the start, after
+//                                  the touch screen's joystick
 //          <tick> controls         Log which way the camera looks and how far away it goes, and
 //                                  which buttons of joystick 1 are down ("Camera turn x tilt y
 //                                  distance z, buttons 1 3")
@@ -80,8 +89,9 @@
 #define TESTHOOK_DEFEAT 16
 #define TESTHOOK_TEXTS 17
 #define TESTHOOK_HURT 18
+#define TESTHOOK_PAD 19
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat", "texts", "hurt" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat", "texts", "hurt", "pad" };
 
 typedef struct
 {
@@ -110,6 +120,8 @@ static unsigned int testhook_waited = 0;        // Ticks spent waiting, which do
 static unsigned char testhook_click_stage = 0;  // 1 = cursor moved, 2 = button down
 static int testhook_click_x, testhook_click_y;
 static Uint8 testhook_click_button = SDL_BUTTON_LEFT;
+static unsigned char testhook_pad_wanted = FALSE;   // The script has pad commands
+static SDL_Joystick* testhook_pad_joystick = NULL;
 
 //-----------------------------------------------------------------------------------------------
 unsigned char testhook_seed(unsigned int* seed)
@@ -236,6 +248,19 @@ static unsigned char testhook_parse_line(char* line, int line_number)
             return FALSE;
         }
     }
+    else if(strcmp(name, "pad") == 0)
+    {
+        command->type = TESTHOOK_PAD;
+        command->x = 0;
+        if(sscanf(line+used, "%255s %d", command->arg, &command->x) != 2 ||
+           (SDL_GameControllerGetButtonFromString(command->arg) == SDL_CONTROLLER_BUTTON_INVALID &&
+            SDL_GameControllerGetAxisFromString(command->arg) == SDL_CONTROLLER_AXIS_INVALID))
+        {
+            log_message("ERROR:  Test script line %d needs a button or axis of a game pad and a value", line_number);
+            return FALSE;
+        }
+        testhook_pad_wanted = TRUE;
+    }
     else if(strcmp(name, "controls") == 0)
     {
         command->type = TESTHOOK_CONTROLS;
@@ -291,6 +316,50 @@ static unsigned char testhook_parse_line(char* line, int line_number)
     }
     testhook_num_command++;
     return TRUE;
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char testhook_hide_joystick(int device_index)
+{
+    // <ZZ> With SOULFU_HIDE_JOYSTICKS=1, the game sees only virtual joysticks (the touch
+    //      screen's, the pad command's), not the ones plugged into the computer that runs
+    //      the tests...
+    static int hide = -1;
+    char* value;
+
+    if(hide < 0)
+    {
+        value = getenv("SOULFU_HIDE_JOYSTICKS");
+        hide = (value && *value && *value != '0');
+    }
+    return (hide && !SDL_JoystickIsVirtual(device_index));
+}
+
+//-----------------------------------------------------------------------------------------------
+void testhook_attach_pad(void)
+{
+    // <ZZ> Attaches the virtual game pad if the test script uses one (input_setup calls this,
+    //      before it opens the joysticks).  Its buttons and axes are SDL's game controller
+    //      buttons and axes, in their order:  SDL maps it so...
+    int index;
+
+    if(!testhook_pad_wanted || testhook_pad_joystick) return;
+    index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
+    testhook_pad_joystick = (index >= 0) ? SDL_JoystickOpen(index) : NULL;
+    if(testhook_pad_joystick == NULL) log_message("ERROR:  Test hook couldn't attach a game pad: %s", SDL_GetError());
+    else log_message("INFO:   Test hook attached a game pad");
+}
+
+//-----------------------------------------------------------------------------------------------
+static void testhook_pad(TESTHOOK_COMMAND* command)
+{
+    // <ZZ> Presses or lets go of a button of the virtual game pad, or moves an axis...
+    SDL_GameControllerButton button;
+
+    if(testhook_pad_joystick == NULL) return;
+    button = SDL_GameControllerGetButtonFromString(command->arg);
+    if(button != SDL_CONTROLLER_BUTTON_INVALID) SDL_JoystickSetVirtualButton(testhook_pad_joystick, button, command->x ? SDL_PRESSED : SDL_RELEASED);
+    else SDL_JoystickSetVirtualAxis(testhook_pad_joystick, SDL_GameControllerGetAxisFromString(command->arg), (Sint16) command->x);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -458,6 +527,11 @@ void testhook_update(unsigned int tick)
         log_message("INFO:   Test hook tick %u: %s %s", tick, testhook_command_name[command->type], command->arg);
         switch(command->type)
         {
+            case TESTHOOK_PAD:
+                // One change of the pad for each drawn frame, so that none is missed when the
+                // game is slow and the ticks of a press and its release come in one frame...
+                testhook_pad(command);
+                return;
             case TESTHOOK_KEY:
                 if(testhook_num_held >= TESTHOOK_MAX_HELD)
                 {

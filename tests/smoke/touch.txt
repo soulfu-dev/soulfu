@@ -2,7 +2,8 @@
 # touch screen's virtual joystick is joystick 1, and player 1 uses it.
 #env SOULFU_TOUCH=1
 #config 279 02
-#expect Touch controls attached as joystick 1
+#expect Touch controls attached
+#expect 0...  Virtual Controller (touch screen)
 #expect Starting game
 #expect Touch stick moved
 1300 touch 0 down 258 103   # tap Local Game

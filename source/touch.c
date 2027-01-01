@@ -139,7 +139,7 @@ static void touch_attach(void)
     }
     touch_joystick = SDL_JoystickOpen(device_index);
     touch_joystick_id = touch_joystick ? SDL_JoystickInstanceID(touch_joystick) : -1;
-    log_message("INFO:   Touch controls attached as joystick %d", device_index+1);
+    log_message("INFO:   Touch controls attached");
 }
 
 //-----------------------------------------------------------------------------------------------

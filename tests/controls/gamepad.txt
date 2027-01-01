@@ -1,0 +1,27 @@
+# Game pad bindings in the Controls window (source/input.c, binding.c):  a game
+# pad that SDL knows has its buttons and sticks by name, whatever order the pad
+# reports them in.  SDL maps the virtual pad with the right stick on axes 2 and 3,
+# where the game used to see a trigger and the right stick's Y, so that the stick
+# couldn't be pushed left for a binding.  tests/test_controls.sh checks CONFIG.DAT.
+1300 click 266 165          # Main menu: Controls
+1400 click 433 41           # Player 2's device...
+1440 click 434 68           # ...Joystk 1, the pad
+1480 click 416 49           # Left...
+1490 pad a 1                # ...gets A
+1495 pad a 0
+1500 click 416 56           # Right...
+1510 pad rightx -30000      # ...gets the right stick pushed left
+1515 pad rightx 0
+1520 click 416 64           # ActionL...
+1530 pad righty -30000      # ...gets it pushed up
+1535 pad righty 0
+1540 click 416 72           # ActionR...
+1550 pad lefttrigger 30000  # ...gets the left trigger
+1555 pad lefttrigger -32768
+1560 click 416 80           # Items...
+1570 pad dpleft 1           # ...gets the pad's left
+1575 pad dpleft 0
+1590 texts
+1600 shot bound.ppm
+1610 click 268 289          # Save Changes
+1700 quit

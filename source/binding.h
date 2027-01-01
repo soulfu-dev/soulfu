@@ -5,7 +5,8 @@
 // camera buttons of a joystick) holds one key or button, or 0 when it's empty.
 // Keys are SDL scancodes, the place of the key on the keyboard; joystick buttons
 // are numbered as input.c does (1-19 buttons, 20-23 the pad, 24-29 the triggers and
-// the right stick).
+// the right stick).  Game pads that SDL knows have the same numbers for every pad
+// (A is 1, B 2...), other joysticks their own.
 //
 // Giving a key to a slot takes it away from whatever slot had it, the player's own
 // or another player's on the same device, so no key ever does two things.
@@ -32,6 +33,13 @@
 // Defined in soulfu.c
 extern unsigned char player_device_type[BINDING_PLAYERS];
 extern unsigned short player_device_button[BINDING_PLAYERS][BINDING_SLOTS];
+
+// How to name the buttons of joysticks 1-4 (input.c sets it when it opens them)
+#define BINDING_JOYSTICKS           4
+#define BINDING_STYLE_NUMBERS       0   // A joystick that SDL doesn't know as a game pad, or the touch screen's
+#define BINDING_STYLE_XBOX          1   // A game pad:  A, B, X, Y, LB...
+#define BINDING_STYLE_PLAYSTATION   2   // Cross, Circle, Square, Triangle, L1...
+extern unsigned char binding_joystick_style[BINDING_JOYSTICKS];
 
 // The longest name binding_name gives, without the 0 at the end (the Controls
 // window's column)
