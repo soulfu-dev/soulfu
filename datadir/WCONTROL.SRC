@@ -74,6 +74,22 @@ SaveBindings()
 
 
 //-----------------------------------------------------------------------
+StopListening()
+  // Only the clicked field may take the next key, so mark every other empty
+  // keyboard field of every player as unbound (511 is not a real key)
+  int other, j
+  other = 0
+  while(other < 4)
+    if(SystemGet(SYS_PLAYERDEVICE, other, PLAYER_DEVICE_TYPE) == 1)
+      j = 0
+      while(j < 9)
+        if(SystemGet(SYS_PLAYERDEVICE, other, j) == 0)
+          SystemSet(SYS_PLAYERDEVICE, other, j, 511)
+        j++
+    other++
+
+
+//-----------------------------------------------------------------------
 Spawn()
   int self, file, offset
   self = FindSelf()
@@ -146,7 +162,9 @@ Refresh()
         lastkey = SystemGet(SYS_LASTKEYPRESSED, (device>>8), 0)
         if(lastkey != 0)
           current = lastkey
-          SystemSet(SYS_PLAYERDEVICE, player, i, lastkey)
+          if(SystemSet(SYS_PLAYERDEVICE, player, i, lastkey)==FALSE)
+            // Another keyboard player already uses this key
+            BuzzerSound()
       if(current)
         if(current < 20)
           StringAppend(String(0), "Btn", 16)
@@ -207,6 +225,7 @@ Refresh()
     while(i < 9)
       if(WindowImage(9.0, i+1, 9.0, 1.0, NULL, NULL, 0) == 255)
         SystemGet(SYS_LASTKEYPRESSED, 0, 0)  // Clear out lastkey...
+        StopListening()
         SystemSet(SYS_PLAYERDEVICE, player, i, 0)
       i++
     // Show current buttons
@@ -218,7 +237,12 @@ Refresh()
         lastkey = SystemGet(SYS_LASTKEYPRESSED, (device>>8), 0)
         if(lastkey != 0)
           current = lastkey
-          SystemSet(SYS_PLAYERDEVICE, player, i, lastkey)
+          if(SystemSet(SYS_PLAYERDEVICE, player, i, lastkey)==FALSE)
+            // Another keyboard player already uses this key
+            BuzzerSound()
+      // Unbound keys look the same as empty ones
+      if(current == 511)
+        current = 0
       if(current)
         if(current < 10)
           StringAppend(String(0), " ", 16)

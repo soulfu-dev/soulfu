@@ -1705,7 +1705,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                         {
                                             repeat(script_temp_k, MAX_PLAYER_DEVICE_BUTTON)
                                             {
-                                                if(player_device_button[script_temp_j][script_temp_k] == m)
+                                                if(m != 0 && m != 511 && player_device_button[script_temp_j][script_temp_k] == m)
                                                 {
                                                     opcode = FALSE;
                                                     script_temp_j = MAX_LOCAL_PLAYER;
