@@ -451,12 +451,6 @@ static void testhook_push_mouse(Uint32 type, int x, int y)
         event.button.y = y * screen_y / virtual_y;
     }
     SDL_PushEvent(&event);
-    if(display_full_screen)
-    {
-        // Fullscreen mode tracks relative motion only, so place the cursor directly...
-        mouse_x = (float) x;
-        mouse_y = (float) y;
-    }
 }
 
 //-----------------------------------------------------------------------------------------------

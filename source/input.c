@@ -605,6 +605,7 @@ void input_setup(void)
     mouse_last_click_object = NULL;
     mouse_x = virtual_x / 2;
     mouse_y = virtual_y / 2;
+    if(main_window) SDL_WarpMouseInWindow(main_window, screen_x / 2, screen_y / 2);  // The cursor starts where the pointer is
     repeat(i, MAX_MOUSE_BUTTON)
     {
         mouse_down[i] = 0;
@@ -830,18 +831,12 @@ void input_read(void)
             case SDL_MOUSEMOTION:
                 if(event.motion.which == SDL_TOUCH_MOUSEID) break;  // Touches are handled by touch.c
                 mouse_idle_timer = 0;
-                if(display_full_screen)
-                {
-                    mouse_x += event.motion.xrel * 0.625f;
-                    mouse_y += event.motion.yrel * 0.625f;
-                    clip(0.0f, mouse_x, virtual_x);
-                    clip(0.0f, mouse_y, virtual_y);
-                }
-                else
-                {
-                    mouse_x = event.motion.x * virtual_x / screen_x;
-                    mouse_y = event.motion.y * virtual_y / screen_y;
-                }
+                // Where the system's pointer is, also in fullscreen:  adding up its motion
+                // left the cursor short of the edges once the pointer had reached one...
+                mouse_x = event.motion.x * virtual_x / screen_x;
+                mouse_y = event.motion.y * virtual_y / screen_y;
+                clip(0.0f, mouse_x, virtual_x);
+                clip(0.0f, mouse_y, virtual_y);
                 break;
             case SDL_JOYAXISMOTION:
                 // Joysticks that SDL doesn't know as game pads...
