@@ -38,6 +38,8 @@
 #define JOY_BUTTON_RSTICK_RIGHT 27
 #define JOY_BUTTON_RSTICK_DOWN 28
 #define JOY_BUTTON_RTRIGGER 29
+#define JOY_RAW_AXES ((MAX_JOYSTICK_BUTTON - BINDING_FIRST_AXIS) / 2)     // Axes of other joysticks that count as buttons
+#define JOY_RAW_AXIS_PUSH 12000                 // They must move so far from where they rest...
 
 
 #define MAX_ASCII 128                           // Must be 128
@@ -86,6 +88,7 @@ unsigned char mouse_camera_active = FALSE;      //
 int num_joystick;
 void* joystick_structure[MAX_JOYSTICK];         // Used for closing the joysticks...
 static SDL_GameController* joystick_controller[MAX_JOYSTICK];  // The same joysticks, for game pads that SDL knows
+static int joystick_axis_rest[MAX_JOYSTICK][JOY_RAW_AXES];      // Where the axes of the other joysticks rest (-32768 for a trigger)
 int joystick_instance_id_mapping[MAX_JOYSTICK]; // used to map instance id to 0..MAX_JOYSTICK-1 range
 unsigned char joystick_button_pressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
 unsigned char joystick_button_unpressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
@@ -180,8 +183,11 @@ static void input_open_joysticks(void)
     // <ZZ> Opens every joystick, after clearing their state...  Game pads that SDL knows
     //      are opened as game controllers, so that their buttons and sticks have the same
     //      numbers whatever order the pad itself reports them in (see input_controller_button).
-    //      Other joysticks, and the touch screen's, give their own numbers.
-    int i, j;
+    //      Other joysticks, and the touch screen's, give their own numbers, and the ways of
+    //      their axes count as buttons (see input_raw_axis).
+    int i, j, axis;
+    Sint16 rest;
+    char guid[33];
     SDL_GameControllerType type;
 
     input_free_joysticks();
@@ -223,6 +229,15 @@ static void input_open_joysticks(void)
         else
         {
             joystick_structure[i] = SDL_JoystickOpen(j);
+            repeat(axis, JOY_RAW_AXES)
+            {
+                rest = 0;
+                if(joystick_structure[i] && axis < SDL_JoystickNumAxes(joystick_structure[i]))
+                {
+                    SDL_JoystickGetAxisInitialState(joystick_structure[i], axis, &rest);
+                }
+                joystick_axis_rest[i][axis] = rest;
+            }
         }
         if(joystick_structure[i] == NULL)
         {
@@ -230,9 +245,59 @@ static void input_open_joysticks(void)
             continue;
         }
         joystick_instance_id_mapping[i] = SDL_JoystickInstanceID(joystick_structure[i]);
-        log_message("INFO:     %d...  %s%s", i, SDL_JoystickName(joystick_structure[i]),
-                    joystick_controller[i] ? " (game pad)" : (touch_owns_joystick(joystick_instance_id_mapping[i]) ? " (touch screen)" : ""));
+        // The GUID is what a mapping in GAMEPADS.TXT starts with...
+        SDL_JoystickGetGUIDString(SDL_JoystickGetGUID(joystick_structure[i]), guid, sizeof(guid));
+        log_message("INFO:     %d...  %s%s, GUID %s", i, SDL_JoystickName(joystick_structure[i]),
+                    joystick_controller[i] ? " (game pad)" : (touch_owns_joystick(joystick_instance_id_mapping[i]) ? " (touch screen)" : ""), guid);
         num_joystick++;
+    }
+}
+
+//-------------------------------------------------------------------------------------------
+static void input_load_pad_mappings(void)
+{
+    // <ZZ> Tells SDL which axis and button of more game pads is which:  the mappings in
+    //      GAMEPADS.DAT (SDL_GameControllerDB), then the player's own GAMEPADS.TXT in the
+    //      .soulfu folder, which win...
+    unsigned char* index;
+    unsigned char* data;
+    char* path;
+    FILE* file;
+    char line[1024];
+    char* found;
+    int count;
+
+    index = sdf_find_filetype("GAMEPADS", SDF_FILE_IS_DAT);
+    data = index ? sdf_index_get_data(index) : NULL;
+    if(data)
+    {
+        count = SDL_GameControllerAddMappingsFromRW(SDL_RWFromConstMem(data, (int) (sdf_read_unsigned_int(index+4) & 0x00FFFFFF)), 1);
+        log_message("INFO:   Read %d game pad mappings from GAMEPADS.DAT", count);
+    }
+    // SDL reads only the lines of a file that name a platform, so the player's file is read
+    // here:  a mapping for another platform is left out, one without a platform is taken...
+    path = get_path_from_home("GAMEPADS.TXT");
+    file = path ? fopen(path, "r") : NULL;
+    if(file)
+    {
+        count = 0;
+        while(fgets(line, sizeof(line), file))
+        {
+            line[strcspn(line, "\r\n")] = 0;
+            if(line[0] == 0 || line[0] == '#') continue;
+            found = strstr(line, "platform:");
+            if(found)
+            {
+                found += 9;
+                if(strncmp(found, SDL_GetPlatform(), strlen(SDL_GetPlatform())) != 0) continue;
+                found += strlen(SDL_GetPlatform());
+                if(*found != ',' && *found != 0) continue;
+            }
+            if(SDL_GameControllerAddMapping(line) >= 0) count++;
+            else log_message("INFO:   Bad game pad mapping in %s: %s", path, SDL_GetError());
+        }
+        fclose(file);
+        log_message("INFO:   Read %d game pad mappings from %s", count, path);
     }
 }
 
@@ -262,6 +327,25 @@ static float input_stick_position(int value)
     if(value < -JOY_TOLERANCE) return (value+JOY_TOLERANCE)/(32768.0f-JOY_TOLERANCE);
     if(value > JOY_TOLERANCE) return (value-JOY_TOLERANCE)/(32768.0f-JOY_TOLERANCE);
     return 0.0f;
+}
+
+//-------------------------------------------------------------------------------------------
+static void input_raw_axis(int joystick, int axis, int value)
+{
+    // <ZZ> An axis of a joystick that SDL doesn't know as a game pad moved...  The first two
+    //      move, as they're a stick's nearly always.  Each way of the others is a button, from
+    //      where the axis rests:  a trigger rests at one end, so it's pushed only one way...
+    int from;
+
+    if(joystick < 0 || joystick >= MAX_JOYSTICK || axis < 0) return;
+    if(axis == 0) joystick_position_xy[joystick][X] = input_stick_position(value);
+    else if(axis == 1) joystick_position_xy[joystick][Y] = input_stick_position(value);
+    else if(axis < JOY_RAW_AXES)
+    {
+        from = value - joystick_axis_rest[joystick][axis];
+        input_joystick_button(joystick, BINDING_FIRST_AXIS + axis*2, from < -JOY_RAW_AXIS_PUSH);
+        input_joystick_button(joystick, BINDING_FIRST_AXIS + axis*2 + 1, from > JOY_RAW_AXIS_PUSH);
+    }
 }
 
 //-------------------------------------------------------------------------------------------
@@ -546,6 +630,7 @@ void input_setup(void)
     SDL_GameControllerEventState(SDL_ENABLE);
     touch_setup();  // The touch screen's virtual joystick, if there is a touch screen...
     testhook_attach_pad();
+    input_load_pad_mappings();
     input_open_joysticks();
     atexit(input_free_joysticks);
 
@@ -759,34 +844,18 @@ void input_read(void)
                 }
                 break;
             case SDL_JOYAXISMOTION:
-                // Joysticks that SDL doesn't know as game pads:  their own numbers, in the order
-                // an Xbox pad has them on Linux (left stick, left trigger, right stick, right
-                // trigger)...
+                // Joysticks that SDL doesn't know as game pads...
                 if(touch_owns_joystick(event.jaxis.which)) break;  // touch.c sets its state itself
                 i = input_map_joystick_instance_id(event.jaxis.which);
                 if(i >= MAX_JOYSTICK || joystick_controller[i]) break;
-                switch(event.jaxis.axis)
-                {
-                    case 0:  joystick_position_xy[i][X] = input_stick_position(event.jaxis.value);  break;
-                    case 1:  joystick_position_xy[i][Y] = input_stick_position(event.jaxis.value);  break;
-                    case 2:  input_joystick_button(i, JOY_BUTTON_LTRIGGER, event.jaxis.value > TRIGGER_THRESHOLD);  break;
-                    case 5:  input_joystick_button(i, JOY_BUTTON_RTRIGGER, event.jaxis.value > TRIGGER_THRESHOLD);  break;
-                    case 3:
-                        input_joystick_button(i, JOY_BUTTON_RSTICK_LEFT, event.jaxis.value < -JOY_TOLERANCE);
-                        input_joystick_button(i, JOY_BUTTON_RSTICK_RIGHT, event.jaxis.value > JOY_TOLERANCE);
-                        break;
-                    case 4:
-                        input_joystick_button(i, JOY_BUTTON_RSTICK_UP, event.jaxis.value < -JOY_TOLERANCE);
-                        input_joystick_button(i, JOY_BUTTON_RSTICK_DOWN, event.jaxis.value > JOY_TOLERANCE);
-                        break;
-                }
+                input_raw_axis(i, event.jaxis.axis, event.jaxis.value);
                 break;
             case SDL_JOYBUTTONUP:
             case SDL_JOYBUTTONDOWN:
                 if(touch_owns_joystick(event.jbutton.which)) break;  // touch.c sets its state itself
                 i = input_map_joystick_instance_id(event.jbutton.which);
                 if(i >= MAX_JOYSTICK || joystick_controller[i]) break;
-                input_joystick_button(i, event.jbutton.button+1, event.type == SDL_JOYBUTTONDOWN);
+                if(event.jbutton.button+1 < JOY_BUTTON_DPAD_UP) input_joystick_button(i, event.jbutton.button+1, event.type == SDL_JOYBUTTONDOWN);
                 break;
             case SDL_JOYHATMOTION:
                 if(touch_owns_joystick(event.jhat.which)) break;  // touch.c sets its state itself

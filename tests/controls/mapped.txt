@@ -1,0 +1,15 @@
+# The joystick of tests/controls/joystick.txt, with a mapping in the player's
+# GAMEPADS.TXT that makes it a game pad:  its buttons and axes get names.
+1300 click 266 165          # Main menu: Controls
+1400 click 433 41           # Player 2's device...
+1440 click 434 68           # ...Joystk 1
+1480 click 416 49           # Left...
+1490 joy button 3 1         # ...gets what the mapping calls A
+1495 joy button 3 0
+1500 click 416 56           # Right...
+1510 joy axis 2 -30000      # ...gets the right stick pushed left
+1515 joy axis 2 0
+1590 texts
+1600 shot bound.ppm
+1610 click 268 289          # Save Changes
+1700 quit

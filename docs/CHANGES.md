@@ -32,3 +32,4 @@
 + Port to SDL2.
 + Much better joystick support thanks to MiyanoOsu.
 + Syntax definition for Sublime to add syntax highlighting for SoulFu scripting language (by Sky).
++ Controls (`source/binding.c`): a clicked slot takes the next key or button, which moves there from whatever slot had it (also another player's), Escape cancels, and keys and buttons show by name. Game pads that SDL knows, also from the mappings of [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) in `datadir/GAMEPADS.DAT` and the player's own `GAMEPADS.TXT`, have the same buttons and sticks whatever order they report them in; on other joysticks each way of each axis can be bound.

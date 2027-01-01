@@ -37,7 +37,7 @@ extern unsigned short last_input_item;
 extern signed int last_input_cursor_pos;
 extern unsigned char mouse_draw;
 #define MAX_JOYSTICK 8
-#define MAX_JOYSTICK_BUTTON 30
+#define MAX_JOYSTICK_BUTTON 64
 extern int num_joystick;
 extern void* joystick_structure[MAX_JOYSTICK];
 extern int joystick_instance_id_mapping[MAX_JOYSTICK];

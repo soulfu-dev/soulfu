@@ -160,6 +160,9 @@ int main(int argc, char* argv[])
         strcmp(binding_name(1, 4), "L2") == 0 && strcmp(binding_name(1, 1), "DPad Up") == 0);
     player_device_button[1][6] = 19;
     CHECK("buttons without a name", strcmp(binding_name(1, 6), "Button 19") == 0);
+    player_device_button[1][7] = BINDING_FIRST_AXIS + 4;
+    player_device_button[1][8] = BINDING_MAX_BUTTON - 1;
+    CHECK("axes of other joysticks", strcmp(binding_name(1, 7), "Axis 3-") == 0 && strcmp(binding_name(1, 8), "Axis 16+") == 0);
     for(i = 1; i < BINDING_MAX_BUTTON; i++)
     {
         player_device_button[1][0] = (unsigned short) i;

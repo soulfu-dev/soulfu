@@ -170,7 +170,8 @@ static void key_name(unsigned short scancode, char* out)
 static void button_name(int joystick, unsigned short button, char* out)
 {
     // <ZZ> The name of a joystick's button (joystick 0 is joystick 1)...  Game pads have the
-    //      names on their buttons (input.c numbers them), other joysticks only numbers.
+    //      names on their buttons (input.c numbers them), other joysticks only numbers, and
+    //      their axes count as buttons ("Axis 3-")...
     static const char* const xbox[] = { "", "A", "B", "X", "Y", "LB", "RB", "Back", "Start", "Guide",
         "LStick", "RStick", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad" };
     static const char* const playstation[] = { "", "Cross", "Circle", "Square", "Triangle", "L1", "R1",
@@ -184,6 +185,7 @@ static void button_name(int joystick, unsigned short button, char* out)
     else if(style == BINDING_STYLE_PLAYSTATION && button == 29) strcpy(out, "R2");
     else if(style == BINDING_STYLE_XBOX && button == 26) strcpy(out, "LT");
     else if(style == BINDING_STYLE_XBOX && button == 29) strcpy(out, "RT");
+    else if(button >= BINDING_FIRST_AXIS) sprintf(out, "Axis %d%c", (button - BINDING_FIRST_AXIS) / 2 + 1, (button & 1) ? '+' : '-');
     else if(button >= 20 && button < 30) strcpy(out, others[button - 20]);
     else if(style == BINDING_STYLE_XBOX && button < sizeof(xbox) / sizeof(xbox[0])) strcpy(out, xbox[button]);
     else if(style == BINDING_STYLE_PLAYSTATION && button < sizeof(playstation) / sizeof(playstation[0])) strcpy(out, playstation[button]);

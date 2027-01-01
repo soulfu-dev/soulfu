@@ -51,7 +51,7 @@ Choose **Local Game**, make a character and press **Start Game**. Up to four pla
 | Menu: save or quit | Escape |
 | Pause | F9 |
 
-You can change the keys and game pad buttons under **Controls**: click a slot and press the key or button you want (Escape cancels, a second click empties the slot). A key that another slot had, also another player's, moves to the new one. On a phone or tablet there's a stick on the left and buttons on the right: 1 and 2 for your hands, 3 to jump, 4 to talk and 5 for the inventory. Drag anywhere else to turn the camera and pinch to zoom ([more about touch controls](docs/TOUCH.md)).
+You can change the keys and game pad buttons under **Controls**: click a slot and press the key or button you want (Escape cancels, a second click empties the slot). A key that another slot had, also another player's, moves to the new one. If your game pad's sticks or buttons come out wrong, it may be one SDL doesn't know: put a mapping for it (from a tool such as the [SDL2 Gamepad Tool](https://generalarcade.com/gamepadtool/)) into `GAMEPADS.TXT` in the game's `.soulfu` folder, next to `CONFIG.DAT`. The game's `LOGFILE.TXT` lists each joystick with the GUID a mapping starts with. On a phone or tablet there's a stick on the left and buttons on the right: 1 and 2 for your hands, 3 to jump, 4 to talk and 5 for the inventory. Drag anywhere else to turn the camera and pinch to zoom ([more about touch controls](docs/TOUCH.md)).
 
 ### Good to know
 + You get hungry, so buy a food ration before you leave the town, or hunt.

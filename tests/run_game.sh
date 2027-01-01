@@ -15,6 +15,7 @@
 #   SOULFU_SAVE          saved game to put in slot 1 (the game writes
 #                        its own to <output dir>/home/.soulfu/SAVE1.DAT)
 #   SOULFU_NETWORK_TXT   text of the NETWORK.TXT to start with (name=, address=)
+#   SOULFU_GAMEPADS_TXT  text of the player's GAMEPADS.TXT (game pad mappings)
 #   SOULFU_TIMEOUT       seconds before the run is killed (default: 300)
 #   SOULFU_HIDE_JOYSTICKS  0 to let the game see the joysticks plugged into the
 #                        computer (default: 1, only the virtual ones of the tests)
@@ -52,6 +53,9 @@ if [ -n "${SOULFU_SAVE:-}" ]; then
 fi
 if [ -n "${SOULFU_NETWORK_TXT:-}" ]; then
     printf '%s\n' "$SOULFU_NETWORK_TXT" > "$out/home/.soulfu/NETWORK.TXT"
+fi
+if [ -n "${SOULFU_GAMEPADS_TXT:-}" ]; then
+    printf '%s\n' "$SOULFU_GAMEPADS_TXT" > "$out/home/.soulfu/GAMEPADS.TXT"
 fi
 patch_byte() { printf "\\x$2" | dd of="$config" bs=1 seek="$1" conv=notrunc status=none; }
 patch_byte 68 06    # screen size

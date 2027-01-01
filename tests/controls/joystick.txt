@@ -1,0 +1,25 @@
+# A joystick that SDL doesn't know as a game pad in the Controls window
+# (source/input.c, binding.c):  its buttons by number, and each way of its axes
+# but the first two (which move) as buttons.  tests/test_controls.sh checks
+# CONFIG.DAT, and runs tests/controls/mapped.txt with a mapping for it.
+1300 click 266 165          # Main menu: Controls
+1400 click 433 41           # Player 2's device...
+1440 click 434 68           # ...Joystk 1
+1480 click 416 49           # Left...
+1490 joy button 0 1         # ...gets its first button
+1495 joy button 0 0
+1500 click 416 56           # Right...
+1510 joy axis 2 -30000      # ...gets axis 3 pushed down
+1515 joy axis 2 0
+1520 click 416 64           # ActionL...
+1530 joy axis 3 30000       # ...gets axis 4 pushed up
+1535 joy axis 3 0
+1540 click 416 72           # ActionR...
+1550 joy axis 0 -30000      # ...doesn't get the first axis, which moves...
+1555 joy axis 0 0
+1560 joy button 11 1        # ...but the last button
+1565 joy button 11 0
+1590 texts
+1600 shot bound.ppm
+1610 click 268 289          # Save Changes
+1700 quit

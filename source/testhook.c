@@ -58,6 +58,10 @@
 //                                  -32768, SDL makes that 0).  A script with pad commands
 //                                  has a virtual game pad that SDL knows from the start, after
 //                                  the touch screen's joystick
+//          <tick> joy <button|axis> <n> <value>
+//                                  The same for a virtual joystick that SDL doesn't know as a
+//                                  game pad, with 6 axes and 12 buttons numbered from 0 as SDL
+//                                  does.  A script with joy commands has it from the start
 //          <tick> controls         Log which way the camera looks and how far away it goes, and
 //                                  which buttons of joystick 1 are down ("Camera turn x tilt y
 //                                  distance z, buttons 1 3")
@@ -90,8 +94,9 @@
 #define TESTHOOK_TEXTS 17
 #define TESTHOOK_HURT 18
 #define TESTHOOK_PAD 19
+#define TESTHOOK_JOY 20
 
-static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat", "texts", "hurt", "pad" };
+static const char* testhook_command_name[] = { "key", "click", "move", "shot", "quit", "recompile", "touch", "rclick", "say", "players", "press", "release", "await", "slow", "controls", "items", "defeat", "texts", "hurt", "pad", "joy" };
 
 typedef struct
 {
@@ -122,6 +127,10 @@ static int testhook_click_x, testhook_click_y;
 static Uint8 testhook_click_button = SDL_BUTTON_LEFT;
 static unsigned char testhook_pad_wanted = FALSE;   // The script has pad commands
 static SDL_Joystick* testhook_pad_joystick = NULL;
+#define TESTHOOK_JOY_AXES 6
+#define TESTHOOK_JOY_BUTTONS 12
+static unsigned char testhook_joy_wanted = FALSE;   // The script has joy commands
+static SDL_Joystick* testhook_joy_joystick = NULL;
 
 //-----------------------------------------------------------------------------------------------
 unsigned char testhook_seed(unsigned int* seed)
@@ -261,6 +270,18 @@ static unsigned char testhook_parse_line(char* line, int line_number)
         }
         testhook_pad_wanted = TRUE;
     }
+    else if(strcmp(name, "joy") == 0)
+    {
+        command->type = TESTHOOK_JOY;
+        if(sscanf(line+used, "%255s %d %d", command->arg, &command->y, &command->x) != 3 ||
+           (strcmp(command->arg, "button") != 0 && strcmp(command->arg, "axis") != 0) ||
+           command->y < 0 || command->y >= (strcmp(command->arg, "axis") == 0 ? TESTHOOK_JOY_AXES : TESTHOOK_JOY_BUTTONS))
+        {
+            log_message("ERROR:  Test script line %d needs button or axis, its number and a value", line_number);
+            return FALSE;
+        }
+        testhook_joy_wanted = TRUE;
+    }
     else if(strcmp(name, "controls") == 0)
     {
         command->type = TESTHOOK_CONTROLS;
@@ -338,16 +359,26 @@ unsigned char testhook_hide_joystick(int device_index)
 //-----------------------------------------------------------------------------------------------
 void testhook_attach_pad(void)
 {
-    // <ZZ> Attaches the virtual game pad if the test script uses one (input_setup calls this,
+    // <ZZ> Attaches the virtual game pad and joystick if the test script uses them (input_setup calls this,
     //      before it opens the joysticks).  Its buttons and axes are SDL's game controller
     //      buttons and axes, in their order:  SDL maps it so...
     int index;
 
-    if(!testhook_pad_wanted || testhook_pad_joystick) return;
-    index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
-    testhook_pad_joystick = (index >= 0) ? SDL_JoystickOpen(index) : NULL;
-    if(testhook_pad_joystick == NULL) log_message("ERROR:  Test hook couldn't attach a game pad: %s", SDL_GetError());
-    else log_message("INFO:   Test hook attached a game pad");
+    if(testhook_pad_wanted && !testhook_pad_joystick)
+    {
+        index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
+        testhook_pad_joystick = (index >= 0) ? SDL_JoystickOpen(index) : NULL;
+        if(testhook_pad_joystick == NULL) log_message("ERROR:  Test hook couldn't attach a game pad: %s", SDL_GetError());
+        else log_message("INFO:   Test hook attached a game pad");
+    }
+    if(testhook_joy_wanted && !testhook_joy_joystick)
+    {
+        // A flight stick:  SDL has no game pad mapping for those...
+        index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_FLIGHT_STICK, TESTHOOK_JOY_AXES, TESTHOOK_JOY_BUTTONS, 0);
+        testhook_joy_joystick = (index >= 0) ? SDL_JoystickOpen(index) : NULL;
+        if(testhook_joy_joystick == NULL) log_message("ERROR:  Test hook couldn't attach a joystick: %s", SDL_GetError());
+        else log_message("INFO:   Test hook attached a joystick");
+    }
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -528,9 +559,12 @@ void testhook_update(unsigned int tick)
         switch(command->type)
         {
             case TESTHOOK_PAD:
+            case TESTHOOK_JOY:
                 // One change of the pad for each drawn frame, so that none is missed when the
                 // game is slow and the ticks of a press and its release come in one frame...
-                testhook_pad(command);
+                if(command->type == TESTHOOK_PAD) testhook_pad(command);
+                else if(testhook_joy_joystick && strcmp(command->arg, "axis") == 0) SDL_JoystickSetVirtualAxis(testhook_joy_joystick, command->y, (Sint16) command->x);
+                else if(testhook_joy_joystick) SDL_JoystickSetVirtualButton(testhook_joy_joystick, command->y, command->x ? SDL_PRESSED : SDL_RELEASED);
                 return;
             case TESTHOOK_KEY:
                 if(testhook_num_held >= TESTHOOK_MAX_HELD)

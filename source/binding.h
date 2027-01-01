@@ -6,7 +6,9 @@
 // Keys are SDL scancodes, the place of the key on the keyboard; joystick buttons
 // are numbered as input.c does (1-19 buttons, 20-23 the pad, 24-29 the triggers and
 // the right stick).  Game pads that SDL knows have the same numbers for every pad
-// (A is 1, B 2...), other joysticks their own.
+// (A is 1, B 2...).  Other joysticks have their own buttons, and each way of each
+// axis but the first two (which move) counts as a button from 32 on:  32 is axis 1
+// pushed down (below where it rests), 33 axis 1 pushed up, 34 axis 2 down...
 //
 // Giving a key to a slot takes it away from whatever slot had it, the player's own
 // or another player's on the same device, so no key ever does two things.
@@ -28,7 +30,8 @@
 #define BINDING_DEVICE_KEYBOARD     1
 #define BINDING_DEVICE_JOYSTICK_1   2
 #define BINDING_DEVICE_JOYSTICK_4   5
-#define BINDING_MAX_BUTTON          30
+#define BINDING_MAX_BUTTON          64
+#define BINDING_FIRST_AXIS          32
 
 // Defined in soulfu.c
 extern unsigned char player_device_type[BINDING_PLAYERS];

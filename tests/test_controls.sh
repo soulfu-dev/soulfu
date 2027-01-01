@@ -2,12 +2,14 @@
 # Key bindings in the Controls window with two players on one keyboard
 # (tests/controls/rebind.txt):  a slot listens for the next key, Escape cancels,
 # clicking a listening slot empties it, and a key taken by another slot moves.
-# Then a game pad's buttons, sticks and triggers (tests/controls/gamepad.txt).
+# Then a game pad's buttons, sticks and triggers (tests/controls/gamepad.txt), a
+# joystick that SDL doesn't know (tests/controls/joystick.txt), and the same with
+# a mapping for it in the player's GAMEPADS.TXT (tests/controls/mapped.txt).
 # Checks the names the window shows and the CONFIG.DAT that's saved.
 #
 #     tests/test_controls.sh
 #
-# The logs and screenshots go to <build dir>/test-output/controls and controls-pad.
+# The logs and screenshots go to <build dir>/test-output/controls*.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -61,5 +63,34 @@ expect_button "the right stick pushed left is 24" 1 24
 expect_button "...pushed up 25" 2 25
 expect_button "the left trigger is 26" 3 26
 expect_button "the pad's left is 22" 4 22
+
+out="$TEST_OUTPUT/controls-joystick"
+echo "Controls with a joystick that SDL doesn't know"
+"$TESTS_DIR/run_game.sh" "$TESTS_DIR/controls/joystick.txt" "$out"
+check_run "the game" $? "$out"
+config="$out/home/.soulfu/CONFIG.DAT"
+expect_log "the game" "$out" "Read "
+for name in "Button 1" "Axis 3-" "Axis 4+" "Button 12"; do
+    expect_log "the game" "$out" "Text: $name"
+done
+expect_button "its first button is 1" 0 1
+expect_button "axis 3 pushed down is 36" 1 36
+expect_button "axis 4 pushed up is 39" 2 39
+expect_button "the first axis moves, and the last button is 12" 3 12
+guid="$(sed -n 's/.*Virtual Flight Stick, GUID \([0-9a-f]*\).*/\1/p' "$out/LOGFILE.TXT" | head -1)"
+if [ -n "$guid" ]; then pass "the log has the joystick's GUID"; else fail "the log has no GUID for the joystick"; fi
+
+out="$TEST_OUTPUT/controls-mapped"
+echo "Controls with a mapping in GAMEPADS.TXT"
+SOULFU_GAMEPADS_TXT="$guid,Test Mapped Stick,a:b3,b:b2,x:b1,y:b0,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:a4,righttrigger:a5," \
+    "$TESTS_DIR/run_game.sh" "$TESTS_DIR/controls/mapped.txt" "$out"
+check_run "the game" $? "$out"
+config="$out/home/.soulfu/CONFIG.DAT"
+expect_log "the game" "$out" "game pad mappings from $out/home/.soulfu/GAMEPADS.TXT"
+expect_log "the game" "$out" "(game pad), GUID $guid"
+expect_log "the game" "$out" "Text: A"
+expect_log "the game" "$out" "Text: RStick L"
+expect_button "its fourth button is A, 1" 0 1
+expect_button "its third axis is the right stick, 24 pushed left" 1 24
 
 finish
