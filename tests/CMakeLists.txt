@@ -47,7 +47,10 @@ add_test(NAME tools.scripts COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_scripts.sh
 add_test(NAME tools.data COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_datatools.sh")
 add_executable(test_scriptmem test_scriptmem.c "${PROJECT_SOURCE_DIR}/source/scriptmem.c")
 add_test(NAME tools.scriptmem COMMAND test_scriptmem)
-set_tests_properties(tools.scripts tools.data tools.scriptmem PROPERTIES
+add_executable(test_binding test_binding.c "${PROJECT_SOURCE_DIR}/source/binding.c")
+target_link_libraries(test_binding PRIVATE soulfu_deps)
+add_test(NAME tools.binding COMMAND test_binding)
+set_tests_properties(tools.scripts tools.data tools.scriptmem tools.binding PROPERTIES
     LABELS tools
     ENVIRONMENT "${_env}"
     TIMEOUT 300)
@@ -141,14 +144,17 @@ foreach(script IN LISTS _smoke_scripts)
         set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
     endif()
 endforeach()
-add_test(NAME smoke.touch-camera COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_touch_camera.sh")
-set_tests_properties(smoke.touch-camera PROPERTIES
-    LABELS smoke
-    ENVIRONMENT "${_env}"
-    TIMEOUT 900)
-if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
-    set_tests_properties(smoke.touch-camera PROPERTIES DISABLED TRUE)
-endif()
+foreach(name touch-camera controls)
+    string(REPLACE "-" "_" _script "${name}")
+    add_test(NAME smoke.${name} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test_${_script}.sh")
+    set_tests_properties(smoke.${name} PROPERTIES
+        LABELS smoke
+        ENVIRONMENT "${_env}"
+        TIMEOUT 900)
+    if(NOT XVFB_RUN AND NOT "$ENV{SOULFU_TEST_DISPLAY}" STREQUAL "host")
+        set_tests_properties(smoke.${name} PROPERTIES DISABLED TRUE)
+    endif()
+endforeach()
 # The scripts with two or more copies of the game.  net.poor and net.awful are net.game
 # over a bad connection, with how often and for how many ms the client may stand still.
 set(_net_game_args "")

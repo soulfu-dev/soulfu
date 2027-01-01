@@ -195,17 +195,11 @@ static unsigned char touch_controls_active(void)
 static unsigned char touch_binding_active(void)
 {
     // <ZZ> TRUE while the Controls window waits for a button of the touch joystick...
-    int i, j, joystick;
+    int joystick;
 
     if(play_game_active) return FALSE;
     joystick = touch_joystick_number();
-    if(joystick < 0) return FALSE;
-    repeat(i, MAX_LOCAL_PLAYER)
-    {
-        if(player_device_type[i] != PLAYER_DEVICE_JOYSTICK_1 + joystick) continue;
-        repeat(j, MAX_PLAYER_DEVICE_BUTTON) if(player_device_button[i][j] == 0) return TRUE;
-    }
-    return FALSE;
+    return (joystick >= 0 && binding_listening_joystick() == joystick);
 }
 
 //-----------------------------------------------------------------------------------------------

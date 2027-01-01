@@ -4,40 +4,22 @@
 
 //-----------------------------------------------------------------------
 LoadBindings()
-  int self, file, offset, key, i
+  int self, file
   self = FindSelf()
   file = "FILE:CONFIG.DAT"
-  offset = 256+(player<<5)
 
 
-  // Load keyboard keys...
-  if((device>>8) == 1)
-    i = 0
-    while(i < 9)
-      key = FileReadByte(file, offset+(i<<1)) << 8
-      key = key | FileReadByte(file, offset+(i<<1)+1)
-      SystemSet(SYS_PLAYERDEVICE, player, i, key)
-      i++
+  // Keys or buttons for the player's device...
+  SystemSet(SYS_PLAYERBINDINGS, player, 0, 0)
 
-
-  // Load joystick buttons...
-  if((device>>8) > 1)
-    i = 0
-    while(i < 9)
-      if(i < 5)
-        key = FileReadByte(file, offset + i + 18)
-      if(i > 4)
-        key = FileReadByte(file, offset + i + 19)
-      SystemSet(SYS_PLAYERDEVICE, player, i, key)
-      i++
 
   // Load mouse shop stuff...
-  mouse_shop = FileReadByte(file, offset+28)
+  mouse_shop = FileReadByte(file, 256+(player<<5)+28)
 
 
 //-----------------------------------------------------------------------
 SaveBindings()
-  int self, file, offset, key, i
+  int self, file, offset
   self = FindSelf()
   file = "FILE:CONFIG.DAT"
   offset = 256+(player<<5)
@@ -47,26 +29,8 @@ SaveBindings()
   FileWriteByte(file, offset+23, (device>>8))
 
 
-  // Save keyboard keys...
-  if((device>>8) == 1)
-    i = 0
-    while(i < 9)
-      key = SystemGet(SYS_PLAYERDEVICE, player, i)
-      FileWriteByte(file, offset+(i<<1), (key>>8))
-      FileWriteByte(file, offset+(i<<1)+1, (key&255))
-      i++
-
-
-  // Save joystick buttons...
-  if((device>>8) > 1)
-    i = 0
-    while(i < 9)
-      key = SystemGet(SYS_PLAYERDEVICE, player, i)
-      if(i < 5)
-        FileWriteByte(file, offset + i + 18, key)
-      if(i > 4)
-        FileWriteByte(file, offset + i + 19, key)
-      i++
+  // Keys or buttons for the player's device...
+  SystemSet(SYS_PLAYERBINDINGS, player, 0, 1)
 
 
   // Save mouse shop stuff...
@@ -86,7 +50,7 @@ Spawn()
 //-----------------------------------------------------------------------
 Refresh()
   int    i, self, joystick_count, old_device
-  int    lastkey, current, mouse_shop
+  int    listening
 
 
   // Allow us to save data in the window's properties...
@@ -129,66 +93,7 @@ Refresh()
       WindowString(WHITE, 0.0, i+6, String(0))
       WindowString(WHITE, 7.0, i+6, ":")
       i++
-
-
-    i = 0
-    while(i < 9)
-      if(WindowImage(9.0, i+1, 9.0, 1.0, NULL, NULL, 0) == 255)
-        SystemGet(SYS_LASTKEYPRESSED, 0, 0)  // Clear out lastkey...
-        SystemSet(SYS_PLAYERDEVICE, player, i, 0)
-      i++
-    // Show current buttons
-    i = 0
-    while(i < 9)
-      current = SystemGet(SYS_PLAYERDEVICE, player, i)
-      StringClear(String(0))
-      if(current == 0)
-        lastkey = SystemGet(SYS_LASTKEYPRESSED, (device>>8), 0)
-        if(lastkey != 0)
-          current = lastkey
-          SystemSet(SYS_PLAYERDEVICE, player, i, lastkey)
-      if(current)
-        if(current < 20)
-          StringAppend(String(0), "Btn", 16)
-          StringAppendNumber(String(0), current, 16)
-        if(current == 20)
-          StringAppend(String(0), "DPadU", 16)
-        if(current == 21)
-          StringAppend(String(0), "DPadD", 16)
-        if(current == 22)
-          StringAppend(String(0), "DPadL", 16)
-        if(current == 23)
-          StringAppend(String(0), "DPadR", 16)
-        if(current == 26)
-          StringAppend(String(0), "LTrigg", 16)
-        if(current == 29)
-          StringAppend(String(0), "RTrigg", 16)
-        if(current == 24)
-          StringAppend(String(0), "RJoyL", 16)
-        if(current == 25)
-          StringAppend(String(0), "RJoyU", 16)
-        if(current == 27)
-          StringAppend(String(0), "RJoyR", 16)
-        if(current == 28)
-          StringAppend(String(0), "RJoyD", 16)
-        if(current < 0 || current > 29)
-          StringAppend(String(0), "<", 16)
-          StringAppend(String(0), StringLanguage(LANG_EMPTY), 16)
-          StringAppend(String(0), ">", 16)
-      if(current == 0)
-        StringAppend(String(0), "???", 16)
-      WindowString(White, 9.0, i+1, String(0))
-      i++
-  else
-    // Make sure we don't screw up the item number...
-    i = 0
-    while(i < 9)
-      WindowImage(9.0, i+1, 0.0, 0.0, NULL, NULL, 0)
-      i++
-
-
-
-  if((device>>8)==1)
+  if((device>>8) == 1)
     // Keyboard device...
     i = 0
     while(i < 4)
@@ -202,50 +107,27 @@ Refresh()
       i++
 
 
-    // Show keys and allow choosing...
+  if((device>>8)!=0)
+    // Clicking a slot makes the next key or button go there (the engine takes
+    // it, and Escape cancels)...  Clicking it again while it waits empties it...
+    listening = SystemGet(SYS_BINDLISTEN, player, 0)
     i = 0
     while(i < 9)
       if(WindowImage(9.0, i+1, 9.0, 1.0, NULL, NULL, 0) == 255)
-        SystemGet(SYS_LASTKEYPRESSED, 0, 0)  // Clear out lastkey...
-        SystemSet(SYS_PLAYERDEVICE, player, i, 0)
+        if(listening == i+1)
+          SystemSet(SYS_BINDLISTEN, player, i, FALSE)
+          SystemSet(SYS_PLAYERDEVICE, player, i, 0)
+        else
+          SystemSet(SYS_BINDLISTEN, player, i, TRUE)
       i++
-    // Show current buttons
+    // Show current keys or buttons
+    listening = SystemGet(SYS_BINDLISTEN, player, 0)
     i = 0
     while(i < 9)
-      current = SystemGet(SYS_PLAYERDEVICE, player, i)
-      StringClear(String(0))
-      if(current == 0)
-        lastkey = SystemGet(SYS_LASTKEYPRESSED, (device>>8), 0)
-        if(lastkey != 0)
-          current = lastkey
-          SystemSet(SYS_PLAYERDEVICE, player, i, lastkey)
-      if(current)
-        if(current < 10)
-          StringAppend(String(0), " ", 16)
-        if(current < 100)
-          StringAppend(String(0), " ", 16)
-        StringAppendNumber(String(0), current, 4)
-        if(current >= 4 && current < 30)
-          StringAppend(String(0), "(", 16)
-          StringSetValue(String(1), 0, current - 4 + 65)
-          StringSetValue(String(1), 1, 0)
-          StringAppend(String(0), String(1), 16)
-          StringAppend(String(0), ")", 16)
-        if(current >= 30 && current < 39)
-          StringAppend(String(0), "(", 16)
-          StringAppendNumber(String(0), current - 30 + 1, 16)
-          StringAppend(String(0), ")", 16)
-        if(current == 39)
-          StringAppend(String(0), "(0)", 16)
-        if(current >= 89 && current < 98)
-          StringAppend(String(0), "(Pad", 16)
-          StringAppendNumber(String(0), current - 89 + 1, 16)
-          StringAppend(String(0), ")", 16)
-        if(current == 98)
-          StringAppend(String(0), "(Pad0)", 16)
+      if(listening == i+1)
+        WindowString(YELLOW, 9.0, i+1, StringLanguage(LANG_BIND_WAITING))
       else
-        StringAppend(String(0), "???", 16)
-      WindowString(White, 9.0, i+1, String(0))
+        WindowString(WHITE, 9.0, i+1, SystemGet(SYS_BINDNAME, player, i))
       i++
   else
     // Make sure we don't screw up the item number...
@@ -253,6 +135,11 @@ Refresh()
     while(i < 9)
       WindowImage(9.0, i+1, 0.0, 0.0, NULL, NULL, 0)
       i++
+  // The same number of items as before the window had one set for each device...
+  i = 0
+  while(i < 9)
+    WindowImage(9.0, i+1, 0.0, 0.0, NULL, NULL, 0)
+    i++
 
 
   // Input selection

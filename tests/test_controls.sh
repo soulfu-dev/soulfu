@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Key bindings in the Controls window with two players on one keyboard
+# (tests/controls/rebind.txt):  a slot listens for the next key, Escape cancels,
+# clicking a listening slot empties it, and a key taken by another slot moves.
+# Checks the names the window shows and the CONFIG.DAT that's saved.
+#
+#     tests/test_controls.sh
+#
+# The log and screenshot go to <build dir>/test-output/controls.
+
+. "$(dirname "$0")/lib.sh"
+
+require_game_pair
+
+out="$TEST_OUTPUT/controls"
+echo "Controls"
+"$TESTS_DIR/run_game.sh" "$TESTS_DIR/controls/rebind.txt" "$out"
+check_run "the game" $? "$out"
+expect_log "the game" "$out" "Text: Press key"
+expect_log "the game" "$out" "Text: LShift"
+
+# Byte n of CONFIG.DAT, and keyboard slot s of player p (2 bytes, high first)
+config="$out/home/.soulfu/CONFIG.DAT"
+byte() { od -An -tu1 -j "$1" -N1 "$config" 2> /dev/null | tr -d ' '; }
+key() { echo $(( $(byte $((256 + $1 * 32 + $2 * 2))) * 256 + $(byte $((256 + $1 * 32 + $2 * 2 + 1))) )); }
+expect_key() {  # what, player, slot, wanted scancode
+    local got
+    got="$(key "$2" "$3")"
+    if [ "$got" = "$4" ]; then pass "$1"; else fail "$1: scancode $got, want $4"; fi
+}
+
+if [ "$(byte 311)" = "1" ]; then pass "player 2 is saved on the keyboard"; else fail "player 2's device is $(byte 311)"; fi
+expect_key "Escape cancels, player 1 keeps Left" 0 0 24             # U
+expect_key "player 1's Right got E" 0 1 8
+expect_key "a listening slot empties when clicked again" 0 2 0
+expect_key "player 1's ActionR got Y, after player 2's slot listened" 0 3 28
+expect_key "player 1's Items got Left Shift" 0 4 225
+expect_key "player 2 took W away from player 1" 0 5 0
+expect_key "...and has it" 1 0 26
+expect_key "player 2's Right, that stopped listening, is empty" 1 1 0
+expect_key "T went nowhere" 1 2 0
+expect_key "player 1's other keys stay" 0 8 7                           # D
+
+finish

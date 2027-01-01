@@ -119,6 +119,7 @@ BIND_ACTION_LEFT = AcciónL:
 BIND_ACTION_RIGHT = AcciónR:
 BIND_CAMERA = Cámara
 BIND_MOVE = "Mover "
+BIND_WAITING = Pulse...
 HELPERS = " ayudantes"
 SKIP_INTRO = Saltar intro
 QUOTE_1 = ""Todos los animales son iguales, pero algunos son más iguales que otros.""

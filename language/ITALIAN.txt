@@ -119,6 +119,7 @@ BIND_ACTION_RIGHT = AzioneR:
 BIND_ACTION_LEFT = AzioneL:
 BIND_CAMERA = Vista
 BIND_MOVE = "Muovi "
+BIND_WAITING = Premi...
 HELPERS = " aiutanti"
 SKIP_INTRO = Salta l'intro
 QUOTE_1 = "Tutti gli animali sono uguali, ma alcuni sono più uguali di altri." -George_Orwell

@@ -526,6 +526,10 @@ void input_read(void)
 
 
 
+    // A slot of the Controls window stops listening once the window is gone...
+    binding_frame();
+
+
     // A finger that went down last frame becomes a click or a camera drag...
     touch_frame();
 
@@ -554,6 +558,12 @@ void input_read(void)
                 key = (unsigned short) event.key.keysym.scancode;
                 if(key < MAX_KEY)
                 {
+                    if(!key_down[key] && binding_take_key(key))
+                    {
+                        // The Controls window took it for a binding...
+                        key_down[key] = TRUE;
+                        break;
+                    }
                     if(!key_down[key])
                     {
                         key_down[key] = TRUE;
@@ -835,6 +845,22 @@ void input_read(void)
     }
 
 
+    // A button of the joystick that a slot of the Controls window listens for goes there,
+    // and nothing else sees it...
+    temp = binding_listening_joystick();
+    if(temp >= 0 && temp < MAX_JOYSTICK)
+    {
+        repeat(j, MAX_JOYSTICK_BUTTON)
+        {
+            if(joystick_button_pressed[temp][j] && binding_take_button(temp, j))
+            {
+                joystick_button_pressed[temp][j] = FALSE;
+                break;
+            }
+        }
+    }
+
+
     // Do a device state check on the keyboard every 16 drawn frames to make sure our
     // information is accurate (just in case we still get a stuck key)...
     if((main_video_frame & 15) == 0)
@@ -851,7 +877,11 @@ void input_read(void)
             // Keys held by a test script aren't down on the real keyboard...
             if(key_state[key] != key_down[key] && !testhook_key_held(key))
             {
-                if(key_state[key])
+                if(key_state[key] && binding_take_key(key))
+                {
+                    // The Controls window took it for a binding...
+                }
+                else if(key_state[key])
                 {
                     // Key is newly pressed...
                     key_pressed[key] = TRUE;

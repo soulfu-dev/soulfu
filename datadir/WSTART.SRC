@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
 SetupControls(int player)
-  int self, file, offset, key, button, i, device
+  int self, file, offset, device
   self = FindSelf()
   file = "FILE:CONFIG.DAT"
   offset = 256+(player<<5)
@@ -13,28 +13,8 @@ SetupControls(int player)
     return 0
 
 
-  // Load keyboard keys...
-  if(device == 1)
-    i = 0
-    while(i < 9)
-      key = FileReadByte(file, offset+(i<<1)) << 8
-      key = key | FileReadByte(file, offset+(i<<1)+1)
-      SystemSet(SYS_PLAYERDEVICE, player, i, key)
-      i++
-
-
-  // Load joystick buttons...
-  if(device > 1)
-    i = 0
-    while(i < 5)
-      button = FileReadByte(file, 18+offset+i)
-      SystemSet(SYS_PLAYERDEVICE, player, i, button)
-      i++
-    // Camera buttons stored in different spot...
-    while(i < 9)
-      button = FileReadByte(file, 19+offset+i)
-      SystemSet(SYS_PLAYERDEVICE, player, i, button)
-      i++
+  // Load its keys or buttons...
+  SystemSet(SYS_PLAYERBINDINGS, player, 0, 0)
 
 
 

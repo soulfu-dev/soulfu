@@ -2,6 +2,7 @@
 # Android build (android/app/src/main/cpp/CMakeLists.txt). Each .c file is its
 # own translation unit; soulfu.h includes the headers they share.
 set(SOULFU_GAME_SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/binding.c"
     "${CMAKE_CURRENT_LIST_DIR}/charact.c"
     "${CMAKE_CURRENT_LIST_DIR}/common.c"
     "${CMAKE_CURRENT_LIST_DIR}/damage.c"

@@ -123,6 +123,7 @@ BIND_ACTION_RIGHT = AkcjaP:
 BIND_ACTION_LEFT = AkcjaL:
 BIND_CAMERA = Kamera
 BIND_MOVE = "Ruch "
+BIND_WAITING = Wciśnij
 HELPERS = " pomocników"
 SKIP_INTRO = Pomiń czołówkę
 QUOTE_1 = "Wszystkie zwierzęta są równe, ale niektóre są równiejsze od innych." -George_Orwell

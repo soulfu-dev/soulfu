@@ -118,6 +118,7 @@ BIND_ACTION_LEFT = AktionL:
 BIND_ACTION_RIGHT = AktionR:
 BIND_CAMERA = Kamera
 BIND_MOVE = "Lauf "
+BIND_WAITING = Taste ?
 HELPERS = " Helfer"
 SKIP_INTRO = Intro überspringen
 QUOTE_1 = "Alle Tiere sind gleich, aber manche Tiere sind gleicher als andere." -George_Orwell

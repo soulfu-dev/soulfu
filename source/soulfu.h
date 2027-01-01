@@ -862,6 +862,7 @@ SF_EXTERN const char ff_map[MAX_FAST_FUNCTION][32];
 #include "sound.h"
 #include "input.h"
 #include "touch.h"
+#include "binding.h"
 #include "testhook.h"
 #include "tool.h"
 #include "dcodesrc.h"

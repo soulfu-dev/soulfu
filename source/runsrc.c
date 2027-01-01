@@ -294,6 +294,9 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_NETWORKTEXT             236
 #define SYS_PLAYERSIDENORMAL        237
 #define SYS_NETWORKPARTY            238
+#define SYS_BINDLISTEN              239
+#define SYS_BINDNAME                240
+#define SYS_PLAYERBINDINGS          241
 #define SYS_MODELCHECKHACK          255
 
 
@@ -452,6 +455,7 @@ void script_memory_setup(void)
     smem_add(network_text, sizeof(network_text));
     smem_add(system_file_name, sizeof(system_file_name));
     smem_add(unused_file_name, sizeof(unused_file_name));
+    smem_add(binding_name_text, sizeof(binding_name_text));
     smem_add(bad_string, 4);  // "Bad"
 #ifdef DEVTOOL
     smem_add(no_link, sizeof(no_link));  // "NO LINK", for the modeler's models without external bone frames
@@ -1687,40 +1691,36 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                             if(opcode)
                             {
                                 // No conflicts...
+                                if(player_device_type[j] != m && binding_listening(j) >= 0) binding_stop_listening();
                                 player_device_type[j] = m;
                             }
                         }
                         else
                         {
-                            // Setting one of the button bindings...
-                            if(k >= 0 && k < MAX_PLAYER_DEVICE_BUTTON)
-                            {
-                                // Check for key conflicts for keyboard...
-                                opcode = TRUE;
-                                if(player_device_type[j] == PLAYER_DEVICE_KEYBOARD)
-                                {
-                                    repeat(script_temp_j, MAX_LOCAL_PLAYER)
-                                    {
-                                        if(script_temp_j != j && player_device_type[script_temp_j] == PLAYER_DEVICE_KEYBOARD)
-                                        {
-                                            repeat(script_temp_k, MAX_PLAYER_DEVICE_BUTTON)
-                                            {
-                                                if(player_device_button[script_temp_j][script_temp_k] == m)
-                                                {
-                                                    opcode = FALSE;
-                                                    script_temp_j = MAX_LOCAL_PLAYER;
-                                                    script_temp_k = MAX_PLAYER_DEVICE_BUTTON;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                if(opcode)
-                                {
-                                    // No conflicts...
-                                    player_device_button[j][k] = m;
-                                }
-                            }
+                            // Setting one of the button bindings...  Takes the key or button away
+                            // from the slot that had it (binding.c)...
+                            opcode = binding_assign(j, k, (unsigned short) m);
+                        }
+                        break;
+                    case SYS_BINDLISTEN:
+                        // j is the local player, k the slot:  m is TRUE to have the next key or
+                        // button go there, FALSE to stop listening (binding.c)...
+                        j = j&(MAX_LOCAL_PLAYER-1);
+                        if(m) binding_listen(j, k);
+                        else if(binding_listening(j) >= 0) binding_stop_listening();
+                        break;
+                    case SYS_PLAYERBINDINGS:
+                        // j is the local player:  m is 0 to load the bindings of its current device
+                        // from CONFIG.DAT, 1 to save them there...
+                        j = j&(MAX_LOCAL_PLAYER-1);
+                        call_address = sdf_find_filetype("CONFIG", SDF_FILE_IS_DAT);
+                        opcode = FALSE;
+                        if(call_address)
+                        {
+                            call_address = sdf_index_get_data(call_address);
+                            if(m == 0) binding_load(j, call_address);
+                            else binding_save(j, call_address);
+                            opcode = TRUE;
                         }
                         break;
                     case SYS_WINDOWSCALE:
@@ -3869,6 +3869,16 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 i = player_device_button[j][k];
                             }
                         }
+                        break;
+                    case SYS_BINDLISTEN:
+                        // j is the local player:  the slot that listens for a key or button, plus
+                        // one, or 0.  Asking keeps it listening (binding.c)...
+                        i = binding_listening(j&(MAX_LOCAL_PLAYER-1)) + 1;
+                        break;
+                    case SYS_BINDNAME:
+                        // j is the local player, k the slot:  the name of its key or button...
+                        binding_name(j&(MAX_LOCAL_PLAYER-1), k);
+                        i = smem_addr(binding_name_text);
                         break;
                     case SYS_NUMJOYSTICK:
                         i = num_joystick;
